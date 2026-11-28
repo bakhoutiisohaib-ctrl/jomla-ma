@@ -2,6 +2,7 @@
 """Disposable Linux lab only. Root harness, synthetic fixtures, never a production installer."""
 import os, sys, tempfile, shutil, subprocess, json, time, socket, struct, hashlib, re, ctypes, signal
 from pathlib import Path
+from video_runtime_manifest import record_lab, verify_runtime
 SRC=Path(__file__).resolve().parent
 NODE=shutil.which('node')
 UID=61002
@@ -25,7 +26,7 @@ def main():
                 if m: libs.add(m.group(1))
         for lib in libs:
             dest=jail/lib.lstrip('/');dest.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(lib,dest);dest.chmod(0o755)
-        for name in ['video-broker-lab.py','video-isolation-lab.py','video-broker-client-lab.cjs','verify-video-broker.cjs']:
+        for name in ['video-broker-lab.py','video-isolation-lab.py','video-broker-client-lab.cjs','verify-video-broker.cjs','video_runtime_manifest.py']:
             shutil.copyfile(SRC/name,p/name)
         shutil.copytree(SRC.parent/'services',p/'services')
         def fixture(name,fmt,duration=2,codec=None):
@@ -33,7 +34,8 @@ def main():
             data=subprocess.check_output(['ffmpeg','-hide_banner','-v','error','-f','lavfi','-i','testsrc2=s=320x180:r=12','-t',str(duration),'-an','-c:v',codec,'-threads','1']+(['-movflags','+frag_keyframe+empty_moov+default_base_moof'] if fmt=='mp4' else [])+['-f',fmt,'pipe:1']);out.write_bytes(data);return out
         mp4=fixture('sample.mp4','mp4');webm=fixture('sample.webm','webm');long=fixture('long.mp4','mp4',32)
         fake=p/'fake.mp4';fake.write_bytes(b'\x00\x00\x00\x10ftypisom0000\x00\x00\x00\x09moov\x01\x00\x00\x00\x0bmdat\x01\x02\x03')
-        sock=p/'worker.sock';broker_cmd=[sys.executable,str(p/'video-broker-lab.py'),str(jail),str(sock)]
+        manifest=p/'runtime-manifest.json';manifest_hash=record_lab(jail,manifest)
+        sock=p/'worker.sock';broker_cmd=[sys.executable,str(p/'video-broker-lab.py'),str(jail),str(sock),str(manifest)]
         def start():
             b=subprocess.Popen(broker_cmd,stdout=subprocess.PIPE,stderr=subprocess.PIPE)
             for _ in range(200):
@@ -48,6 +50,45 @@ def main():
             for status in Path('/proc').glob('[0-9]*/status'):
                 try: line=next(x for x in status.read_text().splitlines() if x.startswith('Uid:'));require('61001' not in line.split()[1:],'native worker survived')
                 except (FileNotFoundError,ProcessLookupError): pass
+        def denied_runtime(case):
+            r=subprocess.run(broker_cmd,capture_output=True,timeout=10)
+            require(r.returncode!=0 and not sock.exists(),'invalid runtime was admitted: '+case)
+            rows.append({'case':case,'rejected':True,'socketCreated':False})
+        tool=jail/'bin/ffmpeg';original=tool.read_bytes()
+        try:
+            tool.write_bytes(original[:-1]+bytes([original[-1]^1]));denied_runtime('modified executable')
+        finally:tool.write_bytes(original)
+        lib=jail/next(iter(sorted(libs))).lstrip('/');original=lib.read_bytes()
+        try:
+            lib.write_bytes(original[:-1]+bytes([original[-1]^1]));denied_runtime('modified runtime library')
+        finally:lib.write_bytes(original)
+        extra=jail/'unexpected';extra.write_bytes(b'synthetic')
+        try:denied_runtime('extra runtime file')
+        finally:extra.unlink()
+        extra.symlink_to('/etc/passwd')
+        try:denied_runtime('runtime symlink')
+        finally:extra.unlink()
+        tool.chmod(0o777)
+        try:denied_runtime('writable executable')
+        finally:tool.chmod(0o755)
+        original=manifest.read_bytes();manifest.chmod(0o600)
+        try:
+            manifest.write_bytes(original+b' ');denied_runtime('modified manifest bytes')
+        finally:manifest.write_bytes(original);manifest.chmod(0o400)
+        # Review: enforce complete set and metadata, not only changed byte hashes.
+        missing=lib.with_name(lib.name+'.missing-lab');lib.rename(missing)
+        try:denied_runtime('missing runtime library')
+        finally:missing.rename(lib)
+        os.link(tool,extra)
+        try:denied_runtime('runtime hard link')
+        finally:extra.unlink()
+        tool.chmod(0o555)
+        try:denied_runtime('changed nonwritable executable mode')
+        finally:tool.chmod(0o755)
+        hidden=p/'manifest.saved';manifest.rename(hidden)
+        try:denied_runtime('missing approved manifest')
+        finally:hidden.rename(manifest)
+        require(verify_runtime(jail,manifest)==manifest_hash,'restored runtime did not match')
         for file,mime,ok in [(mp4,'video/mp4',True),(webm,'video/webm',True),(fake,'video/mp4',False),(long,'video/mp4',False)]:
             b=start()
             try:
@@ -57,7 +98,7 @@ def main():
                 if b.poll() is None:b.terminate();b.wait(timeout=5)
         # A second broker cannot acquire the same jail while the first is listening.
         b=start(); second=p/'second.sock'
-        r=subprocess.run(broker_cmd[:-1]+[str(second)],capture_output=True,timeout=5)
+        r=subprocess.run(broker_cmd[:3]+[str(second),str(manifest)],capture_output=True,timeout=5)
         require(r.returncode!=0 and not second.exists(),'parallel jail owner accepted')
         b.terminate();finish(b,False);rows.append({'case':'concurrent supervisor same jail','rejected':True})
         # Malformed header and hash requests from the authorized lab UID.
@@ -129,7 +170,7 @@ def main():
             require(r.returncode==0,'restart caller failed');finish(b,True);rows.append({'case':'fresh job after verified crash cleanup',**json.loads(r.stdout)})
         finally:
             if b.poll() is None:b.terminate();b.wait(timeout=5)
-        summary={'status':'PASS_SCOPED_LAB','cases':rows,'ffmpeg':subprocess.check_output(['ffmpeg','-version'],text=True).splitlines()[0],'sourceHashes':{n:hashlib.sha256((SRC.parent/n if n.startswith('services/') else SRC/n).read_bytes()).hexdigest() for n in ['video-broker-lab.py','video-broker-client-lab.cjs','verify-video-broker.cjs','verify-video-broker.py','video-isolation-lab.py','services/videoWorkerLab.js','services/videoContainer.js']},'scope':'one-shot root lab supervisor, non-root caller, no production or customer upload'}
+        summary={'status':'PASS_SCOPED_LAB','cases':rows,'ffmpeg':subprocess.check_output(['ffmpeg','-version'],text=True).splitlines()[0],'sourceHashes':{n:hashlib.sha256((SRC.parent/n if n.startswith('services/') else SRC/n).read_bytes()).hexdigest() for n in ['video-broker-lab.py','video-broker-client-lab.cjs','verify-video-broker.cjs','verify-video-broker.py','video-isolation-lab.py','video_runtime_manifest.py','services/videoWorkerLab.js','services/videoContainer.js']},'runtimeManifestSha256':manifest_hash,'scope':'one-shot root lab supervisor, non-root caller, no production or customer upload'}
     with result.open('x') as f:json.dump(summary,f,indent=2);f.write('\n')
     print(json.dumps(summary,indent=2))
 if __name__=='__main__':main()

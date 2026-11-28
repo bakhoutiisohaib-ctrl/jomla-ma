@@ -2,6 +2,7 @@
 """One-job disposable Linux lab supervisor. Root provisioning only; never a web service."""
 import hashlib, json, os, selectors, socket, struct, subprocess, sys, time, re, signal, fcntl, select
 from pathlib import Path
+from video_runtime_manifest import verify_runtime
 MAX = 20 * 1024 * 1024
 HEADER = 4096
 PEER_UID = 61002
@@ -78,13 +79,14 @@ def normalize(conn,jail,h,data,deadline):
     meta=json.dumps(receipt,separators=(',',':')).encode();require(len(meta)<=HEADER);return struct.pack('>I',len(meta))+meta+output
 
 def main():
-    require(os.geteuid()==0 and len(sys.argv)==3)
+    require(os.geteuid()==0 and len(sys.argv)==4)
     jail=Path(sys.argv[1]).resolve(strict=True); sock=Path(sys.argv[2]);parent=sock.parent
     require(parent.is_absolute() and parent.stat().st_uid==0 and not parent.stat().st_mode&0o022 and not sock.exists())
     # Same jail cannot be used by another lab supervisor simultaneously.
     fd=os.open(jail,os.O_RDONLY|os.O_DIRECTORY|os.O_NOFOLLOW)
     try:
         fcntl.flock(fd,fcntl.LOCK_EX|fcntl.LOCK_NB)
+        verify_runtime(jail, sys.argv[3])
         serve(jail,sock)
     finally: os.close(fd)
 

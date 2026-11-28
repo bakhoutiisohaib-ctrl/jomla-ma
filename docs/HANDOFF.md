@@ -1,5 +1,7 @@
 # تسليم Jomla.ma لوكيل أو حاسوب آخر
 
+2026-11-28 - Gate 6C.3B.1B.5 follow-up runtime integrity scoped Linux lab PASS 21/21: exact native runtime manifest before broker socket bind, 10 integrity rejections, 11 real conversion/protocol/crash regressions. [Report](v49-gate6c-f2b1b5-runtime-integrity-20261128.md). Aggregate systemd/cgroup acceptance remains BLOCKED; concurrent unrelated resource-probe work preserved. Upload disabled.
+
 2026-11-28 - Gate 6C.3B.1B.5 crash recovery scoped Linux lab PASS: reproduced native survivor after supervisor SIGKILL, corrected parent-death signal across credential drop, broker 11/11, isolation regression and 2 parent refusals, cgroup policy fixtures 15/15, systemd static verify PASS. Live aggregate acceptance BLOCKED (read-only cgroup2, no systemd service group); preflight correctly refused 125. [Report](v49-gate6c-f2b1b5-crash-cgroup-20261128.md). Next dedicated nonproduction systemd/cgroup-v2 runtime acceptance and privileged supervisor review; upload disabled.
 
 2026-11-28 - Gate 6C.3B.1B.4 isolated native broker scoped Linux lab PASS 9/9: exact Node worker contract, non-root caller, isolated real FFmpeg MP4/WebM, source decode, strict request and receipt, same-jail lock, native cancellation/cleanup. [Report](v49-gate6c-f2b1b4-isolated-broker-20261128.md). Next production-candidate worker lifecycle/aggregate limits and target acceptance; upload disabled.
