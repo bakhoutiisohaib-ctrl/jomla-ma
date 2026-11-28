@@ -1,5 +1,7 @@
 # تسليم Jomla.ma لوكيل أو حاسوب آخر
 
+2026-11-28 - Gate 6C F3.2C.3A receipt-based link recovery scoped PASS: 136/136 across seven targeted suites; atomic private account receipt permits exact audit reconciliation only, unmatched cases remain blocked. Maintenance quiescence is required, not enforced by the service; operational migration/readiness OPEN, Google disabled. [Report](v49-gate6c-f3-google-recovery-20261128.md).
+
 2026-11-28 - Gate 6C F3.2C.2 Google HTTP adapter scoped PASS: 191/191 across ten targeted suites, 18 HTTP cases; signed browser cookie, exact origin/custom-header checks, bearer-derived link session and per-process IP budget. Production mount explicitly disabled; real browser/TLS/provider, migration/reconciliation and registration policy OPEN. [Report](v49-gate6c-f3-google-http-20261128.md).
 
 2026-11-28 - Gate 6C F3.2C.1 internal Google account/session flow scoped PASS: 134/134 across eight targeted suites, 19 account-flow cases; actual protected profile/logout/revocation HTTP tested with synthetic signed proof. Audit pending/ambiguous binding blocks external login; no mounted route or live sign-in. [Report](v49-gate6c-f3-google-account-flow-20261128.md).

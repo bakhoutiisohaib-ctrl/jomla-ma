@@ -83,8 +83,8 @@ function createGoogleAccountFlow({collection,clientId,resolveKey=sharedResolver,
    const proof=await challenges.consume({id,token,context})
    // Never audit the token, subject, password, or browser secret.
    const {result}=await auditedChange({action:ACTION,targetType:'Supplier',targetId:row._id,
-     actor:{id:row._id,role:row.role},details:{provider:'google'}},async()=>{
-     try{return await identity.bindToExistingAccount({id:context.accountId,tokenVersion:context.tokenVersion,password,proof})}
+     actor:{id:row._id,role:row.role},details:{provider:'google'}},async(event)=>{
+     try{return await identity.bindToExistingAccount({id:context.accountId,tokenVersion:context.tokenVersion,password,proof,auditId:String(event._id)})}
      catch(e){
        if(safeLinkErrors.has(e?.code))throw fail(e.code,safeLinkErrors.get(e.code))
        throw fail(UNKNOWN,503)

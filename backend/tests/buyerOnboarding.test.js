@@ -31,7 +31,7 @@ test('incomplete buyer cannot bypass first-request contact completion in either 
 })
 
 test('untrusted registration and profile fields cannot bind external authentication identities',async()=>{
- const fields={authGoogleSubject:'forged-subject',authPhoneE164:'+212612345678'}
+ const fields={authGoogleLinkAuditId:'aaaaaaaaaaaaaaaaaaaaaaaa',authGoogleSubject:'forged-subject',authPhoneE164:'+212612345678'}
  const registration=await request(app).post('/api/suppliers/register').send({role:'buyer',email:'identity-fence@example.test',password:'Synthetic-Only123!',...fields})
  expect(registration.status).toBe(201)
  const userId=registration.body.supplier.id
@@ -40,6 +40,6 @@ test('untrusted registration and profile fields cannot bind external authenticat
  expect((await request(app).put('/api/suppliers/'+userId).set('Authorization',authorization).send(fields)).status).toBe(400)
  const profile=await request(app).get('/api/suppliers/me/profile').set('Authorization',authorization)
  expect(profile.status).toBe(200)
- const saved=await Supplier.findById(userId).select('+authGoogleSubject +authPhoneE164').lean()
+ const saved=await Supplier.findById(userId).select('+authGoogleSubject +authPhoneE164 +authGoogleLinkAuditId').lean()
  for(const key of Object.keys(fields)){expect(saved).not.toHaveProperty(key);expect(profile.body).not.toHaveProperty(key)}
 })
