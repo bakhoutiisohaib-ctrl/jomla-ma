@@ -1,5 +1,7 @@
 # تسليم Jomla.ma لوكيل أو حاسوب آخر
 
+2026-11-28 - Gate 6C F3.2C.3B database readiness/migration rehearsal scoped PASS: 156/156 across eight suites, 20 readiness cases; read-only explicit-target inspection, additive index rehearsal on isolated MongoDB, provenance/audit blockers. No original DB inspection or production migration/activation. Google remains disabled; operational/live acceptance and registration policy OPEN. Next F3.3 phone OTP independent foundation. [Report](v49-gate6c-f3-google-readiness-20261128.md).
+
 2026-11-28 - Gate 6C F3.2C.3A receipt-based link recovery scoped PASS: 136/136 across seven targeted suites; atomic private account receipt permits exact audit reconciliation only, unmatched cases remain blocked. Maintenance quiescence is required, not enforced by the service; operational migration/readiness OPEN, Google disabled. [Report](v49-gate6c-f3-google-recovery-20261128.md).
 
 2026-11-28 - Gate 6C F3.2C.2 Google HTTP adapter scoped PASS: 191/191 across ten targeted suites, 18 HTTP cases; signed browser cookie, exact origin/custom-header checks, bearer-derived link session and per-process IP budget. Production mount explicitly disabled; real browser/TLS/provider, migration/reconciliation and registration policy OPEN. [Report](v49-gate6c-f3-google-http-20261128.md).
