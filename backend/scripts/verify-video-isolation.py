@@ -59,9 +59,13 @@ def main():
             dest=jail/lib.lstrip('/'); dest.parent.mkdir(parents=True,exist_ok=True); shutil.copyfile(lib,dest); dest.chmod(0o755)
         cmd=[sys.executable,str(LAUNCHER),str(jail)]
         def run(exe,args=(),data=b'',**kwargs):
-            return subprocess.run(cmd+[exe,*args],input=data,capture_output=True,timeout=15,**kwargs)
+            return subprocess.run(cmd+[exe,*args],input=data,capture_output=True,timeout=15,env={'LANG':'C','LC_ALL':'C','JOMLA_LAB_PARENT_PID':str(os.getpid())},**kwargs)
         def checked(exe,args=(),data=b'',**kwargs):
             r=run(exe,args,data,**kwargs); require(r.returncode==0,r.stderr.decode(errors='replace')[-500:]); return r.stdout
+        # The parent identity is mandatory even before entering the jail.
+        for env in [{'LANG':'C'}, {'LANG':'C','JOMLA_LAB_PARENT_PID':str(os.getpid()+1)}]:
+            refusal=subprocess.run(cmd+['/bin/probe'],input=b'',capture_output=True,timeout=5,env=env)
+            require(refusal.returncode==125 and b'ISOLATION_REFUSED' in refusal.stderr,'invalid parent accepted')
         marker=p/'outside-marker'; marker.write_text('synthetic private marker')
         with marker.open('rb') as handle:
             probe=json.loads(checked('/bin/probe',[str(handle.fileno())],pass_fds=(handle.fileno(),)))
@@ -89,7 +93,7 @@ def main():
             bad=run('/bin/ffmpeg',common+decode+input_args(fmt)+mapping+['-f','null','pipe:2'],b'not a video')
             require(bad.returncode!=0,'invalid media accepted')
             video.append({'source':fmt,'output':'h264 MP4','frames':48,'durationUs':2000000,'bytes':len(out),'invalidRejected':True})
-        summary={'status':'PASS_SCOPED_LINUX_LAB','ffmpeg':subprocess.check_output(['ffmpeg','-version'],text=True).splitlines()[0],'launcherSha256':hashlib.sha256(LAUNCHER.read_bytes()).hexdigest(),'runtimeLibraries':len(libs),'probe':probe,'cpuLimit':{'exit':cpu.returncode,'elapsedSeconds':round(elapsed,2)},'unsafeJailRejected':True,'video':video,'scope':'disposable Linux lab only; no production worker, no upload route, no Windows sandbox'}
+        summary={'status':'PASS_SCOPED_LINUX_LAB','ffmpeg':subprocess.check_output(['ffmpeg','-version'],text=True).splitlines()[0],'launcherSha256':hashlib.sha256(LAUNCHER.read_bytes()).hexdigest(),'runtimeLibraries':len(libs),'probe':probe,'cpuLimit':{'exit':cpu.returncode,'elapsedSeconds':round(elapsed,2)},'unsafeJailRejected':True,'invalidParentRefusals':2,'video':video,'scope':'disposable Linux lab only; no production worker, no upload route, no Windows sandbox'}
     with result.open('x') as f: json.dump(summary,f,indent=2);f.write('\n')
     print(json.dumps(summary,indent=2))
 

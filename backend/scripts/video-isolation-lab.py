@@ -3,7 +3,7 @@
 Only root-owned, operator-provisioned synthetic test jails and trusted binaries.
 """
 import ctypes as C
-import errno, os, platform, resource, stat, sys
+import errno, os, platform, resource, stat, sys, signal
 from pathlib import Path
 
 UID = 61001
@@ -31,6 +31,13 @@ def check(ok, reason):
 def main():
     check(platform.system() == 'Linux' and platform.machine() == 'x86_64', 'Linux x86_64 required')
     check(os.geteuid() == 0 and len(sys.argv) >= 3, 'root lab launcher, jail and executable required')
+    # Trusted lab parent passes its PID; fail closed if it died before this launcher ran.
+    parent = int(os.environ['JOMLA_LAB_PARENT_PID'])
+    libc = C.CDLL(None, use_errno=True)
+    def arm_parent_death():
+        check(parent > 1 and libc.prctl(1, signal.SIGKILL, 0, 0, 0) == 0, 'parent death signal failed')
+        check(os.getppid() == parent, 'lab parent changed')
+    arm_parent_death()
     root = Path(sys.argv[1]).resolve(strict=True)
     check(root != Path('/') and root.is_dir(), 'dedicated jail required')
     # The operator must provision a private, immutable tree; no app, host mounts or secrets.
@@ -64,7 +71,6 @@ def main():
             check(str(UID) not in line.split()[1:], 'lab UID already in use')
         except (FileNotFoundError, ProcessLookupError):
             pass
-    libc = C.CDLL(None, use_errno=True)
     sec = C.CDLL('libseccomp.so.2', use_errno=True)
     sec.seccomp_init.argtypes = [C.c_uint32]; sec.seccomp_init.restype = C.c_void_p
     sec.seccomp_syscall_resolve_name.argtypes = [C.c_char_p]; sec.seccomp_syscall_resolve_name.restype = C.c_int
@@ -84,6 +90,8 @@ def main():
     rule('clone3', 0x00050000 | errno.ENOSYS)
     os.chdir(root); os.chroot('.'); os.chdir('/')
     os.setgroups([]); os.setgid(GID); os.setuid(UID)
+    # Linux clears PDEATHSIG on credential changes. Rearm and check the race.
+    arm_parent_death()
     check(os.getresuid() == (UID,)*3 and os.getresgid() == (GID,)*3 and not os.getgroups(), 'credential drop failed')
     for which, value in [(resource.RLIMIT_AS,AS_BYTES),(resource.RLIMIT_CPU,CPU_SECONDS),(resource.RLIMIT_NPROC,THREADS),(resource.RLIMIT_NOFILE,32),(resource.RLIMIT_CORE,0),(resource.RLIMIT_FSIZE,0)]:
         resource.setrlimit(which, (value,value))

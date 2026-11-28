@@ -1,0 +1,39 @@
+# Uninstalled synthetic lab candidate. Not for production or HTTP activation.
+[Unit]
+Description=Jomla isolated one-job video lab (synthetic only)
+
+[Service]
+Type=exec
+User=root
+Group=root
+WorkingDirectory=/opt/jomla-video-lab
+ExecStartPre=/usr/bin/python3 /opt/jomla-video-lab/scripts/video-cgroup-preflight.py --live
+ExecStart=/usr/bin/python3 /opt/jomla-video-lab/scripts/video-broker-lab.py /opt/jomla-video-lab/jail /run/jomla-video-lab/worker.sock
+RuntimeDirectory=jomla-video-lab
+RuntimeDirectoryMode=0755
+RuntimeDirectoryPreserve=no
+MemoryAccounting=yes
+CPUAccounting=yes
+TasksAccounting=yes
+MemoryMax=1G
+MemorySwapMax=0
+CPUQuota=100%
+TasksMax=24
+LimitNOFILE=128
+RuntimeMaxSec=55s
+TimeoutStopSec=3s
+KillMode=control-group
+SendSIGKILL=yes
+OOMPolicy=kill
+Restart=no
+NoNewPrivileges=yes
+CapabilityBoundingSet=CAP_CHOWN CAP_SETUID CAP_SETGID CAP_SYS_CHROOT CAP_KILL
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+PrivateNetwork=yes
+RestrictAddressFamilies=AF_UNIX
+RestrictSUIDSGID=yes
+UMask=0077

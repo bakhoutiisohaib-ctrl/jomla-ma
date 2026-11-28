@@ -1,0 +1,101 @@
+{
+  "status": "PASS_SCOPED_CRASH_RECOVERY_LAB",
+  "baseline": "b10c56d2135948ed2b9bfb4dc4aff55c466daf5c",
+  "environment": {
+    "os": "disposable Linux x86_64",
+    "kernel": "6.18.57",
+    "ffmpeg": "7.1.5-0+deb13u1",
+    "systemdAnalyze": "257",
+    "pid1": "supervisord",
+    "cgroup2ReadOnly": true
+  },
+  "before": {
+    "exitCode": 1,
+    "failure": "native survived supervisor SIGKILL",
+    "cleanupByTestHarness": true
+  },
+  "final": {
+    "broker": {
+      "passed": 11,
+      "total": 11,
+      "exitCode": 0,
+      "previousNineCases": "PASS",
+      "newCases": [
+        {
+          "case": "supervisor SIGKILL with stopped native child",
+          "nativeKilledAndReaped": true,
+          "staleSocketRefused": true
+        },
+        {
+          "case": "fresh job after verified crash cleanup",
+          "uid": 61002,
+          "frames": 48,
+          "durationUs": 2000000,
+          "bytes": 35500,
+          "codec": "h264",
+          "state": {
+            "active": false,
+            "poisoned": false
+          }
+        }
+      ]
+    },
+    "isolation": {
+      "status": "PASS_SCOPED_LINUX_LAB",
+      "invalidParentRefusals": 2,
+      "allPriorProbeChecks": true,
+      "threadsCreated": 15,
+      "cpuLimit": {
+        "exit": -9,
+        "elapsedSeconds": 7.73
+      },
+      "unsafeJailRejected": true,
+      "video": [
+        {
+          "source": "mp4",
+          "frames": 48,
+          "durationUs": 2000000,
+          "bytes": 35500,
+          "invalidRejected": true
+        },
+        {
+          "source": "webm",
+          "frames": 48,
+          "durationUs": 2000000,
+          "bytes": 36880,
+          "invalidRejected": true
+        }
+      ]
+    },
+    "cgroupPolicyFixtures": {
+      "passed": 15,
+      "total": 15,
+      "exitCode": 0
+    },
+    "systemdStaticVerify": {
+      "exitCode": 0
+    },
+    "liveCgroupPreflight": {
+      "exitCode": 125,
+      "result": "LAB_CGROUP_LIMITS_UNCONFIRMED",
+      "expectedRefusal": true,
+      "aggregateEnforcementTested": false
+    }
+  },
+  "review": {
+    "combinedRetestCommandTimedOut": true,
+    "isolatedRetestCompleted": true,
+    "transferHashMismatchCorrected": true
+  },
+  "sourceHashes": {
+    "video-isolation-lab.py": "3fb674193751279b77a6896c7027af89bce8cf40d5aafa18c480fcc2a4232ddf",
+    "video-broker-lab.py": "035f580bb013578b4508e52fdf00edf900a0cfe0c8dd4e7b82d122c7fe559618",
+    "verify-video-broker.py": "6f03f589544ed2b505035f4f28b6801268706d9891967df4e94440675a30911f",
+    "verify-video-isolation.py": "976bad5e53ccdc6431e935c2c0c2c44fa4ea76bd4e404a3ca107c4261f114106",
+    "video-cgroup-preflight.py": "a8787ed395bca9652335e1ff27f6e687fc51a0f89e07b39b547edef276313667",
+    "jomla-video-lab.service": "5660f6747d1fc0d88d5f8d9b06892b131a0131aa4d17cd4c765e196536326f93"
+  },
+  "productionWorkerAccepted": false,
+  "uploadEnabled": false,
+  "originalDbTouched": false
+}

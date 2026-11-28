@@ -35,7 +35,7 @@ def parse_request(conn,deadline):
 
 def run_native(conn,jail,exe,args,data,deadline,limit):
     # Fixed root-provisioned launcher; the native process drops credentials before decoding.
-    p=subprocess.Popen([sys.executable,str(Path(__file__).with_name('video-isolation-lab.py')),str(jail),exe,*args],stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.PIPE,close_fds=True,start_new_session=True,env={'LANG':'C','LC_ALL':'C'})
+    p=subprocess.Popen([sys.executable,str(Path(__file__).with_name('video-isolation-lab.py')),str(jail),exe,*args],stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.PIPE,close_fds=True,start_new_session=True,env={'LANG':'C','LC_ALL':'C','JOMLA_LAB_PARENT_PID':str(os.getpid())})
     out=bytearray(); pos=0; end=min(deadline,time.monotonic()+12)
     try:
         with selectors.DefaultSelector() as sel:

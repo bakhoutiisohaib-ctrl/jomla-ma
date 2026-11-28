@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Disposable Linux lab only. Root harness, synthetic fixtures, never a production installer."""
-import os, sys, tempfile, shutil, subprocess, json, time, socket, struct, hashlib, re
+import os, sys, tempfile, shutil, subprocess, json, time, socket, struct, hashlib, re, ctypes, signal
 from pathlib import Path
 SRC=Path(__file__).resolve().parent
 NODE=shutil.which('node')
@@ -12,6 +12,7 @@ def require(ok,msg):
 def main():
     require(os.geteuid()==0 and len(sys.argv)==2 and NODE,'root disposable lab and result path required')
     result=Path(sys.argv[1]).resolve();require(not result.exists(),'result exists')
+    require(ctypes.CDLL(None,use_errno=True).prctl(36,1,0,0,0)==0,'lab subreaper unavailable')
     rows=[]
     with tempfile.TemporaryDirectory(prefix='jomla-broker-',dir='/tmp') as temp:
         p=Path(temp);p.chmod(0o755);jail=p/'jail';(jail/'bin').mkdir(parents=True)
@@ -83,6 +84,50 @@ def main():
             require(pid is not None,'native child not observed');c.kill();c.wait();finish(b,False);require(not Path('/proc',str(pid)).exists(),'cancelled process survived');rows.append({'case':'client disconnect during native job','rejected':True,'nativeChildReaped':True})
         finally:
             if c.poll() is None:c.kill();c.wait()
+            if b.poll() is None:b.terminate();b.wait(timeout=5)
+        # Force a stopped native child so ordinary pipe EOF cannot masquerade as cleanup.
+        b=start();c=subprocess.Popen([sys.executable,'-c',code,str(sock),str(long)],user=UID,group=UID,extra_groups=[])
+        pid=None;reaped=False
+        try:
+            for _ in range(1000):
+                for st in Path('/proc').glob('[0-9]*/status'):
+                    try:
+                        info=st.read_text()
+                        if re.search(r'^PPid:\s+'+str(b.pid)+r'$',info,re.M) and re.search(r'^Uid:\s+61001\s',info,re.M) and re.search(r'^Name:\s+ff(?:mpeg|probe)$',info,re.M):pid=int(st.parent.name);break
+                    except (FileNotFoundError,ProcessLookupError):pass
+                if pid is not None:break
+                require(b.poll() is None,'broker exited before crash');time.sleep(.002)
+            require(pid is not None,'native executable not observed')
+            os.kill(pid,signal.SIGSTOP)
+            for _ in range(100):
+                info=Path('/proc',str(pid),'status').read_text()
+                if re.search(r'^State:\s+T',info,re.M):break
+                time.sleep(.002)
+            require(re.search(r'^State:\s+T',info,re.M),'native stop not confirmed')
+            b.kill();require(b.wait(timeout=3)==-9,'broker not killed')
+            deadline=time.monotonic()+2
+            while time.monotonic()<deadline:
+                child,status=os.waitpid(pid,os.WNOHANG)
+                if child:
+                    reaped=True;require(os.WIFSIGNALED(status) and os.WTERMSIG(status)==9,'native not killed by signal');break
+                time.sleep(.01)
+            require(reaped,'native survived supervisor SIGKILL')
+            require(sock.is_socket(),'expected stale socket after hard crash')
+            r=subprocess.run(broker_cmd,capture_output=True,timeout=5)
+            require(r.returncode!=0 and sock.is_socket(),'stale socket not refused')
+            # Only the owner of this disposable private directory removes the known stale socket.
+            sock.unlink();rows.append({'case':'supervisor SIGKILL with stopped native child','nativeKilledAndReaped':True,'staleSocketRefused':True})
+        finally:
+            if b.poll() is None:b.kill();b.wait()
+            if pid is not None and not reaped:
+                try:os.kill(pid,signal.SIGKILL);os.waitpid(pid,0)
+                except (ProcessLookupError,ChildProcessError):pass
+            if c.poll() is None:c.kill();c.wait()
+        b=start()
+        try:
+            r=subprocess.run([NODE,str(p/'verify-video-broker.cjs'),str(sock),str(mp4),'video/mp4','ok'],user=UID,group=UID,extra_groups=[],capture_output=True,timeout=45)
+            require(r.returncode==0,'restart caller failed');finish(b,True);rows.append({'case':'fresh job after verified crash cleanup',**json.loads(r.stdout)})
+        finally:
             if b.poll() is None:b.terminate();b.wait(timeout=5)
         summary={'status':'PASS_SCOPED_LAB','cases':rows,'ffmpeg':subprocess.check_output(['ffmpeg','-version'],text=True).splitlines()[0],'sourceHashes':{n:hashlib.sha256((SRC.parent/n if n.startswith('services/') else SRC/n).read_bytes()).hexdigest() for n in ['video-broker-lab.py','video-broker-client-lab.cjs','verify-video-broker.cjs','verify-video-broker.py','video-isolation-lab.py','services/videoWorkerLab.js','services/videoContainer.js']},'scope':'one-shot root lab supervisor, non-root caller, no production or customer upload'}
     with result.open('x') as f:json.dump(summary,f,indent=2);f.write('\n')
