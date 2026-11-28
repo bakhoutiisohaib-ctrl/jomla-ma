@@ -1,5 +1,7 @@
 # تسليم Jomla.ma لوكيل أو حاسوب آخر
 
+2026-11-28 - Gate 6C F3.2C.1 internal Google account/session flow scoped PASS: 134/134 across eight targeted suites, 19 account-flow cases; actual protected profile/logout/revocation HTTP tested with synthetic signed proof. Audit pending/ambiguous binding blocks external login; no mounted route or live sign-in. [Report](v49-gate6c-f3-google-account-flow-20261128.md).
+
 2026-11-28 - Gate 6C F3.2B.2 Google JWKS resolver scoped PASS: 88/88 across four targeted suites; actual public Google discovery/JWKS HTTPS smoke PASS (2 keys, RS256). No live sign-in or provider activation; F3.2C account/session integration OPEN. [Report](v49-gate6c-f3-google-keys-20261128.md).
 
 2026-11-28 - Gate 6C F3.2B.1 persistent one-time Google challenge scoped PASS: 64/64 across three targeted suites, 16 challenge cases; 12 concurrent consumers yield one proof, lost acknowledgement fails closed. Trusted JWKS retrieval, HTTP/session/CSRF/rate-limit integration and live provider acceptance OPEN. [Report](v49-gate6c-f3-google-challenge-20261128.md).
