@@ -6,6 +6,7 @@ import json
 import sys
 import tempfile
 import unittest
+from types import SimpleNamespace
 from pathlib import Path
 from unittest.mock import patch
 
@@ -79,6 +80,19 @@ class HarnessTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError,'overwrite'):
             lab.stage()
         self.assertTrue(all(p.exists() for p in (self.root,self.unit,self.runtime,self.drop)))
+
+    def test_readonly_cgroup_mount_rejected_even_if_access_says_writable(self):
+        with patch.object(lab.os,'statvfs',return_value=SimpleNamespace(f_flag=1),create=True), \
+             patch.object(lab.os,'access',return_value=True):
+            self.assertFalse(lab.cgroup_mount_writable())
+
+    def test_cgroup_mount_requires_both_writable_mount_and_permission(self):
+        with patch.object(lab.os,'statvfs',return_value=SimpleNamespace(f_flag=0),create=True), \
+             patch.object(lab.os,'access',return_value=True):
+            self.assertTrue(lab.cgroup_mount_writable())
+        with patch.object(lab.os,'statvfs',return_value=SimpleNamespace(f_flag=0),create=True), \
+             patch.object(lab.os,'access',return_value=False):
+            self.assertFalse(lab.cgroup_mount_writable())
 
 if __name__ == '__main__':
     unittest.main(verbosity=2)

@@ -43,6 +43,11 @@ def cgroup_values():
     return {name:(CGROUP/name).read_text().strip() for name in
             ('memory.high','memory.max','memory.swap.max','memory.oom.group','pids.max','cpu.max')}
 
+def cgroup_mount_writable():
+    flags=os.statvfs('/sys/fs/cgroup').f_flag
+    readonly=getattr(os,'ST_RDONLY',1)
+    return not bool(flags & readonly) and os.access('/sys/fs/cgroup',os.W_OK)
+
 def copy_binary_and_libraries(jail, name):
     source = shutil.which(name)
     require(source is not None, 'missing host binary '+name)
@@ -81,7 +86,7 @@ def stage():
     controllers=Path('/sys/fs/cgroup/cgroup.controllers').read_text().split()
     require(all(x in controllers for x in ('memory','cpu','pids')),
             'required cgroup controllers unavailable')
-    require(os.access('/sys/fs/cgroup', os.W_OK), 'host cgroup v2 hierarchy is not writable')
+    require(cgroup_mount_writable(), 'host cgroup v2 hierarchy is read-only or not writable')
     import pwd, grp
     for lookup, identity in ((pwd.getpwuid, UID), (pwd.getpwuid, NATIVE_UID), (grp.getgrgid, GID), (grp.getgrgid, NATIVE_UID)):
         try: lookup(identity)
