@@ -41,6 +41,7 @@ jobs:
             backend/scripts/systemd-resource-probe.py \
             backend/scripts/verify-video-systemd-lab.py
           python3 backend/scripts/video-cgroup-preflight.py --self-test
+          python3 -B backend/scripts/test-video-systemd-harness.py
           sudo mkdir -p /opt/jomla-video-lab/scripts
           systemd-analyze verify backend/scripts/jomla-video-lab.service
           sudo rmdir /opt/jomla-video-lab/scripts /opt/jomla-video-lab

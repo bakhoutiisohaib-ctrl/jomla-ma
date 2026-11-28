@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Synthetic child process probes; only launched inside the dedicated lab systemd unit."""
-import errno, json, os, signal, sys, time
+import errno, json, os, re, signal, sys, time
 from pathlib import Path
 
 GROUP = Path('/sys/fs/cgroup/system.slice/jomla-video-lab.service')
@@ -115,8 +115,23 @@ def orphan():
 
 def main():
     require(os.geteuid() == 0, 'root systemd lab unit required')
+    require(Path('/proc/self/cgroup').read_text().splitlines()==['0::/system.slice/jomla-video-lab.service'], 'wrong service membership')
     require((GROUP/'memory.oom.group').read_text().strip() == '1', 'OOMPolicy=kill not reflected in memory.oom.group')
     mode = sys.argv[1] if len(sys.argv) == 2 else ''
+    require(mode in ('pids','cpu','memory','orphan'), 'explicit probe required')
+    invocation=os.environ.get('INVOCATION_ID','')
+    require(re.fullmatch(r'[a-f0-9]{32}',invocation), 'systemd invocation required')
+    marker=RUNTIME/'probe-invocation'
+    ack=RUNTIME/'probe-ack'
+    require(not marker.exists() and not ack.exists(), 'stale probe handshake')
+    pending=RUNTIME/'probe-invocation.tmp'
+    with pending.open('x') as f: f.write(invocation)
+    pending.rename(marker)
+    end=time.monotonic()+8
+    while time.monotonic()<end:
+        if ack.exists() and ack.read_text().strip()==invocation: break
+        time.sleep(.05)
+    else: raise RuntimeError('harness acknowledgment missing')
     if mode == 'pids': pids()
     elif mode == 'cpu': cpu()
     elif mode == 'memory': memory()

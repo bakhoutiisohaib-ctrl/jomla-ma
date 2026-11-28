@@ -73,7 +73,7 @@ def lab_uid_in_use():
 def stage():
     require(not ROOT.exists() and not UNIT.exists() and not DROP.parent.exists() and not RUNTIME.exists(),
             'refusing to overwrite existing lab paths')
-    require(os.geteuid()==0, 'run as root')
+    require(sys.platform=='linux' and os.geteuid()==0, 'run as root on a disposable Linux VM')
     require(Path('/proc/1/comm').read_text().strip()=='systemd',
             'PID 1 is not systemd')
     require(Path('/sys/fs/cgroup/cgroup.controllers').is_file(),
@@ -81,6 +81,12 @@ def stage():
     controllers=Path('/sys/fs/cgroup/cgroup.controllers').read_text().split()
     require(all(x in controllers for x in ('memory','cpu','pids')),
             'required cgroup controllers unavailable')
+    require(os.access('/sys/fs/cgroup', os.W_OK), 'host cgroup v2 hierarchy is not writable')
+    import pwd, grp
+    for lookup, identity in ((pwd.getpwuid, UID), (pwd.getpwuid, NATIVE_UID), (grp.getgrgid, GID), (grp.getgrgid, NATIVE_UID)):
+        try: lookup(identity)
+        except KeyError: pass
+        else: raise RuntimeError('dedicated lab UID/GID already assigned')
     require(not lab_uid_in_use(), 'dedicated lab UID already has a process')
     ROOT.mkdir(mode=0o755)
     try:
@@ -104,7 +110,9 @@ def stage():
         systemctl('daemon-reload')
         return jail
     except Exception:
-        if UNIT.exists(): UNIT.unlink()
+        if UNIT.exists():
+            UNIT.unlink()
+            systemctl('daemon-reload')
         if ROOT.exists(): shutil.rmtree(ROOT)
         raise
 
@@ -141,8 +149,8 @@ def wait_no_native(timeout=5):
         for status in Path('/proc').glob('[0-9]*/status'):
             try:
                 lines=status.read_text().splitlines()
-                uid=next(x for x in lines if x.startswith('Uid:')).split()[1]
-                if uid==str(NATIVE_UID):
+                uids=next(x for x in lines if x.startswith('Uid:')).split()[1:]
+                if str(NATIVE_UID) in uids:
                     found.append(status.parent.name)
             except (FileNotFoundError,ProcessLookupError,StopIteration):
                 pass
@@ -158,7 +166,7 @@ def finish_unit(expected_result='success'):
     wait_no_native()
     return result
 
-def start_real(sock):
+def start_real():
     systemctl('reset-failed',NAME)
     systemctl('start','--no-block',NAME)
     return wait_socket()
@@ -176,7 +184,9 @@ def install_probe(mode, preserve=False):
     end=time.monotonic()+8
     while time.monotonic()<end:
         current=systemctl('show','--property=InvocationID','--value',NAME,expected=None)
-        if current and current!=previous:
+        marker=RUNTIME/'probe-invocation'
+        if current and current!=previous and marker.exists() and marker.read_text().strip()==current:
+            (RUNTIME/'probe-ack').write_text(current)
             return current
         time.sleep(.05)
     raise RuntimeError('systemd did not create a new probe invocation: '+mode)
@@ -191,6 +201,32 @@ def wait_probe(mode, invocation, expected_result='success', timeout=20):
 def process_exists(pid):
     return Path('/proc',str(pid)).exists()
 
+def cleanup_lab():
+    # Do not remove the runtime or evidence while any service processes can remain.
+    systemctl('stop',NAME)
+    wait_stopped()
+    events=CGROUP/'cgroup.events'
+    if events.exists():
+        require(dict(line.split() for line in events.read_text().splitlines()).get('populated')=='0',
+                'service cgroup is still populated')
+    wait_no_native(timeout=10)
+    if DROP.exists(): DROP.unlink()
+    if DROP.parent.exists(): DROP.parent.rmdir()
+    if UNIT.exists(): UNIT.unlink()
+    systemctl('daemon-reload')
+    if RUNTIME.exists(): shutil.rmtree(RUNTIME)
+    if ROOT.exists(): shutil.rmtree(ROOT)
+    wait_no_native()
+    require(not any(p.exists() for p in (ROOT, UNIT, RUNTIME, DROP.parent)), 'lab cleanup incomplete')
+
+
+def publish_summary(output, summary):
+    require(summary.get('cleanupVerified') is True, 'refusing PASS before verified cleanup')
+    output.parent.mkdir(parents=True,exist_ok=True)
+    with output.open('x') as stream: json.dump(summary,stream,indent=2);stream.write('\n')
+    print(json.dumps(summary,indent=2))
+
+
 def main():
     require(len(sys.argv)==2,'output JSON path required')
     output=Path(sys.argv[1]).resolve()
@@ -200,13 +236,8 @@ def main():
     try:
         jail=stage();staged=True
         require(systemctl('show','--property=User','--value',NAME)=='root','unit must run root supervisor')
-        systemctl('show','--property=OOMPolicy','--value',NAME)=='kill' or require(False,'OOMPolicy mismatch')
+        require(systemctl('show','--property=OOMPolicy','--value',NAME)=='kill','OOMPolicy mismatch')
         require(systemctl('show','--property=KillMode','--value',NAME)=='control-group','KillMode mismatch')
-        systemctl('show','--property=MemoryHigh','--value',NAME)
-        systemctl('show','--property=MemoryMax','--value',NAME)
-        systemctl('show','--property=MemorySwapMax','--value',NAME)
-        systemctl('show','--property=TasksMax','--value',NAME)
-        systemctl('show','--property=CPUQuotaPerSecUSec','--value',NAME)
         mp4=ROOT/'sample.mp4'
         webm=ROOT/'sample.webm'
         long=ROOT/'long.mp4'
@@ -216,7 +247,7 @@ def main():
         for fixture in (mp4, webm, long, fake): fixture.chmod(0o644)
         for index,(file,mime,ok) in enumerate(((mp4,'video/mp4',True),(webm,'video/webm',True),
                                                (fake,'video/mp4',False),(long,'video/mp4',False))):
-            sock=start_real(None)
+            sock=start_real()
             if index==0:
                 values=cgroup_values()
                 require(int(values['memory.high'])==768*1024*1024,'MemoryHigh mismatch')
@@ -271,30 +302,17 @@ def main():
         rows.append({'case':'KillMode=control-group on main crash','result':'PASS','orphanKilled':True})
         # Remove only the private, known lab paths created by this run.
         if RUNTIME.exists(): shutil.rmtree(RUNTIME)
-        summary={'status':'PASS_SYSTEMD_CGROUP_V2_LAB','runner':'Ubuntu 24.04 GitHub-hosted VM',
+        summary={'status':'PASS_SYSTEMD_CGROUP_V2_LAB','runner':'GitHub-hosted' if os.environ.get('GITHUB_ACTIONS')=='true' else 'disposable Linux lab',
                  'pid1':Path('/proc/1/comm').read_text().strip(),
                  'systemdVersion':systemctl('--version').splitlines()[0],
                  'kernel':Path('/proc/sys/kernel/osrelease').read_text().strip(),
                  'cgroupControllers':Path('/sys/fs/cgroup/cgroup.controllers').read_text().split(),
                  'results':rows,'scope':'temporary systemd unit, synthetic media, no app route, no customer data'}
-        output.parent.mkdir(parents=True,exist_ok=True)
-        with output.open('x') as stream: json.dump(summary,stream,indent=2);stream.write('\n')
-        print(json.dumps(summary,indent=2))
     finally:
-        # Never remove paths that existed before this harness; stage() refuses them.
-        if staged:
-            systemctl('stop',NAME,expected=None)
-            wait_no_native(timeout=10)
-            if DROP.exists(): DROP.unlink()
-            if DROP.parent.exists(): shutil.rmtree(DROP.parent)
-            if UNIT.exists(): UNIT.unlink()
-            systemctl('daemon-reload',expected=None)
-            if RUNTIME.exists(): shutil.rmtree(RUNTIME)
-            if ROOT.exists(): shutil.rmtree(ROOT)
-        if staged:
-            wait_no_native()
-            require(not ROOT.exists() and not UNIT.exists() and not RUNTIME.exists(),
-                    'lab cleanup incomplete')
+        # Never publish PASS if cleanup failed or the acceptance body raised.
+        if staged: cleanup_lab()
+    summary['cleanupVerified']=True
+    publish_summary(output, summary)
 
 if __name__ == '__main__':
     try: main()
