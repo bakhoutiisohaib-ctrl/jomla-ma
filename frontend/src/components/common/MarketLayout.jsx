@@ -13,6 +13,7 @@ import '../../styles/atlas-market-shell.css';
 
 export function MarketIcon({ name, ...props }) {
   const paths = { search: 'M21 21l-5-5M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0',
+    mic: 'M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11v1a7 7 0 0 0 14 0v-1M12 19v3M9 22h6',
     camera: 'M3 7h4l2-3h6l2 3h4v14H3zM16 14a4 4 0 1 1-8 0 4 4 0 0 1 8 0',
     bell: 'M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4',
     grid: 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
@@ -68,7 +69,7 @@ export function NotificationBell({ user, onAccount }) {
 }
 
 export default function MarketLayout({ children, page, user, query = '', onQueryChange, onSearch, loading,
-  onAccount, onLogout, onLogin, onRegister, onSourcing, imageControl }) {
+  onAccount, onLogout, onLogin, onRegister, onSourcing, imageControl, voiceControl }) {
   const l = useLabels(), cart = useQuoteCart(), favorites = useFavorites();
   const more = useRef(null), moreTrigger = useRef(null);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -97,7 +98,7 @@ export default function MarketLayout({ children, page, user, query = '', onQuery
       <form className="atlas-search" onSubmit={onSearch} role="search"><MarketIcon name="search" />
         <label className="atlas-sr" htmlFor="market-query">{l('البحث في الكتالوج', 'Rechercher dans le catalogue')}</label>
         <input id="market-query" maxLength={120} placeholder={l('ما الذي تبحث عنه بالجملة؟', 'Que cherchez-vous en gros ?')} value={query} onChange={event => onQueryChange?.(event.target.value)} />
-        {imageControl}<button className="primary" disabled={loading}>{l('ابحث', 'Rechercher')}</button>
+        {imageControl}{voiceControl}<button className="primary" disabled={loading}>{l('ابحث', 'Rechercher')}</button>
       </form>
       <nav className="atlas-account" aria-label={l('الحساب واللغة', 'Compte et langue')}>
         {cart && <Link to="/cart" className="atlas-cart-link" aria-label={l('سلة طلبات العروض', 'Sélection de devis') + ' (' + cart.items.length + ')'}><MarketIcon name="package" /><span className="atlas-cart-label">{l('سلة العروض', 'Sélection')}</span><span className="atlas-cart-count">{cart.items.length}</span></Link>}

@@ -1,5 +1,7 @@
 # تسليم Jomla.ma لوكيل أو حاسوب آخر
 
+2026-11-28 - Gate 6C F4 voice search scoped local PASS: FE 21/21 (8 new), strict CI build PASS, actual Chrome 5/5 with synthetic recognition and actual API HTTP 200. First browser test scroll issue corrected, no runtime exceptions on rerun. Physical microphone/provider acceptance OPEN; F2 video remains blocked. [Report](v49-gate6c-f4-voice-search-20261128.md).
+
 2026-11-28 - Gate 6C.3B.1B.6 remains BLOCKED_ENVIRONMENT: hosted job 141022622127 failed without steps/logs; independent Ubuntu playground quota exhausted. Harness follow-up guards existing unit names, atomic PID markers and reaped-child cleanup; portable tests 19/19, policy 23/23 PASS. No live acceptance. [Report](v49-gate6c-f2b1b6-systemd-cgroup-acceptance-20261128.md).
 
 2026-11-28 - Gate 6C.3B.1B.6 independent Ubuntu VM eligible, first live attempt FAIL before worker start (reset-failed on unloaded unit); corrected startup lifecycle, mocked regression 15/15 and policy 23/23 PASS. Live rerun required; upload disabled. [Report](v49-gate6c-f2b1b6-systemd-cgroup-acceptance-20261128.md).

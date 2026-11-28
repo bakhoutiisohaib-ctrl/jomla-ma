@@ -1,0 +1,5 @@
+.atlas-public .atlas-search>button.atlas-voice-search{flex:none;width:44px;height:44px}
+.atlas-voice-dialog{display:grid;gap:10px}
+.atlas-voice-dialog label{display:grid;gap:6px;min-width:0}
+.atlas-voice-dialog input{width:100%;min-width:0}
+.atlas-voice-dialog button{min-height:44px}

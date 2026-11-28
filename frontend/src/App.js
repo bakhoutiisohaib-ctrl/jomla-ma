@@ -2,6 +2,7 @@ import { labelFor } from './i18n/useLabels';
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import StructuredSearchSummary, { confirmStructuredSearch } from './components/common/StructuredSearchSummary';
 import {VisualSearchControl,VisualSearchSummary,confirmVisualSearch} from './components/common/VisualSearchControl';
+import VoiceSearchControl from './components/common/VoiceSearchControl';
 import ProductCard from './components/products/ProductCard';
 import RegisterPage from './components/auth/RegisterPage';
 import LoginPage from './components/auth/LoginPage';
@@ -265,7 +266,7 @@ function AppContent() {
   const imageControl=<VisualSearchControl key={page} onSelect={selectImage}/>;
   const publicPage = content => <FavoritesProvider token={sessionToken} user={user}><MarketLayout page={page} user={user} query={query} onQueryChange={setQuery} onSearch={searchMarket} loading={page==='home'&&catalogLoading}
     onAccount={dashboard} onLogout={logout} onLogin={() => requireLogin(route.href)} onRegister={() => registerAs('supplier')}
-    onSourcing={() => { setPage('home'); user ? setSourcing(true) : requireLogin(); }} imageControl={imageControl}>
+    onSourcing={() => { setPage('home'); user ? setSourcing(true) : requireLogin(); }} imageControl={imageControl} voiceControl={<VoiceSearchControl key={JSON.stringify([route.href,lang,sessionToken])} onUse={setQuery}/>}>
     {content}
   </MarketLayout></FavoritesProvider>;
   if (page === 'login') return <LoginPage key={route.search} onLogin={authenticated} onBack={back} onForgotPassword={() => navigate(authContinuationPath('/forgot-password', route.search))} onCreateAccount={() => registerAs('buyer')} onBecomeSupplier={() => registerAs('supplier')} />;
