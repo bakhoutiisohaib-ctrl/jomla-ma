@@ -14,6 +14,8 @@ const { initRedis } = require('./middleware/cache')
 
 // إنشاء السيرفر
 const app = express()
+// Explicitly disabled until the complete Google acceptance gate is approved.
+app.use('/api/auth/google', require('./routes/googleAuth').createGoogleAuthRouter())
 const mediaRoutes = require('./routes/media')
 // Apply cache policy before parsing, rate limiting and authorization, including
 // failures which return before the media router itself runs.
