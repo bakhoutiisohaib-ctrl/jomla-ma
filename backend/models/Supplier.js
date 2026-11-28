@@ -19,6 +19,9 @@ const SupplierSchema = new mongoose.Schema({
   parentSupplierId:   { type: mongoose.Schema.Types.ObjectId, ref: 'Supplier' }, // للموظف التابع لمنظمة مورد
   organizationId:     { type: mongoose.Schema.Types.ObjectId, ref: 'Organization' },
   tokenVersion:       { type: Number, default: 0, select: false },
+  // Deferred authentication identities, not public contact fields. No automatic indexes.
+  authGoogleSubject:  { type: String, select: false, match: /^[\x21-\x7e]{1,255}(?![\s\S])/ },
+  authPhoneE164:      { type: String, select: false, match: /^\+212[67][0-9]{8}(?![\s\S])/ },
   passwordResetHash: { type: String, select: false },
   passwordResetExpiresAt: { type: Date, select: false },
   passwordResetVersion: { type: Number, select: false },
