@@ -94,5 +94,40 @@ class HarnessTests(unittest.TestCase):
              patch.object(lab.os,'access',return_value=False):
             self.assertFalse(lab.cgroup_mount_writable())
 
+    def test_fresh_unit_starts_without_reset(self):
+        with patch.object(lab,'systemctl',side_effect=['loaded',str(self.unit),'inactive','']) as ctl:
+            lab.start_unit()
+        self.assertEqual(ctl.call_args_list[-1].args,('start',lab.NAME))
+        self.assertFalse(any(c.args[0]=='reset-failed' for c in ctl.call_args_list))
+
+    def test_failed_unit_is_reset_before_start(self):
+        with patch.object(lab,'systemctl',side_effect=['loaded',str(self.unit),'failed','','']) as ctl:
+            lab.start_unit()
+        self.assertEqual([c.args for c in ctl.call_args_list[-2:]],[('reset-failed',lab.NAME),('start',lab.NAME)])
+
+    def test_wrong_unit_fragment_is_rejected(self):
+        with patch.object(lab,'systemctl',side_effect=['loaded','/unexpected/unit']) as ctl:
+            with self.assertRaisesRegex(RuntimeError,'unexpected lab unit fragment'):
+                lab.start_unit()
+        self.assertEqual(ctl.call_count,2)
+
+    def test_start_failure_propagates(self):
+        with patch.object(lab,'systemctl',side_effect=['loaded',str(self.unit),'inactive',RuntimeError('start failed')]):
+            with self.assertRaisesRegex(RuntimeError,'start failed'):
+                lab.start_unit()
+
+    def test_unloaded_definition_rejected(self):
+        with patch.object(lab,'systemctl',return_value='not-found') as ctl:
+            with self.assertRaisesRegex(RuntimeError,'not loaded'):
+                lab.start_unit()
+        self.assertEqual(ctl.call_count,1)
+
+    def test_running_unit_is_not_restarted(self):
+        with patch.object(lab,'systemctl',side_effect=['loaded',str(self.unit),'active']) as ctl:
+            with self.assertRaisesRegex(RuntimeError,'unexpected lab unit state'):
+                lab.start_unit()
+        self.assertEqual(ctl.call_count,3)
+
+
 if __name__ == '__main__':
     unittest.main(verbosity=2)

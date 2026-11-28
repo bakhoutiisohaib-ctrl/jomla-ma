@@ -29,7 +29,7 @@ def systemctl(*args, expected=0):
     return run(['systemctl', *args], expected=expected).stdout.strip()
 
 def active_state():
-    return systemctl('show', '--property=ActiveState', '--value', NAME, expected=None)
+    return systemctl('show', '--property=ActiveState', '--value', NAME)
 
 def wait_stopped(timeout=25):
     end = time.monotonic()+timeout
@@ -171,9 +171,19 @@ def finish_unit(expected_result='success'):
     wait_no_native()
     return result
 
+def start_unit():
+    # A newly staged or garbage-collected inactive unit has no failed state to reset.
+    require(systemctl('show','--property=LoadState','--value',NAME)=='loaded', 'lab unit definition not loaded')
+    require(systemctl('show','--property=FragmentPath','--value',NAME)==str(UNIT), 'unexpected lab unit fragment')
+    state=active_state()
+    require(state in ('inactive','failed'), 'unexpected lab unit state: '+state)
+    if state=='failed': systemctl('reset-failed',NAME)
+    # Type=exec: wait for ExecStartPre and the main exec, not just job submission.
+    systemctl('start',NAME)
+
+
 def start_real():
-    systemctl('reset-failed',NAME)
-    systemctl('start','--no-block',NAME)
+    start_unit()
     return wait_socket()
 
 def install_probe(mode, preserve=False):
@@ -184,8 +194,7 @@ def install_probe(mode, preserve=False):
         content+='RuntimeDirectoryPreserve=yes\n'
     DROP.write_text(content)
     systemctl('daemon-reload')
-    systemctl('reset-failed',NAME)
-    systemctl('start','--no-block',NAME)
+    start_unit()
     end=time.monotonic()+8
     while time.monotonic()<end:
         current=systemctl('show','--property=InvocationID','--value',NAME,expected=None)
@@ -313,6 +322,15 @@ def main():
                  'kernel':Path('/proc/sys/kernel/osrelease').read_text().strip(),
                  'cgroupControllers':Path('/sys/fs/cgroup/cgroup.controllers').read_text().split(),
                  'results':rows,'scope':'temporary systemd unit, synthetic media, no app route, no customer data'}
+    except Exception:
+        if staged:
+            # Preserve diagnostic messages before stopping/removing the temporary unit.
+            try:
+                print(systemctl('status',NAME,'--no-pager',expected=None),file=sys.stderr)
+                print(run(['journalctl','-u',NAME,'-n','60','--no-pager'],expected=None).stdout,file=sys.stderr)
+            except Exception as diagnostic_error:
+                print('Diagnostic collection failed: '+str(diagnostic_error),file=sys.stderr)
+        raise
     finally:
         # Never publish PASS if cleanup failed or the acceptance body raised.
         if staged: cleanup_lab()
