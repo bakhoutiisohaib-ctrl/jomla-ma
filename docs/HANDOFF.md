@@ -1,5 +1,7 @@
 # تسليم Jomla.ma لوكيل أو حاسوب آخر
 
+2026-11-28 - Gate 6C F3.2B.1 persistent one-time Google challenge scoped PASS: 64/64 across three targeted suites, 16 challenge cases; 12 concurrent consumers yield one proof, lost acknowledgement fails closed. Trusted JWKS retrieval, HTTP/session/CSRF/rate-limit integration and live provider acceptance OPEN. [Report](v49-gate6c-f3-google-challenge-20261128.md).
+
 2026-11-28 - Gate 6C F3.2A Google cryptographic verifier scoped PASS: real synthetic RSA signatures, 48/48 final across verifier/identity suites. First fixture failure corrected. Trusted key retrieval and atomic nonce consumption OPEN; no HTTP login or provider enabled. [Report](v49-gate6c-f3-google-proof-20261128.md).
 
 2026-11-28 - Gate 6C F3.1B identity foundation scoped PASS: initial 21/21; final 51/51 across 4 backend suites, including 24 identity tests and forged HTTP field regression. No provider verification, routes, automatic indexes or live migration. F3 OPEN. [Report](v49-gate6c-f3-identity-foundation-20261128.md).
