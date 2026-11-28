@@ -14,6 +14,9 @@ sys.dont_write_bytecode = True
 spec = importlib.util.spec_from_file_location('systemd_lab', Path(__file__).with_name('verify-video-systemd-lab.py'))
 lab = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(lab)
+probe_spec = importlib.util.spec_from_file_location('resource_probe', Path(__file__).with_name('systemd-resource-probe.py'))
+probe = importlib.util.module_from_spec(probe_spec)
+probe_spec.loader.exec_module(probe)
 
 class HarnessTests(unittest.TestCase):
     def setUp(self):
@@ -127,6 +130,35 @@ class HarnessTests(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError,'unexpected lab unit state'):
                 lab.start_unit()
         self.assertEqual(ctl.call_count,3)
+
+    def test_absent_systemd_unit_confirmed(self):
+        with patch.object(lab,'run',return_value=SimpleNamespace(returncode=1,stdout='LoadState=not-found\nActiveState=inactive\nFragmentPath=\n')) as command:
+            lab.require_unused_unit()
+        self.assertIn('--all',command.call_args.args[0])
+
+    def test_existing_or_unconfirmed_unit_refused(self):
+        for result in (SimpleNamespace(returncode=0,stdout='LoadState=loaded\nActiveState=inactive\nFragmentPath=/etc/systemd/system/jomla-video-lab.service\n'), SimpleNamespace(returncode=0,stdout='LoadState=masked\nActiveState=inactive\nFragmentPath=/dev/null\n'), SimpleNamespace(returncode=1,stdout=''), SimpleNamespace(returncode=2,stdout='LoadState=not-found\nActiveState=inactive\nFragmentPath=\n')):
+            with patch.object(lab,'run',return_value=result):
+                with self.assertRaisesRegex(RuntimeError,'shadow'):
+                    lab.require_unused_unit()
+
+    def test_pid_marker_written_and_stale_marker_refused(self):
+        with patch.object(probe,'RUNTIME',self.runtime):
+            probe.publish_pid('memory-child.pid',1234)
+            self.assertEqual((self.runtime/'memory-child.pid').read_text(),'1234')
+            self.assertFalse((self.runtime/'memory-child.pid.tmp').exists())
+            with self.assertRaisesRegex(RuntimeError,'stale'):
+                probe.publish_pid('memory-child.pid',5678)
+            self.assertEqual((self.runtime/'memory-child.pid').read_text(),'1234')
+
+    def test_cpu_success_does_not_signal_reaped_pids(self):
+        before={'usage_usec':'0','nr_throttled':'0'}
+        after={'usage_usec':'4000000','nr_throttled':'10'}
+        with patch.object(probe,'values',side_effect=[before,after]), patch.object(probe.os,'fork',side_effect=[11,12,13,14],create=True), patch.object(probe.os,'waitpid',return_value=(14,0)) as wait, patch.object(probe.os,'kill') as kill, patch.object(probe.time,'monotonic',side_effect=[0,4]), patch.object(probe,'GROUP',self.group):
+            (self.group/'cpu.max').write_text('100000 100000')
+            with contextlib.redirect_stdout(io.StringIO()): probe.cpu()
+        self.assertEqual(wait.call_count,4)
+        kill.assert_not_called()
 
 
 if __name__ == '__main__':

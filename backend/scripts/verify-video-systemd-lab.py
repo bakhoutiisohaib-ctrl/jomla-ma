@@ -75,8 +75,16 @@ def lab_uid_in_use():
         except (FileNotFoundError,ProcessLookupError,StopIteration): pass
     return False
 
+def require_unused_unit():
+    # A definition elsewhere in the systemd load path must not be shadowed.
+    response=run(['systemctl','show','--all','--property=LoadState','--property=FragmentPath','--property=ActiveState',NAME],expected=None)
+    lines=response.stdout.splitlines()
+    require(response.returncode in (0,1) and len(lines)==3 and set(lines)=={'LoadState=not-found','FragmentPath=','ActiveState=inactive'},
+            'refusing to shadow an existing or unconfirmed systemd unit')
+
+
 def stage():
-    require(not ROOT.exists() and not UNIT.exists() and not DROP.parent.exists() and not RUNTIME.exists(),
+    require(not any(os.path.lexists(p) for p in (ROOT,UNIT,DROP.parent,RUNTIME)),
             'refusing to overwrite existing lab paths')
     require(sys.platform=='linux' and os.geteuid()==0, 'run as root on a disposable Linux VM')
     require(Path('/proc/1/comm').read_text().strip()=='systemd',
@@ -93,6 +101,7 @@ def stage():
         except KeyError: pass
         else: raise RuntimeError('dedicated lab UID/GID already assigned')
     require(not lab_uid_in_use(), 'dedicated lab UID already has a process')
+    require_unused_unit()
     ROOT.mkdir(mode=0o755)
     try:
         (ROOT/'scripts').mkdir()

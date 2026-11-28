@@ -64,7 +64,9 @@ def cpu():
                     x = (x * 1664525 + 1013904223) & 0xffffffff
                 os._exit(x & 0xff)
             children.append(pid)
-        for pid in children: os.waitpid(pid, 0)
+        while children:
+            os.waitpid(children[-1], 0)
+            children.pop()
         elapsed = time.monotonic() - start
         after = values('cpu.stat')
         used = int(after['usage_usec']) - int(before['usage_usec'])
@@ -80,13 +82,21 @@ def cpu():
             try: os.waitpid(pid, 0)
             except ChildProcessError: pass
 
+def publish_pid(name,pid):
+    require(name in ('memory-child.pid','orphan-child.pid') and type(pid) is int and pid>1,'invalid lab PID marker')
+    final=RUNTIME/name
+    require(not final.exists(),'stale lab PID marker')
+    pending=RUNTIME/(name+'.tmp')
+    with pending.open('x') as f: f.write(str(pid))
+    pending.rename(final)
+
+
 def memory():
     RUNTIME.mkdir(mode=0o755, parents=True, exist_ok=True)
-    pidfile = RUNTIME / 'memory-child.pid'
     pid = os.fork()
     if pid == 0:
         child_sleep()
-    pidfile.write_text(str(pid))
+    publish_pid('memory-child.pid',pid)
     # Touch every page. A correct 1 GiB memory.max with swap disabled must OOM-kill
     # this entire unit before the bounded 1.25 GiB probe allocation can finish.
     chunks = []
@@ -110,7 +120,7 @@ def orphan():
     os.close(write_fd)
     require(os.read(read_fd, 1) == b'1', 'child readiness missing')
     os.close(read_fd)
-    (RUNTIME / 'orphan-child.pid').write_text(str(pid))
+    publish_pid('orphan-child.pid',pid)
     os.kill(os.getpid(), signal.SIGKILL)
 
 def main():
