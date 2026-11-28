@@ -1,6 +1,6 @@
 # Gate 6C.3B.1B.6 — actual systemd/cgroup-v2 acceptance
 
-**IN PROGRESS — remote Ubuntu runtime result pending.** Baseline a7a6f7690def297446ab62ffe9b2d09d1b254ced. This gate is deliberately not marked PASS based on Windows-only checks.
+**BLOCKED_ENVIRONMENT — GitHub-hosted job not started; Linux runtime acceptance remains unexecuted.** Baseline a7a6f7690def297446ab62ffe9b2d09d1b254ced. This gate is deliberately not marked PASS based on Windows-only checks.
 
 ## Candidate limits and lifecycle
 
@@ -39,3 +39,9 @@ No worker service is installed or enabled on the user's machine or VPS. No appli
 ## Pre-CI review corrections
 
 Integrated the previously required runtime manifest and staged its module; fixed missing unit arguments in systemctl queries; scoped journal evidence to the actual invocation; moved synthetic fixtures into the owned lab root; checked socket readiness and synchronized the SIGTERM-ignoring child before the parent crash. Policy self-test and Python compilation repeated successfully. This is a test candidate, not Linux acceptance.
+
+## Hosted-runner blocker (2026-11-28)
+
+Candidate commit fa24206869fc52cceb7524d7a5e013b29168e642, run 46151241509, job 140998132528: GitHub returned completed/failure with runner_id=0, no runner name, and zero steps. Public job annotation: The job was not started because your account is locked due to a billing issue. No job logs were available. This is an infrastructure blocker, not a measured code failure or acceptance. The local Windows machine has no active hypervisor or usable WSL distribution reported. No local Linux installation or VPS change was attempted. Existing uncommitted harness edits are preserved. Resume on a dedicated disposable Ubuntu/systemd cgroup-v2 VM or rerun the reviewed candidate after GitHub account recovery; capture actual results before closure.
+
+Evidence: https://github.com/bakhoutiisohaib-ctrl/jomla-ma/actions/runs/46151241509/job/140998132528

@@ -1,6 +1,6 @@
 # تسليم Jomla.ma لوكيل أو حاسوب آخر
 
-2026-11-28 - Gate 6C.3B.1B.6 actual systemd/cgroup-v2 acceptance IN PROGRESS: candidate MemoryHigh 768M/MemoryMax 1G/swap 0/CPU 100%/TasksMax 24/OOM group kill; Ubuntu 24.04 hosted-runner harness and read-only workflow added. Local policy fixtures 23/23 and Python compile PASS; no local systemd runtime (Windows, no WSL/Docker). Wait for hosted workflow before claiming acceptance. Upload disabled. [Report](v49-gate6c-f2b1b6-systemd-cgroup-acceptance-20261128.md).
+2026-11-28 - Gate 6C.3B.1B.6 actual systemd/cgroup-v2 acceptance BLOCKED_ENVIRONMENT: candidate fa24206 pushed; GitHub Actions run 46151241509 never started due to account billing lock (zero steps, runner_id=0). No Linux runtime PASS claimed. Existing local harness edits preserved; upload disabled. [Report](v49-gate6c-f2b1b6-systemd-cgroup-acceptance-20261128.md).
 
 2026-11-28 - Gate 6C.3B.1B.5 follow-up runtime integrity scoped Linux lab PASS 21/21: exact native runtime manifest before broker socket bind, 10 integrity rejections, 11 real conversion/protocol/crash regressions. [Report](v49-gate6c-f2b1b5-runtime-integrity-20261128.md). Aggregate systemd/cgroup acceptance remains BLOCKED; concurrent unrelated resource-probe work preserved. Upload disabled.
 
