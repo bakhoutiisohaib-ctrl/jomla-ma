@@ -1,0 +1,41 @@
+# Gate 6C.3B.1B.6 — actual systemd/cgroup-v2 acceptance
+
+**IN PROGRESS — remote Ubuntu runtime result pending.** Baseline a7a6f7690def297446ab62ffe9b2d09d1b254ced. This gate is deliberately not marked PASS based on Windows-only checks.
+
+## Candidate limits and lifecycle
+
+The uninstalled lab unit now specifies MemoryHigh=768M as the pressure/throttling boundary, MemoryMax=1G as the hard memory ceiling, MemorySwapMax=0, CPUQuota=100% (one CPU), and TasksMax=24. OOMPolicy=kill must expose memory.oom.group=1; KillMode=control-group, TimeoutStopSec=3s, SendSIGKILL=yes, RuntimeMaxSec=55s, and Restart=no define termination and restart behavior. These settings are a test candidate, not an approved production sizing decision.
+
+The fail-closed preflight now checks the actual unit cgroup path, current process membership, controller availability and all six cgroup values. Policy fixture tests reject missing, unlimited, malformed or over-budget values.
+
+## Remote acceptance harness
+
+Added a temporary, root-only harness for a GitHub-hosted Ubuntu 24.04 VM. It installs the candidate unit only in /run/systemd/system, stages binaries/scripts under /opt/jomla-video-lab, generates synthetic MP4/WebM fixtures, runs the existing Node worker as UID 61002 and FFmpeg under UID 61001, then removes all lab paths. It refuses pre-existing paths and dedicated test UIDs. It does not modify the app, VPS, DNS, public ports, or database.
+
+Planned assertions:
+1. Actual systemd service and cgroup values while the worker is active.
+2. Successful MP4 and WebM normalization; malformed and over-duration input rejected.
+3. pids.max refusal at 24 tasks.
+4. Four parallel CPU burners throttled by CPUQuota=100%.
+5. A bounded 1.25 GiB synthetic allocation triggers the 1 GiB cgroup OOM policy and kills its child too.
+6. Main-process crash with a SIGTERM-ignoring child; KillMode=control-group must reap the child.
+
+The workflow has read-only repository permission, no secrets, persist-credentials=false, pinned official actions, a 20-minute job timeout and a seven-day sanitized evidence artifact. GitHub documents standard public-repository ubuntu-24.04 runners as fresh VMs with 4 CPUs and 16 GB RAM: https://docs.github.com/en/actions/reference/runners/github-hosted-runners.
+
+## Verified locally on Windows
+
+- video-cgroup-preflight.py --self-test: 23/23 policy fixtures.
+- Python compilation: all three new/updated probe scripts passed.
+- Static contract checks: PASS.
+- git diff --check: PASS.
+- Actual systemd/cgroup runtime, systemd unit verification, CPU throttling, pids enforcement, OOM group kill and service crash cleanup: **not run locally** because the connected Windows machine has no WSL or Docker. The GitHub-hosted run is required before acceptance.
+
+Official semantics: MemoryHigh/MemoryMax, CPUQuota and TasksMax are mapped by systemd to cgroup controllers; OOMPolicy=kill sets memory.oom.group=1 so the kernel treats the service as one workload. References: https://www.freedesktop.org/software/systemd/man/latest/systemd.resource-control.html and https://www.freedesktop.org/software/systemd/man/latest/systemd.service.html.
+
+## Gate boundary
+
+No worker service is installed or enabled on the user's machine or VPS. No application route or upload capability is connected. No customer data is processed. Even a successful hosted-VM test is a scoped candidate acceptance only; a separately approved production-host compatibility/security review, durable admission control, storage ownership, and full product acceptance remain open.
+
+## Pre-CI review corrections
+
+Integrated the previously required runtime manifest and staged its module; fixed missing unit arguments in systemctl queries; scoped journal evidence to the actual invocation; moved synthetic fixtures into the owned lab root; checked socket readiness and synchronized the SIGTERM-ignoring child before the parent crash. Policy self-test and Python compilation repeated successfully. This is a test candidate, not Linux acceptance.

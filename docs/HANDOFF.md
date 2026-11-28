@@ -1,5 +1,7 @@
 # تسليم Jomla.ma لوكيل أو حاسوب آخر
 
+2026-11-28 - Gate 6C.3B.1B.6 actual systemd/cgroup-v2 acceptance IN PROGRESS: candidate MemoryHigh 768M/MemoryMax 1G/swap 0/CPU 100%/TasksMax 24/OOM group kill; Ubuntu 24.04 hosted-runner harness and read-only workflow added. Local policy fixtures 23/23 and Python compile PASS; no local systemd runtime (Windows, no WSL/Docker). Wait for hosted workflow before claiming acceptance. Upload disabled. [Report](v49-gate6c-f2b1b6-systemd-cgroup-acceptance-20261128.md).
+
 2026-11-28 - Gate 6C.3B.1B.5 follow-up runtime integrity scoped Linux lab PASS 21/21: exact native runtime manifest before broker socket bind, 10 integrity rejections, 11 real conversion/protocol/crash regressions. [Report](v49-gate6c-f2b1b5-runtime-integrity-20261128.md). Aggregate systemd/cgroup acceptance remains BLOCKED; concurrent unrelated resource-probe work preserved. Upload disabled.
 
 2026-11-28 - Gate 6C.3B.1B.5 crash recovery scoped Linux lab PASS: reproduced native survivor after supervisor SIGKILL, corrected parent-death signal across credential drop, broker 11/11, isolation regression and 2 parent refusals, cgroup policy fixtures 15/15, systemd static verify PASS. Live aggregate acceptance BLOCKED (read-only cgroup2, no systemd service group); preflight correctly refused 125. [Report](v49-gate6c-f2b1b5-crash-cgroup-20261128.md). Next dedicated nonproduction systemd/cgroup-v2 runtime acceptance and privileged supervisor review; upload disabled.
