@@ -1,0 +1,9 @@
+# Gate 6C F3.4 - controlled external login/link UI (scoped PASS)
+
+Baseline 18c0b54. Existing V4.9 AuthScene and email path preserved; add conditional email/Google/phone selector, same-origin HTTPS adapter, phone challenge/code forms, official GIS script/button integration, buyer and supplier existing-account linking panels with password reauthentication. No staff/admin linking. Method discovery advertises neither external provider in the actual app. No SDK loaded unless an enabled Google path is explicitly chosen. No external provider switch exposed in production.
+
+External requests use fixed same-origin paths, no redirects or cache, scoped custom header, existing bearer only for link. Login waits for authoritative profile identity/role before adopting application session; abort on method switch/unmount/session change, discard late callbacks, clear OTP/password fields. Existing email registration remains the sole new-account route, then optionally link an external provider. No fake credentials or automatic registration.
+
+Verification: initial old UI regression 64/64; initial new UI 4/4 then 7/7; strict CI build initially failed on mixed-operator lint warnings, corrected parentheses, reviewed session-change cleanup and reran. Final targeted frontend 71/71 across four suites, exit 0, 20.147s. Strict CI production build PASS, main.7043c9d5.js and main.599f009b.css. Backend method-discovery/Google HTTP 20/20, exit 0. React tests exercise disabled state, method switch, phone challenge/cancellation and unavailable fallback, malformed challenge, GIS nonce and cancellation, privileged-role exclusion. Provider functions mocked in component tests; browser pilot still pending. No live Google account/SMS, production CSP/TLS configuration, new external-only registration, original database, VPS, DNS, dependencies or deployment changes.
+
+Next F3.5 integrated local browser and regression acceptance; live providers and operational readiness remain OPEN.

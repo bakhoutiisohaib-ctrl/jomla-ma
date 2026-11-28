@@ -164,3 +164,10 @@ test('phone authentication is also explicitly disabled in the actual app',async(
  expect(r.body).toEqual({code:'PHONE_AUTH_DISABLED'})
  expect(r.headers['cache-control']).toBe('private, no-store')
 })
+
+test('method discovery advertises neither unconfigured provider',async()=>{
+ const r=await request(app).get('/api/auth/methods')
+ expect(r.status).toBe(200)
+ expect(r.body).toEqual({google:false,phone:false})
+ expect(r.headers['cache-control']).toBe('private, no-store')
+})

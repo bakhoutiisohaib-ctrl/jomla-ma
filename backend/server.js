@@ -18,6 +18,7 @@ const app = express()
 app.use('/api/auth/google', require('./routes/googleAuth').createGoogleAuthRouter())
 // Phone auth remains unavailable until the provider and account flow are accepted.
 app.use('/api/auth/phone', require('./routes/phoneAuth').createPhoneAuthRouter())
+app.get('/api/auth/methods', (_req,res)=>res.set('Cache-Control','private, no-store').json({google:false,phone:false}))
 const mediaRoutes = require('./routes/media')
 // Apply cache policy before parsing, rate limiting and authorization, including
 // failures which return before the media router itself runs.

@@ -1,5 +1,7 @@
 # تسليم Jomla.ma لوكيل أو حاسوب آخر
 
+2026-11-28 - Gate 6C F3.4 controlled external auth UI scoped PASS: FE 71/71, strict build PASS, BE discovery/Google HTTP 20/20. Conditional three-method login and existing-account link UI; actual app advertises both external providers disabled. Browser/live and external-only registration acceptance OPEN. [Report](v49-gate6c-f3-auth-ui-20261128.md).
+
 2026-11-28 - Gate 6C F3.3 phone OTP existing-account pilot scoped PASS: final 122/122 across seven suites; synthetic SMS, one-time challenge, account receipt, provider-scoped recovery and guarded HTTP; phone and Google disabled. Real provider, fraud/operational/registration acceptance OPEN. [Report](v49-gate6c-f3-phone-20261128.md).
 
 2026-11-28 - Gate 6C F3.2C.3B database readiness/migration rehearsal scoped PASS: 156/156 across eight suites, 20 readiness cases; read-only explicit-target inspection, additive index rehearsal on isolated MongoDB, provenance/audit blockers. No original DB inspection or production migration/activation. Google remains disabled; operational/live acceptance and registration policy OPEN. Next F3.3 phone OTP independent foundation. [Report](v49-gate6c-f3-google-readiness-20261128.md).

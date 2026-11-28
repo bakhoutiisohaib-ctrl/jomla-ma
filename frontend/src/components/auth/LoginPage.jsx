@@ -5,6 +5,8 @@ import { useLabels } from '../../i18n/useLabels';
 import { Field, Notice } from '../common/WorkspaceUI';
 import { MarketIcon } from '../common/MarketLayout';
 import AuthScene from './AuthScene';
+import {ExternalAuthPanel,ExternalMethodButtons} from './ExternalAuthPanel';
+import {useExternalMethods} from './externalAuth';
 export default function LoginPage({
   onLogin,
   onBack,
@@ -13,6 +15,8 @@ export default function LoginPage({
   onBecomeSupplier
 }) {
   const l = useLabels();
+  const methods=useExternalMethods();
+  const [external,setExternal]=useState('');
   const [form, setForm] = useState({
     email: '',
     password: ''
@@ -68,7 +72,8 @@ export default function LoginPage({
   </>}>
     <span className="auth-card-icon"><MarketIcon name="user" /></span>
     <p className="auth-eyebrow">{l('أهلاً بك في سوق الجملة', 'BIENVENUE CHEZ JOMLA')}</p>
-    <form onSubmit={submit} aria-busy={busy}>
+    <ExternalMethodButtons methods={methods} selected={external} onSelect={setExternal} disabled={busy} includeEmail/>
+    {external&&methods[external]?<ExternalAuthPanel key={external} method={external} googleClientId={methods.googleClientId} onLogin={onLogin}/>:<form onSubmit={submit} aria-busy={busy}>
       <h1>{l('مرحباً بعودتك', 'Heureux de vous retrouver')}</h1>
       <p className="auth-intro">{l('ابدأ رحلة الشراء. اكتشف المنتجات وتواصل مع الموردين.', 'Retrouvez vos produits et échangez avec vos fournisseurs.')}</p>
       <Field label={l('البريد الإلكتروني', 'Adresse e-mail')} type="email" name="email" dir="ltr" autoComplete="username" autoCapitalize="none" spellCheck={false} required value={form.email} onChange={e => setForm({
@@ -81,6 +86,6 @@ export default function LoginPage({
         })} /><button type="button" aria-pressed={showPassword} aria-label={showPassword ? l('إخفاء كلمة المرور', 'Masquer le mot de passe', 'Hide password') : l('إظهار كلمة المرور', 'Afficher le mot de passe', 'Show password')} onClick={() => setShowPassword(value => !value)}>{showPassword ? l('إخفاء', 'Masquer') : l('إظهار', 'Afficher')}</button></div>
       {onForgotPassword && <button type="button" onClick={onForgotPassword}>{l('نسيت كلمة المرور؟', 'Mot de passe oublié ?', 'Forgot password?')}</button>}
       <Notice error>{error}</Notice><button className="primary auth-submit" disabled={busy}>{busy ? l('جاري الدخول…', 'Connexion…') : l('دخول', 'Se connecter')}<MarketIcon name="arrow" /></button>
-    </form>{onCreateAccount && <div className="auth-create"><span>{l('أول زيارة لك؟', 'Première visite ?')}</span><button type="button" onClick={onCreateAccount}>{l('إنشاء حساب', 'Créer un compte')}</button><small>{l('حساب مشتري مهني', 'Un compte acheteur professionnel')}</small></div>}
+    </form>}{onCreateAccount && <div className="auth-create"><span>{l('أول زيارة لك؟', 'Première visite ?')}</span><button type="button" onClick={onCreateAccount}>{l('إنشاء حساب', 'Créer un compte')}</button><small>{l('حساب مشتري مهني', 'Un compte acheteur professionnel')}</small></div>}
   </AuthScene>;
 }

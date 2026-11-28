@@ -1,3 +1,4 @@
+import {ExternalLinkPanel} from '../auth/ExternalAuthPanel';
 import BrandHomeLink from '../common/BrandHomeLink';
 import { Link } from '../../navigation';
 import { useQuoteCart } from '../cart/QuoteCartContext';
@@ -102,6 +103,7 @@ function BuyerContent({user,onBack,onLogout,sessionToken}) {
       <nav className="buyer-quick-nav" aria-label={l('روابط سريعة','Accès rapides','Quick links')}>{quickLinks.map(item=><Link key={item.to} to={item.to}><MarketIcon name={item.icon}/><span>{item.label}{item.count!=null?' ('+item.count+')':''}</span></Link>)}</nav>
       <p className="muted">{l('قبول عرض لا يعني دفعاً أو شحناً أو تسليماً مكتملًا.','Accepter une offre ne signifie pas qu’un paiement, un envoi ou une livraison a eu lieu.','Accepting an offer does not confirm payment, shipping or delivery.')}</p></aside>
     <main id="buyer-main" tabIndex="-1"><div className="buyer-page-heading"><div><p className="buyer-eyebrow">{l('Jomla.ma · مساحة عملك','Jomla.ma · Votre espace')}</p><h1>{c.title}</h1></div><button disabled={(w.busy||messageBusy)} onClick={()=>{w.setError('');w.refresh();if(w.selectedId)w.loadThread(w.selectedId);}}>{c.refresh}</button></div>
+    {tab==='rfqs' && !selected && <ExternalLinkPanel account={user}/>}
     {!selected && <><Notice error>{w.error || errors}</Notice><Notice>{w.feedback}</Notice></>}
     {w.loading && <p role="status">{c.waiting}</p>}
     {tab==='rfqs' && <><div className="buyer-stat-grid">{[

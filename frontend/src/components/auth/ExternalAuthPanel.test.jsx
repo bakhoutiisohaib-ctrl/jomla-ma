@@ -1,0 +1,74 @@
+import {fireEvent,render,screen,waitFor} from '@testing-library/react';
+import {LanguageProvider} from '../../i18n/LanguageContext';
+import LoginPage from './LoginPage';
+import {ExternalAuthPanel,ExternalLinkPanel} from './ExternalAuthPanel';
+import {externalRequest,useExternalMethods,loadGoogleIdentity} from './externalAuth';
+jest.mock('./externalAuth',()=>({...jest.requireActual('./externalAuth'),externalRequest:jest.fn(),externalProfile:jest.fn(),loadGoogleIdentity:jest.fn(),useExternalMethods:jest.fn()}));
+const methods={phone:true,google:true,googleClientId:'example.apps.googleusercontent.com'};
+const renderLang=component=>render(<LanguageProvider>{component}</LanguageProvider>);
+const click=name=>fireEvent.click(screen.getByRole('button',{name}));
+beforeEach(()=>{localStorage.clear();localStorage.setItem('jomla_lang','en');jest.resetAllMocks();useExternalMethods.mockReturnValue(methods);});
+test('disabled methods preserve original email form',()=>{
+ useExternalMethods.mockReturnValue({phone:false,google:false});
+ renderLang(<LoginPage onLogin={jest.fn()} onBack={jest.fn()}/>);
+ expect(screen.queryByRole('button',{name:'Phone'})).not.toBeInTheDocument();
+ expect(screen.queryByRole('button',{name:'Google'})).not.toBeInTheDocument();
+ expect(screen.getByRole('textbox')).toHaveAttribute('type','email');
+ expect(loadGoogleIdentity).not.toHaveBeenCalled();
+});
+test('three methods share the existing login screen without initiating requests',()=>{
+ renderLang(<LoginPage onLogin={jest.fn()} onBack={jest.fn()}/>);
+ expect(screen.getByRole('button',{name:'Email'})).toHaveAttribute('aria-pressed','true');
+ click('Phone');expect(screen.getByLabelText('Mobile number')).toBeInTheDocument();
+ click('Google');expect(screen.getByRole('button',{name:'Continue to Google'})).toBeInTheDocument();
+ click('Email');expect(screen.getByRole('textbox')).toHaveAttribute('type','email');
+ expect(externalRequest).not.toHaveBeenCalled();expect(loadGoogleIdentity).not.toHaveBeenCalled();
+});
+test('phone request unavailable is safely reported with email fallback',async()=>{
+ externalRequest.mockRejectedValueOnce(Object.assign(Error('test only'),{status:503}));
+ renderLang(<ExternalAuthPanel method="phone" onLogin={jest.fn()}/>);
+ fireEvent.change(screen.getByLabelText('Mobile number'),{target:{value:'0600000000'}});
+ click('Send verification code');
+ await waitFor(()=>expect(screen.getByRole('alert')).toHaveTextContent('Service unavailable'));
+ expect(screen.queryByText('test only')).not.toBeInTheDocument();
+});
+test('staff and admin never see link panel',()=>{
+ const {rerender}=renderLang(<ExternalLinkPanel account={{_id:'a'.repeat(24),role:'staff'}}/>);
+ expect(screen.queryByRole('button',{name:'Phone'})).not.toBeInTheDocument();
+ rerender(<LanguageProvider><ExternalLinkPanel account={{_id:'a'.repeat(24),role:'admin'}}/></LanguageProvider>);
+ expect(screen.queryByRole('button',{name:'Google'})).not.toBeInTheDocument();
+});
+
+test('phone challenge displays code form and cancel returns to the initial form',async()=>{
+ const challenge={id:'a'.repeat(43),expiresAt:new Date(Date.now()+60000).toISOString()};
+ externalRequest.mockResolvedValueOnce(challenge);
+ renderLang(<ExternalAuthPanel method="phone" onLogin={jest.fn()}/>);
+ fireEvent.change(screen.getByLabelText('Mobile number'),{target:{value:'0600000000'}});
+ click('Send verification code');
+ await screen.findByLabelText('Verification code');
+ expect(screen.getByRole('button',{name:'Verify'})).toBeDisabled();
+ click('Cancel attempt');
+ expect(screen.getByLabelText('Mobile number')).toBeInTheDocument();
+ expect(externalRequest.mock.calls[0][5].aborted).toBe(true);
+});
+test('Google SDK uses the server nonce and is cancelled when the screen unmounts',async()=>{
+ const sdk={initialize:jest.fn(),renderButton:jest.fn(),cancel:jest.fn()};
+ const challenge={id:'a'.repeat(43),nonce:'b'.repeat(43),expiresAt:new Date(Date.now()+60000).toISOString()};
+ externalRequest.mockResolvedValueOnce(challenge);loadGoogleIdentity.mockResolvedValueOnce(sdk);
+ const view=renderLang(<ExternalAuthPanel method="google" googleClientId={methods.googleClientId} onLogin={jest.fn()}/>);
+ expect(loadGoogleIdentity).not.toHaveBeenCalled();
+ click('Continue to Google');
+ await waitFor(()=>expect(sdk.renderButton).toHaveBeenCalledTimes(1));
+ expect(sdk.initialize.mock.calls[0][0]).toMatchObject({nonce:challenge.nonce,client_id:methods.googleClientId,auto_select:false});
+ view.unmount();
+ expect(sdk.cancel).toHaveBeenCalledTimes(1);
+ expect(externalRequest.mock.calls[0][5].aborted).toBe(true);
+});
+test('malformed server challenge never advances to code form',async()=>{
+ externalRequest.mockResolvedValueOnce({id:'invalid',expiresAt:new Date(Date.now()+60000).toISOString()});
+ renderLang(<ExternalAuthPanel method="phone" onLogin={jest.fn()}/>);
+ fireEvent.change(screen.getByLabelText('Mobile number'),{target:{value:'0600000000'}});
+ click('Send verification code');
+ await screen.findByRole('alert');
+ expect(screen.queryByLabelText('Verification code')).not.toBeInTheDocument();
+});
