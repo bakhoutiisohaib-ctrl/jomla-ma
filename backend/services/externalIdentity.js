@@ -59,7 +59,7 @@ async function findLinkedAccount(proof) {
 async function bindToExistingAccount({id,tokenVersion,password,proof,auditId}) {
   accountId(id)
   const {field,subject}=identity(proof)
-  if(auditId!==undefined&&(proof.provider!=='google'||typeof auditId!=='string'||! /^[a-f0-9]{24}(?![\s\S])/.test(auditId)))throw fail('EXTERNAL_IDENTITY_INVALID',400)
+  if(auditId!==undefined&&(typeof auditId!=='string'||! /^[a-f0-9]{24}(?![\s\S])/.test(auditId)))throw fail('EXTERNAL_IDENTITY_INVALID',400)
   if (!Number.isSafeInteger(tokenVersion)||tokenVersion<0||typeof password!=='string'||!password||Buffer.byteLength(password,'utf8')>72)
     throw fail('EXTERNAL_REAUTH_REQUIRED',403)
   await requireIndexes()
@@ -72,7 +72,7 @@ async function bindToExistingAccount({id,tokenVersion,password,proof,auditId}) {
     // Same document CAS fences concurrent logout, password change, role change,
     // disablement and competing links. The database unique index fences two accounts.
     const result=await Supplier.updateOne({...filter,password:account.password, [field]: account[field]===undefined?{$exists:false}:subject},
-      {$set:{[field]:subject,...(auditId===undefined?{}:{authGoogleLinkAuditId:auditId})}}, {runValidators:true,collation:{locale:'simple'},writeConcern:{w:1,j:true},maxTimeMS:5000})
+      {$set:{[field]:subject,...(auditId===undefined?{}:{[proof.provider==='google'?'authGoogleLinkAuditId':'authPhoneLinkAuditId']:auditId})}}, {runValidators:true,collation:{locale:'simple'},writeConcern:{w:1,j:true},maxTimeMS:5000})
     if (!result.matchedCount) throw fail('EXTERNAL_IDENTITY_RETRY',409)
     return {id:String(account._id),provider:proof.provider,linked:true}
   } catch(error) {

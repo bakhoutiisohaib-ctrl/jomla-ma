@@ -157,3 +157,10 @@ test('non-Error rejection and invalid status never leak details or crash',async(
    expect(r.headers['referrer-policy']).toBe('no-referrer')
  }
 })
+
+test('phone authentication is also explicitly disabled in the actual app',async()=>{
+ const r=await request(app).post('/api/auth/phone/login/challenge').send({phone:'0612345678'})
+ expect(r.status).toBe(404)
+ expect(r.body).toEqual({code:'PHONE_AUTH_DISABLED'})
+ expect(r.headers['cache-control']).toBe('private, no-store')
+})

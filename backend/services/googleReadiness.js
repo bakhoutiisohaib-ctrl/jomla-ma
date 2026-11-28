@@ -64,7 +64,7 @@ async function inspectGoogleReadiness(db){
      }
      if(batch.some(id=>!proven.has(id)))blockers.add('GOOGLE_RECEIPT_REVIEW')
    }
-   counts.unresolvedAudits=await audits.countDocuments({action:ACTION,targetType:'Supplier',$or:[{phase:'pending'},{phase:'failed',failure:UNKNOWN}]},{...read,limit:MAX_ROWS+1})
+   counts.unresolvedAudits=await audits.countDocuments({action:ACTION,targetType:'Supplier',$or:[{phase:'pending'},{phase:'failed',failure:{$in:[UNKNOWN,'PHONE_LINK_OUTCOME_UNKNOWN']}}]},{...read,limit:MAX_ROWS+1})
    if(counts.unresolvedAudits)blockers.add('UNRESOLVED_LINK_AUDIT')
    if(byName.has(COLLECTION)){
      counts.challengeRows=await challenges.countDocuments({}, {...read,limit:MAX_ROWS+1})
