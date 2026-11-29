@@ -1,5 +1,7 @@
 # تسليم Jomla.ma لوكيل أو حاسوب آخر
 
+2026-11-29 - Gate 6D.2B supplier workflows scoped PASS: seven isolated Chrome labs 59/59, all direct DB checks PASS; company/staff, photo/draft, wholesale, optional verification, supplier/buyer negotiation/reviews and sourcing. No runtime change; prior full FE/BE and build evidence retained. Public/owner/physical/live/production acceptance OPEN. [Report](v49-gate6d2b-supplier-20261129.md).
+
 2026-11-29 - Gate 6D.2A scoped PASS: fixed five-action dock undersizing (CSS only); final Chrome 59/59 across seven labs, direct DB PASS, full FE 611/611 (54 suites), strict build PASS. Backend unchanged; prior 1054/1054 evidence reused. Remaining supplier workflows, public/owner/physical review and live/production obligations OPEN. [Report](v49-gate6d2a-detail-workspaces-20261129.md).
 
 2026-11-29 - Gate 6D.1 full regression/catalog reacceptance scoped PASS: BE 1054/1054 (58 suites, eight validated sequential processes), FE 611/611 (54 suites), strict build PASS, Chrome 10/10 and DB PASS. Original reference hash and card geometry unchanged; two outdated harness assumptions corrected, no runtime changes. Live Linux/video, other-page/owner review, device/provider/release obligations OPEN; Gate 6 remains OPEN. [Report](v49-gate6d-regression-catalog-20261129.md).

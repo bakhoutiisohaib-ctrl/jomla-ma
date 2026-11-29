@@ -1,0 +1,386 @@
+{
+    "source":  "b0316306272b2c28d078643662277986f6ea0916",
+    "browser":  {
+                    "serialSeconds":  92.44,
+                    "labs":  [
+                                 {
+                                     "lab":  "company",
+                                     "records":  4,
+                                     "exit":  0,
+                                     "databaseChecks":  "PASS"
+                                 },
+                                 {
+                                     "lab":  "photo",
+                                     "records":  3,
+                                     "exit":  0,
+                                     "databaseChecks":  "PASS"
+                                 },
+                                 {
+                                     "lab":  "draft",
+                                     "records":  4,
+                                     "exit":  0,
+                                     "databaseChecks":  "PASS"
+                                 },
+                                 {
+                                     "lab":  "wholesale",
+                                     "records":  5,
+                                     "exit":  0,
+                                     "databaseChecks":  "PASS"
+                                 },
+                                 {
+                                     "lab":  "verification",
+                                     "records":  7,
+                                     "exit":  0,
+                                     "databaseChecks":  "PASS"
+                                 },
+                                 {
+                                     "lab":  "trade",
+                                     "records":  27,
+                                     "exit":  0,
+                                     "databaseChecks":  "PASS"
+                                 },
+                                 {
+                                     "lab":  "sourcing",
+                                     "records":  9,
+                                     "exit":  0,
+                                     "databaseChecks":  "PASS"
+                                 }
+                             ],
+                    "runtimeExceptions":  0,
+                    "total":  59,
+                    "journeys":  {
+                                     "company":  [
+                                                     "owner_pending_store",
+                                                     "owner_creates_invitation",
+                                                     "staff_accepts_store_only",
+                                                     "owner_revokes_staff"
+                                                 ],
+                                     "photo":  [
+                                                   "local_preview_and_real_upload",
+                                                   "private_draft",
+                                                   "explicit_publish_same_draft"
+                                               ],
+                                     "draft":  [
+                                                   "local_preview_and_real_upload",
+                                                   "private_draft",
+                                                   "explicit_publish_same_draft",
+                                                   "explicit_unpublish_same_product"
+                                               ],
+                                     "wholesale":  [
+                                                       "private_draft",
+                                                       "explicit_publish",
+                                                       "anonymous_detail_and_tier_filter",
+                                                       "pause_same_opportunity",
+                                                       "public_access_revoked"
+                                                   ],
+                                     "verification":  [
+                                                          "unverified_public_store_and_product",
+                                                          "explicit_optional_submission",
+                                                          "audited_admin_rejection",
+                                                          "corrected_dossier_new_revision",
+                                                          "audited_admin_approval",
+                                                          "public_badge_only_after_approval",
+                                                          "unchanged_approved_resubmission_preserves_badge"
+                                                      ],
+                                     "trade":  [
+                                                   "ar 320",
+                                                   "ar 390",
+                                                   "fr 390",
+                                                   "en 1280",
+                                                   "short_viewport_in_flow",
+                                                   "input_focus_dock_in_flow",
+                                                   "cart_store_back",
+                                                   "dock_real_rfq",
+                                                   "buyer_geometry",
+                                                   "buyer_geometry",
+                                                   "buyer_geometry",
+                                                   "buyer_geometry",
+                                                   "buyer_summary_filters",
+                                                   "buyer_real_links",
+                                                   "buyer_workspace_navigation",
+                                                   "supplier_ui_two_offers",
+                                                   "supplier_ui_message",
+                                                   "real_offer_notice_open",
+                                                   "real_buyer_message",
+                                                   "real_current_offer_acceptance",
+                                                   "supplier_ui_accepted_agreement",
+                                                   "supplier_attests_alone",
+                                                   "review_ineligible_after_one_confirmation",
+                                                   "buyer_confirms_completion",
+                                                   "eligible_review_published_once",
+                                                   "owner_reply_without_score_change",
+                                                   "public_rating_and_reply"
+                                               ],
+                                     "sourcing":  [
+                                                      "real supplier offer",
+                                                      "buyer notification opens competitive offers",
+                                                      "buyer real competitor rejection",
+                                                      "buyer real acceptance and immutable terms",
+                                                      "fulfilled request absent from actual open list",
+                                                      "foreign closed sourcing forbidden and unread",
+                                                      "missing sourcing refused and unread",
+                                                      "closed sourcing opened from genuine notice, read and private",
+                                                      "read notice can reopen same closed target"
+                                                  ]
+                                 }
+                },
+    "database":  {
+                     "company":  {
+                                     "membershipRevoked":  true,
+                                     "permissions":  [
+                                                         "manage_store"
+                                                     ],
+                                     "employeeDetached":  true,
+                                     "pendingStore":  true,
+                                     "storeInactive":  true,
+                                     "stores":  2,
+                                     "products":  2,
+                                     "requests":  0
+                                 },
+                     "trade":  {
+                                   "requests":  1,
+                                   "quantity":  50,
+                                   "targetPriceUnset":  true,
+                                   "correctProductBuyerSupplier":  true,
+                                   "status":  "accepted",
+                                   "phase":  "completed",
+                                   "unitPrice":  18,
+                                   "total":  900,
+                                   "offers":  2,
+                                   "superseded":  1,
+                                   "accepted":  1,
+                                   "threadClosed":  true,
+                                   "buyerMessages":  1,
+                                   "supplierMessages":  1,
+                                   "offerNotifications":  2,
+                                   "decisionNotifications":  1,
+                                   "offerNotificationRead":  true
+                               },
+                     "sourcing":  {
+                                      "requests":  2,
+                                      "targetQuotes":  2,
+                                      "activeQuotes":  0,
+                                      "accepted":  1,
+                                      "rejected":  1,
+                                      "unitPrice":  42,
+                                      "total":  4200,
+                                      "quantity":  100,
+                                      "offerNotices":  2,
+                                      "decisionNotices":  2,
+                                      "decisionRecipientsCorrect":  true,
+                                      "foreignUnchanged":  true,
+                                      "readState":  {
+                                                        "status":  "fulfilled",
+                                                        "own":  "accepted",
+                                                        "rival":  "rejected",
+                                                        "read":  true,
+                                                        "forged":  false,
+                                                        "missing":  false
+                                                    },
+                                      "privateDto":  true
+                                  },
+                     "reviews":  {
+                                     "confirmations":  1,
+                                     "buyerConfirmed":  true,
+                                     "supplierConfirmed":  true,
+                                     "acceptedAgreementLinked":  true,
+                                     "reviews":  1,
+                                     "score":  4,
+                                     "ownerReply":  true,
+                                     "basis":  "mutual_confirmation"
+                                 }
+                 },
+    "draft":  {
+                  "value":  [
+                                {
+                                    "journey":  "local_preview_and_real_upload",
+                                    "rightsRequired":  true
+                                },
+                                {
+                                    "journey":  "private_draft",
+                                    "anonymousMedia":  401,
+                                    "publicDetail":  404
+                                },
+                                {
+                                    "journey":  "explicit_publish_same_draft",
+                                    "anonymousMedia":  200,
+                                    "publicDetail":  200,
+                                    "quantity":  12,
+                                    "unitPrice":  45,
+                                    "tierPrice":  40
+                                },
+                                {
+                                    "journey":  "explicit_unpublish_same_product",
+                                    "anonymousMedia":  401,
+                                    "publicDetail":  404,
+                                    "privateDraftListed":  true
+                                }
+                            ],
+                  "Count":  4
+              },
+    "wholesale":  [
+                      {
+                          "journey":  "private_draft",
+                          "status":  "draft",
+                          "revision":  0,
+                          "publicStatus":  404,
+                          "publicListed":  false,
+                          "price":  21,
+                          "moq":  20,
+                          "tierPrice":  18,
+                          "quantity":  null,
+                          "unitPrice":  null
+                      },
+                      {
+                          "journey":  "explicit_publish",
+                          "status":  "published",
+                          "revision":  1,
+                          "publicStatus":  200,
+                          "publicListed":  true,
+                          "price":  21,
+                          "moq":  20,
+                          "tierPrice":  18,
+                          "quantity":  null,
+                          "unitPrice":  null
+                      },
+                      {
+                          "journey":  "anonymous_detail_and_tier_filter",
+                          "status":  null,
+                          "revision":  null,
+                          "publicStatus":  null,
+                          "publicListed":  null,
+                          "price":  null,
+                          "moq":  null,
+                          "tierPrice":  null,
+                          "quantity":  50,
+                          "unitPrice":  18
+                      },
+                      {
+                          "journey":  "pause_same_opportunity",
+                          "status":  "paused",
+                          "revision":  2,
+                          "publicStatus":  404,
+                          "publicListed":  false,
+                          "price":  21,
+                          "moq":  20,
+                          "tierPrice":  18,
+                          "quantity":  null,
+                          "unitPrice":  null
+                      },
+                      {
+                          "journey":  "public_access_revoked",
+                          "status":  null,
+                          "revision":  null,
+                          "publicStatus":  null,
+                          "publicListed":  null,
+                          "price":  null,
+                          "moq":  null,
+                          "tierPrice":  null,
+                          "quantity":  null,
+                          "unitPrice":  null
+                      }
+                  ],
+    "verification":  {
+                         "value":  [
+                                       {
+                                           "journey":  "unverified_public_store_and_product",
+                                           "status":  "unverified",
+                                           "revision":  0,
+                                           "publicProduct":  200,
+                                           "publicStore":  200,
+                                           "badge":  false,
+                                           "audits":  {
+                                                          "submitted":  0,
+                                                          "rejected":  0,
+                                                          "verified":  0
+                                                      }
+                                       },
+                                       {
+                                           "journey":  "explicit_optional_submission",
+                                           "status":  "pending",
+                                           "revision":  1,
+                                           "publicProduct":  200,
+                                           "publicStore":  200,
+                                           "badge":  false,
+                                           "audits":  {
+                                                          "submitted":  1,
+                                                          "rejected":  0,
+                                                          "verified":  0
+                                                      }
+                                       },
+                                       {
+                                           "journey":  "audited_admin_rejection",
+                                           "status":  "rejected",
+                                           "revision":  1,
+                                           "publicProduct":  200,
+                                           "publicStore":  200,
+                                           "badge":  false,
+                                           "audits":  {
+                                                          "submitted":  1,
+                                                          "rejected":  1,
+                                                          "verified":  0
+                                                      }
+                                       },
+                                       {
+                                           "journey":  "corrected_dossier_new_revision",
+                                           "status":  "pending",
+                                           "revision":  2,
+                                           "publicProduct":  200,
+                                           "publicStore":  200,
+                                           "badge":  false,
+                                           "audits":  {
+                                                          "submitted":  2,
+                                                          "rejected":  1,
+                                                          "verified":  0
+                                                      }
+                                       },
+                                       {
+                                           "journey":  "audited_admin_approval",
+                                           "status":  "verified",
+                                           "revision":  2,
+                                           "publicProduct":  200,
+                                           "publicStore":  200,
+                                           "badge":  true,
+                                           "audits":  {
+                                                          "submitted":  2,
+                                                          "rejected":  1,
+                                                          "verified":  1
+                                                      }
+                                       },
+                                       {
+                                           "journey":  "public_badge_only_after_approval",
+                                           "status":  "verified",
+                                           "revision":  2,
+                                           "publicProduct":  200,
+                                           "publicStore":  200,
+                                           "badge":  true,
+                                           "audits":  {
+                                                          "submitted":  2,
+                                                          "rejected":  1,
+                                                          "verified":  1
+                                                      }
+                                       },
+                                       {
+                                           "journey":  "unchanged_approved_resubmission_preserves_badge",
+                                           "status":  "verified",
+                                           "revision":  2,
+                                           "publicProduct":  200,
+                                           "publicStore":  200,
+                                           "badge":  true,
+                                           "audits":  {
+                                                          "submitted":  2,
+                                                          "rejected":  1,
+                                                          "verified":  1
+                                                      }
+                                       }
+                                   ],
+                         "Count":  7
+                     },
+    "reusedFrontend":  611,
+    "reusedBackend":  1054,
+    "build":  {
+                  "css":  "main.92209d60.css",
+                  "js":  "main.7043c9d5.js"
+              },
+    "referenceSha256":  "927901518b55674939608ca9b08802eff0a1f169da3012ba716d1c33f21cf903"
+}
