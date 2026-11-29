@@ -29,7 +29,7 @@ test('wrong Node version or role is refused before any child is spawned', () => 
   expect(() => inspectRelease(specFile, 'api', env, 'v25.9.0')).toThrow('PILOT_RELEASE_PIN_INVALID');
   expect(() => inspect('legacy')).toThrow('PILOT_ROLE_INVALID');
 });
-test.each(['backend/server.js', 'backend/workers/worker.js', 'frontend/build/index.html'])('tampering with %s blocks either role', file => {
+test.each(['backend/server.js', 'backend/utils/apiListener.js', 'backend/workers/worker.js', 'frontend/build/index.html'])('tampering with %s blocks either role', file => {
   fs.appendFileSync(path.join(release, file), '\n/* synthetic tamper */');
   expect(() => inspect()).toThrow('PILOT_SOURCE_MISMATCH'); expect(() => inspect('worker')).toThrow('PILOT_SOURCE_MISMATCH');
 });
