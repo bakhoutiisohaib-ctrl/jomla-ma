@@ -1,5 +1,7 @@
 # تسليم Jomla.ma لوكيل أو حاسوب آخر
 
+2026-11-29 - Monitoring C scoped PASS: service supervisor-state parser, host CPU sample, certificate validity and backup metadata age; 63/63 targeted tests, seven actual certificate/archive/CPU assertions, inactive native timer examples. Windows systemd unknown as expected; native scheduling/worker progress/alert delivery OPEN. [Report](v49-pilot-monitoring-c-20261129.md).
+
 2026-11-29 - Monitoring B scoped PASS: ten read-only aggregate queue/recovery signals, persistent single-scope alert transition deduplication; final 45/45 tests, five authenticated CLI samples PASS, read-only DB insert denied. Worker heartbeat, native scheduling and actual delivery OPEN. [Report](v49-pilot-monitoring-b-20261129.md).
 
 2026-11-29 - Monitoring A scoped PASS: one-shot local health/resource signal generator, 54/54 in three suites, four actual lifecycle observations PASS, owner disk critical at 92.6%; no deletion or activation. Worker/queue, sustained metrics, scheduler and alert delivery OPEN. [Report](v49-pilot-monitoring-a-20261129.md).
