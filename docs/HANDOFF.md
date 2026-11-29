@@ -1,5 +1,7 @@
 # تسليم Jomla.ma لوكيل أو حاسوب آخر
 
+2026-11-29 - Monitoring A scoped PASS: one-shot local health/resource signal generator, 54/54 in three suites, four actual lifecycle observations PASS, owner disk critical at 92.6%; no deletion or activation. Worker/queue, sustained metrics, scheduler and alert delivery OPEN. [Report](v49-pilot-monitoring-a-20261129.md).
+
 2026-11-29 - Local operational resilience scoped PASS: real API process hard kills after acknowledged creation/decision writes, automatic recovery on fresh API 7/7, targeted 123/123 in five suites, actual isolated Mongo stop/restart with same API PID readiness 503->200 and transactional continuity 6/6. No runtime change or production activation; native host/worker/network faults, monitoring, capacity and release OPEN. [Report](v49-local-operational-resilience-20261129.md).
 
 2026-11-29 - Pilot operational security scoped PASS: 212/212 across 12 suites; managed pilot API now explicitly IPv4 loopback, actual Windows start.js/Mongo readiness and graceful stop PASS, offline blueprint 37/37; new offline candidate 153/153 hashes (frontend unchanged), no activation. Native host/physical/live providers/video/production gates OPEN. [Report](v49-pilot-security-review-20261129.md).

@@ -81,3 +81,15 @@ Adopt and test the ACTUAL operational backup tool, encryption, independent desti
 Uncompleted gates: Linux/native dependency and service qualification; firewall/VPN/IPv6 and process-exclusion tests; real DNS/TLS issuance and renewal; private secret management; approved consistent backup/restore; fresh database collections/index review and separate approval; storage/memory capacity; physical participant devices and operator monitoring/escalation ownership. No original index, service, DNS, firewall or deployment is changed by this package. The next step is isolated Linux operational qualification and backup drill under separate approval, before provisioning any original environment.
 
 OPS4-A certificate-path correction: keep the certificate directory directly below /etc so Caddy can traverse its parents without access to the private application configuration directory. Directory root:caddy 0750; private key root:caddy 0640. API and worker explicitly deny this directory. Verify actual service identities on Linux before participant admission.
+
+## Local operator monitor (inactive)
+
+The independent, one-shot Node tool uses only built-in modules. It does not read dotenv, Mongo credentials, customer records or application logs. Run it as an operator on the approved host, using the approved loopback API port and an existing local filesystem path on the volume being monitored:
+
+~~~sh
+node /srv/jomla-pilot/releases/REVIEWED_ID/ops/pilot/monitor.cjs 5000 /var/lib/jomla-pilot 3000
+~~~
+
+Use only local disk paths, not network mounts. The monitor checks both health contracts, without following redirects, with a whole-HTTP-probe deadline (default 3000 ms) and a 1 KiB response limit. It reports structured JSON and exit 0 (healthy), 1 (warning) or 2 (critical/unknown). Missing or malformed samples fail visibly; no raw response, path, error, or secret is printed. Disk unavailable-to-unprivileged-users fraction: warning at 70%, critical at 85%. Host non-free memory fraction: warning at 80% in a single sample; cache and platform semantics mean this is not a sustained pressure or application RSS measurement. The volume and host must be reviewed separately from service cgroup limits. A real low-space alert is not permission to delete files.
+
+This is a local signal generator, not an installed scheduler or notification service. Do not interpret a healthy readiness response as worker health. Queue lag, worker supervision, CPU/cgroup pressure, TLS expiry, backup freshness, external availability, persistent alert deduplication, escalation and independently tested delivery remain open. No automated remediation, cleanup, external connection or service configuration is activated. The service/host operator must approve monitoring cadence, retention and recipient before deployment.
