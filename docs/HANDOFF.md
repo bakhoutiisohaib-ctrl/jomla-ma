@@ -1,5 +1,7 @@
 # تسليم Jomla.ma لوكيل أو حاسوب آخر
 
+2026-11-29 - Local backup/restore rehearsal scoped PASS: fresh tests 24/24, actual logical BSON archive/restore 7/7 grouped checks (22 collections/22 docs/68 indexes/one image), independent new Mongo restored app 5/5 (buyer isolation, media, pending RFQ completed, previous agreement unchanged). Preview untouched; production backup mechanism, encrypted off-host storage, live quiescence and host readiness OPEN. [Report](v49-local-backup-restore-rehearsal-20261129.md).
+
 2026-11-29 - Owner preview prepared, scoped smoke PASS: actual React build + Express, disposable Mongo, loopback only, 12 synthetic products/3 stores/3 offers; HTTP 13/13, Chrome 4/4, zero runtime exceptions. Owner acceptance OPEN. Linux owner-provided diagnostics: live credential drop refused; limited capabilities with Seccomp reproduce CAP_SETUID loss on kernel 6.1.193; quota exhausted, 6.12 independent probe pending. No runtime or production changes. [Report](v49-owner-preview-preparation-20261129.md).
 
 2026-11-29 - Gate 6D.2C public pages/freeze scoped PASS: 55 public browser records + trust 10 browser/24 HTTP + voice 5 synthetic browser; 4 invalid-path HTTP probes, no commercial writes; offline packaging 152 files exact hash match, no activation; portable video 19/19 + 23/23. Runtime unchanged; local consolidated review complete within scope. Physical owner/device, live Linux, real providers, production operations and release remain OPEN. [Report](v49-gate6d2c-public-and-freeze-20261129.md).
