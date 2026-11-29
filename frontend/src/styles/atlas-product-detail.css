@@ -142,24 +142,20 @@
   .atlas-public .atlas-detail-request {
     position: fixed; z-index: 41; bottom: 0; inset-inline: 0;
     width: min(100%, 840px); margin-inline: auto; box-sizing: border-box;
-    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, .65fr);
+    grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
     align-items: stretch; gap: 6px; padding: 8px 12px calc(8px + env(safe-area-inset-bottom, 0px));
     background: #fffffff9; border: 1px solid #dce3d3; border-bottom: 0;
     border-radius: 14px 14px 0 0; box-shadow: 0 -4px 20px #263f2b1a;
     max-height: calc(110px + env(safe-area-inset-bottom, 0px)); overflow-y: auto;
   }
-  .atlas-public .atlas-detail-request:not(:has(.atlas-add-cart)),
-  .atlas-public .atlas-detail-request:not(:has(.atlas-detail-store-action)) {
-    grid-template-columns: repeat(2,minmax(0,1fr));
-  }
-  .atlas-public .atlas-detail-request:not(:has(.atlas-add-cart,.atlas-detail-store-action)) { grid-template-columns: 1fr; }
+
   .atlas-public .atlas-detail-request > :is(button,a) {
-    grid-row: 1; min-height: 44px; min-width: 0; width: 100%; margin: 0;
+    min-height: 44px; min-width: 44px; width: 100%; margin: 0;
     box-sizing: border-box; font-size: 13px; line-height: 1.35; padding: 6px;
     white-space: normal; overflow-wrap: anywhere;
   }
   .atlas-public .atlas-detail-request .atlas-cart-add-status {
-    grid-column: 1 / -1; margin: 0; font-size: 12px; overflow-wrap: anywhere;
+    grid-column: 1 / -1; order: 1; margin: 0; font-size: 12px; overflow-wrap: anywhere;
   }
   .atlas-public[data-page=product]:has(.atlas-detail-request) { padding-bottom: calc(120px + env(safe-area-inset-bottom, 0px)); }
   .atlas-public[data-page=product]:has(.atlas-detail-request) .atlas-mobile-nav { display: none; }
@@ -167,7 +163,16 @@
   .atlas-detail-page :is(button,a,input,textarea,select,[tabindex]) { scroll-margin-block-end: 12px; }
 }
 @media (max-width: 600px) and (min-height: 421px) {
-  .atlas-public .atlas-detail-request { border-radius: 0; padding-inline: 8px; gap: 5px; }
+  /* Five commercial actions no longer fit in the original single row.
+     Keep the primary quote action prominent and all hit targets reachable. */
+  .atlas-public .atlas-detail-request {
+    grid-template-columns: repeat(3, minmax(44px, 1fr));
+    border-radius: 0; padding-inline: 8px; gap: 5px;
+    max-height: calc(160px + env(safe-area-inset-bottom, 0px));
+  }
+  .atlas-public .atlas-detail-request > .primary { grid-column: span 2; }
+  .atlas-public[data-page=product]:has(.atlas-detail-request) { padding-bottom: calc(170px + env(safe-area-inset-bottom, 0px)); }
+  html:has(.atlas-public[data-page=product] .atlas-detail-request) { scroll-padding-block-end: calc(175px + env(safe-area-inset-bottom, 0px)); }
   .atlas-public .atlas-detail-request > :is(button,a) { font-size: 12px; }
   .atlas-public .atlas-detail-request .atlas-add-cart .atlas-icon { flex-shrink: 0; }
   .atlas-public:has(input:focus,textarea:focus) .atlas-detail-request { position: static; width: auto; max-height: none; border-radius: 10px; box-shadow: none; }

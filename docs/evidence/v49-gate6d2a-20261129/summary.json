@@ -1,0 +1,369 @@
+{
+    "baseline":  "24a66d5fa8319d671b257d7d75dd622968e6dc68",
+    "cssBlob":  "3a6c27937a75364d0f4e48ec4bf5cec6da20ec26",
+    "frontend":  {
+                     "failed":  0,
+                     "tests":  611,
+                     "suites":  54,
+                     "exit":  0,
+                     "inventory":  [
+                                       {
+                                           "suite":  "src/api/config.test.js",
+                                           "tests":  15
+                                       },
+                                       {
+                                           "suite":  "src/App.test.js",
+                                           "tests":  8
+                                       },
+                                       {
+                                           "suite":  "src/BusinessTypesJourneys.test.jsx",
+                                           "tests":  9
+                                       },
+                                       {
+                                           "suite":  "src/CategoryJourneys.test.jsx",
+                                           "tests":  5
+                                       },
+                                       {
+                                           "suite":  "src/ComparisonJourneys.test.jsx",
+                                           "tests":  5
+                                       },
+                                       {
+                                           "suite":  "src/components/admin/AdminDashboard.test.jsx",
+                                           "tests":  5
+                                       },
+                                       {
+                                           "suite":  "src/components/auth/ExternalAuthPanel.test.jsx",
+                                           "tests":  7
+                                       },
+                                       {
+                                           "suite":  "src/components/auth/RegisterPage.test.jsx",
+                                           "tests":  6
+                                       },
+                                       {
+                                           "suite":  "src/components/buyer/BuyerDashboard.test.jsx",
+                                           "tests":  26
+                                       },
+                                       {
+                                           "suite":  "src/components/buyer/RfqCreationRecovery.test.jsx",
+                                           "tests":  3
+                                       },
+                                       {
+                                           "suite":  "src/components/buyer/SourcingDecisionCard.test.jsx",
+                                           "tests":  16
+                                       },
+                                       {
+                                           "suite":  "src/components/buyer/useBuyerWorkspace.test.js",
+                                           "tests":  1
+                                       },
+                                       {
+                                           "suite":  "src/components/common/AtlasDialog.test.jsx",
+                                           "tests":  2
+                                       },
+                                       {
+                                           "suite":  "src/components/common/CommercialAgreement.test.jsx",
+                                           "tests":  6
+                                       },
+                                       {
+                                           "suite":  "src/components/common/DirectConversation.test.jsx",
+                                           "tests":  15
+                                       },
+                                       {
+                                           "suite":  "src/components/common/MarketLayout.test.jsx",
+                                           "tests":  5
+                                       },
+                                       {
+                                           "suite":  "src/components/common/MarketShell.test.jsx",
+                                           "tests":  6
+                                       },
+                                       {
+                                           "suite":  "src/components/common/NegotiationUI.test.jsx",
+                                           "tests":  9
+                                       },
+                                       {
+                                           "suite":  "src/components/common/ProtectedImage.test.jsx",
+                                           "tests":  21
+                                       },
+                                       {
+                                           "suite":  "src/components/common/PublicMedia.test.jsx",
+                                           "tests":  8
+                                       },
+                                       {
+                                           "suite":  "src/components/common/ReportModal.test.jsx",
+                                           "tests":  3
+                                       },
+                                       {
+                                           "suite":  "src/components/common/RfqMessageComposer.test.jsx",
+                                           "tests":  10
+                                       },
+                                       {
+                                           "suite":  "src/components/common/TradeConfirmationDispute.test.jsx",
+                                           "tests":  16
+                                       },
+                                       {
+                                           "suite":  "src/components/common/VerificationRecovery.test.jsx",
+                                           "tests":  7
+                                       },
+                                       {
+                                           "suite":  "src/components/products/cardPrice.test.js",
+                                           "tests":  22
+                                       },
+                                       {
+                                           "suite":  "src/components/products/detailPricing.test.js",
+                                           "tests":  21
+                                       },
+                                       {
+                                           "suite":  "src/components/products/RFQModal.test.jsx",
+                                           "tests":  12
+                                       },
+                                       {
+                                           "suite":  "src/components/products/SourcingModal.test.jsx",
+                                           "tests":  21
+                                       },
+                                       {
+                                           "suite":  "src/components/products/SupplierRating.test.jsx",
+                                           "tests":  18
+                                       },
+                                       {
+                                           "suite":  "src/components/reviews/reviewPresentation.test.js",
+                                           "tests":  4
+                                       },
+                                       {
+                                           "suite":  "src/components/suppliers/CompanyLifecycle.test.jsx",
+                                           "tests":  10
+                                       },
+                                       {
+                                           "suite":  "src/components/suppliers/JobsPanel.test.jsx",
+                                           "tests":  1
+                                       },
+                                       {
+                                           "suite":  "src/components/suppliers/ProductEditor.test.jsx",
+                                           "tests":  35
+                                       },
+                                       {
+                                           "suite":  "src/components/suppliers/SourcingOfferForm.test.jsx",
+                                           "tests":  18
+                                       },
+                                       {
+                                           "suite":  "src/components/suppliers/SupplierDashboard.test.jsx",
+                                           "tests":  32
+                                       },
+                                       {
+                                           "suite":  "src/components/suppliers/SupplierOfferForm.test.jsx",
+                                           "tests":  7
+                                       },
+                                       {
+                                           "suite":  "src/components/suppliers/SupplierVerificationPanel.test.jsx",
+                                           "tests":  8
+                                       },
+                                       {
+                                           "suite":  "src/components/suppliers/useSupplierRejection.test.jsx",
+                                           "tests":  6
+                                       },
+                                       {
+                                           "suite":  "src/components/wholesale/wholesale.test.jsx",
+                                           "tests":  18
+                                       },
+                                       {
+                                           "suite":  "src/FavoritesJourneys.test.jsx",
+                                           "tests":  9
+                                       },
+                                       {
+                                           "suite":  "src/i18n/Language.test.jsx",
+                                           "tests":  6
+                                       },
+                                       {
+                                           "suite":  "src/LocalAcceptance.test.jsx",
+                                           "tests":  6
+                                       },
+                                       {
+                                           "suite":  "src/LocalReviewJourneys.test.jsx",
+                                           "tests":  17
+                                       },
+                                       {
+                                           "suite":  "src/MarketHome.test.jsx",
+                                           "tests":  2
+                                       },
+                                       {
+                                           "suite":  "src/navigation.test.jsx",
+                                           "tests":  30
+                                       },
+                                       {
+                                           "suite":  "src/ProductDetailAfter.test.jsx",
+                                           "tests":  28
+                                       },
+                                       {
+                                           "suite":  "src/RecoveryPage.test.jsx",
+                                           "tests":  7
+                                       },
+                                       {
+                                           "suite":  "src/RoutingPages.test.jsx",
+                                           "tests":  16
+                                       },
+                                       {
+                                           "suite":  "src/StoreDirectoryJourneys.test.jsx",
+                                           "tests":  4
+                                       },
+                                       {
+                                           "suite":  "src/StructuredSearchJourneys.test.jsx",
+                                           "tests":  6
+                                       },
+                                       {
+                                           "suite":  "src/SupplierTrustJourneys.test.jsx",
+                                           "tests":  13
+                                       },
+                                       {
+                                           "suite":  "src/TaxonomyJourneys.test.jsx",
+                                           "tests":  7
+                                       },
+                                       {
+                                           "suite":  "src/VisualSearchJourneys.test.jsx",
+                                           "tests":  5
+                                       },
+                                       {
+                                           "suite":  "src/VoiceSearchControl.test.jsx",
+                                           "tests":  8
+                                       }
+                                   ],
+                     "seconds":  112.589
+                 },
+    "backend":  {
+                    "reusedTests":  1054,
+                    "reusedSuites":  58,
+                    "source":  "07ae6a360feeafd10acf7e58e4c344215c4eb578",
+                    "reason":  "backend unchanged"
+                },
+    "build":  {
+                  "exit":  0,
+                  "css":  "main.92209d60.css",
+                  "js":  "main.7043c9d5.js"
+              },
+    "browser":  {
+                    "records":  59,
+                    "database":  {
+                                     "price":  {
+                                                   "requests":  1,
+                                                   "quantity":  50,
+                                                   "targetPriceUnset":  true,
+                                                   "correctProductBuyerSupplier":  true,
+                                                   "status":  "pending",
+                                                   "threads":  1,
+                                                   "messages":  1,
+                                                   "notifications":  1
+                                               },
+                                     "dock":  {
+                                                  "requests":  1,
+                                                  "quantity":  50,
+                                                  "targetPriceUnset":  true,
+                                                  "correctProductBuyerSupplier":  true,
+                                                  "status":  "pending",
+                                                  "threads":  1,
+                                                  "messages":  1,
+                                                  "notifications":  1
+                                              },
+                                     "buyer":  {
+                                                   "newAccount":  true,
+                                                   "contactComplete":  true,
+                                                   "requests":  1,
+                                                   "quantity":  50,
+                                                   "targetPriceUnset":  true,
+                                                   "correctProductBuyerSupplier":  true,
+                                                   "status":  "accepted",
+                                                   "phase":  "completed",
+                                                   "unitPrice":  18,
+                                                   "total":  900,
+                                                   "offers":  2,
+                                                   "superseded":  1,
+                                                   "accepted":  1,
+                                                   "threadClosed":  true,
+                                                   "buyerMessages":  1,
+                                                   "offerNotifications":  2,
+                                                   "decisionNotifications":  1,
+                                                   "offerNotificationRead":  true
+                                               },
+                                     "office":  {
+                                                    "requests":  0,
+                                                    "products":  2,
+                                                    "drafts":  1,
+                                                    "stores":  1,
+                                                    "noNewCommercialWrites":  true
+                                                }
+                                 },
+                    "labs":  [
+                                 {
+                                     "lab":  "nav",
+                                     "records":  7,
+                                     "exit":  0
+                                 },
+                                 {
+                                     "lab":  "gallery",
+                                     "records":  6,
+                                     "exit":  0
+                                 },
+                                 {
+                                     "lab":  "price",
+                                     "records":  5,
+                                     "exit":  0
+                                 },
+                                 {
+                                     "lab":  "dock",
+                                     "records":  8,
+                                     "exit":  0
+                                 },
+                                 {
+                                     "lab":  "rec",
+                                     "records":  7,
+                                     "exit":  0
+                                 },
+                                 {
+                                     "lab":  "buyer",
+                                     "records":  21,
+                                     "exit":  0
+                                 },
+                                 {
+                                     "lab":  "office",
+                                     "records":  5,
+                                     "exit":  0
+                                 }
+                             ],
+                    "runtimeExceptions":  0,
+                    "dockGeometry":  [
+                                         {
+                                             "language":  "ar",
+                                             "viewport":  320,
+                                             "height":  112.375,
+                                             "minActionWidth":  97.328125,
+                                             "minActionHeight":  44,
+                                             "actions":  5,
+                                             "footerReachable":  true
+                                         },
+                                         {
+                                             "language":  "ar",
+                                             "viewport":  390,
+                                             "height":  112.375,
+                                             "minActionWidth":  120.65625,
+                                             "minActionHeight":  44,
+                                             "actions":  5,
+                                             "footerReachable":  true
+                                         },
+                                         {
+                                             "language":  "fr",
+                                             "viewport":  390,
+                                             "height":  114.75,
+                                             "minActionWidth":  120.65625,
+                                             "minActionHeight":  46.375,
+                                             "actions":  5,
+                                             "footerReachable":  true
+                                         },
+                                         {
+                                             "language":  "en",
+                                             "viewport":  1280,
+                                             "height":  61,
+                                             "minActionWidth":  158,
+                                             "minActionHeight":  44,
+                                             "actions":  5,
+                                             "footerReachable":  true
+                                         }
+                                     ]
+                },
+    "referenceSha256":  "927901518b55674939608ca9b08802eff0a1f169da3012ba716d1c33f21cf903"
+}
