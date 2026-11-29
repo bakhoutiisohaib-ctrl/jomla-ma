@@ -1,5 +1,7 @@
 # تسليم Jomla.ma لوكيل أو حاسوب آخر
 
+2026-11-29 - Monitoring B scoped PASS: ten read-only aggregate queue/recovery signals, persistent single-scope alert transition deduplication; final 45/45 tests, five authenticated CLI samples PASS, read-only DB insert denied. Worker heartbeat, native scheduling and actual delivery OPEN. [Report](v49-pilot-monitoring-b-20261129.md).
+
 2026-11-29 - Monitoring A scoped PASS: one-shot local health/resource signal generator, 54/54 in three suites, four actual lifecycle observations PASS, owner disk critical at 92.6%; no deletion or activation. Worker/queue, sustained metrics, scheduler and alert delivery OPEN. [Report](v49-pilot-monitoring-a-20261129.md).
 
 2026-11-29 - Local operational resilience scoped PASS: real API process hard kills after acknowledged creation/decision writes, automatic recovery on fresh API 7/7, targeted 123/123 in five suites, actual isolated Mongo stop/restart with same API PID readiness 503->200 and transactional continuity 6/6. No runtime change or production activation; native host/worker/network faults, monitoring, capacity and release OPEN. [Report](v49-local-operational-resilience-20261129.md).
