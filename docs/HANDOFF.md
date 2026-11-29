@@ -1,5 +1,7 @@
 # تسليم Jomla.ma لوكيل أو حاسوب آخر
 
+2026-11-29 - Performance A scoped local public HTTP PASS: two independent 240-product fixture runs, 600/600 requests total at concurrency 1/4/8; P95 at 8 was 82.6/108.4ms, min sampled free RAM 1238/1197 MiB. Short warmed loopback bursts only, not sustained or production capacity. [Report](v49-performance-a-20261129.md).
+
 2026-11-29 - Monitoring D scoped PASS: integrated 18 signals and local bounded durable pending event journal, ordered explicit ack, 71/71 targeted tests and 16 independent CLI invocations PASS; no transport or native scheduling/worker qualification. [Report](v49-pilot-monitoring-d-20261129.md).
 
 2026-11-29 - Monitoring C scoped PASS: service supervisor-state parser, host CPU sample, certificate validity and backup metadata age; 63/63 targeted tests, seven actual certificate/archive/CPU assertions, inactive native timer examples. Windows systemd unknown as expected; native scheduling/worker progress/alert delivery OPEN. [Report](v49-pilot-monitoring-c-20261129.md).
