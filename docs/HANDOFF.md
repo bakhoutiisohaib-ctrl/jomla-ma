@@ -1,5 +1,7 @@
 # تسليم Jomla.ma لوكيل أو حاسوب آخر
 
+2026-11-29 - Performance D1 preparation scoped PASS: portable isolated workload harness, final Windows smoke 32/32 with larger JPEGs and telemetry, invalid/lab-on-Windows guards refused. D2 Linux 1000-product/40-journey/640-call planned workload OPEN; no paid resources or native claim. [Report](v49-performance-d1-lab-preparation-20261129.md).
+
 2026-11-29 - Performance C scoped local PASS: two independent mixed commercial/public runs, 600/600 expected HTTP results including 36 access denials, 36 completed RFQ journeys, 72 offers, 180 correctly addressed notifications; 4/6 peak in-flight, P95 at 6 was 102/109.7 ms. No production capacity claim. [Report](v49-performance-c-20261129.md).
 
 2026-11-29 - Performance B scoped local PASS: 600-product synthetic fixture, 12 JPEGs 391-880 kB, 360/360 correct paced requests over 60s at 4/8 rps; P95 46.8/44.1 ms, 144 exact media hash checks, min free RAM 1392 MiB, observed in-flight only 1. No production capacity or concurrency claim. [Report](v49-performance-b-20261129.md).
