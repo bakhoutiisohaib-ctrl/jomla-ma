@@ -1,5 +1,7 @@
 # تسليم Jomla.ma لوكيل أو حاسوب آخر
 
+2026-11-29 - D2 launcher preparation: pinned Node/Mongo verification, exact D1 source, explicit disposable Ubuntu guards, smoke-before-lab evidence gates. Syntax and two Windows refusals PASS; native VM access unavailable, no downloads or native run. D2 remains OPEN. [Report](v49-performance-d2-launcher-preparation-20261129.md).
+
 2026-11-29 - Performance D1 preparation scoped PASS: portable isolated workload harness, final Windows smoke 32/32 with larger JPEGs and telemetry, invalid/lab-on-Windows guards refused. D2 Linux 1000-product/40-journey/640-call planned workload OPEN; no paid resources or native claim. [Report](v49-performance-d1-lab-preparation-20261129.md).
 
 2026-11-29 - Performance C scoped local PASS: two independent mixed commercial/public runs, 600/600 expected HTTP results including 36 access denials, 36 completed RFQ journeys, 72 offers, 180 correctly addressed notifications; 4/6 peak in-flight, P95 at 6 was 102/109.7 ms. No production capacity claim. [Report](v49-performance-c-20261129.md).
