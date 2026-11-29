@@ -1,5 +1,7 @@
 # تسليم Jomla.ma لوكيل أو حاسوب آخر
 
+2026-11-29 - Gate 6D.1 full regression/catalog reacceptance scoped PASS: BE 1054/1054 (58 suites, eight validated sequential processes), FE 611/611 (54 suites), strict build PASS, Chrome 10/10 and DB PASS. Original reference hash and card geometry unchanged; two outdated harness assumptions corrected, no runtime changes. Live Linux/video, other-page/owner review, device/provider/release obligations OPEN; Gate 6 remains OPEN. [Report](v49-gate6d-regression-catalog-20261129.md).
+
 2026-11-28 - Gate 6C F3.5 integrated local acceptance scoped PASS: BE 262/262 (14 suites), FE 95/95 (6 suites), strict build PASS, real isolated HTTPS Chrome 7/7, eight external HTTP operations 200, one buyer/two completed audits. Synthetic Google/SMS only; both routes remain disabled and live/operational/new-account acceptance OPEN. [Report](v49-gate6c-f3-integrated-acceptance-20261128.md).
 
 2026-11-28 - Gate 6C F3.4 controlled external auth UI scoped PASS: FE 71/71, strict build PASS, BE discovery/Google HTTP 20/20. Conditional three-method login and existing-account link UI; actual app advertises both external providers disabled. Browser/live and external-only registration acceptance OPEN. [Report](v49-gate6c-f3-auth-ui-20261128.md).
