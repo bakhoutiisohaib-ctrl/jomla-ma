@@ -1,5 +1,7 @@
 # تسليم Jomla.ma لوكيل أو حاسوب آخر
 
+2026-11-29 - Performance C scoped local PASS: two independent mixed commercial/public runs, 600/600 expected HTTP results including 36 access denials, 36 completed RFQ journeys, 72 offers, 180 correctly addressed notifications; 4/6 peak in-flight, P95 at 6 was 102/109.7 ms. No production capacity claim. [Report](v49-performance-c-20261129.md).
+
 2026-11-29 - Performance B scoped local PASS: 600-product synthetic fixture, 12 JPEGs 391-880 kB, 360/360 correct paced requests over 60s at 4/8 rps; P95 46.8/44.1 ms, 144 exact media hash checks, min free RAM 1392 MiB, observed in-flight only 1. No production capacity or concurrency claim. [Report](v49-performance-b-20261129.md).
 
 2026-11-29 - Performance A scoped local public HTTP PASS: two independent 240-product fixture runs, 600/600 requests total at concurrency 1/4/8; P95 at 8 was 82.6/108.4ms, min sampled free RAM 1238/1197 MiB. Short warmed loopback bursts only, not sustained or production capacity. [Report](v49-performance-a-20261129.md).
