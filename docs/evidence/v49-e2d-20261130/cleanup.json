@@ -1,0 +1,11 @@
+{
+  "status": "PASS",
+  "ownedProcesses": [],
+  "labMongoProcesses": [],
+  "temporaryPlaintextTarAbsent": true,
+  "failedDecryptOutputsAbsent": true,
+  "trustedSourceUnchanged": true,
+  "decryptedArchiveUnchangedByRestore": true,
+  "ciphertextUnchanged": true,
+  "privateTestKeysRetained": true
+}

@@ -21,6 +21,9 @@ Next: reauthorize existing lab; independently check crypto test cleanup, run sam
 
 Reauthorized the same playground on 2026-11-30. Read-only process scan found zero E2C-owned encryption processes. Key homes are 0700, ciphertext 0600, and retained disposable recovery-key files 0600. Writer secret-key count is zero. No temporary plaintext tar remained; the previously verified recovered fixture and disposable keys are retained privately for the recovery drill. No keys or archive bytes are committed.
 
-Exported exact e1e5ce2 source into a fresh lab workspace. Native Python 3.12 retention tests passed 7/7 (exit 0). A separate actual CLI run with 120 synthetic daily records retained 11 and returned 109 review candidates. No deletion occurred. Source hash and independent cleanup findings are in [native evidence](evidence/v49-e2c-20261130/e2c-final.json); [test output](evidence/v49-e2c-20261130/retention-tests.log).
+Exported exact e1e5ce2 source into a fresh lab workspace. Native Python 3.12 retention tests passed 7/7 (exit 0). A separate actual CLI run with 120 synthetic daily records retained 11 and returned 109 review candidates. No deletion occurred. Source hash and independent cleanup findings are in [native evidence](evidence/v49-e2c-20261130/e2c-final.json); [test output](evidence/v49-e2c-20261130/retention-tests.txt).
 
 E2C is closed within this synthetic encryption/retention dry-run scope. Production key management, signed provenance, off-host transport/storage and deletion authorization remain open. E2D will freshly decrypt the ciphertext and restore actual application state into another disposable Mongo instance.
+
+
+E2D subsequently passed fresh decryption, four negative decryptions and two independent actual restored-app drills (5/5 and 6/6 grouped assertions), with complete BSON/index/options/media verification and independent cleanup. See [E2D acceptance](v49-e2d-encrypted-restored-app-20261130.md).

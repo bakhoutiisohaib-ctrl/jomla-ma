@@ -1,0 +1,15 @@
+{
+  "status": "PASS",
+  "checks": [
+    "fresh Mongo instance restored, application connected",
+    "restored public catalog and image via actual HTTP",
+    "restored buyer access isolation",
+    "new offer and agreement completed on restored pending RFQ",
+    "prior agreement unchanged"
+  ],
+  "restoredDocuments": 22,
+  "newAgreementTotal": 1900,
+  "priorAgreementTotal": 4500,
+  "originalDatabaseUsed": false,
+  "ownerPreviewTouched": false
+}

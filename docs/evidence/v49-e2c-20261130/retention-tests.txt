@@ -1,0 +1,12 @@
+test_cli (__main__.TestRetention.test_cli) ... ok
+test_dense_inventory (__main__.TestRetention.test_dense_inventory) ... ok
+test_hold_and_unverified (__main__.TestRetention.test_hold_and_unverified) ... ok
+test_no_mutation (__main__.TestRetention.test_no_mutation) ... ok
+test_refusal (__main__.TestRetention.test_refusal) ... ok
+test_same_day_keep_last_two (__main__.TestRetention.test_same_day_keep_last_two) ... ok
+test_two_verified_minimum (__main__.TestRetention.test_two_verified_minimum) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.060s
+
+OK
