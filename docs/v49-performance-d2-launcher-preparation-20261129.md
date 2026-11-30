@@ -17,3 +17,8 @@ Verified locally: Git Bash syntax check exit 0; invalid argument refusal exit 2;
 Open a free isolated Ubuntu 24.04 x64 iximiuz playground (2 vCPU / 4 GiB) when available. Keep the existing separate video CAP probe first if sharing the allocation. Fetch this reviewed launcher from GitHub and inspect before executing, as an unprivileged user. Run bash run-performance-d2-lab.sh --disposable-lab. Stop at the first failure; retain workspace and relevant sanitized output before session expiry. Need real 640/640 expected HTTP results, 40 accepted agreements, 80 offers, 40 threads and 200 notifications and resource evidence for scoped D2 workload acceptance. No paid service authorized.
 
 Sources: https://nodejs.org/en/blog/release/v24.22.1/ ; https://www.mongodb.com/try/download/community-edition/releases ; https://www.mongodb.com/docs/v8.0/tutorial/verify-mongodb-packages/ ; https://www.mongodb.com/docs/v8.0/tutorial/install-mongodb-on-ubuntu-tarball/ .
+
+
+## 2026-11-30 execution follow-up
+
+Native smoke and full workloads now passed twice. The homedir-scoped gpg-agent is stopped by an EXIT trap, verified by the second complete run and process scan. See [D2 acceptance report](v49-performance-d2-acceptance-20261130.md).

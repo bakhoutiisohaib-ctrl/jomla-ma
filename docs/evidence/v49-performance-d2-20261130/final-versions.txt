@@ -1,0 +1,6 @@
+Source commit: 568945fe33771317e5c5c50a5cff65fdddd3facf
+Node: 24.22.1
+MongoDB: 8.0.38
+6.12.119
+6c172a9ab6718f7b801fb5a7bd486af2ee5e32758086a04b84fcce2aa77095e6  node-v24.22.1-linux-x64.tar.xz
+2885d4382bd47b96bfaf3edc7dec0ef44463e3e2a79479f584d20deb6182cda9  mongodb-linux-x86_64-ubuntu2404-8.0.38.tgz

@@ -8,7 +8,7 @@ fail() { printf 'D2_BLOCKED %s\n' "$1" >&2; exit 2; }
 [[ -r /etc/os-release ]] || fail 'os-release missing'
 . /etc/os-release
 [[ $ID == ubuntu && $VERSION_ID == 24.04 ]] || fail 'Ubuntu 24.04 required'
-for c in curl git gpg sha256sum tar xz awk grep df mktemp env ldd; do command -v "$c" >/dev/null || fail "missing tool: $c"; done
+for c in curl git gpg gpgconf sha256sum tar xz awk grep df mktemp env ldd; do command -v "$c" >/dev/null || fail "missing tool: $c"; done
 grep -qw avx /proc/cpuinfo || fail 'AVX unavailable'
 awk '/^MemTotal:/ {t=$2} /^MemAvailable:/ {a=$2} END {exit !(t>=3145728 && a>=1536000)}' /proc/meminfo || fail 'insufficient memory'
 [[ $(df -Pk "$HOME" | awk 'END{print $4}') -ge 4194304 ]] || fail 'need 4 GiB free in home'
@@ -18,6 +18,8 @@ printf 'D2_WORKSPACE %s\n' "$work"
 trap 'printf "D2_STOPPED line=%s; evidence=%s\\n" "$LINENO" "$work" >&2' ERR
 mkdir "$work/home" "$work/gnupg" "$work/evidence"
 chmod 700 "$work/gnupg"
+# Public-key verification may start a homedir-scoped gpg-agent.
+trap 'gpgconf --homedir "$work/gnupg" --kill gpg-agent >/dev/null 2>&1 || true' EXIT
 cd "$work"
 export PATH=/usr/bin:/bin
 unset NODE_OPTIONS NODE_PATH BASH_ENV ENV
