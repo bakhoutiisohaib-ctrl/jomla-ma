@@ -139,6 +139,31 @@ test('corrupted BSON archive fails before creating any target collection or medi
   expect(await client.db(target).listCollections().toArray()).toHaveLength(0)
 })
 
+test('missing, malformed, failed or mismatched completion outcome prevents restore before target writes', async () => {
+  const variants = [
+    ['missing', async filename => fs.unlink(filename)],
+    ['malformed', async filename => fs.writeFile(filename, '{broken')],
+    ['oversize', async filename => fs.writeFile(filename, ' '.repeat(65537))],
+    ...[
+      ['operation', 'restore'], ['status', 'failed'], ['sourceDatabase', 'other'],
+      ['startedAt', '2000-01-01T00:00:00.000Z'], ['completedAt', '2000-01-01T00:00:00.000Z'],
+      ['collections', 0], ['documents', 0], ['mediaFiles', 0]
+    ].map(([key, value]) => [key, async filename => {
+      const outcome = JSON.parse(await fs.readFile(filename, 'utf8'))
+      outcome[key] = value
+      await fs.writeFile(filename, JSON.stringify(outcome))
+    }])
+  ]
+  for (const [name, change] of variants) {
+    const directory = await copyArchive('outcome_' + name)
+    const target = fresh('outcome_target'), mediaTarget = path.join(sandbox, fresh('outcome_media'))
+    await change(path.join(directory, 'outcome.json'))
+    await expect(restore(target, { archive: directory, mediaTarget })).rejects.toThrow(/backup outcome/i)
+    expect(await client.db(target).listCollections().toArray()).toHaveLength(0)
+    await expect(fs.stat(mediaTarget)).rejects.toMatchObject({ code: 'ENOENT' })
+  }
+})
+
 test('BSON structural validation detects invalid content even after a file hash is recomputed', async () => {
   const directory = await copyArchive('invalid_bson'), target = fresh('invalid_target')
   await mutateManifest(directory, async manifest => {
