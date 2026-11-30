@@ -38,6 +38,26 @@ class HarnessTests(unittest.TestCase):
         paths.start()
         self.addCleanup(paths.stop)
 
+    def test_supervisor_security_rejects_missing_capability_or_protection(self):
+        fields = {'Uid':'0 0 0 0','CapEff':'400e1','CapPrm':'400e1','CapBnd':'400e1','NoNewPrivs':'1','Seccomp':'2'}
+        cases = [(None,None),('Uid','61001 61001 61001 61001'),('CapEff','40061'),('CapPrm','40061'),('CapBnd','ffffffff'),('NoNewPrivs','0'),('Seccomp','0')]
+        for key,value in cases:
+            with self.subTest(field=key):
+                status = dict(fields)
+                if key: status[key] = value
+                text = ''.join(k+': '+v+'\n' for k,v in status.items())
+                with patch.object(lab,'systemctl',return_value='999'), patch.object(lab,'Path',return_value=SimpleNamespace(read_text=lambda:text)):
+                    if key:
+                        with self.assertRaises(RuntimeError): lab.supervisor_security()
+                    else:
+                        self.assertEqual(lab.supervisor_security()['CapEff'],'400e1')
+
+    def test_cleanup_clears_owned_failed_state(self):
+        self.events.write_text('populated 0\n')
+        with patch.object(lab,'systemctl') as ctl, patch.object(lab,'wait_stopped'), patch.object(lab,'wait_no_native'), patch.object(lab,'active_state',return_value='failed'):
+            lab.cleanup_lab()
+        ctl.assert_any_call('reset-failed',lab.NAME)
+
     def test_cleanup_stops_and_removes_owned_paths(self):
         with patch.object(lab,'systemctl') as ctl, patch.object(lab,'wait_stopped'), patch.object(lab,'wait_no_native'):
             lab.cleanup_lab()

@@ -1,3 +1,5 @@
+2026-11-30 - CAP.5 root cause resolved; Gate 6C.3B.1B.6 scoped native lab PASS. systemd User=root/seccomp capability drop corrected without ambient caps. Native systemd 9 records, isolation PASS, local harness 21/21, policy 23/23, backend 57/57. OOM whole-group test uses stricter 512 MiB probe ceiling; 1 GiB configured boundary read back, exact crossing unmeasured. Cleanup verified. See [report](v49-cap5-security-acceptance-20261130.md). Next Performance D2, after source sync.
+
 # تسليم Jomla.ma لوكيل أو حاسوب آخر
 
 2026-11-29 - D2 launcher preparation: pinned Node/Mongo verification, exact D1 source, explicit disposable Ubuntu guards, smoke-before-lab evidence gates. Syntax and two Windows refusals PASS; native VM access unavailable, no downloads or native run. D2 remains OPEN. [Report](v49-performance-d2-launcher-preparation-20261129.md).

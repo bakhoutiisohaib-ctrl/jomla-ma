@@ -4,7 +4,8 @@ Description=Jomla isolated one-job video lab (synthetic only)
 
 [Service]
 Type=exec
-User=root
+# System manager defaults to root. Explicit User=root on systemd 255 drops
+# CAP_SETUID when seccomp protections apply; broker checks its effective UID.
 Group=root
 WorkingDirectory=/opt/jomla-video-lab
 ExecStartPre=/usr/bin/python3 /opt/jomla-video-lab/scripts/video-cgroup-preflight.py --live

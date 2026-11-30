@@ -74,7 +74,13 @@ def normalize(conn,jail,h,data,deadline):
         require(text.splitlines()[-1]=='progress=end');frames=int(re.findall(r'^frame=(\d+)$',text,re.M)[-1]);us=int(re.findall(r'^out_time_us=(\d+)$',text,re.M)[-1]);require(0<frames<=3600 and 0<us<=30000000);return frames,us
     probe(data,h['mime']);decoded(data,h['mime'])
     output=run('/bin/ffmpeg',COMMON+['-filter_threads','1','-filter_complex_threads','1']+DECODE+input_args(h['mime'])+MAP+['-map_metadata','-1','-map_chapters','-1','-t','31','-vf','fps=24','-c:v','libx264','-threads','1','-preset','veryfast','-pix_fmt','yuv420p','-crf','24','-movflags','+frag_keyframe+empty_moov+default_base_moof','-f','mp4','pipe:1'],data,MAX)
-    s=probe(output,'video/mp4');frames,us=decoded(output,'video/mp4');require(frames<=720 and abs(us-frames*1000000/24)<=2)
+    s=probe(output,'video/mp4');frames,us=decoded(output,'video/mp4')
+    require(0<frames<=720)
+    duration=round(frames*1000000/24)
+    last_timestamp=round((frames-1)*1000000/24)
+    # FFmpeg progress reports either the final frame timestamp or its end.
+    require(abs(us-duration)<=2 or abs(us-last_timestamp)<=2)
+    us=duration
     receipt={'version':1,'jobId':h['jobId'],'inputSha256':h['inputSha256'],'mime':'video/mp4','codec':'h264','fps':24,'frames':frames,'durationUs':us,'width':s['width'],'height':s['height'],'bytes':len(output),'outputSha256':digest(output)}
     meta=json.dumps(receipt,separators=(',',':')).encode();require(len(meta)<=HEADER);return struct.pack('>I',len(meta))+meta+output
 

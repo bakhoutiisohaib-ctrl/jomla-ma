@@ -191,14 +191,28 @@ def start_unit():
     systemctl('start',NAME)
 
 
+def supervisor_security():
+    pid=int(systemctl('show','--property=MainPID','--value',NAME))
+    require(pid>1,'missing supervisor PID')
+    fields=dict(line.split(':',1) for line in Path('/proc',str(pid),'status').read_text().splitlines() if ':' in line)
+    require(fields['Uid'].split()==['0']*4,'supervisor UID must be root')
+    for key in ('CapEff','CapPrm','CapBnd'):
+        require(int(fields[key],16)==0x400e1,'unexpected supervisor capabilities: '+key)
+    require(fields['NoNewPrivs'].strip()=='1' and fields['Seccomp'].strip()=='2','supervisor protections missing')
+    return {key:fields[key].strip() for key in ('Uid','CapEff','CapPrm','CapBnd','NoNewPrivs','Seccomp')}
+
 def start_real():
     start_unit()
-    return wait_socket()
+    sock=wait_socket()
+    supervisor_security()
+    return sock
 
 def install_probe(mode, preserve=False):
     previous=systemctl('show','--property=InvocationID','--value',NAME,expected=None)
     DROP.parent.mkdir(mode=0o755,parents=True,exist_ok=True)
     content='[Service]\nExecStart=\nExecStart=/usr/bin/python3 /opt/jomla-video-lab/scripts/systemd-resource-probe.py '+mode+'\n'
+    if mode=='memory':
+        content+='MemoryHigh=512M\nMemoryMax=512M\n'
     if preserve:
         content+='RuntimeDirectoryPreserve=yes\n'
     DROP.write_text(content)
@@ -228,6 +242,7 @@ def cleanup_lab():
     # Do not remove the runtime or evidence while any service processes can remain.
     systemctl('stop',NAME)
     wait_stopped()
+    if active_state()=='failed': systemctl('reset-failed',NAME)
     events=CGROUP/'cgroup.events'
     if events.exists():
         require(dict(line.split() for line in events.read_text().splitlines()).get('populated')=='0',
@@ -258,7 +273,7 @@ def main():
     staged=False
     try:
         jail=stage();staged=True
-        require(systemctl('show','--property=User','--value',NAME)=='root','unit must run root supervisor')
+        require(systemctl('show','--property=User','--value',NAME) in ('','root'),'unit must run root supervisor')
         require(systemctl('show','--property=OOMPolicy','--value',NAME)=='kill','OOMPolicy mismatch')
         require(systemctl('show','--property=KillMode','--value',NAME)=='control-group','KillMode mismatch')
         mp4=ROOT/'sample.mp4'
@@ -273,6 +288,7 @@ def main():
             sock=start_real()
             if index==0:
                 values=cgroup_values()
+                supervisor=supervisor_security()
                 require(int(values['memory.high'])==768*1024*1024,'MemoryHigh mismatch')
                 require(int(values['memory.max'])==1024*1024*1024,'MemoryMax mismatch')
                 require(values['memory.swap.max']=='0' and values['memory.oom.group']=='1','swap/OOM group mismatch')
@@ -295,6 +311,8 @@ def main():
         wait_no_native();rows.append({'case':'CPUQuota enforced','result':'PASS','log':log[-2000:]})
         if RUNTIME.exists(): shutil.rmtree(RUNTIME)
         invocation=install_probe('memory',preserve=True)
+        memory_limits=cgroup_values()
+        require(memory_limits['memory.high']==str(512*1024*1024) and memory_limits['memory.max']==str(512*1024*1024),'stricter OOM probe limits missing')
         end=time.monotonic()+20
         child_pid=None
         while time.monotonic()<end:
@@ -306,7 +324,7 @@ def main():
         require(child_pid is not None,'memory child PID not captured')
         wait_probe('memory',invocation,'oom-kill',timeout=20)
         require(not process_exists(child_pid),'OOMPolicy did not kill the whole unit')
-        rows.append({'case':'MemoryMax and OOMPolicy=kill','result':'PASS','childKilled':True})
+        rows.append({'case':'MemoryMax and OOMPolicy=kill at stricter 512MiB probe limit','result':'PASS','childKilled':True,'probeMemoryHigh':536870912,'probeMemoryMax':536870912})
         if RUNTIME.exists(): shutil.rmtree(RUNTIME)
         invocation=install_probe('orphan',preserve=True)
         end=time.monotonic()+8
@@ -330,7 +348,7 @@ def main():
                  'systemdVersion':systemctl('--version').splitlines()[0],
                  'kernel':Path('/proc/sys/kernel/osrelease').read_text().strip(),
                  'cgroupControllers':Path('/sys/fs/cgroup/cgroup.controllers').read_text().split(),
-                 'results':rows,'scope':'temporary systemd unit, synthetic media, no app route, no customer data'}
+                 'results':rows,'supervisorSecurity':supervisor,'scope':'temporary systemd unit, synthetic media, no app route, no customer data'}
     except Exception:
         if staged:
             # Preserve diagnostic messages before stopping/removing the temporary unit.

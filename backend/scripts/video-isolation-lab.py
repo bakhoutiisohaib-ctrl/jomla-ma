@@ -11,8 +11,9 @@ GID = 61001
 AS_BYTES = 768 * 1024 * 1024
 CPU_SECONDS = 8
 THREADS = 16
+# libgcrypt locks a small pool; RLIMIT_MEMLOCK below bounds it to 64 KiB.
 ALLOW = '''read write readv writev close fstat newfstatat stat statx lstat lseek
-pread64 mmap mprotect munmap mremap madvise brk arch_prctl access faccessat faccessat2
+mlock munlock pread64 mmap mprotect munmap mremap madvise brk arch_prctl access faccessat faccessat2
 openat open readlink readlinkat getcwd getdents64 fcntl ioctl dup dup2 dup3 pipe pipe2
 poll ppoll select pselect6 epoll_create1 epoll_ctl epoll_wait epoll_pwait
 rt_sigaction rt_sigprocmask rt_sigreturn sigaltstack futex futex_waitv set_tid_address
@@ -93,7 +94,7 @@ def main():
     # Linux clears PDEATHSIG on credential changes. Rearm and check the race.
     arm_parent_death()
     check(os.getresuid() == (UID,)*3 and os.getresgid() == (GID,)*3 and not os.getgroups(), 'credential drop failed')
-    for which, value in [(resource.RLIMIT_AS,AS_BYTES),(resource.RLIMIT_CPU,CPU_SECONDS),(resource.RLIMIT_NPROC,THREADS),(resource.RLIMIT_NOFILE,32),(resource.RLIMIT_CORE,0),(resource.RLIMIT_FSIZE,0)]:
+    for which, value in [(resource.RLIMIT_AS,AS_BYTES),(resource.RLIMIT_CPU,CPU_SECONDS),(resource.RLIMIT_NPROC,THREADS),(resource.RLIMIT_NOFILE,32),(resource.RLIMIT_MEMLOCK,65536),(resource.RLIMIT_CORE,0),(resource.RLIMIT_FSIZE,0)]:
         resource.setrlimit(which, (value,value))
     check(libc.prctl(38,1,0,0,0) == 0, 'no_new_privs failed')
     check(sec.seccomp_load(ctx) == 0, 'seccomp load failed')

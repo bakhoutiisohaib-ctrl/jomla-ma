@@ -29,9 +29,13 @@ int main(int argc,char **argv){
  pthread_t t; int rc=pthread_create(&t,NULL,thread,NULL);if(!rc)pthread_join(t,NULL);
  pthread_t pool[32];int count=0;for(;count<32;count++)if(pthread_create(&pool[count],NULL,hold,NULL))break;
  for(int i=0;i<count;i++)pthread_join(pool[i],NULL);
+ void *locked=mmap(NULL,128*1024,PROT_READ|PROT_WRITE,MAP_PRIVATE|MAP_ANONYMOUS,-1,0);
+ int smalllock=locked==MAP_FAILED?-1:mlock(locked,4096);
+ int unlocked=smalllock==0?munlock(locked,4096):-1;
+ int biglock=locked==MAP_FAILED?0:mlock(locked,128*1024);
  int priv=setuid(0),fd=argc>1?fcntl(atoi(argv[1]),F_GETFD):-1;
  struct rlimit raise={1024UL*1024*1024,1024UL*1024*1024};int raised=setrlimit(RLIMIT_AS,&raise);
- int ok=getuid()==61001&&geteuid()==61001&&getgid()==61001&&sock<0&&sock6<0&&local<0&&outside<0&&writefd<0&&proc<0&&child<0&&p==MAP_FAILED&&rc==0&&count>0&&count<=15&&priv<0&&fd<0&&raised<0&&a.rlim_cur==768UL*1024*1024&&c.rlim_cur==8&&n.rlim_cur==16&&f.rlim_cur==0;
+ int ok=getuid()==61001&&geteuid()==61001&&getgid()==61001&&sock<0&&sock6<0&&local<0&&outside<0&&writefd<0&&proc<0&&child<0&&p==MAP_FAILED&&rc==0&&count>0&&count<=15&&priv<0&&fd<0&&raised<0&&smalllock==0&&unlocked==0&&biglock<0&&a.rlim_cur==768UL*1024*1024&&c.rlim_cur==8&&n.rlim_cur==16&&f.rlim_cur==0;
  printf("{\"uid\":%d,\"networkDenied\":%s,\"outsideReadDenied\":%s,\"writeDenied\":%s,\"procDenied\":%s,\"forkDenied\":%s,\"memoryDenied\":%s,\"threadAllowed\":%s,\"threadsCreated\":%d,\"privilegeDenied\":%s,\"inheritedFdClosed\":%s,\"limitRaiseDenied\":%s,\"limitsVerified\":%s}\n",getuid(),sock<0&&sock6<0&&local<0?"true":"false",outside<0?"true":"false",writefd<0?"true":"false",proc<0?"true":"false",child<0?"true":"false",p==MAP_FAILED?"true":"false",rc==0?"true":"false",count,priv<0?"true":"false",fd<0?"true":"false",raised<0?"true":"false",ok?"true":"false");return ok?0:1;
 }
 '''
@@ -89,7 +93,7 @@ def main():
             output=json.loads(checked('/bin/ffprobe',common+input_args('mp4')+['-show_entries','stream=codec_type,codec_name,width,height','-of','json'],out))['streams']
             progress=checked('/bin/ffmpeg',common+decode+input_args('mp4')+mapping+['-progress','pipe:1','-nostats','-f','null','pipe:2'],out).decode()
             require(len(output)==1 and output[0]['codec_name']=='h264' and output[0]['width']==320 and output[0]['height']==180,'output mismatch')
-            require('progress=end' in progress and re.findall(r'^frame=(\d+)$',progress,re.M)[-1]=='48' and re.findall(r'^out_time_us=(\d+)$',progress,re.M)[-1]=='2000000','decode mismatch')
+            require('progress=end' in progress and re.findall(r'^frame=(\d+)$',progress,re.M)[-1]=='48' and int(re.findall(r'^out_time_us=(\d+)$',progress,re.M)[-1]) in (1958333,2000000),'decode mismatch')
             bad=run('/bin/ffmpeg',common+decode+input_args(fmt)+mapping+['-f','null','pipe:2'],b'not a video')
             require(bad.returncode!=0,'invalid media accepted')
             video.append({'source':fmt,'output':'h264 MP4','frames':48,'durationUs':2000000,'bytes':len(out),'invalidRejected':True})
