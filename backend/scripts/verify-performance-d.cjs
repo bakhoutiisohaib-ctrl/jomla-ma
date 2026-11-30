@@ -2,8 +2,8 @@
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto'),os=require('node:os'),assert=require('node:assert/strict'),net=require('node:net'),{fork}=require('node:child_process'),{createRequire}=require('node:module'),{performance}=require('node:perf_hooks')
 const repo=path.resolve(__dirname,'../..'),req=createRequire(path.join(repo,'backend/package.json'))
 const mode=process.argv[2]
-if(process.argv.length!==3||!['--smoke','--lab'].includes(mode)){console.error('Usage: node backend/scripts/verify-performance-d.cjs --smoke|--lab');process.exit(2)}
-const lab=mode==='--lab',config=lab?{lanes:8,browse:4,journeys:5,reads:60,copies:125,pace:1000}:{lanes:2,browse:2,journeys:1,reads:6,copies:50,pace:100}
+if(process.argv.length!==3||!['--smoke','--lab','--soak'].includes(mode)){console.error('Usage: node backend/scripts/verify-performance-d.cjs --smoke|--lab|--soak');process.exit(2)}
+const soak=mode==='--soak',lab=soak||mode==='--lab',config=soak?{lanes:8,browse:4,journeys:6,reads:180,copies:125,pace:1000}:lab?{lanes:8,browse:4,journeys:5,reads:60,copies:125,pace:1000}:{lanes:2,browse:2,journeys:1,reads:6,copies:50,pace:100}
 if(lab&&(process.platform!=='linux'||os.totalmem()<3*1024**3||os.freemem()<1500*1048576)){console.error('LAB_REQUIRES_ISOLATED_LINUX_AND_MEMORY');process.exit(2)}
 const disk=fs.statfsSync(os.tmpdir())
 if(disk.bavail*disk.bsize<2*1024**3){console.error('LAB_DISK_GUARD');process.exit(2)}
@@ -15,7 +15,8 @@ for(const k of Object.keys(process.env))if(!keep.has(k))delete process.env[k]
 const dbName='jomla_perf_d_'+crypto.randomBytes(6).toString('hex')
 const productCount=config.lanes*config.copies,journeyCount=config.lanes*config.journeys
 const expectedRequests=journeyCount*10+config.browse*config.reads
-if(expectedRequests>900)throw Error('REQUEST_BUDGET')
+if(expectedRequests>(soak?1200:900))throw Error('REQUEST_BUDGET')
+if(soak && journeyCount*10+config.browse*(config.reads-Math.floor(config.reads/3))>960)throw Error('SINGLE_IP_COMMERCIAL_BUDGET')
 for(const d of ['uploads','logs','mail'])fs.mkdirSync(path.join(root,d))
 Object.assign(process.env,{NODE_ENV:'test',MONGOMS_RUNTIME_DOWNLOAD:'false',JWT_SECRET:crypto.randomBytes(48).toString('hex'),MONGODB_URI:'mongodb://127.0.0.1:1/disabled_original',UPLOADS_DIR:path.join(root,'uploads'),LOG_DIR:path.join(root,'logs'),RECOVERY_MAIL_DIR:path.join(root,'mail'),DISABLE_REDIS:'1',EXTERNAL_DISCOVERY_ENABLED:'false',CLAUDE_API_KEY:'',GOOGLE_VISION_KEY:'',GOOGLE_APPLICATION_CREDENTIALS:'',BRAVE_SEARCH_API_KEY:''})
 req('dotenv').config=()=>({parsed:{}});req('./tests/helpers/mongoLifecycle')
@@ -45,7 +46,7 @@ async function call(name,method,url,token,body,key,expected,check){
   const bytes=Buffer.from(await r.arrayBuffer()),ms=performance.now()-t
   assert.equal(r.status,expected,name+' status '+r.status)
   const value=name==='image'?bytes:JSON.parse(bytes.toString('utf8'));if(check)check(value,r)
-  measure.push({phase,name,ms,status:r.status});return value
+  measure.push({phase,name,ms,status:r.status,at:performance.now()});return value
  }finally{active--}
 }
 async function main(){
@@ -94,10 +95,11 @@ async function main(){
  for(const [lanes,offset] of [[config.lanes,0]]){
   phase='lanes-'+lanes;maxActive=0;const start=performance.now(),before=measure.length,errors=[]
   const pace=async(start,j)=>{await sleep(Math.max(0,start+j*config.pace-performance.now()))}
-  const tasks=[...Array.from({length:lanes},(_,i)=>async()=>{for(let j=0;j<config.journeys;j++){if(errors.length||fault)return;await pace(start,j*10);await trade(fixtures[i],offset+i*config.journeys+j)}}),...Array.from({length:config.browse},(_,i)=>async()=>{for(let j=0;j<config.reads;j++){if(errors.length||fault)return;await pace(start,j);await browse(i,j)}})]
-  await Promise.all(tasks.map(fn=>fn().catch(e=>errors.push(e))));if(errors.length||fault)throw errors[0]||fault
-  const s=measure.slice(before),byRoute=Object.entries(Object.groupBy(s,x=>x.name)).map(([name,a])=>({name,n:a.length,p50Ms:quantile(a.map(x=>x.ms),.5),p95Ms:quantile(a.map(x=>x.ms),.95),maxMs:quantile(a.map(x=>x.ms),1)}))
-  const row={tradeLanes:lanes,browseLanes:config.browse,requests:s.length,maxObservedInflight:maxActive,elapsedMs:Math.round(performance.now()-start),p95Ms:quantile(s.map(x=>x.ms),.95),byRoute};rows.push(row);console.log(JSON.stringify(row))
+  const tasks=[...Array.from({length:lanes},(_,i)=>async()=>{for(let j=0;j<config.journeys;j++){if(errors.length||fault)return;await pace(start,j*(soak?30:10));await trade(fixtures[i],offset+i*config.journeys+j)}}),...Array.from({length:config.browse},(_,i)=>async()=>{for(let j=0;j<config.reads;j++){if(errors.length||fault)return;await pace(start,j);await browse(i,j)}})]
+  const progress=setInterval(()=>console.log('SOAK_PROGRESS '+JSON.stringify({elapsedSec:Math.round((performance.now()-start)/1000),requests:measure.length-before,journeys:records.length,api:apiSamples.at(-1),host:hostSamples.at(-1)})),15000);
+  try{await Promise.all(tasks.map(fn=>fn().catch(e=>errors.push(e))))}finally{clearInterval(progress)};if(errors.length||fault)throw errors[0]||fault
+  const s=measure.slice(before),windows=Object.entries(Object.groupBy(s,x=>Math.floor((x.at-start)/30000))).map(([window,a])=>({window:Number(window),n:a.length,p95Ms:quantile(a.map(x=>x.ms),.95)})),byRoute=Object.entries(Object.groupBy(s,x=>x.name)).map(([name,a])=>({name,n:a.length,p50Ms:quantile(a.map(x=>x.ms),.5),p95Ms:quantile(a.map(x=>x.ms),.95),maxMs:quantile(a.map(x=>x.ms),1)}))
+  const row={tradeLanes:lanes,browseLanes:config.browse,requests:s.length,maxObservedInflight:maxActive,elapsedMs:Math.round(performance.now()-start),p95Ms:quantile(s.map(x=>x.ms),.95),windows,byRoute};rows.push(row);console.log(JSON.stringify(row))
  }
  phase='verify';assert.equal(records.length,journeyCount);assert.equal(measure.length,expectedRequests);assert.equal(await R.countDocuments(),journeyCount);assert.equal(await O.countDocuments(),2*journeyCount);assert.equal(await T.countDocuments(),journeyCount);assert.equal(await N.countDocuments(),5*journeyCount)
  for(const a of records){
