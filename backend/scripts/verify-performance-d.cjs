@@ -2,8 +2,8 @@
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto'),os=require('node:os'),assert=require('node:assert/strict'),net=require('node:net'),{fork}=require('node:child_process'),{createRequire}=require('node:module'),{performance}=require('node:perf_hooks')
 const repo=path.resolve(__dirname,'../..'),req=createRequire(path.join(repo,'backend/package.json'))
 const mode=process.argv[2]
-if(process.argv.length!==3||!['--smoke','--lab','--soak'].includes(mode)){console.error('Usage: node backend/scripts/verify-performance-d.cjs --smoke|--lab|--soak');process.exit(2)}
-const soak=mode==='--soak',lab=soak||mode==='--lab',config=soak?{lanes:8,browse:4,journeys:6,reads:180,copies:125,pace:1000}:lab?{lanes:8,browse:4,journeys:5,reads:60,copies:125,pace:1000}:{lanes:2,browse:2,journeys:1,reads:6,copies:50,pace:100}
+if(process.argv.length!==3||!['--smoke','--lab','--soak','--resources'].includes(mode)){console.error('Usage: node backend/scripts/verify-performance-d.cjs --smoke|--lab|--soak|--resources');process.exit(2)}
+const resource=mode==='--resources',soak=mode==='--soak'||resource,lab=soak||mode==='--lab',config=resource?{lanes:8,browse:4,journeys:6,reads:120,copies:125,pace:2000}:soak?{lanes:8,browse:4,journeys:6,reads:180,copies:125,pace:1000}:lab?{lanes:8,browse:4,journeys:5,reads:60,copies:125,pace:1000}:{lanes:2,browse:2,journeys:1,reads:6,copies:50,pace:100}
 if(lab&&(process.platform!=='linux'||os.totalmem()<3*1024**3||os.freemem()<1500*1048576)){console.error('LAB_REQUIRES_ISOLATED_LINUX_AND_MEMORY');process.exit(2)}
 const disk=fs.statfsSync(os.tmpdir())
 if(disk.bavail*disk.bsize<2*1024**3){console.error('LAB_DISK_GUARD');process.exit(2)}
@@ -30,7 +30,7 @@ function sampleHost(){
  lastCpu=current;const d=fs.statfsSync(root);if(d.bavail*d.bsize<1024**3){fault=Error('HOST_DISK_GUARD');throw fault}
  hostSamples.push({phase,cpuBusyPercent:total>0?Math.round((total-idle)/total*1000)/10:null,freeMiB:Math.round(os.freemem()/1048576),diskFreeMiB:Math.round(d.bavail*d.bsize/1048576)})
 }
-async function dbSample(label){const s=await mongoose.connection.db.admin().serverStatus();dbSamples.push({label,residentMiB:s.mem?.resident,connections:s.connections?.current,cacheBytes:s.wiredTiger?.cache?.['bytes currently in the cache'],opcounters:s.opcounters})}
+async function dbSample(label){const s=await mongoose.connection.db.admin().serverStatus();dbSamples.push({label,residentMiB:s.mem?.resident,connections:s.connections?.current,cacheBytes:s.wiredTiger?.cache?.['bytes currently in the cache'],opcounters:s.opcounters});if(resource&&(s.connections.current>100||s.mem.resident>1024))throw Error('MONGO_RESOURCE_GUARD')}
 async function stopChild(){
  if(!child||exit)return
  child.send('stop');let timeout
@@ -63,12 +63,12 @@ async function main(){
  await Product.insertMany(extra);assert.equal(await Product.countDocuments(),productCount)
  const media=fixtures.map(f=>{const image=path.basename(f.product.imageUrl),b=fs.readFileSync(path.join(root,'uploads',image));return {image,bytes:b.length,hash:crypto.createHash('sha256').update(b).digest('hex')}})
  const probe=net.createServer();await new Promise((r,j)=>{probe.once('error',j);probe.listen(0,'127.0.0.1',r)});const port=probe.address().port;await new Promise(r=>probe.close(r));base='http://127.0.0.1:'+port
- const wrapper="const {createRequire}=require('node:module');const req=createRequire(process.env.LAB_BACKEND_PACKAGE);req('dotenv').config=()=>({parsed:{}});process.on('message',m=>{if(m==='stop')process.emit('SIGTERM')});const timer=setInterval(()=>{if(process.connected){const m=process.memoryUsage(),c=process.cpuUsage();process.send({rssMiB:Math.round(m.rss/1048576),heapMiB:Math.round(m.heapUsed/1048576),cpuMicros:c.user+c.system})}},1000);timer.unref();req('./start');"
+ const wrapper="const {createRequire}=require('node:module');const req=createRequire(process.env.LAB_BACKEND_PACKAGE);req('dotenv').config=()=>({parsed:{}});process.on('message',m=>{if(m==='stop')process.emit('SIGTERM')});const timer=setInterval(()=>{if(process.connected){const m=process.memoryUsage(),c=process.cpuUsage();const extra={};if(process.env.LAB_RESOURCE_PROBE==='1'){const fs=require('node:fs');const names=fs.readdirSync('/proc/self/fd');extra.fdCount=names.length;extra.socketCount=names.filter(n=>{try{return fs.readlinkSync('/proc/self/fd/'+n).startsWith('socket:')}catch(e){if(e.code==='ENOENT')return false;throw e}}).length;extra.threads=Number(fs.readFileSync('/proc/self/status','utf8').split('Threads:')[1].split('\\n')[0].trim());extra.externalMiB=Math.round(m.external/1048576);extra.arrayBufferMiB=Math.round(m.arrayBuffers/1048576)}process.send({rssMiB:Math.round(m.rss/1048576),heapMiB:Math.round(m.heapUsed/1048576),cpuMicros:c.user+c.system,...extra})}},1000);timer.unref();req('./start');"
  fs.writeFileSync(path.join(root,'child.cjs'),wrapper)
- child=fork(path.join(root,'child.cjs'),[],{env:{...process.env,MONGODB_URI:uri,PORT:String(port),PILOT_PROCESS_ROLE:'api',PILOT_RELEASE_SPEC:'synthetic-perf-d',LAB_BACKEND_PACKAGE:path.join(repo,'backend/package.json'),JOB_WORKER_MODE:'external',TRUST_PROXY:'0'},cwd:path.join(repo,'backend'),stdio:['ignore','pipe','pipe','ipc'],execArgv:[]})
+ child=fork(path.join(root,'child.cjs'),[],{env:{...process.env,MONGODB_URI:uri,PORT:String(port),PILOT_PROCESS_ROLE:'api',PILOT_RELEASE_SPEC:'synthetic-perf-d',LAB_BACKEND_PACKAGE:path.join(repo,'backend/package.json'),JOB_WORKER_MODE:'external',TRUST_PROXY:'0',LAB_RESOURCE_PROBE:resource?'1':'0'},cwd:path.join(repo,'backend'),stdio:['ignore','pipe','pipe','ipc'],execArgv:[]})
  child.stdout.pipe(fs.createWriteStream(path.join(root,'child.stdout.log')));child.stderr.pipe(fs.createWriteStream(path.join(root,'child.stderr.log')))
  done=new Promise(r=>child.once('exit',(code,signal)=>{exit={code,signal};r(exit)}))
- child.on('message',m=>apiSamples.push({phase,...m}));timer=setInterval(()=>{try{sampleHost()}catch(e){fault=e}},1000)
+ child.on('message',m=>{apiSamples.push({phase,...m});if(resource&&(m.rssMiB>512||m.heapMiB>256||m.fdCount>256||m.socketCount>128||m.threads>64||!Number.isFinite(m.threads)))fault=Error('API_RESOURCE_GUARD')});timer=setInterval(()=>{try{sampleHost()}catch(e){fault=e}},1000)
  let ready=false;for(let i=0;i<100;i++){guard();if(exit)throw Error('EARLY_EXIT');try{if((await fetch(base+'/health/ready',{signal:AbortSignal.timeout(1000)})).status===200){ready=true;break}}catch{}await sleep(250)}assert(ready)
  await dbSample('before');sampleHost();const records=[]
  async function trade(f,n){
@@ -95,7 +95,7 @@ async function main(){
  for(const [lanes,offset] of [[config.lanes,0]]){
   phase='lanes-'+lanes;maxActive=0;const start=performance.now(),before=measure.length,errors=[]
   const pace=async(start,j)=>{await sleep(Math.max(0,start+j*config.pace-performance.now()))}
-  const tasks=[...Array.from({length:lanes},(_,i)=>async()=>{for(let j=0;j<config.journeys;j++){if(errors.length||fault)return;await pace(start,j*(soak?30:10));await trade(fixtures[i],offset+i*config.journeys+j)}}),...Array.from({length:config.browse},(_,i)=>async()=>{for(let j=0;j<config.reads;j++){if(errors.length||fault)return;await pace(start,j);await browse(i,j)}})]
+  const tasks=[...Array.from({length:lanes},(_,i)=>async()=>{for(let j=0;j<config.journeys;j++){if(errors.length||fault)return;await pace(start,j*(resource?20:soak?30:10));await trade(fixtures[i],offset+i*config.journeys+j)}}),...Array.from({length:config.browse},(_,i)=>async()=>{for(let j=0;j<config.reads;j++){if(errors.length||fault)return;await pace(start,j);await browse(i,j);if(resource&&i===0&&j%20===19)await dbSample('interval-'+(j+1))}})]
   const progress=setInterval(()=>console.log('SOAK_PROGRESS '+JSON.stringify({elapsedSec:Math.round((performance.now()-start)/1000),requests:measure.length-before,journeys:records.length,api:apiSamples.at(-1),host:hostSamples.at(-1)})),15000);
   try{await Promise.all(tasks.map(fn=>fn().catch(e=>errors.push(e))))}finally{clearInterval(progress)};if(errors.length||fault)throw errors[0]||fault
   const s=measure.slice(before),windows=Object.entries(Object.groupBy(s,x=>Math.floor((x.at-start)/30000))).map(([window,a])=>({window:Number(window),n:a.length,p95Ms:quantile(a.map(x=>x.ms),.95)})),byRoute=Object.entries(Object.groupBy(s,x=>x.name)).map(([name,a])=>({name,n:a.length,p50Ms:quantile(a.map(x=>x.ms),.5),p95Ms:quantile(a.map(x=>x.ms),.95),maxMs:quantile(a.map(x=>x.ms),1)}))
@@ -110,7 +110,7 @@ async function main(){
   assert.equal(notices.length,5);for(const [type,count,recipient] of [['rfq_created',1,a.supplier],['offer_received',2,a.buyer],['message_received',1,a.supplier],['offer_decision',1,a.supplier]]){const ns=notices.filter(x=>x.type===type);assert.equal(ns.length,count);assert(ns.every(x=>String(x.userId)===recipient))}
  }
  assert.equal((await fetch(base+'/health/ready')).status,200);guard()
- await dbSample('after');sampleHost();await stopChild();assert.deepEqual(exit,{code:0,signal:null})
+ await dbSample('after');sampleHost();if(resource){const a=apiSamples.filter(x=>x.phase==='lanes-8');assert(a.length>=230);assert.equal(dbSamples.length,8);const median=xs=>quantile(xs,.5);const first=a.slice(10,40),last=a.slice(-30);for(const [key,limit] of [['rssMiB',64],['heapMiB',64],['fdCount',16],['socketCount',16],['threads',4]]){assert(a.every(x=>Number.isFinite(x[key])));assert(median(last.map(x=>x[key]))-median(first.map(x=>x[key]))<=limit,'RESOURCE_TREND_'+key)}assert(dbSamples.at(-1).connections-dbSamples[0].connections<=16,'MONGO_CONNECTION_TREND')}await stopChild();assert.deepEqual(exit,{code:0,signal:null})
  const result={status:'PASS',mode,products:productCount,tradeJourneys:journeyCount,offers:2*journeyCount,threads:journeyCount,notifications:5*journeyCount,requests:measure.length,rows,hostSamples,apiSamples,dbSamples,imageBytes:media.map(x=>x.bytes),minSampledFreeMiB:Math.min(...resources.map(x=>x.freeMiB)),guardMiB:minFree/1048576,originalDatabaseUsed:false,ownerPreviewTouched:false}
  fs.writeFileSync(path.join(root,'result.json'),JSON.stringify(result,null,2));console.log('MIXED_PASS '+JSON.stringify(result))
 }
