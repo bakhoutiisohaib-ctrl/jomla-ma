@@ -25,7 +25,7 @@ const enqueue = (extra = {}) => enqueueJob({ type: 'ai_product_draft', ownerId: 
   idempotencyKey: 'job-' + (++sequence), ...extra })
 
 beforeAll(async () => {
-  mongo = await MongoMemoryServer.create()
+  mongo = await MongoMemoryServer.create({ instance: { storageEngine: 'wiredTiger' } })
   await mongoose.connect(mongo.getUri())
   await BackgroundJob.init()
   const create = (name, role) => Supplier.create({ name, role, email: role + name + '@jobs.test', password: 'fixture-only' })
