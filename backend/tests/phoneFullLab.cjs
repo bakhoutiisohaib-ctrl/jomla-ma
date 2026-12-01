@@ -9,13 +9,15 @@ const {COLLECTION:B,BUDGET_ID}=require('../services/smsBudget'),{COLLECTION:C,TT
 const {INDEXES}=require('../services/externalIdentity')
 const {captureRestoreReference}=require('../services/phoneRestoreReference')
 const {phonePilotPrivileges}=require('../services/phonePilotPrivileges')
-assert.equal(process.platform,'linux');assert.ok(process.getuid()>0);assert.equal(process.argv[2],'--disposable-lab');assert.equal(process.argv.length,3);assert.equal(process.version,'v24.22.1');assert.equal(process.env.MONGOMS_RUNTIME_DOWNLOAD,'false')
+assert.equal(process.platform,'linux');assert.ok(process.getuid()>0);const caddyMode=process.argv[2]==='--caddy-lab',caddyBinary=process.argv[3];assert.ok(caddyMode?process.argv.length===4:process.argv[2]==='--disposable-lab'&&process.argv.length===3);assert.equal(process.version,'v24.22.1');assert.equal(process.env.MONGOMS_RUNTIME_DOWNLOAD,'false')
 const backend=path.resolve(__dirname,'..'),checks=[],users=[],groups=[],units=new Set()
-function sh(c,a,t=60000){const r=spawnSync(c,a,{encoding:'utf8',timeout:t});if(r.error||r.status!==0)throw Error('LAB_COMMAND_FAILED:'+c+':'+a[0]);return r.stdout.trim()}
+function sh(c,a,t=60000){const r=spawnSync(c,a,{encoding:'utf8',timeout:t});if(r.error||r.status!==0)throw Error('LAB_COMMAND_FAILED:'+c+':'+(c==='sudo'?a[1]:a[0])+':'+r.status+':'+String(r.stderr||r.error||'').split('\n')[0].slice(0,120));return r.stdout.trim()}
 const sudo=(...a)=>sh('sudo',['-n',...a]),pass=n=>{checks.push(n);console.log('PASS '+n)},sleep=ms=>new Promise(r=>setTimeout(r,ms))
-const scratch=fs.mkdtempSync(path.join(os.tmpdir(),'jomla-otp-lab-'))
 let root,prefix,brokerUnit,apiUnit,socket,runtime,client,restricted,anonymous,mongo,port,db,ca
-const common=['NoNewPrivileges=yes','PrivateTmp=yes','ProtectSystem=strict','ProtectHome=yes','CapabilityBoundingSet=','RestrictSUIDSGID=yes','LockPersonality=yes','SystemCallFilter=@system-service','UMask=0077','KillMode=control-group','TimeoutStopSec=5','IPAddressDeny=any','Restart=no']
+const caddy=require('./phoneCaddyFixture.cjs'),netns=caddyMode?caddy.verifyNamespace(sudo,sh,caddyBinary):null
+const scratch=fs.mkdtempSync(path.join(os.tmpdir(),'jomla-otp-lab-'))
+let proxyUnit
+const common=[...(netns?['NetworkNamespacePath='+netns]:[]),'NoNewPrivileges=yes','PrivateTmp=yes','ProtectSystem=strict','ProtectHome=yes','CapabilityBoundingSet=','RestrictSUIDSGID=yes','LockPersonality=yes','SystemCallFilter=@system-service','UMask=0077','KillMode=control-group','TimeoutStopSec=5','IPAddressDeny=any','Restart=no']
 const props=x=>x.map(p=>'--property='+p)
 const secure=pid=>{const s=Object.fromEntries(fs.readFileSync('/proc/'+pid+'/status','utf8').split('\n').filter(x=>/^(CapEff|CapBnd|NoNewPrivs|Seccomp):/.test(x)).map(x=>x.split(':').map(y=>y.trim())));assert.equal(s.CapEff,'0000000000000000');assert.equal(s.CapBnd,'0000000000000000');assert.equal(s.NoNewPrivs,'1');assert.equal(s.Seccomp,'2')}
 const exists=(p,kind='-e')=>spawnSync('sudo',['-n','test',kind,p]).status===0
@@ -36,18 +38,18 @@ function startBroker(){
 }
 function startApi(uri){
  units.add(apiUnit)
- sudo('systemd-run','--quiet','--collect','--unit='+apiUnit,...props([...common,'User=61172','Group=61172','SupplementaryGroups=61173','RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6','IPAddressAllow=localhost','ReadWritePaths='+root+'/api-startup/used','RuntimeDirectory='+apiUnit,'RuntimeDirectoryMode=0700','RuntimeDirectoryPreserve=no']),root+'/node',root+'/api.cjs',socket,uri,runtime)
+ sudo('systemd-run','--quiet','--collect','--unit='+apiUnit,...props([...common,'User=61172','Group=61172','SupplementaryGroups=61173','RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6','IPAddressAllow=localhost','ReadWritePaths='+root+'/api-startup/used','RuntimeDirectory='+apiUnit,'RuntimeDirectoryMode=0700','RuntimeDirectoryPreserve=no']),root+'/node',root+'/api.cjs',socket,uri,runtime,caddyMode?'proxy':'direct')
 }
 async function ready(n,file,kind='-e'){for(let i=0;i<100;i++){const p=pid(n);if(p!=='0'&&exists(file,kind)){secure(p);return}await sleep(100)}throw Error('READY_TIMEOUT:'+n)}
 async function refused(n,file,kind='-e'){for(let i=0;i<50;i++){if(pid(n)==='0'&&!exists(file,kind))return;await sleep(100)}throw Error('RESTART_WAS_NOT_REFUSED:'+n)}
 function calls(){return sudo('journalctl','--unit='+brokerUnit+'.service','--no-pager','--output=cat').split('\n').filter(x=>x==='SYNTHETIC_PROVIDER_CALL').length}
 const otp=phone=>{const x=JSON.parse(sudo('cat',root+'/mailbox/last.json'));assert.equal(x.phone,phone);assert.match(x.code,/^[0-9]{6}$/);return x.code}
 const cookie=r=>{const c=r.headers['set-cookie'][0];assert.match(c,/; Secure/i);assert.match(c,/; HttpOnly/i);assert.match(c,/; SameSite=Strict/i);return c.split(';')[0]}
-const origin='https://synthetic.example.test',password='Synthetic-only-fixture-password!'
+const origin=caddyMode?caddy.origin:'https://synthetic.example.test',password='Synthetic-only-fixture-password!'
 function request(endpoint,body,extra={}){
  return new Promise((resolve,reject)=>{
   const payload=Buffer.from(JSON.stringify(body))
-  const q=https.request({hostname:'127.0.0.1',port,servername:'synthetic.example.test',ca,minVersion:'TLSv1.2',rejectUnauthorized:true,agent:false,method:'POST',path:'/api/auth/phone'+endpoint,headers:{'Content-Type':'application/json','Content-Length':payload.length,'Origin':origin,'x-jomla-auth-intent':'phone-v1',...extra}},r=>{
+  const q=https.request({hostname:'127.0.0.1',port,servername:'synthetic.example.test',ca,minVersion:'TLSv1.2',rejectUnauthorized:true,agent:false,method:'POST',path:'/api/auth/phone'+endpoint,headers:{...(caddyMode?{Host:'synthetic.example.test:8443'}:{}),'Content-Type':'application/json','Content-Length':payload.length,'Origin':origin,'x-jomla-auth-intent':'phone-v1',...extra}},r=>{
    const chunks=[];let size=0;r.on('data',b=>{size+=b.length;if(size>32768){r.destroy();reject(Error('RESPONSE_BOUND'))}else chunks.push(b)})
    r.on('error',reject);r.on('end',()=>{try{resolve({status:r.statusCode,headers:r.headers,body:JSON.parse(Buffer.concat(chunks).toString('utf8'))})}catch{reject(Error('RESPONSE_INVALID'))}})
   });q.setTimeout(10000,()=>q.destroy(Error('REQUEST_TIMEOUT')));q.on('error',reject);q.end(payload)
@@ -55,11 +57,11 @@ function request(endpoint,body,extra={}){
 }
 const status=(r,n,label)=>{if(r.status!==n)throw Error(label+':HTTP_'+r.status+'_EXPECTED_'+n);return r}
 async function main(){
- for(const id of [61171,61172,61173])for(const type of ['passwd','group'])assert.equal(spawnSync('getent',[type,String(id)]).status,2)
+ for(const id of [61171,61172,61173,...(caddyMode?[61174]:[])])for(const type of ['passwd','group'])assert.equal(spawnSync('getent',[type,String(id)]).status,2)
  root=sudo('mktemp','-d','/opt/jomla-otp-lab-XXXXXXXX');assert.match(root,/^\/opt\/jomla-otp-lab-[A-Za-z0-9]+$/)
  prefix='jomla-otp-'+crypto.randomBytes(4).toString('hex');brokerUnit=prefix+'-broker';apiUnit=prefix+'-api';socket='/run/'+brokerUnit+'/sms.sock';runtime='/run/'+apiUnit
- for(const [id,tag] of [[61172,'api'],[61173,'ipc']]){const n=prefix+'-'+tag;sudo('groupadd','--gid',String(id),n);groups.push(n)}
- for(const [id,gid,tag] of [[61171,61173,'broker'],[61172,61172,'api']]){const n=prefix+'-'+tag;sudo('useradd','--system','--uid',String(id),'--gid',String(gid),'--no-create-home','--home-dir','/nonexistent','--shell','/usr/sbin/nologin',n);users.push(n)}
+ for(const [id,tag] of [[61172,'api'],[61173,'ipc'],...(caddyMode?[[61174,'proxy']]:[])]){const n=prefix+'-'+tag;sudo('groupadd','--gid',String(id),n);groups.push(n)}
+ for(const [id,gid,tag] of [[61171,61173,'broker'],[61172,61172,'api'],...(caddyMode?[[61174,61174,'proxy']]:[])]){const n=prefix+'-'+tag;sudo('useradd','--system','--uid',String(id),'--gid',String(gid),'--no-create-home','--home-dir','/nonexistent','--shell','/usr/sbin/nologin',n);users.push(n)}
  sudo('chmod','755',root);install(process.execPath,root+'/node','555')
  // Copy only tracked source directories from isolated archive; no .env/config.
  for(const dir of ['services','models','middleware','utils','routes'])sudo('cp','-R','--',backend+'/'+dir,root+'/'+dir)
@@ -75,7 +77,9 @@ async function main(){
  privateFile('jwt',secret,root+'/api-secrets/jwt','61172')
  for(const f of ['otp','cookie','abuse'])privateFile(f,crypto.randomBytes(32),root+'/api-secrets/'+f,'61172')
  sh('openssl',['req','-x509','-newkey','rsa:2048','-nodes','-keyout',scratch+'/tls.key','-out',scratch+'/tls.crt','-days','1','-subj','/CN=synthetic.example.test','-addext','subjectAltName=DNS:synthetic.example.test'])
- install(scratch+'/tls.key',root+'/api-secrets/tls.key','440','61172');install(scratch+'/tls.crt',root+'/api-secrets/tls.crt','440','61172');ca=fs.readFileSync(scratch+'/tls.crt')
+ if(caddyMode)caddy.prepareProxy({root,scratch,backend,binary:caddyBinary,install,privateFile,sudo})
+ else{install(scratch+'/tls.key',root+'/api-secrets/tls.key','440','61172');install(scratch+'/tls.crt',root+'/api-secrets/tls.crt','440','61172')}
+ ca=fs.readFileSync(scratch+'/tls.crt')
  const rootPassword=crypto.randomBytes(32).toString('hex'),apiPassword=crypto.randomBytes(32).toString('hex')
  mongo=await MongoMemoryServer.create({auth:{enable:true,customRootName:'fixture_root',customRootPwd:rootPassword},instance:{storageEngine:'wiredTiger',args:['--wiredTigerCacheSizeGB','0.25']}})
  const uri=mongo.getUri('jomla_otp_full_fixture');assert.match(uri,/^mongodb:\/\/127\.0\.0\.1:[0-9]+\/jomla_otp_full_fixture$/)
@@ -150,7 +154,23 @@ async function main(){
  startApi(uri);await ready(apiUnit,runtime+'/port');port=Number(sudo('cat',runtime+'/port'));assert.ok(Number.isInteger(port)&&port>0)
  assert.equal(count(root+'/api-startup/used'),7);assert.equal(count(root+'/broker-startup/used'),1)
  assert.equal(sudo('stat','-c','%u %g %a',socket),'61171 61173 660')
- pass('separate hardened broker and actual TLS API consume distinct permits')
+ pass('separate hardened broker and API consume distinct permits')
+ if(caddyMode){
+  assert.equal(port,5000);proxyUnit=prefix+'-proxy';units.add(proxyUnit)
+  const rp='/run/'+proxyUnit
+  const proxyProps=props([...common,'User=61174','Group=61174','RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6','IPAddressAllow=localhost','RuntimeDirectory='+proxyUnit,'RuntimeDirectoryMode=0700','Environment=HOME='+rp,'Environment=XDG_CONFIG_HOME='+rp,'Environment=XDG_DATA_HOME='+rp])
+  sudo('systemd-run','--quiet','--wait','--collect','--unit='+proxyUnit+'-validate',...proxyProps,root+'/caddy','validate','--config',root+'/Caddyfile','--adapter','caddyfile')
+  sudo('systemd-run','--quiet','--collect','--unit='+proxyUnit,...proxyProps,root+'/caddy','run','--config',root+'/Caddyfile','--adapter','caddyfile')
+  let online=false
+  for(let i=0;i<60;i++){
+   try{if((await caddy.raw(ca,'/products/synthetic')).status===200){online=true;break}}catch{}
+   await sleep(100)
+  }
+  assert.ok(online);secure(pid(proxyUnit));port=8443
+  pass('native Caddy v2.11.9 validates and serves TLS inside isolated namespace')
+  await caddy.checkProxy(ca,pass)
+  assert.equal(await used(),0);assert.equal(calls(),0)
+ }
  status(await request('/login/challenge',{phone:number1},{Origin:'https://other.test'}),403,'origin')
  status(await request('/link/challenge',{phone:number2}),401,'missing bearer')
  assert.equal(await used(),0);assert.equal(calls(),0);pass('origin and missing bearer rejected before budget')
@@ -179,6 +199,7 @@ async function main(){
  assert.equal(await used(),5);assert.equal(calls(),4);assert.equal(count(root+'/ledger'),4);assert.equal(count(root+'/broker-startup/used'),2)
  status(await request('/login/challenge',{phone:'+212600000006'}),503,'exhausted budget')
  assert.equal(await used(),5);assert.equal(calls(),4);pass('new explicit broker permit preserves spent ledger and shared database cap')
+ if(caddyMode){stop(proxyUnit);await caddy.deniedDirect();pass('direct API remains denied with Caddy stopped')}
  stop(apiUnit);assert(!exists(runtime+'/port'));startApi(uri);await refused(apiUnit,runtime+'/port')
  assert.equal(count(root+'/api-startup/used'),7);assert.equal(calls(),4);pass('API restart refuses consumed permit independently of broker')
 }
