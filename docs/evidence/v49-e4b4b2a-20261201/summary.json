@@ -1,0 +1,72 @@
+{
+  "status": "PASS_SCOPED_NATIVE_PILOT_PREFLIGHT",
+  "source": "51dde34a5f7c46bb7e3f4c9a700181923d3c4f31",
+  "environment": {
+    "lab": "existing iximiuz playground",
+    "kernel": "6.12.119",
+    "systemd": "255.4",
+    "node": "24.22.1",
+    "mongodb": "8.0.38"
+  },
+  "harnessBlob": "ea8fbd68fcd44c68aa580fcab463ca2d21ecafc3",
+  "factoryBlob": "cd8d8be67539272cdda8bc194d3619c0c1532313",
+  "checks": [
+    {
+      "label": "native broker starts with separate restricted identity"
+    },
+    {
+      "label": "native API starts with authenticated isolated Mongo and real key via IPC"
+    },
+    {
+      "label": "random pilot access guard refuses unapproved local request"
+    },
+    {
+      "label": "actual API is isolated, no direct fetch, one synthetic buyer"
+    },
+    {
+      "label": "test-only method discovery, phone remains unavailable"
+    },
+    {
+      "label": "actual email login uses synthetic account"
+    },
+    {
+      "label": "actual link challenge via real TLS with secure cookie"
+    },
+    {
+      "label": "invalid provider proof refused"
+    },
+    {
+      "label": "failed proof preserves challenge and creates no binding/audit"
+    },
+    {
+      "label": "actual logout revokes existing session"
+    },
+    {
+      "label": "broker made exactly one fixed HTTPS request to Google"
+    }
+  ],
+  "cleanup": true,
+  "independentCleanup": true,
+  "security": {
+    "Uid": "61162\t61162\t61162\t61162",
+    "Gid": "61162\t61162\t61162\t61162",
+    "CapEff": "0000000000000000",
+    "CapBnd": "0000000000000000",
+    "NoNewPrivs": "1",
+    "Seccomp": "2"
+  },
+  "googleUpstream": [
+    {
+      "event": "jwks",
+      "status": 200,
+      "exact": true,
+      "redirected": false,
+      "count": 1
+    }
+  ],
+  "initialFailure": "203/EXEC from code path hidden by PrivateTmp; moved isolated code to /run and retained PrivateTmp",
+  "finalExit": 0,
+  "realGoogleAccount": false,
+  "browserCallback": false,
+  "productionChanged": false
+}
