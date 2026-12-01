@@ -15,7 +15,7 @@ async function main(){
  const {createAuthorizedPhoneIpcPilotRouter}=require('./services/phoneAuthorizedPilot')
  let server
  try{
-  await mongoose.connect(uri,{autoIndex:false,autoCreate:false,serverSelectionTimeoutMS:3000})
+  await mongoose.connect(uri,{auth:{username:'otp_fixture_api',password:fs.readFileSync(root+'/api-secrets/mongo','utf8')},authSource:'jomla_otp_full_fixture',autoIndex:false,autoCreate:false,serverSelectionTimeoutMS:3000})
   const read=f=>fs.readFileSync(root+'/api-secrets/'+f)
   const router=await createAuthorizedPhoneIpcPilotRouter({startupDirectory:root+'/api-startup',referenceDirectory:root+'/reference',socketPath,ipcKey:fs.readFileSync(root+'/ipc.key'),otpKey:read('otp'),cookieKey:read('cookie'),abuseKey:read('abuse'),maxMessages:5,origin:'https://synthetic.example.test'})
   const app=express();app.set('trust proxy',false)
