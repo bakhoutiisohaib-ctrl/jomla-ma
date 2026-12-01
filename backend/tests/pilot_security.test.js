@@ -39,7 +39,7 @@ async function account(role = 'supplier') {
 }
 const registration = (email, password) => ({ name: 'مورد اختبار معزول', city: 'الرباط', phone: '+212600000000', email, password, role: 'supplier' })
 beforeAll(async () => {
-  mongo = await MongoMemoryServer.create({ instance: { dbName: 'pilot_security_isolated' } })
+  mongo = await MongoMemoryServer.create({ instance: { dbName: 'pilot_security_isolated', storageEngine: 'wiredTiger' } })
   const uri = mongo.getUri()
   if (!/^mongodb:\/\/127\.0\.0\.1:\d+\//.test(uri)) throw new Error('Only disposable loopback MongoDB is allowed')
   await mongoose.connect(uri, { dbName: 'pilot_security_isolated' })
