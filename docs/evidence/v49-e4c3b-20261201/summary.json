@@ -1,0 +1,60 @@
+{
+  "status": "PASS_SCOPED_NATIVE_SMS_BROKER_AND_LOCAL_SPENDING_FENCE",
+  "baseline": "83dda4776501fff231953a7c8af9a16a92acc26f",
+  "sourceBlobs": {
+    "backend/services/smsBrokerBudget.js": "bd0ec4fec17ac4094164101102c4689629190730",
+    "backend/services/smsIpc.js": "aa602da1aa00d1c77d8e8e337f58a2017288e520",
+    "docs/evidence/v49-e4c3b-20261201/verify-sms-systemd.cjs": "c5e47595140b0a804f485093e58da8867800a9b9"
+  },
+  "environment": {
+    "kernel": "6.12.119",
+    "systemd": "255.4-1ubuntu8.18",
+    "node": "24.22.1",
+    "existingLab": true
+  },
+  "tests": {
+    "first": {
+      "passed": 10,
+      "failed": 0,
+      "syntheticCalls": 5,
+      "exit": 0
+    },
+    "final": {
+      "passed": 12,
+      "failed": 0,
+      "syntheticCalls": 5,
+      "exit": 0
+    },
+    "nativeIpcRegression": {
+      "passed": 14,
+      "failed": 0,
+      "exit": 0
+    }
+  },
+  "scope": {
+    "distinctUids": true,
+    "seccomp": true,
+    "noNewPrivileges": true,
+    "zeroCapabilities": true,
+    "brokerAfUnixOnly": true,
+    "apiLocalhostAllowed": true,
+    "apiInternetDenied": true,
+    "rootOwnedCap": 5,
+    "persistentLedgerAcrossProcessRestart": true,
+    "realSms": 0,
+    "providerBound": false,
+    "productionMounted": false
+  },
+  "cleanup": {
+    "temporaryIdentitiesAbsent": true,
+    "ownedRuntimeAndCodeDirectoriesAbsent": true,
+    "independentReadback": true
+  },
+  "remaining": [
+    "approved provider and exact fixed outbound TLS adapter",
+    "native egress allowlist for provider once selected",
+    "provider-side cap and billable segment accounting",
+    "ledger provisioning, backup/restore lineage and reboot/power-loss qualification",
+    "real delivery and owner E5 acceptance"
+  ]
+}
