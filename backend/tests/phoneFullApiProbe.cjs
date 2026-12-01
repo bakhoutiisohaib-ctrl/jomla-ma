@@ -13,14 +13,11 @@ async function main(){
  process.env.JWT_SECRET=fs.readFileSync(root+'/api-secrets/jwt','utf8')
  const mongoose=require('mongoose'),express=require('express')
  const {createAuthorizedPhoneIpcPilotRouter}=require('./services/phoneAuthorizedPilot')
- const {COLLECTION:B}=require('./services/smsBudget')
- const {COLLECTION:C}=require('./services/phoneChallenges')
- const {COLLECTION:A}=require('./services/phoneAbuseGuard')
  let server
  try{
-  await mongoose.connect(uri,{autoIndex:false,serverSelectionTimeoutMS:3000})
-  const db=mongoose.connection.db,read=f=>fs.readFileSync(root+'/api-secrets/'+f)
-  const router=await createAuthorizedPhoneIpcPilotRouter({startupDirectory:root+'/api-startup',socketPath,ipcKey:fs.readFileSync(root+'/ipc.key'),otpKey:read('otp'),cookieKey:read('cookie'),abuseKey:read('abuse'),collection:db.collection(C),budgetCollection:db.collection(B),abuseCollection:db.collection(A),maxMessages:5,origin:'https://synthetic.example.test'})
+  await mongoose.connect(uri,{autoIndex:false,autoCreate:false,serverSelectionTimeoutMS:3000})
+  const read=f=>fs.readFileSync(root+'/api-secrets/'+f)
+  const router=await createAuthorizedPhoneIpcPilotRouter({startupDirectory:root+'/api-startup',referenceDirectory:root+'/reference',socketPath,ipcKey:fs.readFileSync(root+'/ipc.key'),otpKey:read('otp'),cookieKey:read('cookie'),abuseKey:read('abuse'),maxMessages:5,origin:'https://synthetic.example.test'})
   const app=express();app.set('trust proxy',false)
   app.use('/api/auth/phone',router)
   app.get('/health',(_req,res)=>res.json({ready:true}))

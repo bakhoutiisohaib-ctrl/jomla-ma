@@ -7,6 +7,7 @@ const {MongoMemoryServer}=require('mongodb-memory-server'),{MongoClient,ObjectId
 const bcrypt=require('bcryptjs'),jwt=require('jsonwebtoken')
 const {COLLECTION:B,BUDGET_ID}=require('../services/smsBudget'),{COLLECTION:C,TTL_INDEX:CT}=require('../services/phoneChallenges'),{COLLECTION:A,TTL_INDEX:AT}=require('../services/phoneAbuseGuard')
 const {INDEXES}=require('../services/externalIdentity')
+const {captureRestoreReference}=require('../services/phoneRestoreReference')
 assert.equal(process.platform,'linux');assert.ok(process.getuid()>0);assert.equal(process.argv[2],'--disposable-lab');assert.equal(process.argv.length,3);assert.equal(process.version,'v24.22.1');assert.equal(process.env.MONGOMS_RUNTIME_DOWNLOAD,'false')
 const backend=path.resolve(__dirname,'..'),checks=[],users=[],groups=[],units=new Set()
 function sh(c,a,t=60000){const r=spawnSync(c,a,{encoding:'utf8',timeout:t});if(r.error||r.status!==0)throw Error('LAB_COMMAND_FAILED:'+c+':'+a[0]);return r.stdout.trim()}
@@ -24,7 +25,9 @@ function install(src,dest,mode='444',group='root'){sudo('install','-o','root','-
 function privateFile(name,data,dest,group='root',mode='440'){const p=path.join(scratch,name);fs.writeFileSync(p,data,{mode:0o600});install(p,dest,mode,group)}
 function issue(kind){
  const boot=fs.readFileSync('/proc/sys/kernel/random/boot_id','utf8').trim(),wall=Date.now(),uptime=Math.round(Number(fs.readFileSync('/proc/uptime','utf8').split(' ')[0])*1000)
- privateFile(kind+'-permit',['phone-startup-v1',crypto.randomBytes(16).toString('hex'),boot,wall,uptime,''].join('\n'),root+'/'+kind+'-startup/permit','root','444')
+ const permitId=crypto.randomBytes(16).toString('hex')
+ privateFile(kind+'-permit',['phone-startup-v1',permitId,boot,wall,uptime,''].join('\n'),root+'/'+kind+'-startup/permit','root','444')
+ return permitId
 }
 function startBroker(){
  units.add(brokerUnit)
@@ -65,7 +68,7 @@ async function main(){
  sudo('install','-d','-m','755',root+'/api-startup',root+'/broker-startup')
  for(const d of ['ledger','mailbox','broker-startup/used'])sudo('install','-d','-m','700','-o','61171','-g','61173',root+'/'+d)
  sudo('install','-d','-m','700','-o','61172','-g','61172',root+'/api-startup/used')
- sudo('install','-d','-m','750','-o','root','-g','61172',root+'/api-secrets')
+ sudo('install','-d','-m','750','-o','root','-g','61172',root+'/api-secrets',root+'/reference')
  privateFile('cap','5\n',root+'/cap','root','444');privateFile('ipc',crypto.randomBytes(32),root+'/ipc.key','61173')
  const secret=crypto.randomBytes(48).toString('hex')
  privateFile('jwt',secret,root+'/api-secrets/jwt','61172')
@@ -76,6 +79,7 @@ async function main(){
  const uri=mongo.getUri('jomla_otp_full_fixture');assert.match(uri,/^mongodb:\/\/127\.0\.0\.1:[0-9]+\/jomla_otp_full_fixture$/)
  client=new MongoClient(uri);await client.connect();db=client.db()
  const accounts=await db.createCollection('suppliers'),audit=await db.createCollection('auditlogs'),budget=await db.createCollection(B),challenges=await db.createCollection(C),abuse=await db.createCollection(A)
+ await db.createCollection('organizations');await db.createCollection('memberships')
  await accounts.createIndex({email:1},{unique:true})
  for(const {key,...opts} of INDEXES)await accounts.createIndex(key,opts)
  await challenges.createIndex({retentionUntil:1},{name:CT,expireAfterSeconds:0});await abuse.createIndex({expiresAt:1},{name:AT,expireAfterSeconds:0})
@@ -85,8 +89,36 @@ async function main(){
  await accounts.insertMany([{_id:a,name:'Synthetic supplier',email:'supplier@example.test',password:hash,role:'supplier',isActive:true,tokenVersion:0,phone:'public-contact',authPhoneE164:number1,authPhoneLinkAuditId:String(receipt)},{_id:b,name:'Synthetic buyer',email:'buyer@example.test',password:hash,role:'buyer',isActive:true,tokenVersion:0,phone:'other-public-contact'}])
  await audit.insertOne({_id:receipt,action:'ACCOUNT_EXTERNAL_IDENTITY_LINKED',targetType:'Supplier',targetId:a,phase:'completed',details:{provider:'phone'},performedBy:{id:a,role:'supplier'}})
  const bearer='Bearer '+jwt.sign({id:String(b),tokenVersion:0},secret,{algorithm:'HS256',expiresIn:'1h'}),used=async()=>(await budget.findOne({_id:BUDGET_ID})).used
- issue('broker');issue('api');startBroker();await ready(brokerUnit,socket,'-S');startApi(uri);await ready(apiUnit,runtime+'/port');port=Number(sudo('cat',runtime+'/port'));assert.ok(Number.isInteger(port)&&port>0)
- assert.equal(count(root+'/api-startup/used'),1);assert.equal(count(root+'/broker-startup/used'),1)
+ const refKey=crypto.randomBytes(32),lineage=crypto.randomBytes(16).toString('hex')
+ const reference=await captureRestoreReference(db,{key:refKey,lineage,quiescent:true})
+ privateFile('ref-key',refKey,root+'/reference/reference.key','61172')
+ function provision(id,extra={},mode='440'){
+  privateFile('ref-json',JSON.stringify({version:1,permitId:id,database:db.databaseName,reference,...extra}),root+'/reference/reference.json','61172',mode)
+ }
+ async function rejectReference(label,prepare){
+  const oldCount=count(root+'/api-startup/used'),id=issue('api')
+  await prepare(id)
+  startApi(uri);await refused(apiUnit,runtime+'/port')
+  assert.equal(count(root+'/api-startup/used'),oldCount+1)
+  assert.equal(await used(),0);assert.equal(calls(),0);pass(label)
+ }
+ issue('broker');startBroker();await ready(brokerUnit,socket,'-S')
+ await rejectReference('missing reference blocks API before listener',async()=>{})
+ await rejectReference('wrong permit binding blocks API',async()=>provision(crypto.randomBytes(16).toString('hex')))
+ await rejectReference('wrong target database blocks API',async id=>provision(id,{database:'wrong_fixture'}))
+ await rejectReference('writable reference blocks API',async id=>provision(id,{},'660'))
+ await rejectReference('stale account reference blocks API',async id=>{
+  await accounts.updateOne({_id:b},{$set:{isActive:false}})
+  provision(id)
+ })
+ await accounts.updateOne({_id:b},{$set:{isActive:true}})
+ await rejectReference('wrong reference key blocks API',async id=>{
+  privateFile('ref-key',crypto.randomBytes(32),root+'/reference/reference.key','61172');provision(id)
+ })
+ privateFile('ref-key',refKey,root+'/reference/reference.key','61172')
+ const apiId=issue('api');provision(apiId)
+ startApi(uri);await ready(apiUnit,runtime+'/port');port=Number(sudo('cat',runtime+'/port'));assert.ok(Number.isInteger(port)&&port>0)
+ assert.equal(count(root+'/api-startup/used'),7);assert.equal(count(root+'/broker-startup/used'),1)
  assert.equal(sudo('stat','-c','%u %g %a',socket),'61171 61173 660')
  pass('separate hardened broker and actual TLS API consume distinct permits')
  status(await request('/login/challenge',{phone:number1},{Origin:'https://other.test'}),403,'origin')
@@ -118,7 +150,7 @@ async function main(){
  status(await request('/login/challenge',{phone:'+212600000006'}),503,'exhausted budget')
  assert.equal(await used(),5);assert.equal(calls(),4);pass('new explicit broker permit preserves spent ledger and shared database cap')
  stop(apiUnit);assert(!exists(runtime+'/port'));startApi(uri);await refused(apiUnit,runtime+'/port')
- assert.equal(count(root+'/api-startup/used'),1);assert.equal(calls(),4);pass('API restart refuses consumed permit independently of broker')
+ assert.equal(count(root+'/api-startup/used'),7);assert.equal(calls(),4);pass('API restart refuses consumed permit independently of broker')
 }
 async function cleanup(){
  for(const n of units)spawnSync('sudo',['-n','systemctl','stop',n+'.service'])

@@ -39,7 +39,7 @@ async function verifyTime(p){
  if(!Number.isSafeInteger(uptime)||!Number.isSafeInteger(wall)||age<0||age>MAX_AGE||
     Math.abs(wall-p.wall-age)>MAX_DRIFT)throw unavailable()
 }
-async function consumePhoneStartupPermit({directory}={}){
+async function consumePhoneStartupPermitReceipt({directory}={}){
  try{
   if(process.platform!=='linux'||process.getuid()===0||typeof directory!=='string'||!path.isAbsolute(directory)||path.resolve(directory)!==directory||directory==='/')throw unavailable()
   await verifyRootPath(directory)
@@ -53,7 +53,8 @@ async function consumePhoneStartupPermit({directory}={}){
   const dir=await fs.open(ledger,constants.O_RDONLY|constants.O_DIRECTORY|constants.O_NOFOLLOW)
   try{await dir.sync()}finally{await dir.close()}
   await verifyTime(permit)
-  return createPhoneClockFence()
+  return Object.freeze({clock:createPhoneClockFence(),permitId:permit.id,assertFresh:()=>verifyTime(permit)})
  }catch{throw unavailable()}
 }
-module.exports={consumePhoneStartupPermit}
+async function consumePhoneStartupPermit(options){return (await consumePhoneStartupPermitReceipt(options)).clock}
+module.exports={consumePhoneStartupPermit,consumePhoneStartupPermitReceipt,verifyRootPath}
