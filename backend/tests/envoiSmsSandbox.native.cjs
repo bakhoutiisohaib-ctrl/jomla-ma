@@ -4,7 +4,7 @@ const apiKey='env_test_SYNTHETIC_FIXTURE',ip='192.0.2.10',phone='+212600000001',
 const payload=(x={})=>({phone,code,signal:new AbortController().signal,...x})
 const denied={code:'SMS_DELIVERY_UNAVAILABLE',status:503}
 const accepted={id:'msg_fixture',to:phone,channel:'sms',cascade:false,status:'queued',segments:1,sandbox:true,cost:{mad:0,eur:0}}
-function fixture({status=202,headers={'content-type':'application/json'},body=JSON.stringify(accepted),hang=false,broken=false}={}){
+function fixture({status=202,headers={'content-type':'application/json'},body=JSON.stringify(accepted),hang=false,broken=false,key=apiKey}={}){
  const calls=[]
  const requestImpl=(opts,callback)=>{
    const req=new EventEmitter()
@@ -15,7 +15,7 @@ function fixture({status=202,headers={'content-type':'application/json'},body=JS
    }
    return req
  }
- return {calls,send:createEnvoiSmsSandboxDelivery({apiKey,ip,requestImpl})}
+ return {calls,send:createEnvoiSmsSandboxDelivery({apiKey:key,ip,requestImpl})}
 }
 test('sandbox contract pins hostname, IPv4, TLS and single ASCII SMS; returns sanitized acceptance',async()=>{
  const f=fixture();assert.deepEqual(await f.send(payload({url:'https://example.invalid',message:'ignore',apiKey:'ignore'})),{accepted:true})
@@ -31,6 +31,23 @@ test('sandbox contract pins hostname, IPv4, TLS and single ASCII SMS; returns sa
 test('live, malformed keys and missing IPv4 rejected',()=>{
  for(const key of ['smr_live','env_test_short','env_test_abcdefgh\n',null])assert.throws(()=>createEnvoiSmsSandboxDelivery({apiKey:key,ip}),denied)
  for(const address of ['api.envoisms.ma','::1',null])assert.throws(()=>createEnvoiSmsSandboxDelivery({apiKey,ip:address}),denied)
+})
+test('confirmed workspace sandbox format and legacy prefix both preserve fixed transport',async()=>{
+ for(const key of ['esms_test_ws_fixture_ABCdef1234567890','env_test_SYNTHETIC_FIXTURE']){
+  const f=fixture({key,body:JSON.stringify({...accepted,simulated_cost:{mad:0.792,eur:0.072},created_at:'2026-12-01T19:00:00.000Z'})})
+  assert.deepEqual(await f.send(payload()),{accepted:true})
+  assert.equal(f.calls.length,1)
+  assert.equal(f.calls[0].opts.headers.Authorization,'Bearer '+key)
+  assert.equal(f.calls[0].opts.hostname,'api.envoisms.ma')
+  assert.equal(f.calls[0].opts.path,'/v1/messages')
+ }
+})
+test('workspace live and malformed formats are rejected before any transport',()=>{
+ let calls=0
+ for(const key of ['esms_live_ws_fixture_ABCdef1234567890','smr_fixture_ABCdef1234567890','env_live_SYNTHETIC_FIXTURE','esms_test_ws_','esms_test_ws_fixture','esms_test_ws__ABCdef1234567890','esms_test_ws_fixture_','esms_test_ws_a_b','esms_test_ws_fixture_ABCdef1234567890\n',' esms_test_ws_fixture_ABCdef1234567890','esms_test_ws_fixture_ABC/def1234567890','esms_test_ws_fixture_'+ 'x'.repeat(257)]){
+  assert.throws(()=>createEnvoiSmsSandboxDelivery({apiKey:key,ip,requestImpl:()=>{calls++}}),denied)
+ }
+ assert.equal(calls,0)
 })
 test('nonfixture numbers, invalid code or missing/aborted signal never connect',async()=>{
  const f=fixture(),ctrl=new AbortController();ctrl.abort()

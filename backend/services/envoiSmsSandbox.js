@@ -3,7 +3,9 @@
 const https=require('node:https'),{isIP}=require('node:net'),{randomUUID}=require('node:crypto')
 const HOST='api.envoisms.ma',ENDPOINT='/v1/messages',LIMIT=8192,DEADLINE=2500
 const unavailable=()=>Object.assign(Error('SMS_DELIVERY_UNAVAILABLE'),{code:'SMS_DELIVERY_UNAVAILABLE',status:503})
-const keyPattern=/^env_test_[A-Za-z0-9_-]{8,256}(?![\s\S])/
+// Provider support confirmed both sandbox prefixes on 2026-12-01.
+ // Local bounded character/length policy, not a claim of exhaustive provider grammar.
+ const keyPattern=/^(?:env_test_[A-Za-z0-9_-]{8,256}|esms_test_ws_(?=[A-Za-z0-9_-]{8,256}(?![\s\S]))[A-Za-z0-9-]+_[A-Za-z0-9_-]+)(?![\s\S])/
 const number=/^\+21260000000[1-5](?![\s\S])/
 const codePattern=/^[0-9]{6}(?![\s\S])/
 function validResponse(v,phone){
