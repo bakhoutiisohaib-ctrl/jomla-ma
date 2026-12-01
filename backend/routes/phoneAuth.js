@@ -12,14 +12,14 @@ const part=/^[A-Za-z0-9_-]{43}(?![\s\S])/
 const exact=(o,ks)=>o&&typeof o==='object'&&!Array.isArray(o)&&Object.keys(o).length===ks.length&&ks.every(k=>Object.prototype.hasOwnProperty.call(o,k))
 const reply=(res,status,code)=>res.status(status).json({code})
 const denied=()=>Object.assign(Error('PHONE_BROWSER_INVALID'),{status:403})
-function createPhoneAuthRouter({enabled=false,origin,flow,cookieKey,clock=Date.now}={}){
+function createPhoneAuthRouter({enabled=false,origin,flow,cookieKey,guard,clock=Date.now}={}){
  const router=express.Router()
  router.use((_req,res,next)=>{res.set('Cache-Control','private, no-store');res.set('Pragma','no-cache');res.set('X-Content-Type-Options','nosniff');res.set('Referrer-Policy','no-referrer');next()})
  if(enabled!==true){router.use((_req,res)=>reply(res,404,'PHONE_AUTH_DISABLED'));return router}
  let parsed
  try{parsed=new URL(origin)}catch{throw Error('PHONE_AUTH_CONFIG_INVALID')}
  if(parsed.protocol!=='https:'||parsed.origin!==origin||!Buffer.isBuffer(cookieKey)||cookieKey.length<32||
-    typeof clock!=='function'||!flow||!['beginLogin','beginLink','completeLogin','completeLink'].every(k=>typeof flow[k]==='function'))
+    typeof guard!=='function'||typeof clock!=='function'||!flow||!['beginLogin','beginLink','completeLogin','completeLink'].every(k=>typeof flow[k]==='function'))
    throw Error('PHONE_AUTH_CONFIG_INVALID')
  const key=Buffer.from(cookieKey)
  const mac=(secret,t)=>createHmac('sha256',key).update('jomla-phone-browser-v1:'+secret+':'+t).digest('base64url')
@@ -57,7 +57,9 @@ function createPhoneAuthRouter({enabled=false,origin,flow,cookieKey,clock=Date.n
    try{
      if(!exact(req.body,keys))return reply(res,400,'PHONE_REQUEST_INVALID')
      const secret=browser(req,res,begin)
-     const result=await action(req.body,secret,link?session(req):undefined)
+     const account=link?session(req):undefined
+     await guard({ip:req.ip,browserSecret:secret,phone:req.body.phone,accountId:account?.id,begin})
+     const result=await action(req.body,secret,account)
      return res.json(result)
    }catch(e){next(e instanceof Error?e:new Error('PHONE_AUTH_UNAVAILABLE'))}
  }

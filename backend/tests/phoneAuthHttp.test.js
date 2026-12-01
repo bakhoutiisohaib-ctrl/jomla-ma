@@ -6,11 +6,12 @@ const Supplier=require('../models/Supplier'),AuditLog=require('../models/AuditLo
 const {generateToken}=require('../middleware/auth')
 const identity=require('../services/externalIdentity')
 const {COLLECTION,TTL_INDEX,RETENTION_MS}=require('../services/phoneChallenges')
+const {COLLECTION:ABUSE,TTL_INDEX:ABUSE_TTL,createPhoneAbuseGuard}=require('../services/phoneAbuseGuard')
 const {createPhoneAccountFlow}=require('../services/phoneAccountFlow')
 const {createPhoneAuthRouter,HEADER,headerValue}=require('../routes/phoneAuth')
 const origin='https://synthetic.example.test',phone='+212612345678',password='Synthetic-only-password!'
-let mongo,collection,flow,pilot,now,deliver,hash,seq=0
-const key=randomBytes(32)
+let mongo,collection,abuse,flow,pilot,now,deliver,hash,seq=0
+const key=randomBytes(32),abuseKey=randomBytes(32)
 const post=path=>request(pilot).post('/api/auth/phone'+path).set('X-Forwarded-Proto','https').set('Origin',origin).set(HEADER,headerValue).type('json')
 const auth=u=>'Bearer '+generateToken(u),ck=r=>r.headers['set-cookie'][0].split(';')[0],code=()=>deliver.mock.calls.at(-1)[0].code
 const account=extra=>Supplier.create({name:'Synthetic',email:'phone-'+ ++seq+'@example.test',password:hash,role:'buyer',...extra})
@@ -27,14 +28,16 @@ beforeAll(async()=>{
  await Supplier.createCollection();await Supplier.collection.createIndex({email:1},{unique:true})
  for(const {key,...opts} of identity.INDEXES)await Supplier.collection.createIndex(key,opts)
  collection=await mongoose.connection.db.createCollection(COLLECTION);await collection.createIndex({retentionUntil:1},{name:TTL_INDEX,expireAfterSeconds:0})
+ abuse=await mongoose.connection.db.createCollection(ABUSE)
+ await abuse.createIndex({expiresAt:1},{name:ABUSE_TTL,expireAfterSeconds:0})
  hash=await bcrypt.hash(password,4)
 })
 afterAll(async()=>{await mongoose.disconnect();if(mongo)await mongo.stop()})
 beforeEach(async()=>{
  now=Date.now();deliver=jest.fn(async()=>({accepted:true}))
  flow=createPhoneAccountFlow({collection,key,deliver,clock:()=>now})
- pilot=express();pilot.set('trust proxy','loopback');pilot.use('/api/auth/phone',createPhoneAuthRouter({enabled:true,origin,flow,cookieKey:key,clock:()=>now}));pilot.use(app)
- await Supplier.deleteMany({});await AuditLog.deleteMany({});await collection.deleteMany({})
+ pilot=express();pilot.set('trust proxy','loopback');pilot.use('/api/auth/phone',createPhoneAuthRouter({enabled:true,origin,flow,cookieKey:key,guard:createPhoneAbuseGuard({collection:abuse,key:abuseKey,clock:()=>now}),clock:()=>now}));pilot.use(app)
+ await Supplier.deleteMany({});await AuditLog.deleteMany({});await collection.deleteMany({});await abuse.deleteMany({})
 })
 test.each(['buyer','supplier'])('existing %s links and logs in using OTP; original account and revocation preserved',async role=>{
  const u=await account({role,phone:'public-contact'})
@@ -103,4 +106,8 @@ test('maintenance receipt recovery is provider scoped and preserves account',asy
  expect(await Supplier.findById(u._id).select('+authPhoneE164 +authPhoneLinkAuditId').lean()).toEqual(before)
  now+=RETENTION_MS
  expect((await finish(await begin())).status).toBe(200)
+})
+
+test('enabled router refuses absent abuse guard',()=>{
+ expect(()=>createPhoneAuthRouter({enabled:true,origin,flow,cookieKey:key,clock:()=>now})).toThrow('PHONE_AUTH_CONFIG_INVALID')
 })

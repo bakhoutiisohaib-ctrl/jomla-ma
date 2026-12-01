@@ -5,19 +5,22 @@ const {randomBytes}=require('node:crypto')
 const {COLLECTION,BUDGET_ID,createBudgetedSmsDelivery}=require('../services/smsBudget')
 const {COLLECTION:CHALLENGES,TTL_INDEX}=require('../services/phoneChallenges')
 const {createPhonePilotRouter}=require('../services/phonePilotAuth')
+const {COLLECTION:ABUSE,TTL_INDEX:ABUSE_TTL}=require('../services/phoneAbuseGuard')
 const {HEADER,headerValue}=require('../routes/phoneAuth')
 const Supplier=require('../models/Supplier'),identity=require('../services/externalIdentity')
 const app=require('../server')
 const origin='https://synthetic.example.test',phone='+212612345678',code='012345'
 const payload=()=>({phone,code,signal:new AbortController().signal})
-const otpKey=randomBytes(32),cookieKey=randomBytes(32)
-let mongo,budget,challenges,deliver
+const otpKey=randomBytes(32),cookieKey=randomBytes(32),abuseKey=randomBytes(32)
+let mongo,budget,challenges,abuse,deliver
 const build=(extra={})=>createBudgetedSmsDelivery({collection:budget,maxMessages:5,deliver,...extra})
 const used=async()=>(await budget.findOne({_id:BUDGET_ID}))?.used
 const provision=async(extra={})=>budget.replaceOne({_id:BUDGET_ID},{_id:BUDGET_ID,version:1,enabled:true,maxMessages:5,used:0,...extra},{upsert:true})
 beforeAll(async()=>{
  mongo=await MongoMemoryServer.create({instance:{dbName:'jomla_sms_budget_isolated',storageEngine:'wiredTiger',args:['--wiredTigerCacheSizeGB','0.25']}})
  await mongoose.connect(mongo.getUri(),{autoIndex:false})
+ abuse=await mongoose.connection.db.createCollection(ABUSE)
+ await abuse.createIndex({expiresAt:1},{name:ABUSE_TTL,expireAfterSeconds:0})
  budget=await mongoose.connection.db.createCollection(COLLECTION)
  challenges=await mongoose.connection.db.createCollection(CHALLENGES)
  await challenges.createIndex({retentionUntil:1},{name:TTL_INDEX,expireAfterSeconds:0})
@@ -25,7 +28,7 @@ beforeAll(async()=>{
  for(const {key,...opts} of identity.INDEXES)await Supplier.collection.createIndex(key,opts)
 })
 afterAll(async()=>{await mongoose.disconnect();if(mongo)await mongo.stop()})
-beforeEach(async()=>{await budget.deleteMany({});await challenges.deleteMany({});await provision();deliver=jest.fn(async()=>({accepted:true,privateMetadata:'discard'}))})
+beforeEach(async()=>{await budget.deleteMany({});await challenges.deleteMany({});await abuse.deleteMany({});await provision();deliver=jest.fn(async()=>({accepted:true,privateMetadata:'discard'}))})
 test('global cap atomic across instances and distinct destinations; persists across new factory',async()=>{
  const results=await Promise.allSettled(Array.from({length:24},(_,i)=>build()({...payload(),phone:'+2126'+String(i).padStart(8,'0')})))
  expect(results.filter(r=>r.status==='fulfilled')).toHaveLength(5)
@@ -75,7 +78,7 @@ test('provider rejection and ambiguous outcome retain quota, no automatic retry'
  await expect(send(payload())).rejects.toThrow('SMS_DELIVERY_UNAVAILABLE')
  expect(deliver).toHaveBeenCalledTimes(2);expect(await used()).toBe(2)
 })
-const config=()=>({collection:challenges,budgetCollection:budget,maxMessages:5,deliver,otpKey,cookieKey,origin})
+const config=()=>({collection:challenges,budgetCollection:budget,abuseCollection:abuse,maxMessages:5,deliver,otpKey,cookieKey,abuseKey,origin})
 test('pilot assembly requires separate secrets, explicit quota, explicit transport',()=>{
  for(const extra of [{cookieKey:otpKey},{otpKey:Buffer.alloc(31)},{budgetCollection:null},{deliver:null},{collection:budget},{origin:'http://synthetic.example.test'}])expect(()=>createPhonePilotRouter({...config(),...extra})).toThrow()
 })
@@ -93,4 +96,27 @@ test('actual Express pilot challenge reserves before delivery and refuses exhaus
  expect((await post(app,'+212712345679')).status).toBe(404)
  expect((await request(app).get('/api/auth/methods')).body).toEqual({google:false,phone:false})
  expect(await used()).toBe(1);expect(deliver).toHaveBeenCalledTimes(1)
+})
+
+test('pilot refuses missing abuse collection or non-independent abuse key',()=>{
+ for(const extra of [{abuseCollection:null},{abuseKey:null},{abuseKey:otpKey},{abuseKey:cookieKey}])expect(()=>createPhonePilotRouter({...config(),...extra})).toThrow()
+})
+test('two HTTP pilot instances share IP quota; denied request never reserves SMS budget',async()=>{
+ await provision({maxMessages:20})
+ const clock=()=>Math.floor(Date.now()/900000)*900000+1000
+ const make=()=>{const p=express();p.set('trust proxy','loopback');p.use('/api/auth/phone',createPhonePilotRouter({...config(),maxMessages:20,clock}));return p}
+ const a=make(),b=make()
+ const post=(app,phone,ip)=>request(app).post('/api/auth/phone/login/challenge').set('X-Forwarded-Proto','https').set('X-Forwarded-For',ip).set('Origin',origin).set(HEADER,headerValue).send({phone})
+ for(let i=1;i<=8;i++)expect((await post(i%2?a:b,'+2126'+String(i).padStart(8,'0'),'2001:db8::'+i)).status).toBe(200)
+ const denied=await post(make(),'+212600000009','2001:db8::99')
+ expect(denied.status).toBe(429);expect(denied.body).toEqual({code:'PHONE_AUTH_RATE_LIMITED'})
+ expect(await used()).toBe(8);expect(deliver).toHaveBeenCalledTimes(8);expect(await challenges.countDocuments()).toBe(8)
+})
+test('missing abuse TTL blocks actual pilot before challenge or delivery reservation',async()=>{
+ await abuse.dropIndex(ABUSE_TTL)
+ try{
+  const pilot=express();pilot.set('trust proxy','loopback');pilot.use('/api/auth/phone',createPhonePilotRouter(config()))
+  const r=await request(pilot).post('/api/auth/phone/login/challenge').set('X-Forwarded-Proto','https').set('Origin',origin).set(HEADER,headerValue).send({phone})
+  expect(r.status).toBe(503);expect(await used()).toBe(0);expect(deliver).not.toHaveBeenCalled();expect(await challenges.countDocuments()).toBe(0)
+ }finally{await abuse.createIndex({expiresAt:1},{name:ABUSE_TTL,expireAfterSeconds:0})}
 })
