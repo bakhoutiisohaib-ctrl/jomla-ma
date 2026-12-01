@@ -120,3 +120,43 @@ test('missing abuse TTL blocks actual pilot before challenge or delivery reserva
   expect(r.status).toBe(503);expect(await used()).toBe(0);expect(deliver).not.toHaveBeenCalled();expect(await challenges.countDocuments()).toBe(0)
  }finally{await abuse.createIndex({expiresAt:1},{name:ABUSE_TTL,expireAfterSeconds:0})}
 })
+
+
+test('single-hop proxy overwrites hostile forwarding values before shared OTP quota; direct untrusted HTTP is denied',async()=>{
+ const http=require('node:http')
+ await provision({maxMessages:20})
+ const clock=()=>Math.floor(Date.now()/900000)*900000+1000
+ const make=trust=>{const p=express();p.set('trust proxy',trust);p.use('/api/auth/phone',createPhonePilotRouter({...config(),maxMessages:20,clock}));return p}
+ const servers=[]
+ const start=async handler=>{const s=http.createServer(handler);await new Promise((resolve,reject)=>{s.once('error',reject);s.listen(0,'127.0.0.1',resolve)});servers.push(s);return s}
+ const proxy=async(upstream,scheme)=>start((req,res)=>{
+  // Test-only proxy: fixed lab scheme models trusted TLS termination, not real TLS.
+  const headers={...req.headers,'x-forwarded-for':req.socket.remoteAddress,'x-forwarded-proto':scheme,'x-forwarded-host':'synthetic.example.test'}
+  delete headers.forwarded;delete headers['x-real-ip']
+  const q=http.request({hostname:'127.0.0.1',port:upstream.address().port,path:req.url,method:req.method,headers},answer=>{res.writeHead(answer.statusCode,answer.headers);answer.pipe(res)})
+  q.on('error',()=>{if(!res.headersSent)res.writeHead(502);res.end()})
+  req.pipe(q)
+ })
+ const post=(s,i)=>request(s).post('/api/auth/phone/login/challenge')
+  .set('X-Forwarded-For','198.51.100.'+i+', 203.0.113.'+i)
+  .set('X-Real-IP','192.0.2.'+i).set('Forwarded','for=192.0.2.'+i)
+  .set('X-Forwarded-Proto','https').set('X-Forwarded-Host','evil.example.test')
+  .set('Origin',origin).set(HEADER,headerValue).send({phone:'+2126'+String(i).padStart(8,'0')})
+ try{
+  const a=await start(make(1)),b=await start(make(1)),direct=await start(make(false))
+  const pa=await proxy(a,'https'),pb=await proxy(b,'https'),plain=await proxy(a,'http')
+  expect((await post(direct,10)).status).toBe(403)
+  expect((await post(plain,11)).status).toBe(403)
+  expect(await used()).toBe(0)
+  expect(deliver).not.toHaveBeenCalled()
+  for(let i=1;i<=8;i++)expect((await post(i%2?pa:pb,i)).status).toBe(200)
+  const denied=await post(pb,9)
+  expect(denied.status).toBe(429)
+  expect(denied.body).toEqual({code:'PHONE_AUTH_RATE_LIMITED'})
+  expect(await used()).toBe(8)
+  expect(deliver).toHaveBeenCalledTimes(8)
+  expect(await challenges.countDocuments()).toBe(8)
+ }finally{
+  for(const s of servers.reverse())await new Promise((resolve,reject)=>s.close(e=>e?reject(e):resolve()))
+ }
+})
