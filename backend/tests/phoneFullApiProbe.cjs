@@ -1,0 +1,34 @@
+'use strict'
+// Test-only service. No production configuration or real accounts.
+const fs=require('node:fs'),https=require('node:https'),assert=require('node:assert/strict'),path=require('node:path')
+const root=__dirname
+async function main(){
+ const [socketPath,uri,runtime]=process.argv.slice(2)
+ assert.equal(process.getuid(),61172)
+ assert.match(root,/^\/opt\/jomla-otp-lab-[A-Za-z0-9]+$/)
+ assert.match(uri,/^mongodb:\/\/127\.0\.0\.1:[0-9]+\/jomla_otp_full_fixture$/)
+ assert.match(runtime,/^\/run\/jomla-otp-[a-f0-9]+-api$/)
+ for(const x of ['ledger','broker-startup/used','mailbox'])assert.throws(()=>fs.readdirSync(path.join(root,x)),e=>e.code==='EACCES'||e.code==='EPERM')
+ process.env.NODE_ENV='test'
+ process.env.JWT_SECRET=fs.readFileSync(root+'/api-secrets/jwt','utf8')
+ const mongoose=require('mongoose'),express=require('express')
+ const {createAuthorizedPhoneIpcPilotRouter}=require('./services/phoneAuthorizedPilot')
+ const {COLLECTION:B}=require('./services/smsBudget')
+ const {COLLECTION:C}=require('./services/phoneChallenges')
+ const {COLLECTION:A}=require('./services/phoneAbuseGuard')
+ let server
+ try{
+  await mongoose.connect(uri,{autoIndex:false,serverSelectionTimeoutMS:3000})
+  const db=mongoose.connection.db,read=f=>fs.readFileSync(root+'/api-secrets/'+f)
+  const router=await createAuthorizedPhoneIpcPilotRouter({startupDirectory:root+'/api-startup',socketPath,ipcKey:fs.readFileSync(root+'/ipc.key'),otpKey:read('otp'),cookieKey:read('cookie'),abuseKey:read('abuse'),collection:db.collection(C),budgetCollection:db.collection(B),abuseCollection:db.collection(A),maxMessages:5,origin:'https://synthetic.example.test'})
+  const app=express();app.set('trust proxy',false)
+  app.use('/api/auth/phone',router)
+  app.get('/health',(_req,res)=>res.json({ready:true}))
+  server=https.createServer({key:read('tls.key'),cert:read('tls.crt'),minVersion:'TLSv1.2'},app)
+  await new Promise((r,j)=>{server.once('error',j);server.listen(0,'127.0.0.1',r)})
+  fs.writeFileSync(runtime+'/port',String(server.address().port),{mode:0o600,flag:'wx'})
+  console.log('API_READY')
+  process.once('SIGTERM',async()=>{server.closeAllConnections();await new Promise(r=>server.close(r));await mongoose.disconnect();process.exit(0)})
+ }catch(e){if(server?.listening)await new Promise(r=>server.close(r));await mongoose.disconnect();throw e}
+}
+main().catch(()=>{console.log('API_REFUSED');process.exitCode=1})
