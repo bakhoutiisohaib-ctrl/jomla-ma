@@ -160,3 +160,15 @@ test('single-hop proxy overwrites hostile forwarding values before shared OTP qu
   for(const s of servers.reverse())await new Promise((resolve,reject)=>s.close(e=>e?reject(e):resolve()))
  }
 })
+
+test('diagnostic: restoring earlier enabled Mongo budget can reopen spent slots without an independent ledger',async()=>{
+ const earlier=await budget.findOne({_id:BUDGET_ID})
+ for(let i=0;i<5;i++)await build()(payload())
+ await expect(build()(payload())).rejects.toThrow('SMS_DELIVERY_UNAVAILABLE')
+ expect(await used()).toBe(5)
+ // Logical rewind of one document in disposable Mongo only; not backup acceptance.
+ await budget.replaceOne({_id:BUDGET_ID},earlier)
+ await expect(build()(payload())).resolves.toEqual({accepted:true})
+ expect(await used()).toBe(1)
+ expect(deliver).toHaveBeenCalledTimes(6)
+})

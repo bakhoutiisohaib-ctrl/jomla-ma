@@ -73,3 +73,34 @@ test('invalid inputs and key refuse without counters',async()=>{
  await expect(build()(payload({accountId:'bad'}))).rejects.toMatchObject({status:503})
  expect(await collection.countDocuments()).toBe(0)
 })
+
+test('clock fence blocks rollback and forward jump before any new Mongo quota writes',async()=>{
+ const {createPhoneClockFence}=require('../services/phoneClockFence')
+ let wall=now,mono=0n
+ const clock=createPhoneClockFence({wall:()=>wall,monotonic:()=>mono})
+ const guard=build({clock})
+ for(let i=0;i<4;i++)await guard(payload({ip:'192.0.2.'+(i+1)}))
+ const snapshot=await collection.find({}).sort({_id:1}).toArray()
+ wall+=DAY;mono+=1000000n
+ await expect(guard(payload())).rejects.toMatchObject({status:503})
+ wall=now-SHORT
+ await expect(guard(payload())).rejects.toMatchObject({status:503})
+ wall=now+2;mono=2000000n
+ await expect(guard(payload())).rejects.toMatchObject({status:503})
+ expect(await collection.find({}).sort({_id:1}).toArray()).toEqual(snapshot)
+})
+test('clock fence accepts actual elapsed UTC rollover; retains existing same-day quota',async()=>{
+ const {createPhoneClockFence}=require('../services/phoneClockFence')
+ let wall=now,mono=0n
+ const guard=build({clock:createPhoneClockFence({wall:()=>wall,monotonic:()=>mono})})
+ for(let i=0;i<4;i++)await guard(payload({ip:'192.0.2.'+(i+1)}))
+ await expect(guard(payload())).rejects.toMatchObject({status:429})
+ wall+=DAY;mono+=BigInt(DAY)*1000000n
+ await expect(guard(payload())).resolves.toBeUndefined()
+})
+test('diagnostic: unguarded clock can reopen a different UTC window; not a safe default',async()=>{
+ for(let i=0;i<4;i++)expect(await attempt(payload({ip:'192.0.2.'+(i+1)}))).toBe(200)
+ expect(await attempt(payload())).toBe(429)
+ now-=DAY
+ expect(await attempt(payload())).toBe(200)
+})
