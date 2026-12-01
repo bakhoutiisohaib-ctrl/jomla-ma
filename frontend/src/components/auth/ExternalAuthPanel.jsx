@@ -12,6 +12,8 @@ const phonePattern=/^(?:0[67][0-9]{8}|\+212[67][0-9]{8})$/;
 const route=()=>window.location.pathname+window.location.search;
 const validChallenge=(value,method)=>typeof value?.id==='string'&&idPattern.test(value.id)&&Number.isFinite(Date.parse(value?.expiresAt))&&Date.parse(value.expiresAt)>Date.now()&&(method!=='google'||idPattern.test(value?.nonce||''));
 
+export function reviewedGoogleWidth(width){ const available=width||280; const selected=[320,304,240,200].find(value=>value<=available); if(!selected)throw new Error('GOOGLE_BUTTON_TOO_NARROW'); return selected; }
+
 export function ExternalMethodButtons({methods,selected='',onSelect,disabled=false,includeEmail=false}){
  const l=useLabels();
  if(!methods.phone&&!methods.google)return null;
@@ -98,7 +100,7 @@ export function ExternalAuthPanel({method,googleClientId,intent='login',accountI
      google.initialize({client_id:googleClientId,nonce:a.challenge.nonce,auto_select:false,ux_mode:'popup',callback:r=>{
        if(current(a)&&typeof r?.credential==='string'&&r.credential.length<=16384&&jwtPattern.test(r.credential))void finish(a,r.credential,a.password);
      }});
-     google.renderButton(googleTarget.current,{theme:'outline',size:'large',type:'standard',text:'continue_with',width:Math.max(200,Math.min(320,googleTarget.current.clientWidth||280))});
+     google.renderButton(googleTarget.current,{theme:'outline',size:'large',type:'standard',text:'continue_with',width:reviewedGoogleWidth(googleTarget.current.clientWidth)});
      setStage('google');if(!a.completing)setBusy(false);
    }catch(e){
      if(!current(a))return;
