@@ -1,0 +1,21 @@
+# E4B.5D — Google security review and scoped regression — 2026-12-01
+
+**PASS for scoped security review, browser route render and application/IPC regression. Not production or release acceptance.** Baseline f5afb9d6a88d9aa5419ad676049f16965d183ae4.
+
+## Review and corrective action
+
+Reviewed default server mounts, Google HTTP adapter, token/challenge/account flow, readiness inspection, JWKS resolver and IPC assembly. Production methods remain explicitly false; the enabled IPC pilot factory is not mounted. The account flow previously supplied a direct-network resolver when no explicit resolver was passed. Although no current call site depended on that default, removed it and its import, so missing/non-function resolver fails closed. The isolated pilot factory already supplies authenticated Unix IPC. This removes an accidental fallback, not all possible future misuse of explicit injection. Added six regression cases, including a test that refuses importing the direct transport at all in the account service. No change to endpoints, package locks, UI, VPS, DNS or active proxy.
+
+Tested exact candidate in separate Windows and Linux archives, no project .env, using existing dependencies and synthetic fixtures. Initial text edit failed on CRLF and was corrected before execution. Windows Node 25.9.0/Mongo 5.0.19: seven suites 137/137. Existing Ubuntu lab kernel 6.12.119, pinned Node 24.22.1/Mongo 8.0.38: eight suites 146/146, native real Unix IPC 11/11. Linux dependency lock matched existing pinned tree after CRLF normalization; candidate Git blobs matched on both platforms. Summary-only shell quoting failed after successful test executions; independent jq readback confirms true, 146 passed, zero failed, eight suites. Native process scan and targeted temporary-directory scan empty; original Windows mongod unchanged. No fresh upstream key rollover or real owner account login performed here.
+
+## Expanded strict CSP review
+
+Used the exact previously pinned 16-file V4.9 build and candidate CSP (no policy change). Chrome headless loopback HTTPS; real React routes, read-only fixture API, synthetic role sessions, fresh browser profiles. 11 routes in EN desktop, AR mobile and FR mobile: 33/33 rendered expected selectors, zero unexpected CSP events, uncaught runtime exceptions and write requests. Routes: market, stores, opportunities, cart, favorites, login, register, recovery, buyer workspace, supplier workspace and admin workspace. Empty fixtures and selected route selectors do not establish full populated commercial workflows, authenticated API access or every subview. Browser cleanup independently checked: no owned processes, runtime dirs or listener. Prior 8/8 twice live GIS button and 48/48 twice negative controls remain separate evidence.
+
+## Release boundary and policy maintenance
+
+Keep existing deny-by-default behavior. Do not install candidate CSP or enable external methods in production based on this review. Before any promotion, verify an immutable exact build and pinned policy, rerun live GIS/browser matrix including negative controls, populated commercial/media workflows and full owner link/login, review all changed provider styles manually, reject new unexpected violations, and retain the last reviewed release for rollback with external methods disabled. No automatic hash learning or broad unsafe-inline/eval. External SDK is trusted executable code; exact endpoints and hashes do not guarantee future SDK behavior. Production proxy/service wiring, least-privilege controller, strict TTL/reboot evidence, database readiness and operational activation are separate open release gates. No assertion that the sample CSP is universally compatible or that earlier real-account pilot covers the full React flow.
+
+References: Google GIS setup https://developers.google.com/identity/gsi/web/guides/get-google-api-clientid ; MDN CSP style-src-attr https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Security-Policy/style-src-attr ; MDN CSP header https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Security-Policy .
+
+Next planned E4C: isolated SMS provider preflight/acceptance only, no production activation. E5 retains owner full V4.9 flow and release obligations. Evidence: docs/evidence/v49-e4b5d-20261201/summary.json.

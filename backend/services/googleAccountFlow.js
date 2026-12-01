@@ -8,10 +8,8 @@ const {auditedChange}=require('../utils/audit')
 const identity=require('./externalIdentity')
 const {createGoogleChallenges}=require('./googleChallenges')
 const {createGoogleVerifier}=require('./googleIdentityVerifier')
-const {createGoogleKeyResolver}=require('./googleKeyResolver')
 const ACTION='ACCOUNT_EXTERNAL_IDENTITY_LINKED'
 const UNKNOWN='GOOGLE_LINK_OUTCOME_UNKNOWN'
-const sharedResolver=createGoogleKeyResolver()
 const fail=(code,status)=>Object.assign(new Error(code),{code,status})
 const denied=()=>fail('GOOGLE_ACCOUNT_UNAVAILABLE',401)
 const reauth=()=>fail('GOOGLE_REAUTH_REQUIRED',403)
@@ -45,8 +43,8 @@ const safeLinkErrors=new Map([
  ['EXTERNAL_IDENTITY_RETRY',409],['EXTERNAL_IDENTITY_UNAVAILABLE',503],
  ['EXTERNAL_IDENTITY_INVALID',400]
 ])
-function createGoogleAccountFlow({collection,clientId,resolveKey=sharedResolver,clock=Date.now}={}){
- if(!collection||typeof clock!=='function')throw unavailable()
+function createGoogleAccountFlow({collection,clientId,resolveKey,clock=Date.now}={}){
+ if(!collection||typeof clock!=='function'||typeof resolveKey!=='function')throw unavailable()
  const verify=createGoogleVerifier({clientId,resolveKey,clock:()=>Math.floor(clock()/1000)})
  const challenges=createGoogleChallenges({collection,verify,clock})
  async function beginLogin(browserSecret){
