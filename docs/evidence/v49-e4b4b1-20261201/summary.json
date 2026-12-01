@@ -1,0 +1,52 @@
+{
+  "status": "PASS_SCOPED_CONFIGURED_GIS_BUTTON",
+  "source": "e3e7758e966d37908a911e5455d5cb80d3079b03",
+  "sourceBlob": "d7b50d9f762e64ef02b558b24dd31770bf11cf44",
+  "harnessBlob": "46727ef7f0c7e1948a617b7347d36c73dbb4609a",
+  "origin": "https://localhost:5138",
+  "configuredClientEnabled": true,
+  "audience": "External",
+  "publishingStatus": "Testing",
+  "testUserCount": 1,
+  "initialSyntaxFailureCorrected": true,
+  "initialCspViolations": 3,
+  "intermediateCspViolations": 2,
+  "finalRuns": [
+    {
+      "exit": 0,
+      "cspViolations": 0
+    },
+    {
+      "exit": 0,
+      "cspViolations": 0
+    }
+  ],
+  "network": [
+    {
+      "path": "/gsi/client",
+      "status": 200
+    },
+    {
+      "path": "/gsi/style",
+      "status": 200
+    },
+    {
+      "path": "/gsi/button",
+      "status": 200
+    }
+  ],
+  "secureContext": true,
+  "visibleIframe": true,
+  "callbackReceived": false,
+  "realLogin": false,
+  "clientSecretUsed": false,
+  "broadUnsafeInlineAdded": false,
+  "testOnlyCsp": true,
+  "cleanup": {
+    "runtimeDirectories": 0,
+    "portListeners": 0
+  },
+  "labSshInitiallySucceeded": true,
+  "labLaterError": "authentication required",
+  "productionChanged": false
+}
