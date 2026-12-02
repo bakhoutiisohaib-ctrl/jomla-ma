@@ -72,7 +72,7 @@ test('buyer chooses sector and scoped leaf, combines activity, text and image th
  fireEvent.change(screen.getByLabelText('صورة البحث'),{target:{files:[new File(['test'],'synthetic.png',{type:'image/png'})]}});
  await waitFor(()=>expect(requests('/image-search').some(([,o])=>o.body.get('taxonomyPath')==='textile/kids'&&o.body.get('businessType')==='manufacturer')).toBe(true));
  choose('إعادة ضبط البحث');
- await waitFor(()=>expect(screen.getByRole('button',{name:'كل القطاعات'})).toHaveAttribute('aria-pressed','true'));
+ await waitFor(()=>expect(screen.getByRole('button',{name:'كل الفئات — كل القطاعات'})).toHaveAttribute('aria-pressed','true'));
  expect(screen.queryByRole('button',{name:'ملابس الأطفال'})).toBeNull();
 });
 test('sector transition clears stale free-text category and directory responses',async()=>{
@@ -118,7 +118,7 @@ test('supplier editing retains existing path on load failure and can explicitly 
 
 test('all sectors directory opens the scoped subcategory dialog and restores focus',async()=>{
  render(<App/>);
- const all=await screen.findByRole('button',{name:'عرض جميع القطاعات'});
+ const all=await screen.findByRole('button',{name:'كل الفئات — عرض جميع القطاعات'});
  fireEvent.click(all);
  const directoryDialog=screen.getByRole('dialog',{name:'كل فئات المنتجات'});
  expect(within(directoryDialog).getAllByRole('button').length).toBe(11);
