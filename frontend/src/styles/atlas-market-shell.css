@@ -98,3 +98,48 @@ html[lang=ar] .atlas-trade-dialog:has(.atlas-more-links) { --more-font:"IBM Plex
 @media(max-width:700px) {
  .atlas-public .atlas-footer-utilities :is(.atlas-footer-register,.atlas-footer-logout) { display:inline-flex; }
 }
+
+/* Active V4.9 rich-search reference: camera, field, microphone, submit.
+   Preserve the real upload validation and the opt-in speech workflow. */
+.atlas-public .atlas-header .atlas-search {
+ --search-font:Inter,"IBM Plex Sans Arabic",system-ui,-apple-system,sans-serif;
+ box-sizing:border-box; height:48px; padding:0; gap:0; border:1px solid #c3d5c6;
+ border-radius:13px; background:#fff; color:#19372b; font-family:var(--search-font);
+ font-size:14px; line-height:1.75; max-width:none; overflow:visible; min-width:0;
+}
+html[lang=ar] .atlas-public .atlas-header .atlas-search {
+ --search-font:"IBM Plex Sans Arabic",Inter,system-ui,-apple-system,sans-serif; line-height:1.75;
+}
+.atlas-public .atlas-header .atlas-search > #market-query {
+ height:100%; box-sizing:border-box; min-width:0; margin:0; border:0; border-radius:0;
+ background:transparent; color:#1c3c2c; padding:8px 10px; font-family:var(--search-font);
+ font-size:14px; font-weight:400; line-height:inherit;
+}
+.atlas-public .atlas-header .atlas-search > button.atlas-image-search {
+ position:relative; box-sizing:border-box; height:100%; width:43px; flex:0 0 43px;
+ border:0; padding:0; margin:0; border-radius:0; background:transparent;
+ color:#365c44; display:grid; place-items:center; font-family:var(--search-font);
+ font-size:13px; font-weight:700; line-height:inherit;
+}
+.atlas-public .atlas-header .atlas-search > .atlas-search-submit {
+ box-sizing:border-box; flex:none; height:100%; min-height:0; margin:0; padding:0 13px;
+ border:0; border-radius:0 10px 10px 0; display:flex; align-items:center; justify-content:center;
+ gap:7px; background:#2e6049; color:white; font-family:var(--search-font);
+ font-size:13px; font-weight:750; line-height:inherit;
+}
+html[dir=rtl] .atlas-public .atlas-header .atlas-search > .atlas-search-submit { border-radius:10px 0 0 10px; }
+.atlas-public .atlas-header .atlas-search > .atlas-search-submit:disabled { opacity:.6; }
+.atlas-public .atlas-header .atlas-search > button:focus-visible,
+.atlas-public .atlas-header .atlas-search > #market-query:focus-visible { outline:2px solid #537d57; outline-offset:-2px; }
+@media(max-width:700px){
+ .atlas-public .atlas-header .atlas-search { height:46px; }
+ .atlas-public .atlas-header .atlas-search > #market-query { font-size:13px; padding:8px; }
+ .atlas-public .atlas-header .atlas-search > button.atlas-image-search { width:40px; flex-basis:40px; font-size:12px; }
+ .atlas-public .atlas-header .atlas-search > .atlas-search-submit { width:48px; padding:0 10px; font-size:12px; }
+ .atlas-public .atlas-header .atlas-search > .atlas-search-submit span { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+}
+@media(max-width:340px){
+ .atlas-public .atlas-header .atlas-header-inner { padding-inline:9px; }
+ .atlas-public .atlas-header .atlas-search > button.atlas-image-search { width:39px; flex-basis:39px; }
+ .atlas-public .atlas-header .atlas-search > .atlas-search-submit { width:47px; }
+}
