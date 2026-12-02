@@ -4,6 +4,7 @@ import StructuredSearchSummary, { confirmStructuredSearch } from './components/c
 import {VisualSearchControl,VisualSearchSummary,confirmVisualSearch} from './components/common/VisualSearchControl';
 import VoiceSearchControl from './components/common/VoiceSearchControl';
 import ProductCard from './components/products/ProductCard';
+import { cardPrice } from './components/products/cardPrice';
 import RegisterPage from './components/auth/RegisterPage';
 import LoginPage from './components/auth/LoginPage';
 import RecoveryPage from './components/auth/RecoveryPage';
@@ -385,7 +386,7 @@ function AppContent() {
         }} />
         </div>
       </section>
-      {!catalogLoading&&!error&&!structured&&!visual&&<p className="atlas-catalog-evidence-note">{l('التقييمات وشارات التوثيق تعتمد على البيانات الفعلية.','Avis et badges fondés sur des données réelles.','Ratings and verification badges reflect actual marketplace data.')}</p>}
+      {!catalogLoading&&!error&&!structured&&!visual&&<p className="atlas-catalog-evidence-note">{l('التقييمات وشارات التوثيق تعتمد على البيانات الفعلية.','Avis et badges fondés sur des données réelles.','Ratings and verification badges reflect actual marketplace data.')}{priceContext.basePriceSearch&&products.some(p=>cardPrice(p,priceContext).kind==='base')&&<>{' '}{l('في فلترة السعر أو ترتيبه، يُعرض السعر الأساسي للوحدة. أسعار الكميات في التفاصيل.','Pour le filtre ou le tri par prix, le prix unitaire de base est affiché. Tarifs par quantité dans les détails.','Price filtering or sorting shows the base unit price. See details for volume prices.')}</>}</p>}
       {!catalogLoading&&structured&&<StructuredSearchSummary result={structured} onRemove={removeCondition} onClear={clearSearch}/>}
       {!catalogLoading&&visual&&<VisualSearchSummary result={visual} onClear={clearImage}/>}
       {catalogLoading ? <p role="status">{l('جاري تحميل النتائج…', 'Chargement…')}</p> : error ? <button onClick={()=>setRefresh(n=>n+1)}>{l('إعادة المحاولة','Réessayer','Retry')}</button> : <><div className="product-grid atlas-dense-product-grid">{products.map(p => <ProductCard key={p._id} product={p} referenceCompact priceContext={priceContext} user={user} onRfqCreated={() => setPage('buyer')} onRequireLogin={requireLogin} />)}</div></>}

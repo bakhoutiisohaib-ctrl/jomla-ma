@@ -42,10 +42,10 @@ export default function ProductCard({
   const storeId = product.storeId?._id || product.storeId;
   const available = product.availability === 'in_stock' || product.inStock === true;
   const price = cardPrice(product, priceContext);
-  // The reference's minimal card is used for ordinary available catalog offers.
+  // Ordinary available offers, including base-price filters/sorts, use the reference card.
   // Search-specific estimates, matches and unavailable offers keep explicit context.
   const minimal = referenceCompact && available && !priceContext?.structured &&
-    !['exact','similar'].includes(product.matchType) && ['single','range'].includes(price.kind);
+    !['exact','similar'].includes(product.matchType) && ['single','range','base'].includes(price.kind);
   const unitLabel = minimal ? localCatalogUnit(product.unit, lang) : product.unit;
   function requestQuote(fresh) {
     if (!(fresh.availability === 'in_stock' || fresh.inStock === true) || (user && user.role !== 'buyer')) return;

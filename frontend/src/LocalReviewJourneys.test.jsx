@@ -169,7 +169,17 @@ test('catalog price range follows the completed search response and preserves th
   await screen.findByText('حسب الكمية');
   fireEvent.change(screen.getByLabelText('أعلى سعر'), { target: { value: '60' } });
   await screen.findByText('السعر الأساسي للبحث');
-  expect(screen.getByRole('button', { name: 'معاينة سريعة: ' + product.name }).closest('article').querySelector('[data-price-kind]')).toHaveAttribute('data-price-kind', 'base');
+  const baseCard=screen.getByRole('button', {name:'معاينة سريعة: '+product.name}).closest('article');
+  expect(baseCard).toHaveClass('atlas-reference-card');
+  expect(baseCard.querySelector('[data-price-kind]')).toHaveAttribute('data-price-kind','base');
+  expect(baseCard.querySelector('[data-price-kind] bdi')).toHaveTextContent('50');
+  expect(baseCard.querySelector('[data-price-kind]')).not.toHaveTextContent('20–40');
+  expect(document.querySelector('.atlas-catalog-evidence-note')).toHaveTextContent('يُعرض السعر الأساسي للوحدة');
+  expect(within(baseCard).getByText('السعر الأساسي للبحث')).toBeInTheDocument();
+  fireEvent.change(screen.getByLabelText('الكمية المطلوبة'),{target:{value:'50'}});
+  await screen.findByText('للكمية المطلوبة: 50 قطعة');
+  expect(screen.getByRole('button',{name:'معاينة سريعة: '+product.name}).closest('article')).not.toHaveClass('atlas-reference-card');
+  expect(document.querySelector('.atlas-catalog-evidence-note')).not.toHaveTextContent('يُعرض السعر الأساسي للوحدة');
 });
 
 test.each([
