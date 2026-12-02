@@ -59,8 +59,8 @@ export default function ProductCard({
       <button type="button" className="atlas-quick-view" aria-label={l('معاينة سريعة: ', 'Aperçu rapide : ') + product.name} onClick={() => setShowPreview(true)}><MarketIcon name="eye" /><span>{l('معاينة', 'Aperçu')}</span></button>
       <FavoriteButton product={product} />
       <div className="atlas-card-image-badges">
-        <SupplierRating supplierId={supplierId} compact />
-        {supplier?.isVerified && supplier.verificationStatus === 'verified' && <span className="atlas-supplier-verified atlas-card-trust" aria-label={l('راجعته المنصة', 'Vérifié par la plateforme')} title={l('راجعته المنصة', 'Vérifié par la plateforme')}><span aria-hidden="true">✓</span> {l('مورد موثق', 'Vérifié', 'Verified')}</span>}
+        <SupplierRating supplierId={supplierId} compact referenceBadge={minimal} />
+        {supplier?.isVerified === true && supplier.verificationStatus === 'verified' && <span className="atlas-supplier-verified atlas-card-trust" aria-label={l('راجعته المنصة', 'Vérifié par la plateforme')} title={l('راجعته المنصة', 'Vérifié par la plateforme')}>{minimal ? <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2 22 6v7c0 5-5 8-10 10C7 21 2 18 2 13V6z"/><path d="m7 12 3 3 7-7" fill="none" stroke="white" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"/></svg> : <span aria-hidden="true">✓</span>} {l('مورد موثق', 'Vérifié', 'Verified')}</span>}
       </div>
     </div>
     <div className="product-body">

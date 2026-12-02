@@ -218,3 +218,25 @@ html[lang=ar] .atlas-public .atlas-density-card {
  .atlas-public .atlas-reference-card:not(:hover):not(:focus-within) .atlas-quick-view { opacity:0; }
 }
 .atlas-public .atlas-density-card:not(.atlas-reference-card) .atlas-card-price>strong { font-weight:inherit; }
+
+/* Reference trust presentation. Only validated public statistics and actual
+   verification status may reach the badge; no prototype scores are used. */
+.atlas-public .atlas-reference-card .atlas-card-image-badges {
+ z-index:1; font-family:var(--v49-card-font); color:#19372b; line-height:1.75;
+}
+.atlas-public .atlas-reference-card .atlas-card-image-badges :is(.atlas-card-rating,.atlas-card-trust) {
+ padding:3px 6px; gap:3px; font-family:var(--v49-card-font); font-size:10px;
+ line-height:1.25; font-weight:700; color:#30342f; direction:ltr;
+}
+.atlas-public .atlas-reference-card .atlas-card-rating>span { color:#d7a42a; font-size:12px; line-height:1; flex:none; }
+.atlas-public .atlas-reference-card .atlas-card-image-badges * { font-family:var(--v49-card-font); }
+.atlas-public .atlas-reference-card .atlas-card-rating bdi { font-family:inherit; font-variant-numeric:tabular-nums; font-feature-settings:normal; }
+.atlas-public .atlas-reference-card .atlas-card-image-badges .atlas-card-trust {
+ background:#fffdf3; color:#28513b; direction:rtl; font-weight:650; flex:none;
+}
+.atlas-public .atlas-reference-card .atlas-card-trust svg { width:12px; height:12px; flex:none; }
+@media(max-width:360px) {
+ .atlas-public .atlas-reference-card .atlas-card-image-badges :is(.atlas-card-rating,.atlas-card-trust) { font-size:9px; padding:3px 4px; }
+ .atlas-public .atlas-reference-card .atlas-card-rating>span { font-size:10px; }
+ .atlas-public .atlas-reference-card .atlas-card-trust svg { width:10px; height:10px; }
+}

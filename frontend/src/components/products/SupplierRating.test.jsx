@@ -90,3 +90,22 @@ test('all excluded opinions do not create an average on compact card',async()=>{
  const {container}=render(<SupplierRating supplierId={id} compact/>);
  await act(async()=>{});expect(container).toBeEmptyDOMElement();
 });
+
+test('reference badge shows only the compact score while retaining the full accessible scale',async()=>{
+ apiRequest.mockResolvedValue(rating(4.8,32));
+ render(<SupplierRating supplierId={id} compact referenceBadge/>);
+ const badge=await screen.findByRole('img',{name:'تقييم المورد من تعاملات أقرها الطرفان: 4.8/5 (32)'});
+ expect(badge).toHaveTextContent('4.8 (32)');
+ expect(badge).not.toHaveTextContent('/5');
+});
+test('reference badge shows no ratings only for a validated zero response',async()=>{
+ apiRequest.mockResolvedValue(rating(0,0));
+ render(<SupplierRating supplierId={id} compact referenceBadge/>);
+ expect(await screen.findByRole('img',{name:'لا توجد تقييمات محتسبة من تعاملات أقرها الطرفان'})).toHaveTextContent('بلا تقييم');
+});
+test.each([undefined,{stats:{avg:0,total:0}}])('reference badge never presents unvalidated responses as zero ratings',async response=>{
+ apiRequest.mockResolvedValue(response);
+ const {container}=render(<SupplierRating supplierId={id} compact referenceBadge/>);
+ await act(async()=>{});
+ expect(container).toBeEmptyDOMElement();
+});
