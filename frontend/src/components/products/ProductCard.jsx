@@ -58,7 +58,7 @@ export default function ProductCard({
   return <article className={'product-card atlas-compact-card atlas-density-card' + (minimal?' atlas-reference-card':'')}>
     <div className="atlas-card-media">
       <Link to={productPath(product._id)} aria-label={l('صورة المنتج: ', 'Image du produit : ', 'Product image: ') + product.name}><ProtectedImage value={product.imageUrl} alt={product.name} loading="lazy" /></Link>
-      <button type="button" className="atlas-quick-view" aria-label={l('معاينة سريعة: ', 'Aperçu rapide : ', 'Quick preview: ') + product.name} onClick={() => setShowPreview(true)}><MarketIcon name="eye" /><span>{l('معاينة', 'Aperçu', 'Preview')}</span></button>
+      {!minimal && <button type="button" className="atlas-quick-view" aria-label={l('معاينة سريعة: ', 'Aperçu rapide : ', 'Quick preview: ') + product.name} onClick={() => setShowPreview(true)}><MarketIcon name="eye" /><span>{l('معاينة', 'Aperçu', 'Preview')}</span></button>}
       <FavoriteButton product={product} />
       <div className="atlas-card-image-badges">
         <SupplierRating supplierId={supplierId} compact referenceBadge={minimal} />

@@ -35,17 +35,17 @@ beforeEach(()=>{
  });
 });
 const choose=name=>fireEvent.click(screen.getByRole('button',{name}));
-const loadItem= name=>screen.findByRole('button',{name:'معاينة سريعة: '+name});
+const loadItem= name=>screen.findByRole('heading',{name:name});
 const wrap=child=>render(<LanguageProvider>{child}</LanguageProvider>);
 test('catalog type selection filters real API, preserves legacy general browse, and reset restores results',async()=>{
  render(<App/>);await loadItem(legacy.name);
  choose('مصانع ومصنّعون');await loadItem(typed.name);
  expect(screen.getByRole('button',{name:'مصانع ومصنّعون'})).toHaveAttribute('aria-pressed','true');
- expect(screen.queryByRole('button',{name:'معاينة سريعة: '+legacy.name})).toBeNull();
+ expect(screen.queryByRole('heading',{name:legacy.name})).toBeNull();
  expect(screen.queryByText('External unclassified item')).toBeNull();
  expect(fetch.mock.calls.some(([u])=>String(u).includes('businessType=manufacturer'))).toBe(true);
  choose('تجار الجملة والموزعون');choose('تجار الجملة');
- await waitFor(()=>expect(screen.queryByRole('button',{name:'معاينة سريعة: '+typed.name})).toBeNull());
+ await waitFor(()=>expect(screen.queryByRole('heading',{name:typed.name})).toBeNull());
  choose('إعادة ضبط البحث');await loadItem(legacy.name);
  expect(screen.getByRole('button',{name:'مصانع ومصنّعون'})).toHaveAttribute('aria-pressed','false');
 });

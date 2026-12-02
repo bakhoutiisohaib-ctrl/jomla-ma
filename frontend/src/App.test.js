@@ -121,11 +121,15 @@ test.each([
   const mediaRequest = fetch.mock.calls.find(([url]) => String(url).includes('/media/'));
   expect(mediaRequest[1].headers).toEqual({});
   expect(mediaRequest[1].credentials).toBe('omit');
-  fireEvent.click(screen.getByRole('button', { name: (lang === 'fr' ? 'Aperçu rapide : ' : 'معاينة سريعة: ') + pilotProduct.name }));
+  const card=screen.getByRole('heading',{name:pilotProduct.name,level:3}).closest('article');
+  expect(card.querySelector('.atlas-quick-view')).toBeNull();
+  fireEvent.click(within(card).getByRole('link',{name:pilotProduct.name}));
+  await screen.findByRole('heading',{name:pilotProduct.name,level:1});
+  fireEvent.click(screen.getByRole('button',{name:lang==='fr'?'Aperçu rapide':'معاينة سريعة',exact:true}));
   fireEvent.click(await within(screen.getByRole('dialog')).findByRole('button', { name: compareLabel, exact: true }));
   await waitFor(()=>expect(screen.getByRole('dialog').querySelector('.atlas-comparison-row')).toHaveTextContent(pilotProduct.name));
   fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: lang === 'fr' ? 'Fermer' : 'إغلاق' }));
-  expect(screen.getByRole('img', { name: pilotProduct.name })).toBeInTheDocument();
+  expect(within(document.querySelector('.atlas-gallery-main')).getByRole('img',{name:pilotProduct.name+' · '+(lang==='fr'?'Image 1':'الصورة 1')})).toHaveAttribute('src','blob:anonymous-catalog');
   expect(localStorage.getItem('supplierToken')).toBeNull();
 });
 

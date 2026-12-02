@@ -26,6 +26,14 @@ beforeEach(() => {
   });
 });
 afterEach(() => jest.restoreAllMocks());
+async function ordinaryPreview(lang='ar'){
+  const card=(await screen.findByRole('heading',{name:product.name,level:3})).closest('article');
+  expect(card).toHaveClass('atlas-reference-card');
+  expect(card.querySelector('.atlas-quick-view')).toBeNull();
+  fireEvent.click(within(card).getByRole('link',{name:product.name}));
+  await screen.findByRole('heading',{name:product.name,level:1});
+  return screen.getByRole('button',{name:lang==='fr'?'Aperçu rapide':'معاينة سريعة',exact:true});
+}
 
 test.each([['إنشاء حساب', 'buyer'], ['ابدأ البيع', 'supplier']])('login action %s selects the intended registration role and preserves returnTo', async (button, role) => {
   window.history.replaceState({}, '', '/login?returnTo=%2Fcart'); render(<App />);
@@ -43,19 +51,19 @@ test('invalid registration role defaults to buyer and does not offer an admin ro
   expect(screen.queryByRole('option', { name: /admin|مشرف/i })).not.toBeInTheDocument();
 });
 
-test('preview loads public details and closes with Escape without navigating the product link', async () => {
+test('relocated preview loads fresh public details and closes with Escape without leaving the detail route', async () => {
   render(<App />);
-  const trigger = await screen.findByRole('button', { name: 'معاينة سريعة: ' + product.name });
+  const trigger = await ordinaryPreview();
   trigger.focus(); fireEvent.click(trigger);
   const dialog = await screen.findByRole('dialog', { name: 'معاينة سريعة' });
   expect(await within(dialog).findByText(product.description)).toBeInTheDocument();
-  expect(window.location.pathname).toBe('/');
+  expect(window.location.pathname).toBe('/products/'+pid);
   fireEvent.keyDown(document, { key: 'Escape' });
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument(); expect(trigger).toHaveFocus();
 });
 
 test('a withdrawn preview never falls back to stale card metadata', async () => {
-  render(<App />); const trigger = await screen.findByRole('button', { name: 'معاينة سريعة: ' + product.name }); productStatus = 404;
+  render(<App />); const trigger = await ordinaryPreview(); productStatus = 404;
   fireEvent.click(trigger); const dialog = await screen.findByRole('dialog');
   expect(await within(dialog).findByRole('alert')).toHaveTextContent('لم يعد متاحاً');
   expect(within(dialog).queryByText(product.description)).not.toBeInTheDocument();
@@ -66,11 +74,11 @@ test('a withdrawn preview never falls back to stale card metadata', async () => 
 
 test('compact cards keep detail links and move comparison and reporting into the live preview', async () => {
   render(<App />);
-  const trigger = await screen.findByRole('button', { name: 'معاينة سريعة: ' + product.name });
-  const card = trigger.closest('article');
+  const card=(await screen.findByRole('heading',{name:product.name,level:3})).closest('article');
   expect(within(card).getByRole('link', { name: product.name })).toHaveAttribute('href', '/products/' + pid);
   expect(within(card).queryByRole('button', { name: 'مقارنة' })).not.toBeInTheDocument();
   expect(within(card).queryByRole('button', { name: 'إبلاغ عن المنتج' })).not.toBeInTheDocument();
+  const trigger=await ordinaryPreview();
   fireEvent.click(trigger);
   const dialog = await screen.findByRole('dialog');
   const compare = await within(dialog).findByRole('button', { name: 'مقارنة' });
@@ -91,14 +99,14 @@ test('compact cards keep detail links and move comparison and reporting into the
 
 test('French preview actions remain accessible and card RFQ preserves the detail return route', async () => {
   render(<App />);
-  await screen.findByRole('button', { name: 'معاينة سريعة: ' + product.name });
+  await screen.findByRole('heading', { name: product.name,level:3 });
   fireEvent.change(screen.getByLabelText('لغة الواجهة'), { target: { value: 'fr' } });
-  fireEvent.click(await screen.findByRole('button', { name: 'Aperçu rapide : ' + product.name }));
+  fireEvent.click(await ordinaryPreview('fr'));
   const dialog = await screen.findByRole('dialog', { name: 'Aperçu rapide' });
   expect(await within(dialog).findByRole('button', { name: 'Comparer' })).toBeEnabled();
   expect(within(dialog).getByRole('button', { name: 'Ajouter à la sélection' })).toBeEnabled();
   expect(within(dialog).getByRole('link', { name: 'Détails et demande de devis' })).toHaveAttribute('href', '/products/' + pid);
-  expect(screen.queryByRole('button', { name: 'Demander un devis', exact: true }).closest('[role="dialog"]')).toBe(dialog);
+  expect(within(dialog).getByRole('button',{name:'Demander un devis',exact:true})).toBeEnabled();
   fireEvent.click(within(dialog).getByRole('button', { name: 'Demander un devis' }));
   expect(window.location.pathname).toBe('/login');
   expect(new URLSearchParams(window.location.search).get('returnTo')).toBe('/products/' + pid + '?rfq=1');
@@ -157,19 +165,19 @@ test('catalog price range follows the completed search response and preserves th
     return reply({ data: [{ ...priced, effectiveUnitPrice: quantity >= 30 ? 20 : quantity >= 10 ? 40 : 50 }], pagination: { total: 1, pages: 1 } });
   });
   render(<App />);
-  const card = (await screen.findByRole('button', { name: 'معاينة سريعة: ' + product.name })).closest('article');
+  const card = (await screen.findByRole('heading',{name:product.name,level:3})).closest('article');
   expect(card.querySelector('[data-price-kind]')).toHaveAttribute('data-price-kind', 'range');
   expect(within(card).getByText('حسب الكمية')).toBeInTheDocument();
   expect(card.querySelector('[data-price-kind]')).toHaveTextContent('20–40');
   expect(card.querySelector('[data-price-kind]')).not.toHaveTextContent('20,00');
   fireEvent.change(screen.getByLabelText('الكمية المطلوبة'), { target: { value: '50' } });
   await screen.findByText('للكمية المطلوبة: 50 قطعة');
-  expect(screen.getByRole('button', { name: 'معاينة سريعة: ' + product.name }).closest('article').querySelector('[data-price-kind]')).toHaveAttribute('data-price-kind', 'quantity');
+  expect(screen.getByRole('heading',{name:product.name,level:3}).closest('article').querySelector('[data-price-kind]')).toHaveAttribute('data-price-kind', 'quantity');
   fireEvent.change(screen.getByLabelText('الكمية المطلوبة'), { target: { value: '' } });
   await screen.findByText('حسب الكمية');
   fireEvent.change(screen.getByLabelText('أعلى سعر'), { target: { value: '60' } });
   await screen.findByText('السعر الأساسي للبحث');
-  const baseCard=screen.getByRole('button', {name:'معاينة سريعة: '+product.name}).closest('article');
+  const baseCard=screen.getByRole('heading',{name:product.name,level:3}).closest('article');
   expect(baseCard).toHaveClass('atlas-reference-card');
   expect(baseCard.querySelector('[data-price-kind]')).toHaveAttribute('data-price-kind','base');
   expect(baseCard.querySelector('[data-price-kind] bdi')).toHaveTextContent('50');
@@ -178,7 +186,7 @@ test('catalog price range follows the completed search response and preserves th
   expect(within(baseCard).getByText('السعر الأساسي للبحث')).toBeInTheDocument();
   fireEvent.change(screen.getByLabelText('الكمية المطلوبة'),{target:{value:'50'}});
   await screen.findByText('للكمية المطلوبة: 50 قطعة');
-  expect(screen.getByRole('button',{name:'معاينة سريعة: '+product.name}).closest('article')).not.toHaveClass('atlas-reference-card');
+  expect(screen.getByRole('heading',{name:product.name,level:3}).closest('article')).not.toHaveClass('atlas-reference-card');
   expect(document.querySelector('.atlas-catalog-evidence-note')).not.toHaveTextContent('يُعرض السعر الأساسي للوحدة');
 });
 
@@ -193,7 +201,7 @@ test.each([
   const fresh = {...product,...patch};
   fetch.mockImplementation((url,options) => new URL(url,'http://localhost').pathname.endsWith('/products/'+pid) ? reply({product:fresh}) : original(url,options));
   render(<App />);
-  fireEvent.click(await screen.findByRole('button',{name:'معاينة سريعة: '+product.name}));
+  fireEvent.click(await ordinaryPreview());
   const dialog = await screen.findByRole('dialog');
   await waitFor(() => expect(dialog.querySelector('.atlas-preview-price')).toHaveAttribute('data-price-kind',kind));
   const price = dialog.querySelector('.atlas-preview-price');
@@ -230,10 +238,10 @@ test('quick preview recalculates selected search quantity from fresh DTO instead
 
 test('a withdrawn live preview does not offer the relocated direct quote action', async () => {
   render(<App />);
-  const trigger = await screen.findByRole('button', {name:'معاينة سريعة: '+product.name});
-  const card = trigger.closest('article');
+  const card=(await screen.findByRole('heading',{name:product.name,level:3})).closest('article');
   expect(card).toHaveClass('atlas-reference-card');
   expect(within(card).queryByRole('button',{name:'طلب عرض سعر',exact:true})).not.toBeInTheDocument();
+  const trigger=await ordinaryPreview();
   productStatus=404;
   fireEvent.click(trigger);
   const dialog=await screen.findByRole('dialog');
@@ -244,7 +252,7 @@ test('a withdrawn live preview does not offer the relocated direct quote action'
 test('signed-in buyer quote from compact preview uses the revalidated detail route', async () => {
   act(() => setSession(jwt(uid)));
   render(<App />);
-  const trigger=await screen.findByRole('button',{name:'معاينة سريعة: '+product.name});
+  const trigger=await ordinaryPreview();
   fireEvent.click(trigger);
   const dialog=await screen.findByRole('dialog',{name:'معاينة سريعة'});
   fireEvent.click(await within(dialog).findByRole('button',{name:'طلب عرض سعر',exact:true}));
@@ -259,10 +267,10 @@ test('reference compact card localizes known unit labels without changing the su
   const card=heading.closest('article');
   expect(card.querySelector('.atlas-card-moq')).toHaveTextContent('10 قطعة');
   fireEvent.change(screen.getByLabelText('لغة الواجهة'),{target:{value:'fr'}});
-  await screen.findByRole('button',{name:'Aperçu rapide : '+product.name});
+  await screen.findByRole('heading',{name:product.name,level:3});
   expect(screen.getByRole('heading',{name:product.name}).closest('article').querySelector('.atlas-card-moq')).toHaveTextContent('10 pièce');
   fireEvent.change(document.querySelector('.atlas-language-select'),{target:{value:'en'}});
-  await screen.findByRole('button',{name:'Quick preview: '+product.name});
+  await screen.findByRole('heading',{name:product.name,level:3});
   expect(screen.getByRole('heading',{name:product.name}).closest('article').querySelector('.atlas-card-moq')).toHaveTextContent('10 piece');
   expect(product.unit).toBe('قطعة');
 });

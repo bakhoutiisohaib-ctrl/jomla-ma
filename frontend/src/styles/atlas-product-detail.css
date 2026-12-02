@@ -185,9 +185,6 @@
   border-radius: 10px; background: #edf1e5; color: #355640; text-align: center;
 }
 
-/* Relocated touch-catalog preview entry, outside the compact card.
-   Final placement is subject to the separate reference detail review. */
-.atlas-public .atlas-detail-mobile-preview { display:none; }
-@media (hover:none), (pointer:coarse) {
- .atlas-public .atlas-detail-mobile-preview { display:inline-flex; align-items:center; min-height:44px; margin-block-start:12px; }
-}
+/* Ordinary V4.9 cards link to details on every device. Keep the live
+   preview available there; its final detail placement is reviewed separately. */
+.atlas-public .atlas-detail-mobile-preview { display:inline-flex; align-items:center; min-height:44px; margin-block-start:12px; }

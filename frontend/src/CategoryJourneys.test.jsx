@@ -44,7 +44,7 @@ test('directory pagination exposes categories beyond current product page withou
  expect(screen.getByRole('button',{name:'Beyond first page'})).toHaveAttribute('aria-pressed','true');
  choose('الفئات السابقة');await screen.findByRole('button',{name:'Textile'});
  expect(within(rail()).getByText(/الفئة المفلترة: Beyond first page/)).toBeInTheDocument();
- choose('كل الفئات');await screen.findByRole('button',{name:'معاينة سريعة: '+item.name});
+ choose('كل الفئات');await screen.findByRole('heading',{name:item.name});
 });
 test('directory is independent of search results, text/image requests retain exact selection',async()=>{
  render(<App/>);openCatalogFilters();await screen.findByRole('button',{name:'Textile'});choose('Textile');
@@ -73,7 +73,7 @@ test('directory error is not shown as empty, retries independently and never inv
  fail=true;render(<App/>);openCatalogFilters();await screen.findByText('تعذر تحميل دليل الفئات.');
  expect(within(rail()).queryByRole('button',{name:'Textile'})).toBeNull();
  expect(screen.queryByText('لا توجد فئات منشورة لهذا الاختيار حالياً.')).toBeNull();
- await screen.findByRole('button',{name:'معاينة سريعة: '+item.name});
+ await screen.findByRole('heading',{name:item.name});
  fail=false;choose('إعادة تحميل الفئات');await screen.findByRole('button',{name:'Textile'});
  choose('فئات أخرى');await screen.findByRole('button',{name:'Beyond first page'});
  choose('Beyond first page');choose('إعادة ضبط البحث');

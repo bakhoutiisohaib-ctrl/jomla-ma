@@ -21,7 +21,7 @@ function openCatalogFilters(){
 }
 test('the real catalog search removes the introductory banner and reset restores it', async () => {
   render(<App/>);
-  await screen.findByRole('button',{name:'معاينة سريعة: '+item.name});
+  await screen.findByRole('heading',{name:item.name});
   expect(document.querySelector('.atlas-home-intro')).toBeInTheDocument();
   fireEvent.change(screen.getByLabelText('البحث في الكتالوج'),{target:{value:'textile'}});
   expect(document.querySelector('.atlas-home-intro')).toBeInTheDocument();
@@ -45,7 +45,7 @@ test('category choice still filters the real catalog without inventing categorie
 
 test('the reference app button is informational and restores focus without a download link',async()=>{
   render(<App/>);
-  await screen.findByRole('button',{name:'معاينة سريعة: '+item.name});
+  await screen.findByRole('heading',{name:item.name});
   const trigger=screen.getByRole('button',{name:'تطبيق Jomla · Android / iOS · قريباً'});
   trigger.focus();fireEvent.click(trigger);
   const dialog=screen.getByRole('dialog',{name:'تطبيق Jomla قريباً'});
@@ -58,7 +58,7 @@ test('the reference app button is informational and restores focus without a dow
 
 test('active city and maximum price chips remove only their own filters when collapsed',async()=>{
  render(<App/>);
- await screen.findByRole('button',{name:'معاينة سريعة: '+item.name});
+ await screen.findByRole('heading',{name:item.name});
  openCatalogFilters();
  fireEvent.change(screen.getByLabelText('المدينة'),{target:{value:'Tetouan'}});
  fireEvent.change(screen.getByLabelText('أعلى سعر'),{target:{value:'100'}});

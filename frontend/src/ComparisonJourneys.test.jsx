@@ -21,7 +21,7 @@ beforeEach(()=>{
 });
 const dialog=()=>screen.getByRole('dialog',{name:'مقارنة منتجات من النوع نفسه'});
 const rows=()=>[...dialog().querySelectorAll('.atlas-comparison-row')];
-async function open(){fireEvent.click(await screen.findByRole('button',{name:'معاينة سريعة: '+a.name}));fireEvent.click(await within(screen.getByRole('dialog')).findByRole('button',{name:'مقارنة'}));}
+async function open(){const card=(await screen.findByRole('heading',{name:a.name,level:3})).closest('article');expect(card.querySelector('.atlas-quick-view')).toBeNull();fireEvent.click(within(card).getByRole('link',{name:a.name}));await screen.findByRole('heading',{name:a.name,level:1});fireEvent.click(screen.getByRole('button',{name:'معاينة سريعة',exact:true}));fireEvent.click(await within(screen.getByRole('dialog')).findByRole('button',{name:'مقارنة'}));}
 function quantity(v){fireEvent.change(within(dialog()).getByLabelText('الكمية المطلوبة'),{target:{value:v}});fireEvent.click(within(dialog()).getByRole('button',{name:'احسب'}));}
 test('comparison opens from preview, finds other suppliers outside current page, recalculates same quantity and navigates',async()=>{
  render(<App/>);await open();await waitFor(()=>expect(rows()).toHaveLength(3));
