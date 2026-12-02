@@ -29,9 +29,10 @@ export function MarketIcon({ name, ...props }) {
 }
 
 function ReferenceMenuIcon({name}) {
-  return <svg className="atlas-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={name==='menu'?2:name==='home'?1.9:name==='cart'?1.8:1.85} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+  return <svg className="atlas-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={name==='menu'?2:name==='home'?1.9:name==='cart'||name==='user'?1.8:1.85} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
     {name==='home'?<><path d="m3 10 9-7 9 7v10H3V10Z"/><path d="M9 20v-7h6v7"/></>:
     name==='cart'?<><path d="M2.5 4h2l2.1 11h12.9l2.1-8H5.3"/><circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/><path d="M10 10h7"/></>:
+    name==='user'?<><circle cx="12" cy="8" r="3.8"/><path d="M4.5 21v-2.1a5.9 5.9 0 0 1 5.9-5.9h3.2a5.9 5.9 0 0 1 5.9 5.9V21"/></>:
     name==='menu'?<path d="M4 7h16M4 12h16M4 17h16"/>:
     <><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></>}
   </svg>;
@@ -133,19 +134,24 @@ export default function MarketLayout({ children, page, user, query = '', onQuery
     </AtlasDialog>}
     {favorites?.message && <div className="container atlas-favorite-notice" role="status"><p>{favorites.message === 'limit' ? l('بلغت الحد الأقصى للمفضلة. أزل منتجاً قبل إضافة آخر.', 'Limite des favoris atteinte.', 'Favorites limit reached.') : l('تعذر تأكيد الحفظ. أعد تحميل المفضلة للتحقق.', 'Enregistrement non confirmé. Rechargez vos favoris.', 'Save not confirmed. Reload favorites to verify.')}</p><button onClick={() => { favorites.dismiss(); favorites.refresh(); }}>{l('إعادة التحميل', 'Recharger', 'Reload')}</button></div>}
     {children}
-    <footer className="atlas-footer"><Link to="/" className="atlas-brand"><strong dir="ltr">jomla<span>.</span><small>ma</small></strong></Link>
-      <p>{l('منتجات جملة وكميات واضحة وعروض أسعار داخل المنصة.', 'Produits de gros, quantités claires et devis sur la plateforme.')}</p>
+    <footer className="atlas-footer atlas-reference-footer">
+      <div className="atlas-footer-flex">
+        <div className="atlas-footer-copy">
+          <Link to="/" className="atlas-footer-brand"><strong dir="ltr">jomla.ma</strong></Link>
+          <p>{l('سلة لجمع طلبات عروض الأسعار، وليست سلة أداء أو دفع.','Sélection de demandes de devis, sans paiement.','A selection for RFQs, not a payment cart.')}</p>
+        </div>
         <div className="atlas-footer-utilities">
           <Link to="/favorites" aria-current={page === 'favorites' ? 'page' : undefined}><MarketIcon name="heart"/>{l('المفضلة','Favoris','Favorites')}</Link>
           {user ? <button type="button" className="atlas-footer-logout" onClick={() => {onLogout();}}><MarketIcon name="logout"/>{l('خروج','Déconnexion','Sign out')}</button> : <button type="button" className="atlas-footer-register" onClick={() => {onRegister();}}><MarketIcon name="store"/>{l('سجل كمورد','Devenir Fournisseur','Become a supplier')}</button>}
         </div>
-      <button onClick={() => navigate('/admin')}>{l('الإشراف', 'Modération')}</button>
+        <button type="button" className="atlas-footer-moderation" onClick={() => navigate('/admin')}>{l('الإشراف', 'Modération','Moderation')}</button>
+      </div>
     </footer>
     <nav className="atlas-mobile-nav" aria-label={l('تنقل الهاتف', 'Navigation mobile', 'Mobile navigation')}>
-      <Link to="/" aria-current={page === 'home' ? 'page' : undefined}><MarketIcon name="grid" /><span>{l('السوق', 'Catalogue')}</span></Link>
-      <Link to="/cart" aria-current={page === 'cart' ? 'page' : undefined}><MarketIcon name="package" /><span>{l('سلة العروض', 'Sélection')}</span>{Boolean(cart?.items.length) && <span className="atlas-mobile-count">{cart.items.length}</span>}</Link>
-      <button type="button" onClick={user ? onAccount : onLogin}><MarketIcon name="user" /><span>{l('حسابي', 'Mon compte', 'My account')}</span></button>
-      <button type="button" ref={mobileMore} aria-expanded={menuOpen} aria-haspopup="dialog" aria-controls={menuOpen?"market-more-links":undefined} onClick={openMore}><MarketIcon name="menu"/><span>{l('المزيد','Plus','More')}</span></button>
+      <Link to="/" aria-current={page === 'home' ? 'page' : undefined}><ReferenceMenuIcon name="home"/><small>{l('كل المنتجات','Tous les produits','All products')}</small></Link>
+      <Link to="/cart" aria-current={page === 'cart' ? 'page' : undefined}><ReferenceMenuIcon name="cart"/><small>{l('سلة العروض','Sélection de devis','Quote selection')} ({cart?.items.length || 0})</small></Link>
+      <button type="button" onClick={user ? onAccount : onLogin}><ReferenceMenuIcon name="user"/><small>{l('حسابي','Mon compte','My account')}</small></button>
+      <button type="button" ref={mobileMore} aria-expanded={menuOpen} aria-haspopup="dialog" aria-controls={menuOpen?"market-more-links":undefined} onClick={openMore}><ReferenceMenuIcon name="menu"/><small>{l('المزيد','Plus','More')}</small></button>
     </nav>
   </div>;
 }

@@ -215,3 +215,39 @@ html:not([lang=ar]) .atlas-public .atlas-header .atlas-search { line-height:1.6;
 html:not([lang=ar]) .atlas-public .atlas-header .atlas-account .atlas-register { min-height:42px; }
 
 html[lang=ar] .atlas-public .atlas-header .atlas-brand { letter-spacing:normal; }
+
+/* V4.9 public footer and fixed mobile bar. Real utility links remain
+   available instead of reproducing demo-only legal copy. */
+.atlas-public .atlas-reference-footer {
+ --footer-font:Inter,"IBM Plex Sans Arabic",system-ui,-apple-system,sans-serif;
+ box-sizing:border-box; display:block; max-width:none; width:100%; margin:2px 0 0; padding:29px 20px;
+ border-top:1px solid var(--line); background:#f5f7f2; color:#586959; font:400 14px/1.6 var(--footer-font);
+}
+html[lang=ar] .atlas-public .atlas-reference-footer { --footer-font:"IBM Plex Sans Arabic",Inter,system-ui,-apple-system,sans-serif; line-height:1.75; }
+.atlas-reference-footer .atlas-footer-flex { display:flex; justify-content:space-between; align-items:flex-start; gap:20px; flex-wrap:wrap; max-width:1200px; margin:auto; }
+.atlas-reference-footer .atlas-footer-copy { min-width:0; }
+.atlas-public .atlas-reference-footer .atlas-footer-brand { color:#1f4d37; font-family:var(--footer-font); font-size:21px; line-height:inherit; text-decoration:none; }
+.atlas-public .atlas-reference-footer .atlas-footer-brand strong { font:700 21px/1.6 var(--footer-font); }
+html[lang=ar] .atlas-public .atlas-reference-footer .atlas-footer-brand strong { line-height:1.75; }
+.atlas-public .atlas-reference-footer p { margin:0 0 14px; color:#586959; font:inherit; }
+.atlas-reference-footer .atlas-footer-flex>.atlas-footer-utilities { flex:1; justify-content:flex-end; min-width:0; }
+.atlas-public .atlas-reference-footer .atlas-footer-moderation { display:inline-flex; align-items:center; min-height:44px; padding:5px 8px; border:0; background:transparent; color:#586959; font:400 12px/1.6 var(--footer-font); }
+.atlas-public .atlas-reference-footer :is(a,button):focus-visible { outline:3px solid #b59a56; outline-offset:2px; }
+@media(max-width:700px){
+ .atlas-public:has(.atlas-reference-footer) { padding-bottom:0; }
+ .atlas-public .atlas-reference-footer { padding-bottom:calc(90px + env(safe-area-inset-bottom,0px)); }
+ .atlas-reference-footer .atlas-footer-flex { display:block; }
+ .atlas-reference-footer .atlas-footer-flex>.atlas-footer-utilities { justify-content:flex-start; }
+ .atlas-public .atlas-mobile-nav {
+  --nav-font:Inter,"IBM Plex Sans Arabic",system-ui,-apple-system,sans-serif;
+  position:fixed; inset-inline:0; bottom:0; display:flex; justify-content:space-around; align-items:center;
+  min-height:58px; padding:0 6px env(safe-area-inset-bottom,0px); gap:0; background:#fff; border-top:1px solid #dce3d3; box-shadow:0 -4px 25px #1b34220d; font:400 14px/1.6 var(--nav-font);
+ }
+ html[lang=ar] .atlas-public .atlas-mobile-nav { --nav-font:"IBM Plex Sans Arabic",Inter,system-ui,-apple-system,sans-serif; line-height:1.75; }
+ .atlas-public .atlas-mobile-nav :is(a,button) { box-sizing:border-box; flex:1; display:grid; place-items:center; align-content:center; min-width:0; max-width:25%; width:25%; min-height:58px; gap:0; padding:1px 6px; margin:0; border:0; border-radius:0; background:transparent; color:#335741; font:400 11px/1.6 var(--nav-font); text-align:center; text-decoration:none; }
+ html[lang=ar] .atlas-public .atlas-mobile-nav :is(a,button) { line-height:1.75; }
+ .atlas-public .atlas-mobile-nav small { font:inherit; font-size:10px; }
+ .atlas-public .atlas-mobile-nav [aria-current=page] { color:#1b5142; font-weight:800; background:transparent; }
+ .atlas-public .atlas-mobile-nav .atlas-icon { display:block; width:22px; height:22px; }
+ .atlas-public:has(input:focus,textarea:focus) .atlas-mobile-nav { display:none; }
+}

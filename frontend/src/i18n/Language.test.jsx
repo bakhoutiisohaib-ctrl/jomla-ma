@@ -58,7 +58,7 @@ test('English catalog, navigation, cart and sign-in remain reachable without cha
   fireEvent.keyDown(document,{key:'Escape'});
   await screen.findByText('No published categories for this selection currently.');
   expect(screen.getByLabelText('Interface language')).toHaveValue('en');
-  fireEvent.click(within(nav).getByRole('link',{name:/Quote cart/}));
+  fireEvent.click(within(nav).getByRole('link',{name:/Quote selection/}));
   await waitFor(()=>expect(window.location.pathname).toBe('/cart'));
   fireEvent.change(screen.getByLabelText('Interface language'),{target:{value:'ar'}});
   expect(window.location.pathname).toBe('/cart');
