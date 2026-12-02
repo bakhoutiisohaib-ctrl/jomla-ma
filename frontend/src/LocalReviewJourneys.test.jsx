@@ -98,8 +98,8 @@ test('French preview actions remain accessible and card RFQ preserves the detail
   expect(await within(dialog).findByRole('button', { name: 'Comparer' })).toBeEnabled();
   expect(within(dialog).getByRole('button', { name: 'Ajouter à la sélection' })).toBeEnabled();
   expect(within(dialog).getByRole('link', { name: 'Détails et demande de devis' })).toHaveAttribute('href', '/products/' + pid);
-  fireEvent.keyDown(document, { key: 'Escape' });
-  fireEvent.click(screen.getByRole('button', { name: 'Demander un devis' }));
+  expect(screen.queryByRole('button', { name: 'Demander un devis', exact: true }).closest('[role="dialog"]')).toBe(dialog);
+  fireEvent.click(within(dialog).getByRole('button', { name: 'Demander un devis' }));
   expect(window.location.pathname).toBe('/login');
   expect(new URLSearchParams(window.location.search).get('returnTo')).toBe('/products/' + pid + '?rfq=1');
 });
@@ -160,7 +160,7 @@ test('catalog price range follows the completed search response and preserves th
   const card = (await screen.findByRole('button', { name: 'معاينة سريعة: ' + product.name })).closest('article');
   expect(card.querySelector('[data-price-kind]')).toHaveAttribute('data-price-kind', 'range');
   expect(within(card).getByText('حسب الكمية')).toBeInTheDocument();
-  expect(card.querySelector('[data-price-kind]')).toHaveTextContent('20 – 40');
+  expect(card.querySelector('[data-price-kind]')).toHaveTextContent('20–40');
   expect(card.querySelector('[data-price-kind]')).not.toHaveTextContent('20,00');
   fireEvent.change(screen.getByLabelText('الكمية المطلوبة'), { target: { value: '50' } });
   await screen.findByText('للكمية المطلوبة: 50 قطعة');
@@ -216,4 +216,29 @@ test('quick preview recalculates selected search quantity from fresh DTO instead
   await waitFor(()=>expect(dialog.querySelector('.atlas-preview-price')).toHaveAttribute('data-price-kind','quantity'));
   expect(dialog.querySelector('.atlas-preview-price bdi').textContent).toBe(new Intl.NumberFormat('ar-MA',{style:'currency',currency:'MAD'}).format(18));
   expect(dialog.querySelector('.atlas-preview-price-context')).toHaveTextContent('50');
+});
+
+test('a withdrawn live preview does not offer the relocated direct quote action', async () => {
+  render(<App />);
+  const trigger = await screen.findByRole('button', {name:'معاينة سريعة: '+product.name});
+  const card = trigger.closest('article');
+  expect(card).toHaveClass('atlas-reference-card');
+  expect(within(card).queryByRole('button',{name:'طلب عرض سعر',exact:true})).not.toBeInTheDocument();
+  productStatus=404;
+  fireEvent.click(trigger);
+  const dialog=await screen.findByRole('dialog');
+  await within(dialog).findByRole('alert');
+  expect(within(dialog).queryByRole('button',{name:'طلب عرض سعر',exact:true})).not.toBeInTheDocument();
+});
+
+test('signed-in buyer quote from compact preview uses the revalidated detail route', async () => {
+  act(() => setSession(jwt(uid)));
+  render(<App />);
+  const trigger=await screen.findByRole('button',{name:'معاينة سريعة: '+product.name});
+  fireEvent.click(trigger);
+  const dialog=await screen.findByRole('dialog',{name:'معاينة سريعة'});
+  fireEvent.click(await within(dialog).findByRole('button',{name:'طلب عرض سعر',exact:true}));
+  await screen.findByRole('dialog',{name:'طلب عرض سعر بالجملة'});
+  expect(window.location.pathname).toBe('/products/'+pid);
+  expect(fetch.mock.calls.filter(([url,options])=>String(url).endsWith('/rfq')&&options?.method==='POST')).toHaveLength(0);
 });
