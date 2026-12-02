@@ -357,11 +357,11 @@ function AppContent() {
         <div className="atlas-reference-filter-row">
           <button type="button" className="atlas-filter-toggle" aria-expanded={filtersOpen} aria-controls="catalog-filter-body" onClick={()=>setFiltersOpen(open=>!open)}>{filtersOpen?l('☷ إخفاء الفلاتر','☷ Masquer les filtres','☷ Hide filters'):l('☷ تصفية النتائج','☷ Afficher les filtres','☷ Show filters')}</button>
           {catalogChips.length>0&&<div className="atlas-active-catalog-chips" role="group" aria-label={l('الفلاتر النشطة','Filtres actifs','Active filters')}>
-            {catalogChips.map(([key,label])=><button key={key} type="button" className="atlas-catalog-chip" data-filter-key={key} aria-label={l('إزالة: '+label,'Retirer : '+label,'Remove: '+label)} onClick={event=>removeCatalogChip(key,event)}><bdi>{label}</bdi><span aria-hidden="true">×</span></button>)}
+            {catalogChips.map(([key,label])=><button key={key} type="button" className="atlas-catalog-chip" data-filter-key={key} aria-label={l('إزالة: '+label,'Retirer : '+label,'Remove: '+label)} onClick={event=>removeCatalogChip(key,event)}><bdi>{label}</bdi><span aria-hidden="true"> ×</span></button>)}
           </div>}
           {!catalogLoading&&!error&&!structured&&!visual&&<span className="atlas-reference-catalog-count" aria-hidden="true">{pagination.total} {l('منتجات','produits','products')}</span>}
-          {(term || image || Object.values(filters).some(Boolean))&&<button type="button" className="atlas-clear-filters" onClick={clearSearch}>{l('إعادة ضبط البحث','Réinitialiser la recherche','Reset search')}</button>}
         </div>
+        {(term || image || Object.values(filters).some(Boolean))&&<div className="atlas-catalog-reset-row"><button type="button" className="atlas-clear-filters" onClick={clearSearch}>{l('إعادة ضبط البحث','Réinitialiser la recherche','Reset search')}</button></div>}
         <div id="catalog-filter-body" className="atlas-filter-body" hidden={!filtersOpen}>
           <div className="atlas-primary-filter-fields">
             <Field label={l('المدينة','Ville','City')} value={filters.city} placeholder={l('جميع المدن','Toutes les villes','All cities')} onChange={e=>updateCatalogField('city',e.target.value)}/>

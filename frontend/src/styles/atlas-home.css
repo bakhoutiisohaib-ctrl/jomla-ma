@@ -217,7 +217,11 @@ html[lang=ar] .atlas-public .atlas-reference-filters :is(.atlas-primary-filter-f
 .atlas-public .atlas-reference-filters .atlas-primary-filter-reset { min-height:38px; box-sizing:border-box; padding:7px 11px; border:1px solid #d5e0d1; border-radius:8px; background:#fff; color:#2f5a43; font:750 12px/1.6 var(--catalog-font); white-space:nowrap; }
 html[lang=ar] .atlas-public .atlas-reference-filters .atlas-primary-filter-reset { line-height:1.75; }
 .atlas-public .atlas-reference-filters .atlas-active-catalog-chips { display:flex; flex-wrap:wrap; align-items:center; gap:5px; min-width:0; max-width:100%; }
-.atlas-public .atlas-reference-filters .atlas-catalog-chip { display:inline-flex; align-items:center; gap:5px; min-height:30px; max-width:100%; padding:3px 9px; border:1px solid #cfded0; border-radius:999px; background:#eef4e9; color:#30523d; font:400 11px/1.6 var(--catalog-font); }
+.atlas-public .atlas-reference-filters .atlas-catalog-chip { display:inline-block; box-sizing:border-box; min-height:30px; max-width:100%; padding:3px 9px; border:1px solid #cfded0; border-radius:999px; background:#eef4e9; color:#30523d; font:400 11px/1.6 var(--catalog-font); overflow-wrap:anywhere; }
+html[lang=ar] .atlas-public .atlas-reference-filters .atlas-catalog-chip { line-height:1.75; }
+/* Keep the live reset-all action without changing the reference chip row's wrapping. */
+.atlas-public .atlas-reference-filters .atlas-catalog-reset-row { display:flex; justify-content:flex-end; margin-top:4px; }
+.atlas-public .atlas-reference-filters .atlas-catalog-reset-row .atlas-clear-filters { min-height:44px; max-width:100%; }
 .atlas-public .atlas-reference-filters .atlas-catalog-chip bdi { font:inherit; min-width:0; overflow-wrap:anywhere; }
 .atlas-public .atlas-reference-filters .atlas-catalog-chip span { flex:none; }
 .atlas-public .atlas-reference-filters :is(button,input,select):focus-visible { outline:3px solid #b59a56; outline-offset:2px; }
@@ -227,7 +231,7 @@ html[lang=ar] .atlas-public .atlas-reference-filters .atlas-primary-filter-reset
  .atlas-public .atlas-reference-filters .atlas-primary-filter-fields>.field { flex:1 1 120px; width:auto; }
  .atlas-public .atlas-reference-filters .atlas-primary-filter-fields>.field:nth-child(2) { flex:1 1 120px; width:auto; }
  .atlas-public .atlas-reference-filters .atlas-additional-filter-fields>.field { flex:1 1 calc((100% - 7px)/2); max-width:none; }
- .atlas-public .atlas-reference-filters .atlas-active-catalog-chips { flex-basis:100%; order:3; }
+
 }
 
 .atlas-public[data-page=home] #market-main>.atlas-trust-strip {
