@@ -288,7 +288,7 @@ function AppContent() {
       onSupplier={() => user ? dashboard() : registerAs('supplier')}
       onSourcing={() => user ? setSourcing(true) : requireLogin()} />}
     <main className="container" id="market-main" tabIndex="-1"><Notice error>{page === 'stores' ? storeError : error}</Notice>
-      <BusinessTypeFilter selected={filters.businessType} onSelect={selectBusinessType} />
+      <BusinessTypeFilter selected={filters.businessType} onSelect={selectBusinessType} referenceHome={page==="home"} />
       {page === 'stores' && <SupplierTrustFilter value={filters.supplierTrust} onChange={selectSupplierTrust}/>}
       {page === 'stores' ? <section className="panel" aria-busy={storeLoading}><h2 id="store-directory-heading" tabIndex={-1}>{l('المتاجر المعتمدة', 'Boutiques approuvées','Approved stores')}</h2>
       {storeLoading ? <p role="status">{l('جاري تحميل المتاجر…', 'Chargement des boutiques…', 'Loading stores…')}</p> : storeError ? <button onClick={() => setRefresh(n => n + 1)}>{l('إعادة المحاولة', 'Réessayer', 'Retry')}</button> :

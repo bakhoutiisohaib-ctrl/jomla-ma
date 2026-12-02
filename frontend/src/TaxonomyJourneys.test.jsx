@@ -63,7 +63,7 @@ test('taxonomy parser rejects duplicate paths and accepts identical child keys i
 });
 test('buyer chooses sector and scoped leaf, combines activity, text and image then resets',async()=>{
  render(<App/>);await screen.findByRole('button',{name:'النسيج والملابس'});
- choose('النسيج والملابس');choose('ملابس الأطفال');choose('المصنعون');
+ choose('النسيج والملابس');choose('ملابس الأطفال');choose('مصانع ومصنّعون');
  await waitFor(()=>expect(requests('/products/search').some(([url])=>params(url).get('taxonomyPath')==='textile/kids'&&params(url).get('businessType')==='manufacturer')).toBe(true));
  await waitFor(()=>expect(requests('/products/categories').some(([url])=>params(url).get('taxonomyPath')==='textile/kids'&&params(url).get('businessType')==='manufacturer')).toBe(true));
  change('البحث في الكتالوج','shoe');fireEvent.submit(screen.getByRole('search'));

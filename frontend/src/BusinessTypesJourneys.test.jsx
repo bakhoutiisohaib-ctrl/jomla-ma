@@ -39,18 +39,18 @@ const loadItem= name=>screen.findByRole('button',{name:'معاينة سريعة:
 const wrap=child=>render(<LanguageProvider>{child}</LanguageProvider>);
 test('catalog type selection filters real API, preserves legacy general browse, and reset restores results',async()=>{
  render(<App/>);await loadItem(legacy.name);
- choose('المصنعون');await loadItem(typed.name);
- expect(screen.getByRole('button',{name:'المصنعون'})).toHaveAttribute('aria-pressed','true');
+ choose('مصانع ومصنّعون');await loadItem(typed.name);
+ expect(screen.getByRole('button',{name:'مصانع ومصنّعون'})).toHaveAttribute('aria-pressed','true');
  expect(screen.queryByRole('button',{name:'معاينة سريعة: '+legacy.name})).toBeNull();
  expect(screen.queryByText('External unclassified item')).toBeNull();
  expect(fetch.mock.calls.some(([u])=>String(u).includes('businessType=manufacturer'))).toBe(true);
- choose('تجار الجملة');
+ choose('تجار الجملة والموزعون');choose('تجار الجملة');
  await waitFor(()=>expect(screen.queryByRole('button',{name:'معاينة سريعة: '+typed.name})).toBeNull());
  choose('إعادة ضبط البحث');await loadItem(legacy.name);
- expect(screen.getByRole('button',{name:'المصنعون'})).toHaveAttribute('aria-pressed','false');
+ expect(screen.getByRole('button',{name:'مصانع ومصنّعون'})).toHaveAttribute('aria-pressed','false');
 });
 test('text and image search retain the selected activity',async()=>{
- render(<App/>);await loadItem(legacy.name);choose('المصنعون');await loadItem(typed.name);
+ render(<App/>);await loadItem(legacy.name);choose('مصانع ومصنّعون');await loadItem(typed.name);
  fireEvent.change(screen.getByLabelText('البحث في الكتالوج'),{target:{value:'shoe'}});
  fireEvent.submit(screen.getByRole('search'));
  await waitFor(()=>expect(fetch.mock.calls.some(([u,o])=>String(u).includes('/ai-search')&&JSON.parse(o.body).businessType==='manufacturer')).toBe(true));
@@ -128,3 +128,20 @@ test('owner reads and saves all six explicitly declared activities',async()=>{
  choose('حفظ النشاط التجاري');await screen.findByText('تم حفظ النشاط التجاري');expect(declaration).toEqual(all);
  act(()=>clearSession());
 })
+
+test('reference wholesale group keeps distributor and wholesaler independent',async()=>{
+ render(<App/>);await loadItem(legacy.name);
+ expect(document.querySelectorAll('.atlas-reference-types .atlas-types-grid button')).toHaveLength(5);
+ const group=screen.getByRole('button',{name:'تجار الجملة والموزعون'});
+ fireEvent.click(group);
+ expect(screen.getByRole('dialog',{name:'تجار الجملة والموزعون'})).toBeInTheDocument();
+ expect(fetch.mock.calls.some(([u])=>String(u).includes('businessType=wholesale-group'))).toBe(false);
+ choose('الموزعون');
+ await waitFor(()=>expect(fetch.mock.calls.some(([u])=>String(u).includes('businessType=distributor'))).toBe(true));
+ expect(group).toHaveAttribute('aria-pressed','true');
+ fireEvent.click(group);choose('تجار الجملة');
+ await waitFor(()=>expect(fetch.mock.calls.some(([u])=>String(u).includes('businessType=wholesaler'))).toBe(true));
+ expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+ choose('كل الموردين');await loadItem(legacy.name);
+ expect(group).toHaveAttribute('aria-pressed','false');
+});

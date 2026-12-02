@@ -19,3 +19,39 @@
  .atlas-types-grid { grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px; }
  .atlas-types-note { font-size:11px; }
 }
+
+/* V4.9 home discovery rail only. Six independently declared server
+   activities are retained; the two wholesale activities share one entry. */
+.atlas-public .atlas-reference-types {
+ --types-font:Inter,"IBM Plex Sans Arabic",system-ui,-apple-system,sans-serif;
+ box-sizing:border-box; margin:0 -2px 14px; padding:12px 16px; border:1px solid #e0e8dc;
+ border-radius:16px; background:linear-gradient(110deg,#f4f5eb,#fffefa);
+ font:400 14px/1.6 var(--types-font); color:#19372b;
+}
+html[lang=ar] .atlas-public .atlas-reference-types { --types-font:"IBM Plex Sans Arabic",Inter,system-ui,-apple-system,sans-serif; line-height:1.75; }
+.atlas-public .atlas-reference-types :is(h2,small,button,span,p) { font-family:var(--types-font); }
+.atlas-public .atlas-reference-types .atlas-business-heading { gap:14px; margin:0 0 8px; }
+.atlas-public .atlas-reference-types .atlas-business-heading h2 { font-size:16px; font-weight:700; line-height:1.5; margin:0; letter-spacing:normal; }
+.atlas-public .atlas-reference-types .atlas-business-heading small { font-size:11.6667px; font-weight:400; line-height:inherit; color:#728176; }
+.atlas-public .atlas-reference-types .atlas-types-grid { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:9px; }
+.atlas-public .atlas-reference-types .atlas-types-grid button { box-sizing:border-box; min-width:0; min-height:44px; display:flex; flex-direction:row; justify-content:flex-start; align-items:center; gap:9px; padding:7px 12px; margin:0; border:1px solid #d9e2d6; background:white; color:#234f3a; border-radius:11px; text-align:start; font-size:13px; font-weight:400; line-height:inherit; }
+.atlas-public .atlas-reference-types .atlas-types-grid button:hover { border-color:#2b6448; background:#f5f9f2; }
+.atlas-public .atlas-reference-types .atlas-types-grid button[aria-pressed=true] { border-color:#355640; box-shadow:inset 0 0 0 1px #355640; background:#edf2e5; }
+.atlas-public .atlas-reference-type-icon { display:grid; place-items:center; flex:0 0 36px; width:36px; height:38px; border-radius:10px; background:#eaf1e8; color:#286147; }
+.atlas-public .atlas-reference-type-icon svg { width:24px; height:24px; stroke-width:1.65; fill:none; stroke:currentColor; stroke-linecap:round; stroke-linejoin:round; }
+.atlas-public .atlas-reference-types .atlas-types-grid button>span:last-child { font-size:12px; line-height:1.45; font-weight:700; overflow-wrap:anywhere; }
+.atlas-public .atlas-reference-types .atlas-types-note { margin:7px 0 0; font-size:11.5px; color:#6d796e; line-height:1.6; }
+.atlas-types-subchoices { display:grid; gap:8px; }
+.atlas-types-subchoices button { min-height:44px; padding:8px; border-radius:8px; border:1px solid #d9e2d6; }
+.atlas-types-subchoices button[aria-pressed=true] { background:#edf2e5; border-color:#355640; }
+@media(max-width:1000px) {
+ .atlas-public .atlas-reference-types .atlas-types-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+}
+@media(max-width:700px) {
+ .atlas-public .atlas-reference-types { margin-inline:-5px; }
+ .atlas-public .atlas-reference-types .atlas-types-grid { display:flex; overflow-x:auto; gap:8px; scroll-snap-type:x proximity; padding:2px 0 6px; }
+ .atlas-public .atlas-reference-types .atlas-types-grid button { flex:0 0 132px; scroll-snap-align:start; gap:6px; }
+ .atlas-public .atlas-reference-type-icon { flex-basis:30px; width:30px; height:33px; }
+ .atlas-public .atlas-reference-type-icon svg { width:21px; height:21px; }
+ .atlas-public .atlas-reference-types .atlas-types-grid button>span:last-child { font-size:11px; }
+}

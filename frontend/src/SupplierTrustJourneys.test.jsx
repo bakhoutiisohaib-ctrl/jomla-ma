@@ -44,7 +44,7 @@ test('verified is optional and distinct; verified filter reaches all search path
  const toggle=within(trust()).getByRole('button',{name:'موردون موثقون'});
  expect(toggle).toHaveAttribute('aria-pressed','false');
  expect(within(trust()).getByRole('button',{name:'سرعة الاستجابة'})).toBeEnabled();
- choose('المصنعون');choose('موردون موثقون');
+ choose('مصانع ومصنّعون');choose('موردون موثقون');
  await waitFor(()=>expect(screen.queryByText(other.name)).toBeNull());
  await screen.findByText(product.name);
  expect(screen.queryByText('Unverified external item')).toBeNull();

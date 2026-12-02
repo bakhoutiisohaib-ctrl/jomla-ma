@@ -56,11 +56,11 @@ test('directory is independent of search results, text/image requests retain exa
 });
 test('activity scope hides old categories immediately and discards a late directory response',async()=>{
  requestDelay=true;render(<App/>);await waitFor(()=>expect(deferred).not.toBeNull());
- choose('المصنعون');await screen.findByRole('button',{name:'Factory category'});
+ choose('مصانع ومصنّعون');await screen.findByRole('button',{name:'Factory category'});
  expect(queries().some(p=>p.get('businessType')==='manufacturer'&&p.get('page')==='1')).toBe(true);
  await act(async()=>deferred(await reply(directory(1,labels))));
  expect(screen.queryByRole('button',{name:'Textile'})).toBeNull();
- choose('تجار الجملة');await screen.findByText('لا توجد فئات منشورة لهذا الاختيار حالياً.');
+ choose('تجار الجملة والموزعون');choose('تجار الجملة');await screen.findByText('لا توجد فئات منشورة لهذا الاختيار حالياً.');
  expect(screen.queryByRole('button',{name:'Factory category'})).toBeNull();
  choose('إعادة ضبط البحث');await screen.findByRole('button',{name:'Textile'});
 });
