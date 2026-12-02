@@ -195,3 +195,37 @@ html[lang=ar] .atlas-public .atlas-reference-filters .atlas-filter-toggle { line
  .atlas-public .atlas-reference-filter-row { gap:6px; }
  .atlas-public .atlas-reference-catalog-count { font-size:11px; }
 }
+
+/* Reference open filter row. Keep free-text city and additional live fields
+   rather than restricting real suppliers to the reference demo city list. */
+.atlas-public .atlas-reference-filters .atlas-filter-body { margin-top:10px; padding-top:10px; }
+.atlas-public .atlas-reference-filters :is(.atlas-primary-filter-fields,.atlas-additional-filter-fields) { display:flex; flex-wrap:wrap; align-items:flex-end; gap:9px; min-width:0; }
+.atlas-public .atlas-reference-filters .atlas-primary-filter-fields>.field { flex:0 0 116px; width:116px; min-width:0; }
+.atlas-public .atlas-reference-filters .atlas-primary-filter-fields>.field:nth-child(2) { flex-basis:144px; width:144px; }
+.atlas-public .atlas-reference-filters .atlas-additional-filter-fields { margin-top:12px; padding-top:10px; border-top:1px solid #edf0ea; }
+.atlas-public .atlas-reference-filters .atlas-additional-filter-fields>.field { flex:1 1 120px; min-width:0; max-width:240px; }
+.atlas-public .atlas-reference-filters :is(.atlas-primary-filter-fields,.atlas-additional-filter-fields)>.field {
+ display:flex; flex-direction:column; gap:3px; margin:0; padding:0; color:#576b5a; font:400 11px/1.6 var(--catalog-font);
+}
+html[lang=ar] .atlas-public .atlas-reference-filters :is(.atlas-primary-filter-fields,.atlas-additional-filter-fields)>.field { line-height:1.75; }
+.atlas-public .atlas-reference-filters :is(.atlas-primary-filter-fields,.atlas-additional-filter-fields)>.field>span { font:inherit; color:inherit; }
+.atlas-public .atlas-reference-filters :is(.atlas-primary-filter-fields,.atlas-additional-filter-fields)>.field :is(input,select) {
+ box-sizing:border-box; width:100%; min-width:0; max-width:none; height:40px; min-height:40px;
+ padding:0 9px; border:1px solid #ccd9cf; border-radius:9px; color:#000; background:#fff; font:inherit;
+}
+.atlas-public .atlas-reference-filters .atlas-primary-filter-fields select { line-height:normal; }
+.atlas-public .atlas-reference-filters .atlas-primary-filter-reset { min-height:38px; box-sizing:border-box; padding:7px 11px; border:1px solid #d5e0d1; border-radius:8px; background:#fff; color:#2f5a43; font:750 12px/1.6 var(--catalog-font); white-space:nowrap; }
+html[lang=ar] .atlas-public .atlas-reference-filters .atlas-primary-filter-reset { line-height:1.75; }
+.atlas-public .atlas-reference-filters .atlas-active-catalog-chips { display:flex; flex-wrap:wrap; align-items:center; gap:5px; min-width:0; max-width:100%; }
+.atlas-public .atlas-reference-filters .atlas-catalog-chip { display:inline-flex; align-items:center; gap:5px; min-height:30px; max-width:100%; padding:3px 9px; border:1px solid #cfded0; border-radius:999px; background:#eef4e9; color:#30523d; font:400 11px/1.6 var(--catalog-font); }
+.atlas-public .atlas-reference-filters .atlas-catalog-chip bdi { font:inherit; min-width:0; overflow-wrap:anywhere; }
+.atlas-public .atlas-reference-filters .atlas-catalog-chip span { flex:none; }
+.atlas-public .atlas-reference-filters :is(button,input,select):focus-visible { outline:3px solid #b59a56; outline-offset:2px; }
+@media(max-width:700px){
+ .atlas-public .atlas-reference-filters .atlas-filter-body { margin-top:6px; }
+ .atlas-public .atlas-reference-filters :is(.atlas-primary-filter-fields,.atlas-additional-filter-fields) { gap:7px; }
+ .atlas-public .atlas-reference-filters .atlas-primary-filter-fields>.field { flex:1 1 120px; width:auto; }
+ .atlas-public .atlas-reference-filters .atlas-primary-filter-fields>.field:nth-child(2) { flex:1 1 120px; width:auto; }
+ .atlas-public .atlas-reference-filters .atlas-additional-filter-fields>.field { flex:1 1 calc((100% - 7px)/2); max-width:none; }
+ .atlas-public .atlas-reference-filters .atlas-active-catalog-chips { flex-basis:100%; order:3; }
+}

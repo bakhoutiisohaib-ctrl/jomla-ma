@@ -55,3 +55,21 @@ test('the reference app button is informational and restores focus without a dow
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   expect(trigger).toHaveFocus();
 });
+
+test('active city and maximum price chips remove only their own filters when collapsed',async()=>{
+ render(<App/>);
+ await screen.findByRole('button',{name:'معاينة سريعة: '+item.name});
+ openCatalogFilters();
+ fireEvent.change(screen.getByLabelText('المدينة'),{target:{value:'Tetouan'}});
+ fireEvent.change(screen.getByLabelText('أعلى سعر'),{target:{value:'100'}});
+ await waitFor(()=>expect(fetch.mock.calls.some(([u])=>{const p=new URL(u,'http://localhost').searchParams;return p.get('city')==='Tetouan'&&p.get('maxPrice')==='100'})).toBe(true));
+ fireEvent.click(screen.getByRole('button',{name:'☷ إخفاء الفلاتر'}));
+ expect(screen.queryByRole('textbox',{name:'المدينة'})).toBeNull();
+ fireEvent.click(screen.getByRole('button',{name:'إزالة: Tetouan'}));
+ await waitFor(()=>expect(new URL(fetch.mock.calls.filter(([u])=>String(u).includes('/products/search')).at(-1)[0],'http://localhost').searchParams.get('city')).toBeNull());
+ expect(screen.getByRole('button',{name:'إزالة: ≤ 100 MAD'})).toBeInTheDocument();
+ expect(screen.getByRole('button',{name:'☷ تصفية النتائج'})).toHaveFocus();
+ fireEvent.click(screen.getByRole('button',{name:'إزالة: ≤ 100 MAD'}));
+ await waitFor(()=>expect(new URL(fetch.mock.calls.filter(([u])=>String(u).includes('/products/search')).at(-1)[0],'http://localhost').searchParams.get('maxPrice')).toBeNull());
+ expect(document.querySelector('.atlas-home-intro')).toBeInTheDocument();
+});

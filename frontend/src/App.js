@@ -30,7 +30,7 @@ import './styles/atlas-public.css';
 import './styles/private-pilot.css';
 import { HomeIntroduction, HomeCategories } from './components/common/HomeIntroduction';
 import './styles/atlas-home.css';
-import { BusinessTypeFilter, DeclaredBusinessTypes } from './components/common/BusinessTypes';
+import { BusinessTypeFilter, DeclaredBusinessTypes, BUSINESS_TYPES } from './components/common/BusinessTypes';
 import { TaxonomyBrowser } from './components/common/ProductTaxonomy';
 import SupplierTrustFilter from './components/common/SupplierTrustFilter';
 function AppContent() {
@@ -258,6 +258,44 @@ function AppContent() {
     event.preventDefault(); setImage(null); setIntentRemovals([]);setTerm(query.trim()); setNumber(1); setRefresh(x => x + 1); setPage('home');
   }
   function clearSearch(){setProducts([]);setExternal(null);setStructured(null);setLoading(true);setQuery('');setTerm('');setImage(null);setIntentRemovals([]);setFilters(current=>Object.fromEntries(Object.keys(current).map(key=>[key,''])));setNumber(1);setStoreNumber(1);setCategoryRevision(n=>n+1);}
+  function updateCatalogField(key,value){
+    setFilters(current=>({...current,[key]:value,...(key==='category'?{categoryMode:''}:{})}));
+    setNumber(1);
+  }
+  function removeCatalogChip(key,event){
+    event.currentTarget.closest('.atlas-reference-filters')?.querySelector('.atlas-filter-toggle')?.focus();
+    if(key==='term'){setQuery('');setTerm('');setIntentRemovals([]);setNumber(1);return;}
+    if(key==='image'){clearImage();return;}
+    if(key==='businessType'){selectBusinessType('');return;}
+    if(key==='supplierTrust'){selectSupplierTrust('');return;}
+    updateCatalogField(key,'');
+  }
+  const trustChipLabels={
+    verified:l('موردون موثقون','Fournisseurs vérifiés','Verified suppliers'),
+    rated:l('الأعلى تقييماً','Mieux notés','Top-rated'),
+    fast_response:l('سرعة الاستجابة','Réponse rapide','Fast response'),
+    declared_ma:l('المغرب (بتصريح المورد)','Maroc (déclaré)','Morocco (self-declared)')
+  };
+  const orderLabels={
+    price_asc:l('السعر تصاعدياً','Prix croissant','Price ascending'),
+    price_desc:l('السعر تنازلياً','Prix décroissant','Price descending'),
+    newest:l('الأحدث','Plus récents','Newest')
+  };
+  const activity=BUSINESS_TYPES.find(([key])=>key===filters.businessType);
+  const catalogChips=[
+    ['taxonomyPath',filters.taxonomyPath&&l('القطاع المختار','Secteur sélectionné','Selected sector')],
+    ['category',filters.category],
+    ['businessType',activity&&l(...activity.slice(2,5))],
+    ['supplierTrust',trustChipLabels[filters.supplierTrust]],
+    ['city',filters.city],
+    ['maxPrice',filters.maxPrice&&('≤ '+filters.maxPrice+' MAD')],
+    ['minPrice',filters.minPrice&&('≥ '+filters.minPrice+' MAD')],
+    ['quantity',filters.quantity&&l('الكمية: '+filters.quantity,'Quantité : '+filters.quantity,'Quantity: '+filters.quantity)],
+    ['supplier',filters.supplier&&l('المورد: '+filters.supplier,'Fournisseur : '+filters.supplier,'Supplier: '+filters.supplier)],
+    ['order',orderLabels[filters.order]],
+    ['term',term],
+    ['image',image&&l('بحث بالصورة','Recherche par image','Image search')]
+  ].filter(([,label])=>Boolean(label));
   function removeCondition(key){if(catalogLoading||!structured?.intent.removable.includes(key))return;setIntentRemovals(current=>current.includes(key)?current:[...current,key]);setNumber(1);}
   useEffect(() => {
     if (page === 'home' && (term || image)) document.getElementById('market-main')?.scrollIntoView?.({ block: 'start' });
@@ -310,27 +348,25 @@ function AppContent() {
       </div>
       <section className="panel atlas-filters atlas-reference-filters" aria-label={l('فلاتر البحث','Filtres de recherche','Search filters')}>
         <div className="atlas-reference-filter-row">
-          <button type="button" className="atlas-filter-toggle" aria-expanded={filtersOpen} aria-controls="catalog-filter-body" onClick={()=>setFiltersOpen(open=>!open)}>{filtersOpen?l('إخفاء الفلاتر','Masquer les filtres','Hide filters'):l('☷ تصفية النتائج','☷ Afficher les filtres','☷ Show filters')}</button>
+          <button type="button" className="atlas-filter-toggle" aria-expanded={filtersOpen} aria-controls="catalog-filter-body" onClick={()=>setFiltersOpen(open=>!open)}>{filtersOpen?l('☷ إخفاء الفلاتر','☷ Masquer les filtres','☷ Hide filters'):l('☷ تصفية النتائج','☷ Afficher les filtres','☷ Show filters')}</button>
+          {catalogChips.length>0&&<div className="atlas-active-catalog-chips" role="group" aria-label={l('الفلاتر النشطة','Filtres actifs','Active filters')}>
+            {catalogChips.map(([key,label])=><button key={key} type="button" className="atlas-catalog-chip" data-filter-key={key} aria-label={l('إزالة: '+label,'Retirer : '+label,'Remove: '+label)} onClick={event=>removeCatalogChip(key,event)}><bdi>{label}</bdi><span aria-hidden="true">×</span></button>)}
+          </div>}
           {!catalogLoading&&!error&&!structured&&!visual&&<span className="atlas-reference-catalog-count" aria-hidden="true">{pagination.total} {l('منتجات','produits','products')}</span>}
           {(term || image || Object.values(filters).some(Boolean))&&<button type="button" className="atlas-clear-filters" onClick={clearSearch}>{l('إعادة ضبط البحث','Réinitialiser la recherche','Reset search')}</button>}
         </div>
         <div id="catalog-filter-body" className="atlas-filter-body" hidden={!filtersOpen}>
-          <div className="filters">
-        {[['city', l('المدينة', 'Ville'), 'text'], ['category', l('الفئة', 'Catégorie'), 'text'], ['quantity', l('الكمية المطلوبة', 'Quantité souhaitée'), 'number'], ['minPrice', l('أقل سعر', 'Prix minimum'), 'number'], ['maxPrice', l('أعلى سعر', 'Prix maximum'), 'number'], ['supplier', l('اسم المورد', 'Nom du fournisseur'), 'text']].map(([key, label, type]) => <Field key={key} label={label} type={type} min={type === 'number' ? 0 : undefined} value={filters[key]} onChange={e => {
-              setFilters({
-                ...filters,
-                [key]: e.target.value,
-                ...(key === 'category' ? { categoryMode: '' } : {})
-              });
-              setNumber(1);
-            }} />)}
-        <Field label={l('الترتيب', 'Trier')}><select value={filters.order} onChange={e => {
-                setFilters({
-                  ...filters,
-                  order: e.target.value
-                });
-                setNumber(1);
-              }}><option value="">{l('الأقرب للبحث', 'Pertinence')}</option><option value="price_asc">{l('السعر تصاعدياً', 'Prix croissant')}</option><option value="price_desc">{l('السعر تنازلياً', 'Prix décroissant')}</option></select></Field>
+          <div className="atlas-primary-filter-fields">
+            <Field label={l('المدينة','Ville','City')} value={filters.city} placeholder={l('جميع المدن','Toutes les villes','All cities')} onChange={e=>updateCatalogField('city',e.target.value)}/>
+            <Field label={l('السعر الأقصى · MAD','Prix maximum · MAD','Maximum price · MAD')} aria-label={l('أعلى سعر','Prix maximum','Maximum price')} type="number" min="0" value={filters.maxPrice} placeholder={l('السعر الأقصى','Prix maximum','Maximum price')} onChange={e=>updateCatalogField('maxPrice',e.target.value)}/>
+            <Field label={l('الترتيب','Tri','Sort')}><select aria-label={l('الترتيب','Trier','Sort')} value={filters.order} onChange={e=>updateCatalogField('order',e.target.value)}>
+              <option value="">{l('الأقرب للبحث','Pertinence','Relevance')}</option>
+              <option value="price_asc">{orderLabels.price_asc}</option><option value="price_desc">{orderLabels.price_desc}</option><option value="newest">{orderLabels.newest}</option>
+            </select></Field>
+            <button type="button" className="atlas-primary-filter-reset" onClick={clearSearch}>{l('↺ مسح الكل','↺ Tout effacer','↺ Clear all')}</button>
+          </div>
+          <div className="atlas-additional-filter-fields">
+            {[['category',l('الفئة','Catégorie','Category'),'text'],['quantity',l('الكمية المطلوبة','Quantité souhaitée','Requested quantity'),'number'],['minPrice',l('أقل سعر','Prix minimum','Minimum price'),'number'],['supplier',l('اسم المورد','Nom du fournisseur','Supplier name'),'text']].map(([key,label,type])=><Field key={key} label={label} type={type} min={type==='number'?0:undefined} value={filters[key]} onChange={e=>updateCatalogField(key,e.target.value)}/>)}
           </div>
           <SupplierTrustFilter value={filters.supplierTrust} onChange={selectSupplierTrust}/>
       <HomeCategories key={JSON.stringify([filters.businessType, filters.taxonomyPath, filters.supplierTrust, categoryRevision])} businessType={filters.businessType} taxonomyPath={filters.taxonomyPath} supplierTrust={filters.supplierTrust} selected={filters.category} exact={filters.categoryMode === 'exact'}
