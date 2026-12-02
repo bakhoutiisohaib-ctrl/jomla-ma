@@ -105,22 +105,22 @@ export default function MarketLayout({ children, page, user, query = '', onQuery
   return <div className="atlas-public" data-page={page}>
     <a className="atlas-skip" href="#market-main">{l('تجاوز إلى المحتوى', 'Aller au contenu')}</a>
     <header className="atlas-header"><div className="atlas-header-inner">
-      <Link to="/" className="atlas-brand" aria-label="Jomla.ma"><span className="atlas-brand-mark">ج</span><strong dir="ltr">jomla<span>.</span><small>ma</small></strong></Link>
+      <Link to="/" className="atlas-brand" aria-label="Jomla.ma"><span className="atlas-brand-mark">ج</span><strong dir="ltr">jomla<span>.</span><small>ma</small><span className="atlas-brand-subtitle" dir="rtl">{l('سوق الجملة المغربي','Marché de gros marocain','Moroccan wholesale')}</span></strong></Link>
       <form className="atlas-search" onSubmit={onSearch} role="search">{imageControl}
         <label className="atlas-sr" htmlFor="market-query">{l('البحث في الكتالوج', 'Rechercher dans le catalogue')}</label>
         <input id="market-query" maxLength={120} placeholder={l('ما الذي تبحث عنه بالجملة؟', 'Que cherchez-vous en gros ?')} value={query} onChange={event => onQueryChange?.(event.target.value)} />
         {voiceControl}<button className="primary atlas-search-submit" disabled={loading} aria-label={l('ابحث','Rechercher','Search')}><MarketIcon name="search"/><span>{l('ابحث','Rechercher','Search')}</span></button>
       </form>
       <nav className="atlas-account" aria-label={l('الحساب واللغة', 'Compte et langue')}>
-        {cart && <Link to="/cart" className="atlas-cart-link" aria-label={l('سلة طلبات العروض', 'Sélection de devis') + ' (' + cart.items.length + ')'}><MarketIcon name="package" /><span className="atlas-cart-label">{l('سلة العروض', 'Sélection')}</span><span className="atlas-cart-count">{cart.items.length}</span></Link>}
-        <LanguageSwitch />
         <div className="atlas-more" ref={more}>
           <button type="button" className="atlas-more-trigger" aria-expanded={menuOpen} aria-haspopup="dialog" aria-controls={menuOpen?"market-more-links":undefined} aria-label={l('المزيد', 'Plus', 'More')} onClick={openMore}>
-            <MarketIcon name="menu" /><span>{l('المزيد', 'Plus', 'More')}</span>
+            <ReferenceMenuIcon name="menu" /><span>{l('المزيد', 'Plus', 'More')}</span>
           </button>
         </div>
+        {cart && <Link to="/cart" className="atlas-cart-link" aria-label={l('سلة طلبات العروض', 'Sélection de devis','Quote selection') + ' (' + cart.items.length + ')'}><ReferenceMenuIcon name="cart" /><span className="atlas-cart-count">{cart.items.length}</span><span className="atlas-cart-label">{l('سلة العروض', 'Sélection de devis','Quote selection')}</span></Link>}
+        <LanguageSwitch compact />
         {user ? <><NotificationBell user={user} onAccount={onAccount} /><button className="atlas-account-action" onClick={onAccount} aria-label={l('مساحتي', 'Mon espace')}><MarketIcon name="user" /><span>{l('مساحتي', 'Mon espace')}</span></button><button className="atlas-account-action atlas-account-logout" onClick={onLogout} aria-label={l('خروج', 'Déconnexion')}><MarketIcon name="logout" /><span>{l('خروج', 'Déconnexion')}</span></button></> : <>
-          <button className="atlas-account-action" onClick={onLogin} aria-label={l('تسجيل الدخول', 'Connexion')}><MarketIcon name="user" /><span>{l('تسجيل الدخول', 'Connexion')}</span></button><button className="atlas-register" onClick={onRegister}>{l('سجل كمورد', 'Devenir Fournisseur')}</button></>}
+          <button className="atlas-account-action" onClick={onLogin} aria-label={l('تسجيل الدخول', 'Connexion','Sign in')}><MarketIcon name="user" /><span>{l('تسجيل الدخول', 'Connexion','Sign in')}</span></button><button className="atlas-register" aria-label={l('سجل كمورد','Devenir Fournisseur','Become a supplier')} onClick={onRegister}>{l('سجل كمورد','Devenir fournisseur','Become a supplier')}</button></>}
       </nav>
     </div></header>
     {menuOpen && <AtlasDialog title={l('المزيد','Plus','More')} subtitle={l('تصفح الأقسام الأخرى من هنا','Accédez aux autres sections','Find other sections here')} closeIcon onClose={closeMore}>

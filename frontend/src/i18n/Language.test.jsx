@@ -50,7 +50,12 @@ test('English catalog, navigation, cart and sign-in remain reachable without cha
   sessionStorage.setItem('jomla:quote-selection:v1:guest',selection);
   render(<App />);
   const nav = screen.getByRole('navigation',{name:'Mobile navigation'});
-  expect(within(nav).getAllByRole('link').map(a=>a.getAttribute('href'))).toEqual(['/','/stores','/cart','/favorites']);
+  expect(within(nav).getAllByRole('link').map(a=>a.getAttribute('href'))).toEqual(['/','/cart']);
+  fireEvent.click(within(nav).getByRole('button',{name:'More'}));
+  const menu=screen.getByRole('dialog',{name:'More'});
+  expect(within(menu).getByRole('link',{name:'Stores'})).toHaveAttribute('href','/stores');
+  expect(within(document.querySelector('.atlas-footer-utilities')).getByRole('link',{name:'Favorites'})).toHaveAttribute('href','/favorites');
+  fireEvent.keyDown(document,{key:'Escape'});
   await screen.findByText('No published categories for this selection currently.');
   expect(screen.getByLabelText('Interface language')).toHaveValue('en');
   fireEvent.click(within(nav).getByRole('link',{name:/Quote cart/}));
