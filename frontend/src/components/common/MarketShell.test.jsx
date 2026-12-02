@@ -16,7 +16,7 @@ test('secondary destinations are collapsed, with keyboard dismissal and restored
   expect(within(nav()).getByRole('link', { name: 'كل المنتجات' })).toHaveAttribute('aria-current','page');
   expect(within(nav()).getByRole('link', { name: 'فرص الجملة' })).toHaveAttribute('href','/opportunities');
   expect(within(nav()).getByRole('link', { name: 'المتاجر' })).toHaveAttribute('href','/stores');
-  expect(within(nav()).getByRole('link', { name: 'المفضلة' })).toHaveAttribute('href','/favorites');
+  expect(within(document.querySelector('.atlas-footer-utilities')).getByRole('link', { name: 'المفضلة' })).toHaveAttribute('href','/favorites');
   within(nav()).getByRole('link', { name: 'فرص الجملة' }).focus();
   fireEvent.keyDown(document, {key:'Escape'});
   expect(trigger()).toHaveFocus();
@@ -37,9 +37,9 @@ test('outside pointer dismissal and sourcing preserve the explicit action', () =
   expect(trigger()).toHaveAttribute('aria-expanded','false');
 });
 test('the mobile supplier entry invokes the existing registration callback', () => {
-  const onRegister=jest.fn(); draw({onRegister}); fireEvent.click(trigger());
+  const onRegister=jest.fn(); draw({onRegister});
   // Styles select the mobile entry; the actual element and handler remain shared.
-  const action=document.querySelector('.atlas-more-register');
+  const action=document.querySelector('.atlas-footer-register');
   expect(action).toBeInTheDocument(); fireEvent.click(action);
   expect(onRegister).toHaveBeenCalledTimes(1); expect(trigger()).toHaveAttribute('aria-expanded','false');
 });
@@ -62,11 +62,10 @@ test('late profile hydration preserves an open menu, real session change closes 
   }
 });
 
-test('the mobile More disclosure preserves explicit logout for the signed-in account', () => {
+test('the mobile footer preserves explicit logout for the signed-in account', () => {
   const onLogout = jest.fn();
   draw({user:{_id:'buyer-a',role:'buyer'},onLogout});
-  fireEvent.click(trigger());
-  const action = within(nav()).getByRole('button',{name:'خروج'});
+  const action = within(document.querySelector('.atlas-footer-utilities')).getByRole('button',{name:'خروج'});
   fireEvent.click(action);
   expect(onLogout).toHaveBeenCalledTimes(1);
   expect(trigger()).toHaveAttribute('aria-expanded','false');
@@ -80,7 +79,9 @@ test('mobile bar has four destinations and opens the same dialog with focus rest
   const more=within(bar).getByRole('button',{name:'المزيد'});
   fireEvent.click(more);
   expect(screen.getByRole('dialog',{name:'المزيد'})).toBeInTheDocument();
-  expect(within(nav()).getByRole('link',{name:'المفضلة'})).toHaveAttribute('href','/favorites');
+  expect(within(nav()).getAllByRole('link')).toHaveLength(3);
+  expect(within(nav()).getAllByRole('button')).toHaveLength(1);
+  expect(within(document.querySelector('.atlas-footer-utilities')).getByRole('link',{name:'المفضلة'})).toHaveAttribute('href','/favorites');
   fireEvent.keyDown(document,{key:'Escape'});
   expect(more).toHaveFocus();
   expect(more).toHaveAttribute('aria-expanded','false');

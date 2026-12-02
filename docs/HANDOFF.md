@@ -461,3 +461,5 @@ React في `frontend/`، وExpress/Mongoose في `backend/`. تتضمن النس
 حزمة الأدلة هنا تنقل النتائج واللقطة المختارة وبصمات المصادر، ولا تنقل جلسات الدخول.
 التعليمات التاريخية بمنع Commit/Push استُبدلت بطلب المزامنة في 21 نوفمبر؛ باقي
 حدود الحماية والبيانات مستمرة.
+
+2026-12-02 - UI-LOCK.0 checkpoint: More modal restored to four reference entries. 12 paired browser scenarios, 24 captures, 48 matching measured rows, 17 targeted tests passed, successful local build. Favorites and mobile registration/logout moved provisionally to footer; their placement is not approved as a visual exception. No overall parity claim or gate advancement. No backend or production changes.

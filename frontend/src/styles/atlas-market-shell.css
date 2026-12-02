@@ -77,8 +77,6 @@ html[lang=ar] .atlas-trade-dialog:has(.atlas-more-links) { --more-font:"IBM Plex
 .atlas-more-text strong { font-size:15px; font-weight:700; }
 .atlas-more-text small { font-size:12px; color:#637568; }
 .atlas-more-chevron { color:#6a896e; font-size:20px; }
-.atlas-more-secondary { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
-.atlas-more-secondary :is(a,button) { display:flex; align-items:center; justify-content:center; min-width:0; gap:4px; min-height:44px; padding:5px 4px; color:#244936; font-size:12px; font-weight:600; border:1px solid #dfe7dc; border-radius:8px; background:#fff; text-decoration:none; }
 @media(max-width:700px) {
  .atlas-public .atlas-mobile-nav { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); padding:0 6px env(safe-area-inset-bottom,0px); gap:0; background:#fff; box-shadow:none; }
  .atlas-public .atlas-mobile-nav :is(a,button) { min-height:57px; gap:2px; color:#335741; font-size:12px; background:none; }
@@ -90,4 +88,13 @@ html[lang=ar] .atlas-trade-dialog:has(.atlas-more-links) { --more-font:"IBM Plex
  .atlas-public:has(input:focus,textarea:focus) .atlas-mobile-nav { display:none; }
 }
 
-.atlas-more-secondary .atlas-icon { flex:none; width:17px; height:17px; }
+
+/* Keep real secondary destinations outside the reference four-entry modal.
+   Existing footer utility area is a provisional integration point. */
+.atlas-footer-utilities { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+.atlas-public .atlas-footer-utilities :is(a,button) { display:inline-flex; align-items:center; gap:6px; min-height:44px; padding:5px 8px; font-size:12px; color:var(--muted); background:transparent; text-decoration:none; border:0; }
+.atlas-footer-utilities .atlas-icon { width:17px; height:17px; }
+.atlas-footer-utilities :is(.atlas-footer-register,.atlas-footer-logout) { display:none; }
+@media(max-width:700px) {
+ .atlas-public .atlas-footer-utilities :is(.atlas-footer-register,.atlas-footer-logout) { display:inline-flex; }
+}

@@ -129,16 +129,16 @@ export default function MarketLayout({ children, page, user, query = '', onQuery
         <Link to="/opportunities" aria-current={['opportunities','opportunity'].includes(page) ? 'page' : undefined} onClick={closeMore}>{menuText('cart',l('فرص الجملة','Opportunités','Wholesale deals'),l('عروض الجملة والأسعار حسب الكميات','Offres en gros et quantités','Wholesale deals and quantity offers'))}</Link>
         <Link to="/stores" aria-current={['stores','store'].includes(page) ? 'page' : undefined} onClick={closeMore}>{menuText('menu',l('المتاجر','Boutiques','Stores'),l('استكشاف متاجر الموردين','Découvrir les boutiques','Explore supplier storefronts'))}</Link>
         <button type="button" onClick={() => { closeMore(); onSourcing(); }}>{menuText('search',l('طلب توريد خاص','Demande spéciale','Sourcing request'),l('لم تجد المنتج؟ اطلب توريده','Produit introuvable ? Faites une demande','Cannot find a product? Request sourcing'))}</button>
-        <div className="atlas-more-secondary">
-          <Link to="/favorites" aria-current={page === 'favorites' ? 'page' : undefined} onClick={closeMore}><MarketIcon name="heart"/>{l('المفضلة','Favoris','Favorites')}</Link>
-          {user ? <button type="button" className="atlas-more-logout" onClick={() => {closeMore();onLogout();}}><MarketIcon name="logout"/>{l('خروج','Déconnexion','Sign out')}</button> : <button type="button" className="atlas-more-register" onClick={() => {closeMore();onRegister();}}><MarketIcon name="store"/>{l('سجل كمورد','Devenir Fournisseur','Become a supplier')}</button>}
-        </div>
       </nav>
     </AtlasDialog>}
     {favorites?.message && <div className="container atlas-favorite-notice" role="status"><p>{favorites.message === 'limit' ? l('بلغت الحد الأقصى للمفضلة. أزل منتجاً قبل إضافة آخر.', 'Limite des favoris atteinte.', 'Favorites limit reached.') : l('تعذر تأكيد الحفظ. أعد تحميل المفضلة للتحقق.', 'Enregistrement non confirmé. Rechargez vos favoris.', 'Save not confirmed. Reload favorites to verify.')}</p><button onClick={() => { favorites.dismiss(); favorites.refresh(); }}>{l('إعادة التحميل', 'Recharger', 'Reload')}</button></div>}
     {children}
     <footer className="atlas-footer"><Link to="/" className="atlas-brand"><strong dir="ltr">jomla<span>.</span><small>ma</small></strong></Link>
       <p>{l('منتجات جملة وكميات واضحة وعروض أسعار داخل المنصة.', 'Produits de gros, quantités claires et devis sur la plateforme.')}</p>
+        <div className="atlas-footer-utilities">
+          <Link to="/favorites" aria-current={page === 'favorites' ? 'page' : undefined}><MarketIcon name="heart"/>{l('المفضلة','Favoris','Favorites')}</Link>
+          {user ? <button type="button" className="atlas-footer-logout" onClick={() => {onLogout();}}><MarketIcon name="logout"/>{l('خروج','Déconnexion','Sign out')}</button> : <button type="button" className="atlas-footer-register" onClick={() => {onRegister();}}><MarketIcon name="store"/>{l('سجل كمورد','Devenir Fournisseur','Become a supplier')}</button>}
+        </div>
       <button onClick={() => navigate('/admin')}>{l('الإشراف', 'Modération')}</button>
     </footer>
     <nav className="atlas-mobile-nav" aria-label={l('تنقل الهاتف', 'Navigation mobile', 'Mobile navigation')}>
