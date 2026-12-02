@@ -16,3 +16,16 @@ test('an in-flight action disables close and Escape cannot discard it',()=>{
   const close=jest.fn();render(<LanguageProvider><AtlasDialog title="اختبار" busy onClose={close}>انتظار</AtlasDialog></LanguageProvider>);
   expect(screen.getByRole('button',{name:'إغلاق'})).toBeDisabled();fireEvent.keyDown(document,{key:'Escape'});expect(close).not.toHaveBeenCalled();
 });
+
+test('reference close icon retains an accessible name and busy protection',()=>{
+  const close=jest.fn();
+  const view=render(<LanguageProvider><AtlasDialog title="Directory" closeIcon busy onClose={close}>Content</AtlasDialog></LanguageProvider>);
+  const button=screen.getByRole('button',{name:'إغلاق'});
+  expect(button).toBeDisabled();
+  expect(button.querySelector('[aria-hidden="true"]')).toHaveTextContent('×');
+  fireEvent.keyDown(document,{key:'Escape'});
+  expect(close).not.toHaveBeenCalled();
+  view.rerender(<LanguageProvider><AtlasDialog title="Directory" closeIcon onClose={close}>Content</AtlasDialog></LanguageProvider>);
+  fireEvent.click(screen.getByRole('button',{name:'إغلاق'}));
+  expect(close).toHaveBeenCalledTimes(1);
+});

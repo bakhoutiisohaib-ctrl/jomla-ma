@@ -124,7 +124,7 @@ export function TaxonomyBrowser({ value = '', onChange }) {
             <button type="button" ref={firstChoice} aria-pressed={value===sector.key} onClick={()=>selectLeaf(sector.key)}>{l('كل فئات القطاع','Tout le secteur','Entire sector')}</button>
             {sector.children.map(c=><button type="button" key={c.path} aria-pressed={value===c.path} onClick={()=>selectLeaf(c.path)}>{c.labels[i]}</button>)}
           </div>}
-        <p className="atlas-taxonomy-status">{l('القطاعات دليل تصنيف، وقد لا تتوفر منتجات في بعضها حالياً.','Les secteurs structurent le catalogue ; certains peuvent ne pas avoir de produits actuellement.','Sectors organize the catalog; some may currently have no products.')}</p>
+        <p className="atlas-taxonomy-status">{popup==='all'?l('القطاعات دليل تصنيف، وقد لا تتوفر منتجات في بعضها حالياً.','Certaines catégories n’ont pas encore de produits.','Some product categories may not have products yet.'):l('القطاعات دليل تصنيف، وقد لا تتوفر منتجات في بعضها حالياً.','Les secteurs structurent le catalogue ; certains peuvent ne pas avoir de produits actuellement.','Sectors organize the catalog; some may currently have no products.')}</p>
       </div>
     </AtlasDialog>}
     {value && <p className="atlas-taxonomy-status">{taxonomyLabel(state.sectors,value,lang)}</p>}

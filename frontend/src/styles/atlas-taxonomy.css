@@ -45,10 +45,10 @@ html:has(.atlas-sector-grid) { scrollbar-gutter: stable; }
 .atlas-trade-dialog:has(.atlas-sector-grid) {
  width:min(1000px,100%); max-height:91dvh; height:auto;
  padding:24px; box-sizing:border-box; background:#fff;
- color:#19372b; border-radius:17px; font-size:14px; line-height:1.6; font-family:Inter,"IBM Plex Sans Arabic",system-ui,-apple-system,sans-serif; box-shadow:0 30px 80px #0007;
+ color:#19372b; border-radius:17px; font-size:14px; line-height:1.6; --directory-font:Inter,"IBM Plex Sans Arabic",system-ui,-apple-system,sans-serif; font-family:var(--directory-font); box-shadow:0 30px 80px #0007;
 }
 .atlas-trade-dialog:has(.atlas-sector-grid) .trade-dialog-header {
- position:static; padding:0; border:0; gap:4px; background:transparent;
+ position:static; padding:0; border:0; gap:0; background:transparent;
 }
 .atlas-trade-dialog:has(.atlas-sector-grid) .trade-dialog-header>div { display:flex; flex-direction:column; min-width:0; }
 .atlas-trade-dialog:has(.atlas-sector-grid) .trade-dialog-header h2 {
@@ -80,6 +80,31 @@ html:has(.atlas-sector-grid) { scrollbar-gutter: stable; }
 }
 
 html[lang="ar"] .atlas-trade-dialog:has(.atlas-sector-grid) {
- font-family:"IBM Plex Sans Arabic",Inter,system-ui,-apple-system,sans-serif; line-height:1.75;
+ --directory-font:"IBM Plex Sans Arabic",Inter,system-ui,-apple-system,sans-serif; font-family:var(--directory-font); line-height:1.75;
 }
 .atlas-trade-dialog:has(.atlas-sector-grid) .atlas-directory-icon { width:27px; height:27px; flex:none; }
+
+/* Global application typography also targets descendants of trade dialogs.
+   Keep the reference font stack throughout this directory, not just its shell. */
+.atlas-trade-dialog:has(.atlas-sector-grid) :is(.trade-dialog-header,.trade-dialog-header *, .trade-dialog-body,.trade-dialog-body *) {
+ font-family:var(--directory-font);
+}
+.atlas-trade-dialog:has(.atlas-sector-grid) .atlas-sector-grid button>span {
+ min-width:0; overflow-wrap:break-word; word-break:normal;
+}
+.atlas-trade-dialog:has(.atlas-sector-grid) .trade-dialog-header>button {
+ background:transparent; position:relative; height:44px; isolation:isolate;
+}
+.atlas-trade-dialog:has(.atlas-sector-grid) .trade-dialog-header>button::before {
+ content:""; position:absolute; inset:1px; border-radius:50%; background:#edf2eb; z-index:-1;
+}
+
+/* The reference uses intrinsic 1fr tracks on mobile. Keep any intrinsic
+   horizontal overflow inside the scrollable directory, never the page. */
+@media(max-width:700px) {
+ .atlas-trade-dialog:has(.atlas-sector-grid) .atlas-sector-grid { grid-template-columns:1fr 1fr; }
+ .atlas-trade-dialog:has(.atlas-sector-grid) .atlas-sector-grid button,
+ .atlas-trade-dialog:has(.atlas-sector-grid) .atlas-sector-grid button>span {
+  min-width:auto; overflow-wrap:normal; word-break:normal;
+ }
+}
