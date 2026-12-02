@@ -1,4 +1,5 @@
 import LanguageSwitch from '../../i18n/LanguageSwitch';
+import AtlasDialog from './AtlasDialog';
 import { useEffect, useRef, useState } from 'react';
 import { Link, navigate } from '../../navigation';
 import { apiRequest } from '../../api/config';
@@ -27,6 +28,14 @@ export function MarketIcon({ name, ...props }) {
   return <svg {...props} className="atlas-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d={paths[name] || paths.grid} /></svg>;
 }
 
+function ReferenceMenuIcon({name}) {
+  return <svg className="atlas-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={name==='menu'?2:name==='home'?1.9:name==='cart'?1.8:1.85} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    {name==='home'?<><path d="m3 10 9-7 9 7v10H3V10Z"/><path d="M9 20v-7h6v7"/></>:
+    name==='cart'?<><path d="M2.5 4h2l2.1 11h12.9l2.1-8H5.3"/><circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/><path d="M10 10h7"/></>:
+    name==='menu'?<path d="M4 7h16M4 12h16M4 17h16"/>:
+    <><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></>}
+  </svg>;
+}
 export function NotificationBell({ user, onAccount }) {
   const token = useSessionToken(), l = useLabels();
   const owner = token && user ? token + ':' + (user._id || user.id) : '';
@@ -71,25 +80,27 @@ export function NotificationBell({ user, onAccount }) {
 export default function MarketLayout({ children, page, user, query = '', onQueryChange, onSearch, loading,
   onAccount, onLogout, onLogin, onRegister, onSourcing, imageControl, voiceControl }) {
   const l = useLabels(), cart = useQuoteCart(), favorites = useFavorites();
-  const more = useRef(null), moreTrigger = useRef(null);
+  const more = useRef(null), mobileMore = useRef(null);
   const [menuOpen, setMenuOpen] = useState(false);
-  const closeMore = (restore = false) => {
-    setMenuOpen(false);
-    if (restore) moreTrigger.current?.focus();
-  };
+  const closeMore = () => setMenuOpen(false);
+  const openMore = event => { event.currentTarget.focus(); setMenuOpen(true); };
+  const menuText = (icon, title, hint) => <>
+    <span className="atlas-more-icon"><ReferenceMenuIcon name={icon}/></span>
+    <span className="atlas-more-text"><strong>{title}</strong><small aria-hidden="true">{hint}</small></span>
+    <span className="atlas-more-chevron" aria-hidden="true">‹</span>
+  </>;
   // Profile hydration is not a navigation or session change. Keep the menu
   // open while account details arrive, but close it on a real session change.
   const sessionToken = useSessionToken();
   useEffect(() => { setMenuOpen(false); }, [page, sessionToken]);
   useEffect(() => {
     if (!menuOpen) return;
-    const outside = event => { if (!more.current?.contains(event.target)) setMenuOpen(false); };
-    const escape = event => {
-      if (event.key === 'Escape') { event.preventDefault(); setMenuOpen(false); moreTrigger.current?.focus(); }
+    const outside = event => {
+      const dialog=event.target.closest?.('.atlas-trade-dialog');
+      if (!more.current?.contains(event.target) && !mobileMore.current?.contains(event.target) && !dialog?.querySelector('.atlas-more-links')) closeMore();
     };
     document.addEventListener('pointerdown', outside);
-    document.addEventListener('keydown', escape);
-    return () => { document.removeEventListener('pointerdown', outside); document.removeEventListener('keydown', escape); };
+    return () => document.removeEventListener('pointerdown', outside);
   }, [menuOpen]);
   return <div className="atlas-public" data-page={page}>
     <a className="atlas-skip" href="#market-main">{l('تجاوز إلى المحتوى', 'Aller au contenu')}</a>
@@ -104,23 +115,26 @@ export default function MarketLayout({ children, page, user, query = '', onQuery
         {cart && <Link to="/cart" className="atlas-cart-link" aria-label={l('سلة طلبات العروض', 'Sélection de devis') + ' (' + cart.items.length + ')'}><MarketIcon name="package" /><span className="atlas-cart-label">{l('سلة العروض', 'Sélection')}</span><span className="atlas-cart-count">{cart.items.length}</span></Link>}
         <LanguageSwitch />
         <div className="atlas-more" ref={more}>
-          <button type="button" className="atlas-more-trigger" ref={moreTrigger} aria-expanded={menuOpen} aria-controls="market-more-links" aria-label={l('المزيد', 'Plus', 'More')} onClick={() => setMenuOpen(v => !v)}>
+          <button type="button" className="atlas-more-trigger" aria-expanded={menuOpen} aria-haspopup="dialog" aria-controls={menuOpen?"market-more-links":undefined} aria-label={l('المزيد', 'Plus', 'More')} onClick={openMore}>
             <MarketIcon name="menu" /><span>{l('المزيد', 'Plus', 'More')}</span>
           </button>
-          <nav id="market-more-links" className="atlas-more-links" aria-label={l('التنقل العام', 'Navigation du marché', 'Market navigation')} hidden={!menuOpen}>
-            <Link to="/" aria-current={page === 'home' ? 'page' : undefined} onClick={() => closeMore()}><MarketIcon name="grid" />{l('كل المنتجات', 'Tous les produits')}</Link>
-            <Link to="/opportunities" aria-current={['opportunities','opportunity'].includes(page) ? 'page' : undefined} onClick={() => closeMore()}><MarketIcon name="package" />{l('فرص الجملة', 'Opportunités de gros')}</Link>
-            <Link to="/stores" aria-current={['stores','store'].includes(page) ? 'page' : undefined} onClick={() => closeMore()}><MarketIcon name="store" />{l('المتاجر', 'Boutiques')}</Link>
-            <Link to="/favorites" aria-current={page === 'favorites' ? 'page' : undefined} onClick={() => closeMore()}><MarketIcon name="heart" />{l('المفضلة', 'Favoris', 'Favorites')}</Link>
-            <button type="button" onClick={() => { closeMore(); onSourcing(); }}><MarketIcon name="message" />{l('طلب توريد خاص', 'Demande de sourcing')}</button>
-            {user && <button type="button" className="atlas-more-logout" onClick={() => { closeMore(); onLogout(); }}><MarketIcon name="logout" />{l('خروج', 'Déconnexion')}</button>}
-            {!user && <button type="button" className="atlas-more-register" onClick={() => { closeMore(); onRegister(); }}><MarketIcon name="store" />{l('سجل كمورد', 'Devenir Fournisseur')}</button>}
-          </nav>
         </div>
         {user ? <><NotificationBell user={user} onAccount={onAccount} /><button className="atlas-account-action" onClick={onAccount} aria-label={l('مساحتي', 'Mon espace')}><MarketIcon name="user" /><span>{l('مساحتي', 'Mon espace')}</span></button><button className="atlas-account-action atlas-account-logout" onClick={onLogout} aria-label={l('خروج', 'Déconnexion')}><MarketIcon name="logout" /><span>{l('خروج', 'Déconnexion')}</span></button></> : <>
           <button className="atlas-account-action" onClick={onLogin} aria-label={l('تسجيل الدخول', 'Connexion')}><MarketIcon name="user" /><span>{l('تسجيل الدخول', 'Connexion')}</span></button><button className="atlas-register" onClick={onRegister}>{l('سجل كمورد', 'Devenir Fournisseur')}</button></>}
       </nav>
     </div></header>
+    {menuOpen && <AtlasDialog title={l('المزيد','Plus','More')} subtitle={l('تصفح الأقسام الأخرى من هنا','Accédez aux autres sections','Find other sections here')} closeIcon onClose={closeMore}>
+      <nav id="market-more-links" className="atlas-more-links" aria-label={l('التنقل العام','Navigation du marché','Market navigation')}>
+        <Link to="/" aria-current={page === 'home' ? 'page' : undefined} onClick={closeMore}>{menuText('home',l('كل المنتجات','Tous les produits','All products'),l('عودة إلى عرض السلع والفئات','Catalogue et catégories','Browse catalog and categories'))}</Link>
+        <Link to="/opportunities" aria-current={['opportunities','opportunity'].includes(page) ? 'page' : undefined} onClick={closeMore}>{menuText('cart',l('فرص الجملة','Opportunités','Wholesale deals'),l('عروض الجملة والأسعار حسب الكميات','Offres en gros et quantités','Wholesale deals and quantity offers'))}</Link>
+        <Link to="/stores" aria-current={['stores','store'].includes(page) ? 'page' : undefined} onClick={closeMore}>{menuText('menu',l('المتاجر','Boutiques','Stores'),l('استكشاف متاجر الموردين','Découvrir les boutiques','Explore supplier storefronts'))}</Link>
+        <button type="button" onClick={() => { closeMore(); onSourcing(); }}>{menuText('search',l('طلب توريد خاص','Demande spéciale','Sourcing request'),l('لم تجد المنتج؟ اطلب توريده','Produit introuvable ? Faites une demande','Cannot find a product? Request sourcing'))}</button>
+        <div className="atlas-more-secondary">
+          <Link to="/favorites" aria-current={page === 'favorites' ? 'page' : undefined} onClick={closeMore}><MarketIcon name="heart"/>{l('المفضلة','Favoris','Favorites')}</Link>
+          {user ? <button type="button" className="atlas-more-logout" onClick={() => {closeMore();onLogout();}}><MarketIcon name="logout"/>{l('خروج','Déconnexion','Sign out')}</button> : <button type="button" className="atlas-more-register" onClick={() => {closeMore();onRegister();}}><MarketIcon name="store"/>{l('سجل كمورد','Devenir Fournisseur','Become a supplier')}</button>}
+        </div>
+      </nav>
+    </AtlasDialog>}
     {favorites?.message && <div className="container atlas-favorite-notice" role="status"><p>{favorites.message === 'limit' ? l('بلغت الحد الأقصى للمفضلة. أزل منتجاً قبل إضافة آخر.', 'Limite des favoris atteinte.', 'Favorites limit reached.') : l('تعذر تأكيد الحفظ. أعد تحميل المفضلة للتحقق.', 'Enregistrement non confirmé. Rechargez vos favoris.', 'Save not confirmed. Reload favorites to verify.')}</p><button onClick={() => { favorites.dismiss(); favorites.refresh(); }}>{l('إعادة التحميل', 'Recharger', 'Reload')}</button></div>}
     {children}
     <footer className="atlas-footer"><Link to="/" className="atlas-brand"><strong dir="ltr">jomla<span>.</span><small>ma</small></strong></Link>
@@ -129,10 +143,9 @@ export default function MarketLayout({ children, page, user, query = '', onQuery
     </footer>
     <nav className="atlas-mobile-nav" aria-label={l('تنقل الهاتف', 'Navigation mobile', 'Mobile navigation')}>
       <Link to="/" aria-current={page === 'home' ? 'page' : undefined}><MarketIcon name="grid" /><span>{l('السوق', 'Catalogue')}</span></Link>
-      <Link to="/stores" aria-current={['stores', 'store'].includes(page) ? 'page' : undefined}><MarketIcon name="store" /><span>{l('المتاجر', 'Boutiques')}</span></Link>
       <Link to="/cart" aria-current={page === 'cart' ? 'page' : undefined}><MarketIcon name="package" /><span>{l('سلة العروض', 'Sélection')}</span>{Boolean(cart?.items.length) && <span className="atlas-mobile-count">{cart.items.length}</span>}</Link>
-      <Link to="/favorites" aria-current={page === 'favorites' ? 'page' : undefined}><MarketIcon name="heart" /><span>{l('المفضلة', 'Favoris', 'Favorites')}</span></Link>
       <button type="button" onClick={user ? onAccount : onLogin}><MarketIcon name="user" /><span>{l('حسابي', 'Mon compte', 'My account')}</span></button>
+      <button type="button" ref={mobileMore} aria-expanded={menuOpen} aria-haspopup="dialog" aria-controls={menuOpen?"market-more-links":undefined} onClick={openMore}><MarketIcon name="menu"/><span>{l('المزيد','Plus','More')}</span></button>
     </nav>
   </div>;
 }

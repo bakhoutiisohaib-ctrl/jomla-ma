@@ -4,7 +4,7 @@ import { LanguageProvider } from '../../i18n/LanguageContext';
 import { setSession, clearSession } from '../../api/session';
 
 const draw = (props = {}) => render(<LanguageProvider><MarketLayout page="home" onSourcing={jest.fn()} onRegister={jest.fn()} {...props}><main id="market-main">Catalog content</main></MarketLayout></LanguageProvider>);
-const trigger = () => screen.getByRole('button', { name: 'المزيد' });
+const trigger = () => within(document.querySelector('.atlas-header')).getByRole('button', { name: 'المزيد' });
 const nav = () => screen.getByRole('navigation', { name: 'التنقل العام' });
 beforeEach(() => { localStorage.clear(); window.history.replaceState({}, '', '/'); });
 
@@ -70,4 +70,18 @@ test('the mobile More disclosure preserves explicit logout for the signed-in acc
   fireEvent.click(action);
   expect(onLogout).toHaveBeenCalledTimes(1);
   expect(trigger()).toHaveAttribute('aria-expanded','false');
+});
+
+test('mobile bar has four destinations and opens the same dialog with focus restored',()=>{
+  draw();
+  const bar=document.querySelector('.atlas-mobile-nav');
+  expect(within(bar).getAllByRole('link')).toHaveLength(2);
+  expect(within(bar).getAllByRole('button')).toHaveLength(2);
+  const more=within(bar).getByRole('button',{name:'المزيد'});
+  fireEvent.click(more);
+  expect(screen.getByRole('dialog',{name:'المزيد'})).toBeInTheDocument();
+  expect(within(nav()).getByRole('link',{name:'المفضلة'})).toHaveAttribute('href','/favorites');
+  fireEvent.keyDown(document,{key:'Escape'});
+  expect(more).toHaveFocus();
+  expect(more).toHaveAttribute('aria-expanded','false');
 });
