@@ -75,9 +75,17 @@ function SectorIcon({ sector }) {
     {art ? <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round"><path d={art[1]}/></svg> : <MarketIcon name="grid"/>}
   </span>;
 }
+function DirectorySectorIcon({ sector }) {
+  const art=sectorArt[sector];
+  return <svg className="atlas-directory-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#28523e" strokeWidth="1.7">
+    {sector==='electronic'?<><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 9h6v6H9zM3 9h3M3 15h3M18 9h3M18 15h3M9 3v3M15 3v3M9 18v3M15 18v3"/></>:
+    sector==='industry'?<><path d="M10 2h4l.7 3 2.1.9 2.6-1.5 2.7 2.8-1.6 2.5.9 2.3 2.6.7v4l-2.6.7-.9 2.3 1.6 2.5-2.7 2.8-2.6-1.5-2.1.9-.7 2.6h-4l-.7-2.6-2.1-.9-2.6 1.5-2.7-2.8 1.6-2.5-.9-2.3-2.6-.7v-4l2.6-.7.9-2.3-1.6-2.5 2.7-2.8 2.6 1.5L9.3 5z" transform="translate(2 2) scale(.82)"/><circle cx="12" cy="12" r="3"/></>:
+    art?<path d={art[1]}/>:<path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/>}
+  </svg>;
+}
 function SectorChoices({ sectors, index, onSelect, active, firstRef }) {
   return <div className="atlas-sector-grid">
-    {sectors.map((s,n) => <button type="button" ref={n===0 ? firstRef : undefined} key={s.key} aria-pressed={active===s.key} onClick={()=>onSelect(s.key)}><SectorIcon sector={s.key}/><span>{s.labels[index]}</span></button>)}
+    {sectors.map((s,n) => <button type="button" ref={n===0 ? firstRef : undefined} key={s.key} aria-pressed={active===s.key} onClick={()=>onSelect(s.key)}><DirectorySectorIcon sector={s.key}/><span>{s.labels[index]}</span></button>)}
   </div>;
 }
 export function TaxonomyBrowser({ value = '', onChange }) {
@@ -108,9 +116,9 @@ export function TaxonomyBrowser({ value = '', onChange }) {
       <button type="button" aria-pressed={!value} onClick={() => {close();onChange('')}}><SectorIcon/><span>{l('كل القطاعات','Tous les secteurs','All sectors')}</span></button>
       {state.sectors?.map(s => <button type="button" key={s.key} aria-pressed={active === s.key} aria-haspopup="dialog" onClick={e=>{e.currentTarget.focus();selectSector(s.key)}}><SectorIcon sector={s.key}/><span>{s.labels[i]}</span></button>)}
     </div>
-    {popup && state.sectors && (popup==='all' || sector) && <AtlasDialog title={popup==='all'?title:sector.labels[i]} subtitle={l('دليل القطاعات','Guide des secteurs','Sector directory')} onClose={close}>
+    {popup && state.sectors && (popup==='all' || sector) && <AtlasDialog title={popup==='all'?l('كل فئات المنتجات','Toutes les catégories','All product categories'):sector.labels[i]} closeIcon={popup==='all'} subtitle={popup==='all'?l('اختَر مجالاً لعرض تخصصاته ومنتجاته','Choisissez un secteur','Choose a product sector'):l('دليل القطاعات','Guide des secteurs','Sector directory')} onClose={close}>
       <div className="atlas-taxonomy-modal">
-        {popup==='all' ? <><p>{l('اختر قطاعاً لعرض فئاته الفرعية.','Choisissez un secteur pour voir ses sous-catégories.','Choose a sector to explore its subcategories.')}</p>
+        {popup==='all' ? <>
           <SectorChoices sectors={state.sectors} index={i} active={active} onSelect={key=>selectSector(key,true)}/></> :
           <div className="atlas-taxonomy-children" role="group" aria-label={l('الفئات الفرعية','Sous-catégories','Subcategories')}>
             <button type="button" ref={firstChoice} aria-pressed={value===sector.key} onClick={()=>selectLeaf(sector.key)}>{l('كل فئات القطاع','Tout le secteur','Entire sector')}</button>

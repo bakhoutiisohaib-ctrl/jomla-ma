@@ -120,7 +120,7 @@ test('all sectors directory opens the scoped subcategory dialog and restores foc
  render(<App/>);
  const all=await screen.findByRole('button',{name:'عرض جميع القطاعات'});
  fireEvent.click(all);
- const directoryDialog=screen.getByRole('dialog',{name:'عرض جميع القطاعات'});
+ const directoryDialog=screen.getByRole('dialog',{name:'كل فئات المنتجات'});
  expect(within(directoryDialog).getAllByRole('button').length).toBe(11);
  fireEvent.click(within(directoryDialog).getByRole('button',{name:'النسيج والملابس'}));
  const sub=screen.getByRole('dialog',{name:'النسيج والملابس'});

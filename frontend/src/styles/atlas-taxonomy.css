@@ -37,3 +37,49 @@
   .atlas-sector-grid button { min-height:74px; font-size:12px; }
   .atlas-taxonomy-modal>p { font-size:12px; }
 }
+
+/* V4.9 reference directory: wide, two-column horizontal choices.
+   Scope to the all-sectors state; leaf selection and other dialogs stay intact. */
+html:has(.atlas-sector-grid) { scrollbar-gutter: stable; }
+.atlas-trade-backdrop:has(.atlas-sector-grid) { padding:16px; background:#07180fc9; }
+.atlas-trade-dialog:has(.atlas-sector-grid) {
+ width:min(1000px,100%); max-height:91dvh; height:auto;
+ padding:24px; box-sizing:border-box; background:#fff;
+ color:#19372b; border-radius:17px; font-size:14px; line-height:1.6; font-family:Inter,"IBM Plex Sans Arabic",system-ui,-apple-system,sans-serif; box-shadow:0 30px 80px #0007;
+}
+.atlas-trade-dialog:has(.atlas-sector-grid) .trade-dialog-header {
+ position:static; padding:0; border:0; gap:4px; background:transparent;
+}
+.atlas-trade-dialog:has(.atlas-sector-grid) .trade-dialog-header>div { display:flex; flex-direction:column; min-width:0; }
+.atlas-trade-dialog:has(.atlas-sector-grid) .trade-dialog-header h2 {
+ order:-1; margin:0 0 .83em; font-size:21px; line-height:inherit; color:#19372b;
+}
+.atlas-trade-dialog:has(.atlas-sector-grid) .trade-dialog-header small {
+ color:#71816f; font-size:12px; margin-bottom:12px; line-height:inherit;
+}
+.atlas-trade-dialog:has(.atlas-sector-grid) .trade-dialog-header>button {
+ border:0; border-radius:50%; min-width:44px; min-height:44px;
+ width:44px; flex:none; padding:1px 6px; background:#edf2eb; color:#000; font-size:21px; font-weight:400; line-height:inherit;
+}
+.atlas-trade-dialog:has(.atlas-sector-grid) .trade-dialog-body { padding:0; }
+.atlas-trade-dialog:has(.atlas-sector-grid) .atlas-sector-grid {
+ grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px;
+ max-height:48vh; overflow:auto; margin:0;
+}
+.atlas-trade-dialog:has(.atlas-sector-grid) .atlas-sector-grid button {
+ flex-direction:row; justify-content:flex-start; align-items:center;
+ gap:9px; min-height:53px; padding:9px; text-align:start;
+ border:1px solid #d9e2d6; border-radius:11px; background:#f9fbf6;
+ color:#234a36; font-size:12px; font-family:inherit; font-weight:700; line-height:inherit;
+}
+.atlas-trade-dialog:has(.atlas-sector-grid) .atlas-sector-grid button[aria-pressed=true] {
+ background:#edf2e5; border-color:#355640;
+}
+.atlas-trade-dialog:has(.atlas-sector-grid) .atlas-taxonomy-modal>.atlas-taxonomy-status {
+ color:#71816f; font-size:12px; line-height:inherit; margin:0 0 12px;
+}
+
+html[lang="ar"] .atlas-trade-dialog:has(.atlas-sector-grid) {
+ font-family:"IBM Plex Sans Arabic",Inter,system-ui,-apple-system,sans-serif; line-height:1.75;
+}
+.atlas-trade-dialog:has(.atlas-sector-grid) .atlas-directory-icon { width:27px; height:27px; flex:none; }
