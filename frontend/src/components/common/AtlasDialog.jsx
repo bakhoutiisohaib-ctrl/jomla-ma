@@ -8,7 +8,11 @@ export default function AtlasDialog({ title, label, subtitle, onClose, busy=fals
   state.current={onClose,busy};
   useEffect(()=>{
     const trigger=document.activeElement, overflow=document.body.style.overflow;
-    document.body.style.overflow='hidden';close.current?.focus();
+    const root=document.documentElement;
+    const preserveGutter=variant==='app-coming' && window.innerWidth>root.clientWidth && getComputedStyle(root).scrollbarGutter==='auto';
+    const gutter=root.style.getPropertyValue('scrollbar-gutter'), gutterPriority=root.style.getPropertyPriority('scrollbar-gutter');
+    if(preserveGutter)root.style.setProperty('scrollbar-gutter','stable');
+    document.body.style.overflow='hidden';if(variant==='app-coming')close.current?.focus({preventScroll:true});else close.current?.focus();
     function key(event) {
       if(event.key==='Escape'){event.preventDefault();event.stopPropagation();if(!state.current.busy)state.current.onClose();}
       if(event.key==='Tab'){
@@ -20,8 +24,8 @@ export default function AtlasDialog({ title, label, subtitle, onClose, busy=fals
       }
     }
     document.addEventListener('keydown',key,true);
-    return ()=>{document.removeEventListener('keydown',key,true);document.body.style.overflow=overflow;if(trigger?.isConnected)trigger.focus();};
-  },[]);
+    return ()=>{document.removeEventListener('keydown',key,true);document.body.style.overflow=overflow;if(preserveGutter){if(gutter)root.style.setProperty('scrollbar-gutter',gutter,gutterPriority);else root.style.removeProperty('scrollbar-gutter');}if(trigger?.isConnected){if(variant==='app-coming')trigger.focus({preventScroll:true});else trigger.focus();}};
+  },[variant]);
   return createPortal(<div className={variant==='app-coming'?'atlas-trade-backdrop atlas-app-coming-backdrop':'atlas-trade-backdrop'} onClick={variant==='app-coming'?event=>{if(event.target===event.currentTarget&&!busy)onClose();}:undefined}><section ref={dialog} tabIndex="-1" role="dialog" aria-modal="true" aria-label={label} aria-labelledby={label?undefined:id} className={variant==='app-coming'?'atlas-trade-dialog atlas-app-coming-dialog':'atlas-trade-dialog'}>
     <header className="trade-dialog-header"><div><small>{subtitle ?? l('التفاوض وعرض السعر','Négociation et devis')}</small><h2 id={id}>{title}</h2></div><button ref={close} type="button" disabled={busy} onClick={onClose} aria-label={closeIcon?l('إغلاق','Fermer','Close'):undefined}>{closeIcon?<span aria-hidden="true">×</span>:l('إغلاق','Fermer')}</button></header>
     <div className="trade-dialog-body">{children}</div>
