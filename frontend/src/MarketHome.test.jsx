@@ -73,3 +73,38 @@ test('active city and maximum price chips remove only their own filters when col
  await waitFor(()=>expect(new URL(fetch.mock.calls.filter(([u])=>String(u).includes('/products/search')).at(-1)[0],'http://localhost').searchParams.get('maxPrice')).toBeNull());
  expect(document.querySelector('.atlas-home-intro')).toBeInTheDocument();
 });
+
+test('catalog pending, failure, retry and confirmed empty results remain distinct',async()=>{
+ const original=fetch.getMockImplementation();
+ let pending,phase='initial';
+ fetch.mockImplementation((url,opt={})=>{
+  const p=new URL(url,'http://localhost');
+  if(!p.pathname.endsWith('/products/search'))return original(url,opt);
+  if(phase==='pending')return new Promise(resolve=>{pending=resolve});
+  if(phase==='failure')return Promise.resolve({ok:false,status:503,json:async()=>({message:'Temporary test outage'})});
+  if(phase==='empty')return reply({data:[],pagination:{page:1,pages:1,total:0}});
+  return original(url,opt);
+ });
+ render(<App/>);await screen.findByRole('heading',{name:item.name});
+ phase='pending';openCatalogFilters();
+ fireEvent.change(screen.getByLabelText('المدينة'),{target:{value:'Tangier'}});
+ await waitFor(()=>expect(pending).toBeDefined());
+ expect(document.querySelector('.atlas-catalog-loading')).toHaveTextContent('جاري تحميل النتائج');
+ expect(screen.queryByRole('heading',{name:item.name})).toBeNull();
+ expect(document.querySelector('.atlas-catalog-empty')).toBeNull();
+ expect(document.querySelector('.atlas-reference-catalog-count')).toBeNull();
+ phase='failure';pending({ok:false,status:503,json:async()=>({message:'Temporary test outage'})});
+ await waitFor(()=>expect(document.querySelector('.atlas-catalog-error [role=alert]')).toBeInTheDocument());
+ expect(document.querySelector('.atlas-catalog-empty')).toBeNull();
+ expect(document.querySelector('.atlas-catalog-state-sourcing')).toBeNull();
+ phase='empty';fireEvent.click(screen.getByRole('button',{name:'إعادة المحاولة'}));
+ await waitFor(()=>expect(document.querySelector('.atlas-catalog-empty')).toBeInTheDocument());
+ expect(document.querySelector('.atlas-catalog-error')).toBeNull();
+ expect(document.querySelector('.atlas-reference-catalog-count')).toHaveTextContent('0');
+ expect(document.querySelector('.atlas-catalog-state-sourcing')).toBeEnabled();
+ expect(new URL(fetch.mock.calls.filter(([url])=>String(url).includes('/products/search')).at(-1)[0],'http://localhost').searchParams.get('city')).toBe('Tangier');
+ phase='initial';fireEvent.click(document.querySelector('.atlas-catalog-empty .atlas-catalog-state-primary'));
+ await screen.findByRole('heading',{name:item.name});
+ expect(document.querySelector('.atlas-catalog-empty')).toBeNull();
+ expect(document.querySelector('.atlas-catalog-error')).toBeNull();
+});

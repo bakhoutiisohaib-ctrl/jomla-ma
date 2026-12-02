@@ -249,3 +249,23 @@ html[lang=ar] .atlas-public .atlas-trust-strip strong { line-height:1.75; }
  .atlas-public .atlas-trust-strip>div { padding:10px; }
  .atlas-public .atlas-trust-strip p { margin:2px 0; }
 }
+
+/* V4.9 empty results surface; reuse the surface (not invented reference
+   behavior) for pending and failed real catalog requests. */
+.atlas-public[data-page=home] #market-main>.atlas-catalog-state {
+ --state-font:Inter,"IBM Plex Sans Arabic",system-ui,-apple-system,sans-serif;
+ box-sizing:border-box; display:block; margin:7px -2px 0; padding:32px;
+ border:1px dashed #dfe6dc; border-radius:14px; background:#fff; box-shadow:none;
+ color:#56675b; text-align:center; font:400 14px/1.75 var(--state-font);
+ overflow-wrap:anywhere;
+}
+html[lang=ar] .atlas-public[data-page=home] #market-main>.atlas-catalog-state { --state-font:"IBM Plex Sans Arabic",Inter,system-ui,-apple-system,sans-serif; line-height:1.75; }
+.atlas-public[data-page=home] #market-main>.atlas-catalog-empty { margin-top:0; }
+.atlas-public .atlas-catalog-state strong { font:700 14px/1.75 var(--state-font); color:inherit; }
+html[lang=ar] .atlas-public .atlas-catalog-state strong { line-height:1.75; }
+.atlas-public .atlas-catalog-state .atlas-catalog-state-actions { display:block; margin:0 0 14px; padding:0; color:inherit; font:inherit; }
+.atlas-public .atlas-catalog-state .atlas-catalog-state-primary { display:inline-flex; align-items:center; justify-content:center; box-sizing:border-box; min-height:44px; max-width:100%; margin:0; padding:11px 17px; border:1px solid #2f5a43; border-radius:8px; color:#fff; background:#2f5a43; font:750 14px/1.75 var(--state-font); }
+html[lang=ar] .atlas-public .atlas-catalog-state .atlas-catalog-state-primary { line-height:1.75; }
+.atlas-public .atlas-catalog-state .atlas-catalog-state-sourcing { display:inline-flex; align-items:center; justify-content:center; box-sizing:border-box; max-width:100%; min-height:44px; padding:7px 11px; border:1px solid #dfe6dc; border-radius:8px; background:#fff; color:#2f5a43; font:600 12px/1.5 var(--state-font); overflow-wrap:anywhere; }
+.atlas-public .atlas-catalog-state button:focus-visible { outline:3px solid #b59a56; outline-offset:2px; }
+@media(max-width:700px){.atlas-public[data-page=home] #market-main>.atlas-catalog-state { margin-inline:-5px; }}
