@@ -129,7 +129,7 @@ test('all sectors directory opens the scoped subcategory dialog and restores foc
  expect(within(directoryDialog).getAllByRole('button').length).toBe(11);
  fireEvent.click(within(directoryDialog).getByRole('button',{name:'النسيج والملابس'}));
  const sub=screen.getByRole('dialog',{name:'النسيج والملابس'});
- expect(within(sub).getByRole('button',{name:'كل فئات القطاع'})).toHaveFocus();
+ expect(within(sub).getByRole('button',{name:'كل منتجات الفئة'})).toHaveFocus();
  fireEvent.click(within(sub).getByRole('button',{name:'ملابس الأطفال'}));
  expect(screen.queryByRole('dialog')).toBeNull();
  expect(all).toHaveFocus();
@@ -165,4 +165,19 @@ test('validated sector and leaf titles share taxonomy with the rail; trust survi
  expect(screen.getByRole('heading',{name:'اكتشف ما يناسب تجارتك'})).toBeInTheDocument();
  expect(screen.getAllByRole('group',{name:'فلاتر الثقة'})).toHaveLength(1);
  expect(requests('/products/taxonomy')).toHaveLength(1);
+});
+
+test('anchored sector flyout dismisses outside and restores focus without clearing its selection',async()=>{
+ render(<App/>);
+ const trigger=await screen.findByRole('button',{name:'النسيج والملابس'});
+ fireEvent.click(trigger);
+ const dialog=screen.getByRole('dialog',{name:'النسيج والملابس'});
+ expect(dialog).toHaveClass('atlas-sector-flyout');
+ expect(dialog).toHaveAttribute('aria-modal','false');
+ expect(within(dialog).getByRole('button',{name:'كل منتجات الفئة'})).toHaveFocus();
+ fireEvent.click(document.querySelector('.atlas-sector-flyout-backdrop'));
+ expect(screen.queryByRole('dialog')).toBeNull();
+ expect(trigger).toHaveFocus();
+ expect(trigger).toHaveAttribute('aria-pressed','true');
+ await waitFor(()=>expect(requests('/products/search').some(([url])=>params(url).get('taxonomyPath')==='textile')).toBe(true));
 });

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { apiRequest } from '../../api/config';
 import { useLabels } from '../../i18n/useLabels';
 import { useTranslation } from '../../i18n/LanguageContext';
@@ -87,11 +88,59 @@ function SectorChoices({ sectors, index, onSelect, active, firstRef }) {
     {sectors.map((s,n) => <button type="button" ref={n===0 ? firstRef : undefined} key={s.key} aria-pressed={active===s.key} onClick={()=>onSelect(s.key)}><DirectorySectorIcon sector={s.key}/><span>{s.labels[index]}</span></button>)}
   </div>;
 }
+function SectorFlyout({sector,index,value,rail,returnFocus,onClose,onSelect}) {
+  const l=useLabels(), {lang}=useTranslation(), panel=useRef(null), first=useRef(null);
+  const close=useRef(onClose);
+  close.current=onClose;
+  useEffect(()=>{
+    const trigger=returnFocus.current, anchor=rail.current?.querySelector('[data-sector="'+sector.key+'"]');
+    const el=panel.current;
+    if(!anchor||!el){close.current();return;}
+    anchor.scrollIntoView?.({block:'nearest',inline:'nearest',behavior:'instant'});
+    function place(){
+      const rect=anchor.getBoundingClientRect(),w=el.offsetWidth,h=el.offsetHeight,margin=10;
+      const left=Math.max(margin,Math.min(window.innerWidth-w-margin,lang==='ar'?rect.right-w:rect.left));
+      const bottom=rect.bottom+9,below=window.innerHeight-bottom;
+      el.style.left=left+'px';
+      el.style.top=(below>Math.min(h,170)?Math.min(bottom,window.innerHeight-h-margin):Math.max(margin,rect.top-h-8))+'px';
+    }
+    place();
+    first.current?.focus({preventScroll:true});
+    function key(e){
+      if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close.current();}
+      if(e.key==='Tab'){
+        const items=[...el.querySelectorAll('button:not(:disabled)')],firstItem=items[0],last=items.at(-1);
+        if(e.shiftKey&&(document.activeElement===firstItem||!el.contains(document.activeElement))){e.preventDefault();last?.focus();}
+        else if(!e.shiftKey&&(document.activeElement===last||!el.contains(document.activeElement))){e.preventDefault();firstItem?.focus();}
+      }
+    }
+    window.addEventListener('resize',place);
+    window.addEventListener('scroll',place,true);
+    document.addEventListener('keydown',key,true);
+    return ()=>{
+      window.removeEventListener('resize',place);
+      window.removeEventListener('scroll',place,true);
+      document.removeEventListener('keydown',key,true);
+      if(trigger?.isConnected)trigger.focus({preventScroll:true});
+    };
+  },[sector.key,lang,rail,returnFocus]);
+  return createPortal(<>
+    <div className="atlas-sector-flyout-backdrop" aria-hidden="true" onClick={onClose}/>
+    <section ref={panel} className="atlas-sector-flyout" role="dialog" aria-modal="false" aria-label={sector.labels[index]} dir={lang==='ar'?'rtl':'ltr'}>
+      <header className="atlas-flyout-title"><span>{sector.labels[index]}</span><button type="button" onClick={onClose} aria-label={l('إغلاق','Fermer','Close')}>×</button></header>
+      <div className="atlas-taxonomy-children" role="group" aria-label={l('الفئات الفرعية','Sous-catégories','Subcategories')}>
+        <button type="button" ref={first} aria-pressed={value===sector.key} onClick={()=>onSelect(sector.key)}>{l('كل منتجات الفئة','Tous les produits','All products in category')}</button>
+        {sector.children.map(c=><button type="button" key={c.path} aria-pressed={value===c.path} onClick={()=>onSelect(c.path)}>{c.labels[index]}</button>)}
+      </div>
+      <p className="atlas-flyout-foot">{l('قد لا تتوفر منتجات في بعض الفئات حالياً.','Certaines catégories peuvent être vides.','Some categories may currently have no products.')}</p>
+    </section>
+  </>,document.body);
+}
 export function TaxonomyBrowser({ value = '', onChange, state }) {
   const l = useLabels(), { lang } = useTranslation();
   const i = languageIndex(lang), active = value.split('/')[0];
   const [popup,setPopup] = useState(null);
-  const rail = useRef(null), firstChoice = useRef(null), switched = useRef(false);
+  const rail = useRef(null), returnFocus=useRef(null);
   const sector = state.sectors?.find(s => s.key === popup);
   const title = l('كل الفئات ↗','View all ↗','View all ↗');
   const [edges,setEdges]=useState({prev:false,next:false});
@@ -115,41 +164,30 @@ export function TaxonomyBrowser({ value = '', onChange, state }) {
     el.scrollBy({left:(rtl?-1:1)*dir*(window.innerWidth<700?218:300),behavior:window.matchMedia?.('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
   }
   const close = () => setPopup(null);
-  function selectSector(key, fromDirectory = false) {
-    if (fromDirectory) switched.current = true;
+  function selectSector(key) {
     onChange(key);
     setPopup(key);
   }
-  useEffect(()=>{
-    if(switched.current && popup && popup!=='all') {
-      switched.current=false;
-      firstChoice.current?.focus();
-    }
-  },[popup]);
   function selectLeaf(path) { onChange(path); close(); }
   return <section className="atlas-taxonomy atlas-reference-rail" aria-label={l('القطاعات التجارية','Secteurs commerciaux','Trade sectors')} aria-busy={state.loading}>
     <div className="atlas-taxonomy-head"><h2>{l('استكشف حسب الفئة','Explorer par catégorie','Explore categories')}</h2>
-      {state.sectors && <button type="button" className="atlas-taxonomy-all" aria-haspopup="dialog" aria-label={l('كل الفئات — عرض جميع القطاعات','View all — Voir tous les secteurs','View all sectors')} onClick={e=>{e.currentTarget.focus();setPopup('all')}}>{title}</button>}
+      {state.sectors && <button type="button" className="atlas-taxonomy-all" aria-haspopup="dialog" aria-label={l('كل الفئات — عرض جميع القطاعات','View all — Voir tous les secteurs','View all sectors')} onClick={e=>{e.currentTarget.focus();returnFocus.current=e.currentTarget;setPopup('all')}}>{title}</button>}
     </div>
     <div className="atlas-taxonomy-shell">
       <button type="button" className="atlas-rail-arrow prev" aria-label={l('الفئة السابقة في الشريط','Catégorie précédente du bandeau','Previous category in rail')} disabled={!edges.prev} onClick={()=>scrollRail(-1)}>‹</button>
       <div className="atlas-taxonomy-rail" ref={rail} role="group" onScroll={updateEdges} aria-label={l('القطاعات الرئيسية','Secteurs principaux','Main sectors')}>
         <button type="button" data-sector="all" aria-label={l('كل الفئات — كل القطاعات','Toutes catégories — Tous les secteurs','All categories — All sectors')} aria-pressed={!value} onClick={() => {close();onChange('')}}><SectorIcon/><span className="atlas-sector-label">{l('كل الفئات','Toutes catégories','All categories')}</span></button>
-        {state.sectors?.map(s => <button type="button" key={s.key} data-sector={s.key} aria-pressed={active === s.key} aria-haspopup="dialog" onClick={e=>{e.currentTarget.focus();selectSector(s.key)}}><SectorIcon sector={s.key}/><span className="atlas-sector-label">{s.labels[i]}</span></button>)}
+        {state.sectors?.map(s => <button type="button" key={s.key} data-sector={s.key} aria-pressed={active === s.key} aria-haspopup="dialog" onClick={e=>{e.currentTarget.focus();returnFocus.current=e.currentTarget;selectSector(s.key)}}><SectorIcon sector={s.key}/><span className="atlas-sector-label">{s.labels[i]}</span></button>)}
       </div>
       <button type="button" className="atlas-rail-arrow next" aria-label={l('الفئة التالية في الشريط','Catégorie suivante du bandeau','Next category in rail')} disabled={!edges.next} onClick={()=>scrollRail(1)}>›</button>
     </div>
-    {popup && state.sectors && (popup==='all' || sector) && <AtlasDialog title={popup==='all'?l('كل فئات المنتجات','Toutes les catégories','All product categories'):sector.labels[i]} closeIcon={popup==='all'} subtitle={popup==='all'?l('اختَر مجالاً لعرض تخصصاته ومنتجاته','Choisissez un secteur','Choose a product sector'):l('دليل القطاعات','Guide des secteurs','Sector directory')} onClose={close}>
+    {popup==='all' && state.sectors && <AtlasDialog title={l('كل فئات المنتجات','Toutes les catégories','All product categories')} closeIcon subtitle={l('اختَر مجالاً لعرض تخصصاته ومنتجاته','Choisissez un secteur','Choose a product sector')} onClose={close}>
       <div className="atlas-taxonomy-modal">
-        {popup==='all' ? <>
-          <SectorChoices sectors={state.sectors} index={i} active={active} onSelect={key=>selectSector(key,true)}/></> :
-          <div className="atlas-taxonomy-children" role="group" aria-label={l('الفئات الفرعية','Sous-catégories','Subcategories')}>
-            <button type="button" ref={firstChoice} aria-pressed={value===sector.key} onClick={()=>selectLeaf(sector.key)}>{l('كل فئات القطاع','Tout le secteur','Entire sector')}</button>
-            {sector.children.map(c=><button type="button" key={c.path} aria-pressed={value===c.path} onClick={()=>selectLeaf(c.path)}>{c.labels[i]}</button>)}
-          </div>}
-        <p className="atlas-taxonomy-status">{popup==='all'?l('القطاعات دليل تصنيف، وقد لا تتوفر منتجات في بعضها حالياً.','Certaines catégories n’ont pas encore de produits.','Some product categories may not have products yet.'):l('القطاعات دليل تصنيف، وقد لا تتوفر منتجات في بعضها حالياً.','Les secteurs structurent le catalogue ; certains peuvent ne pas avoir de produits actuellement.','Sectors organize the catalog; some may currently have no products.')}</p>
+        <SectorChoices sectors={state.sectors} index={i} active={active} onSelect={selectSector}/>
+        <p className="atlas-taxonomy-status">{l('القطاعات دليل تصنيف، وقد لا تتوفر منتجات في بعضها حالياً.','Certaines catégories n’ont pas encore de produits.','Some product categories may not have products yet.')}</p>
       </div>
     </AtlasDialog>}
+    {sector && <SectorFlyout key={sector.key} sector={sector} index={i} value={value} rail={rail} returnFocus={returnFocus} onClose={close} onSelect={selectLeaf}/>}
     {value && !state.sectors && <p className="atlas-taxonomy-status">{l('قطاع محدد','Secteur sélectionné','Selected sector')}</p>}
     <TaxonomyStatus state={state}/>
 

@@ -154,3 +154,29 @@ html[lang=ar] .atlas-public .atlas-reference-rail { --rail-font:"IBM Plex Sans A
  .atlas-public .atlas-reference-rail .atlas-rail-arrow { width:27px; height:34px; font-size:24px; }
 }
 @media(max-width:340px){.atlas-public .atlas-reference-rail .atlas-taxonomy-rail>button { flex-basis:100px; width:100px; }}
+
+/* V4.9 anchored sector flyout, distinct from the all-sector directory.
+   No demo sample labels: taxonomy rows come from the validated API. */
+.atlas-sector-flyout-backdrop { position:fixed; inset:0; z-index:210; background:transparent; }
+.atlas-sector-flyout {
+ --flyout-font:Inter,"IBM Plex Sans Arabic",system-ui,-apple-system,sans-serif;
+ position:fixed; z-index:211; box-sizing:border-box; width:min(268px,calc(100vw - 22px));
+ max-height:min(340px,52vh); overflow:auto; overscroll-behavior:contain;
+ background:#fffffdf8; backdrop-filter:blur(10px); border:1px solid #dce5d8;
+ box-shadow:0 15px 40px #122d1f3d; border-radius:16px; padding:8px 11px 10px;
+ color:#233f31; font:400 14px/1.6 var(--flyout-font);
+}
+html[lang=ar] .atlas-sector-flyout { --flyout-font:"IBM Plex Sans Arabic",Inter,system-ui,-apple-system,sans-serif; line-height:1.75; }
+.atlas-sector-flyout .atlas-flyout-title { padding:7px 6px 9px; font:850 13px/1.6 var(--flyout-font); border-bottom:1px solid #e3eadf; display:flex; align-items:center; gap:7px; justify-content:space-between; }
+.atlas-sector-flyout .atlas-flyout-title button { position:relative; box-sizing:border-box; flex:none; min-width:0; min-height:0; width:30px; height:30px; padding:1px 6px; margin:0; background:#f3f6f0; border:0; border-radius:8px; color:#2b513d; font:850 18px/1.6 var(--flyout-font); }
+html[lang=ar] .atlas-sector-flyout :is(.atlas-flyout-title,.atlas-flyout-title button) { line-height:1.75; }
+.atlas-sector-flyout .atlas-taxonomy-children { display:block; margin:0; }
+.atlas-sector-flyout .atlas-taxonomy-children button {
+ box-sizing:border-box; width:100%; min-height:42px; text-align:start; display:flex; align-items:center; justify-content:space-between; gap:10px;
+ background:none; border:0; border-radius:0; border-bottom:1px solid #f0f1ec; padding:8px 7px; margin:0; color:#304d3b; font:400 12px/1.45 var(--flyout-font); overflow-wrap:anywhere;
+}
+.atlas-sector-flyout .atlas-taxonomy-children button:hover,.atlas-sector-flyout .atlas-taxonomy-children button:focus-visible { background:#eff4e9; border-radius:8px; }
+.atlas-sector-flyout .atlas-taxonomy-children button[aria-pressed=true] { color:#1e4f35; font-weight:800; background:#eff4e9; }
+.atlas-sector-flyout button:focus-visible { outline:2px solid #b59a56; outline-offset:-2px; }
+.atlas-sector-flyout .atlas-flyout-foot { margin:7px 4px 2px; color:#7d877b; font:400 10px/1.5 var(--flyout-font); }
+@media(max-width:700px){.atlas-sector-flyout { width:min(240px,calc(100vw - 18px)); max-height:min(310px,46vh); }}
