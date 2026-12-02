@@ -94,3 +94,74 @@
 .atlas-category-feedback { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; font-size: 12px; color: #58664f; margin: 3px 0; overflow-wrap: anywhere; }
 .atlas-category-pager { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 8px; font-size: 12px; }
 .atlas-public .atlas-category-pager button, .atlas-public .atlas-category-feedback button { min-height: 44px; font-size: 12px; padding: 6px 10px; }
+
+/* Approved V4.9 introduction. Original hero asset, native localized text,
+   honest optional verification and real registration/sourcing actions. */
+.atlas-public .atlas-home-intro {
+ --intro-font:Inter,"IBM Plex Sans Arabic",system-ui,-apple-system,sans-serif;
+ box-sizing:border-box; width:calc(100% - 36px); max-width:1244px; margin:14px auto 0; padding-inline:0;
+ display:grid; grid-template-columns:minmax(0,1fr) 255px; gap:14px;
+ font-family:var(--intro-font); font-size:14px; line-height:1.6; color:#19372b;
+}
+html[lang=ar] .atlas-public .atlas-home-intro { --intro-font:"IBM Plex Sans Arabic",Inter,system-ui,-apple-system,sans-serif; line-height:1.75; }
+.atlas-public .atlas-home-intro :is(h1,h2,p,small,button,a,span,em,figcaption) { font-family:var(--intro-font); }
+.atlas-public .atlas-home-story { grid-template-columns:minmax(0,1.08fr) minmax(0,1fr); min-height:268px; border-radius:17px; background:#f4e9d9; }
+.atlas-public .atlas-home-copy { padding:22px 26px; }
+.atlas-public .atlas-home-copy .atlas-eyebrow { display:block; font-size:11px; font-weight:750; letter-spacing:.3px; margin:0; line-height:inherit; }
+html[lang=ar] .atlas-public .atlas-home-copy .atlas-eyebrow { letter-spacing:normal; }
+.atlas-public .atlas-home-copy h1 { font-size:clamp(27px,2.65vw,38px); line-height:1.38; font-weight:700; margin:8px 0 7px; letter-spacing:normal; }
+.atlas-public .atlas-home-copy p { color:#556451; max-width:340px; font-size:14px; line-height:1.65; margin:0 0 14px; }
+.atlas-public .atlas-home-actions { align-items:stretch; gap:8px; }
+.atlas-public .atlas-home-actions :is(.button-link,.atlas-home-sourcing), .atlas-public .atlas-home-supplier .primary {
+ display:inline-flex; justify-content:center; align-items:center; box-sizing:border-box; margin:0; min-height:44px;
+ padding:11px 17px; border:1px solid #2f5a43; border-radius:8px; font-size:14px; font-weight:750; line-height:inherit; gap:7px; text-decoration:none;
+}
+.atlas-public .atlas-home-actions .primary,.atlas-public .atlas-home-supplier .primary { color:white; background:#2f5a43; }
+.atlas-public .atlas-home-actions .atlas-home-sourcing { background:#fff; color:#2f5a43; border-color:#d5e0d1; }
+.atlas-public .atlas-home-actions .atlas-home-app {
+ display:inline-flex; align-items:center; box-sizing:border-box; gap:8px; min-height:44px; padding:8px 12px;
+ border:1px solid #a4b5a1; background:#fffaf0; color:#234b38; border-radius:10px;
+ box-shadow:0 2px 9px #173e3010; font-size:12px; font-weight:750; line-height:inherit;
+}
+.atlas-public .atlas-home-platforms { display:inline-flex; gap:2px; align-items:center; color:#38674d; flex:none; }
+.atlas-public .atlas-home-platforms svg { width:17px; height:17px; }
+.atlas-public .atlas-home-download { width:16px; height:16px; flex:none; }
+.atlas-public .atlas-home-note { display:inline-flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:12px; font-size:12px; font-weight:500; color:#3f5847; line-height:inherit; }
+.atlas-public .atlas-home-scene { min-height:240px; }
+.atlas-public .atlas-home-scene img { object-position:center; }
+.atlas-public .atlas-home-scene figcaption { bottom:10px; inset-inline-start:auto; inset-inline-end:8px; padding:3px 8px; font-size:10px; line-height:inherit; background:#fff9f1e9; color:#19372b; }
+.atlas-public .atlas-home-supplier { display:flex; flex-direction:column; justify-content:center; align-items:stretch; gap:8px; border-radius:16px; padding:18px 20px; background:linear-gradient(150deg,#fffefa,#f0f3ea); }
+.atlas-public .atlas-home-promo-icon { display:grid; place-items:center; width:40px; height:40px; font-size:22px; border-radius:50%; color:#315740; background:#dce7d6; }
+.atlas-public .atlas-home-supplier h2 { font-size:19px; font-weight:700; margin:0; line-height:inherit; }
+.atlas-public .atlas-home-supplier p { font-size:13px; line-height:1.75; margin:0; color:#607260; }
+.atlas-public .atlas-home-supplier small { display:block; font-size:11px; color:#69806d; border-top:1px solid #dce6db; margin:4px 0 0; padding:9px 0 0; line-height:inherit; }
+.atlas-public .atlas-home-supplier .primary { width:100%; font-size:13px; max-width:none; }
+.atlas-public[data-page=home] #market-main { padding-top:14px; }
+@media(max-width:1000px) {
+ .atlas-public .atlas-home-intro { grid-template-columns:minmax(0,1fr); }
+ .atlas-public .atlas-home-supplier { display:grid; grid-template-columns:auto 1fr auto; align-items:center; }
+ .atlas-public .atlas-home-supplier small { display:none; }
+}
+@media(max-width:700px) {
+ .atlas-public .atlas-home-intro { width:calc(100% - 22px); padding-inline:0; margin-top:14px; gap:14px; }
+ .atlas-public .atlas-home-story { grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr); border-radius:13px; }
+ .atlas-public .atlas-home-copy .atlas-eyebrow { display:none; }
+ .atlas-public .atlas-home-copy h1 { font-size:21px; margin:5px 0 6px; }
+ .atlas-public .atlas-home-copy p { font-size:11px; line-height:1.55; margin-bottom:9px; }
+ .atlas-public .atlas-home-actions .button-link { font-size:11px; min-height:37px; padding:7px 8px; }
+ .atlas-public .atlas-home-actions .atlas-home-sourcing { display:none; }
+ .atlas-public .atlas-home-actions .atlas-home-app { min-height:39px; padding:7px 9px; font-size:11px; gap:5px; }
+ .atlas-public .atlas-home-platforms svg { width:14px; height:14px; }
+ .atlas-public .atlas-home-scene figcaption { font-size:9px; text-align:start; }
+ .atlas-public .atlas-home-supplier { grid-template-columns:minmax(0,1fr) auto; border-radius:11px; }
+ .atlas-public .atlas-home-promo-icon,.atlas-public .atlas-home-supplier p,.atlas-public .atlas-home-supplier small { display:none; }
+ .atlas-public .atlas-home-supplier h2 { font-size:14px; }
+ .atlas-public .atlas-home-supplier .primary { font-size:11px; min-width:0; min-height:38px; width:auto; padding:7px 10px; }
+}
+@media(max-width:340px) {
+ .atlas-public .atlas-home-copy h1 { font-size:19px; }
+ .atlas-public .atlas-home-copy p,.atlas-public .atlas-home-actions .button-link { font-size:10px; }
+ .atlas-public .atlas-home-actions .button-link { min-height:36px; }
+ .atlas-public .atlas-home-actions .atlas-home-app { font-size:10px; padding:6px; }
+ .atlas-public .atlas-home-platforms svg { width:13px; height:13px; }
+}

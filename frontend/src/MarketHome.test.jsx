@@ -35,3 +35,16 @@ test('category choice still filters the real catalog without inventing categorie
   fireEvent.click(screen.getByRole('button',{name:'كل الفئات'}));
   expect(document.querySelector('.atlas-home-intro')).toBeInTheDocument();
 });
+
+test('the reference app button is informational and restores focus without a download link',async()=>{
+  render(<App/>);
+  await screen.findByRole('button',{name:'معاينة سريعة: '+item.name});
+  const trigger=screen.getByRole('button',{name:'تطبيق Jomla · Android / iOS · قريباً'});
+  trigger.focus();fireEvent.click(trigger);
+  const dialog=screen.getByRole('dialog',{name:'تطبيق Jomla قريباً'});
+  expect(dialog).toHaveTextContent('لا يوجد رابط تنزيل أو تطبيق منشور حالياً');
+  expect(dialog.querySelector('a')).toBeNull();
+  fireEvent.keyDown(document,{key:'Escape'});
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  expect(trigger).toHaveFocus();
+});
