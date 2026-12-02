@@ -155,3 +155,27 @@
 }
 .atlas-public .atlas-density-card .product-footer .actions .atlas-add-cart-compact:not(:disabled):hover { color:white; }
 .atlas-public .atlas-density-card .product-footer .actions .atlas-add-cart-compact:not(:disabled):hover::before { background:#2f5a43; }
+
+/* Original V4.9 card type system, verified directly from compactCard30 in
+   the approved archive. Retain actual price context and full unit information. */
+.atlas-public .atlas-density-card {
+ --v49-card-font:Inter,"IBM Plex Sans Arabic",system-ui,-apple-system,sans-serif;
+ font-family:var(--v49-card-font); font-size:14px; line-height:1.6; color:#19372b;
+}
+html[lang=ar] .atlas-public .atlas-density-card {
+ --v49-card-font:"IBM Plex Sans Arabic",Inter,system-ui,-apple-system,sans-serif;
+ line-height:1.75;
+}
+.atlas-public .atlas-density-card :is(.product-body,.product-body *, .product-footer,.product-footer *) { font-family:var(--v49-card-font); }
+.atlas-public .atlas-density-card .product-body { padding:5px 1px 0; }
+.atlas-public .atlas-density-card .product-body h3 {
+ font-size:13px; font-weight:500; line-height:1.45; letter-spacing:normal; color:#292c29;
+ height:1.45em; max-height:1.45em; min-height:0; overflow:hidden;
+}
+.atlas-public .atlas-density-card .product-body h3 a { color:#292c29; text-decoration:none; }
+.atlas-public .atlas-density-card .product-body .atlas-card-price,
+.atlas-public .atlas-density-card .product-body .atlas-card-price[data-price-kind="range"] {
+ margin:3px 0 0; font-size:18px; font-weight:850; color:#41634b; letter-spacing:-.4px; line-height:1.2;
+}
+.atlas-public .atlas-density-card .product-body .atlas-card-price-context { letter-spacing:normal; }
+.atlas-public .atlas-density-card .product-footer .atlas-card-moq { font-size:11px; line-height:1.4; color:#505a52; }

@@ -10,6 +10,10 @@ This policy supplements AGENTS.md, existing security, functional and Git synchro
 - Verify both hashes before baseline capture. Missing or changed reference blocks acceptance. Never overwrite the original or substitute a redraw. Review toolbar, device simulator frame and demo disclaimer are prototype tooling, not production requirements.
 - Do not introduce fictitious supplier trust, ratings, transactions, unapproved app-download links or external authentication merely to reproduce prototype content. Keep visual layout and styling and reconcile semantic conflicts without relaxing protections. Any visual exception requires explicit owner approval.
 
+## Mandatory reference re-review before every work batch
+
+Before starting any phase, subphase, corrective batch, or resuming after an interruption, reopen the original approved ZIP itself. Verify its SHA-256 and the SHA-256 of the HTML entry read directly from the archive. Inspect the actual markup, final active styles and interactions for the affected screen; when behavior is involved, render the original in the controlled browser and record the relevant baseline. A prior report, screenshot, extracted copy, memory, or similar-looking redesign is not a substitute. Record the source hashes, scope, inspected elements and baseline evidence in the private evidence/checkpoint. If the original ZIP cannot be reopened or verified, stop before changing the interface. This entry check is additional to, not a replacement for, final parity acceptance. Do not automatically promote a partial corrective checkpoint to PASS.
+
 ## Required acceptance per phase
 
 1. Inventory affected screens and states. Freeze reference hashes, application commit, fixture, locale, viewport, browser/font environment and motion settings. Capture before/after in the same controlled environment with equivalent synthetic content. Unrelated datasets are not valid pixel-parity evidence.
