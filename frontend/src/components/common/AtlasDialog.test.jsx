@@ -29,3 +29,17 @@ test('reference close icon retains an accessible name and busy protection',()=>{
   fireEvent.click(screen.getByRole('button',{name:'إغلاق'}));
   expect(close).toHaveBeenCalledTimes(1);
 });
+
+test('planned-app outside dismissal is scoped and never discards a busy action',()=>{
+  const close=jest.fn();
+  const view=render(<LanguageProvider><AtlasDialog title="App" variant="app-coming" onClose={close}>Information</AtlasDialog></LanguageProvider>);
+  const dialog=screen.getByRole('dialog');
+  expect(dialog).toHaveClass('atlas-app-coming-dialog');
+  fireEvent.click(dialog);expect(close).not.toHaveBeenCalled();
+  fireEvent.click(dialog.parentElement);expect(close).toHaveBeenCalledTimes(1);
+  view.rerender(<LanguageProvider><AtlasDialog title="App" variant="app-coming" busy onClose={close}>Information</AtlasDialog></LanguageProvider>);
+  fireEvent.click(screen.getByRole('dialog').parentElement);expect(close).toHaveBeenCalledTimes(1);
+  view.rerender(<LanguageProvider><AtlasDialog title="Trade" onClose={close}>Information</AtlasDialog></LanguageProvider>);
+  expect(screen.getByRole('dialog')).not.toHaveClass('atlas-app-coming-dialog');
+  fireEvent.click(screen.getByRole('dialog').parentElement);expect(close).toHaveBeenCalledTimes(1);
+});

@@ -47,9 +47,9 @@ export function HomeIntroduction({ user, onSupplier, onSourcing }) {
         <small>{l('أسعار الكميات · تواصل مباشر · متاجر مورّدين', 'Tarifs dégressifs · Contact direct · Boutiques','Volume pricing · Direct enquiries · Supplier stores')}</small></div>
       <button type="button" className="primary" onClick={onSupplier}>{supplier ? l('فتح مساحتي', 'Mon espace','My workspace') : user ? l('فتح مساحتي', 'Mon espace','My workspace') : l('إنشاء حساب مورد', 'Créer un compte','Create supplier account')}{' ↗'}</button>
     </aside>
-    {appComing&&<AtlasDialog title={l('تطبيق Jomla قريباً','L’application Jomla arrive bientôt','Jomla app — coming soon')} subtitle="" closeIcon onClose={()=>setAppComing(false)}>
-      <p>{l('لا يوجد رابط تنزيل أو تطبيق منشور حالياً. يمكنك استعمال الموقع من المتصفح.','Aucun téléchargement disponible pour le moment. Utilisez le site dans le navigateur.','No app download is currently available. Browse the website instead.')}</p>
-      <p>Android · {l('قريباً','Bientôt','Soon')}　 iOS · {l('قريباً','Bientôt','Soon')}</p>
+    {appComing&&<AtlasDialog variant="app-coming" title={l('تطبيق Jomla قريباً','L’application Jomla arrive bientôt','Jomla app — coming soon')} subtitle="" closeIcon onClose={()=>setAppComing(false)}>
+      <p>{l('نخطط لتطبيق Android وiOS مستقبلاً. لا يوجد رابط تنزيل أو تطبيق منشور حالياً. يمكنك استعمال الموقع من المتصفح.','Les applications Android et iOS sont prévues. Aucun téléchargement disponible pour le moment. Utilisez le site dans le navigateur.','Android and iOS apps are planned. No app download is currently available. Browse the website instead.')}</p>
+      <div className="app-coming-badges"><span>Android · {l('قريباً','Bientôt','Soon')}</span><span>iOS · {l('قريباً','Bientôt','Soon')}</span></div>
       <button type="button" className="primary" onClick={()=>setAppComing(false)}>{l('حسناً','D’accord','OK')}</button>
     </AtlasDialog>}
   </section>;

@@ -269,3 +269,21 @@ html[lang=ar] .atlas-public .atlas-catalog-state .atlas-catalog-state-primary { 
 .atlas-public .atlas-catalog-state .atlas-catalog-state-sourcing { display:inline-flex; align-items:center; justify-content:center; box-sizing:border-box; max-width:100%; min-height:44px; padding:7px 11px; border:1px solid #dfe6dc; border-radius:8px; background:#fff; color:#2f5a43; font:600 12px/1.5 var(--state-font); overflow-wrap:anywhere; }
 .atlas-public .atlas-catalog-state button:focus-visible { outline:3px solid #b59a56; outline-offset:2px; }
 @media(max-width:700px){.atlas-public[data-page=home] #market-main>.atlas-catalog-state { margin-inline:-5px; }}
+
+/* V4.9 planned-app modal only: keep the shared trade dialog's focus lifecycle. */
+.atlas-trade-backdrop.atlas-app-coming-backdrop{padding:16px;place-items:center;background:#07180fc9}
+.atlas-trade-dialog.atlas-app-coming-dialog{box-sizing:border-box;width:100%;max-width:500px;height:auto;max-height:91vh;padding:24px;border-radius:17px;background:#fff;color:#19372b;box-shadow:0 30px 80px #0007;font:400 14px/1.6 "Jomla V49 Inter","Jomla V49 Plex",system-ui,-apple-system,sans-serif}
+html[lang=ar] .atlas-app-coming-dialog{font-family:"Jomla V49 Plex","Jomla V49 Inter",system-ui,-apple-system,sans-serif;line-height:1.75}
+.atlas-app-coming-dialog .trade-dialog-header{position:static;display:flex;align-items:start;justify-content:space-between;gap:0;padding:0;border:0;background:transparent}
+.atlas-app-coming-dialog .trade-dialog-header small:empty{display:none}
+.atlas-app-coming-dialog .trade-dialog-header h2{margin:0 0 17.43px;font-size:21px;font-weight:700;line-height:inherit;color:inherit}
+.atlas-app-coming-dialog .trade-dialog-header button{position:relative;box-sizing:border-box;flex:none;width:42px;height:42px;min-height:42px;padding:1px 6px;border:0;border-radius:50%;background:#edf2eb;color:#000;font:inherit;font-size:21px}
+.atlas-app-coming-dialog .trade-dialog-body{padding:0}
+.atlas-app-coming-dialog .trade-dialog-body p{margin:0 0 14px;font:inherit;color:inherit}
+.atlas-app-coming-dialog .app-coming-badges{display:flex;gap:8px;flex-wrap:wrap;margin:13px 0}
+.atlas-app-coming-dialog .app-coming-badges span{padding:8px 13px;background:#eff4eb;border:1px solid #d7e4d5;border-radius:100px;font-size:13px;font-weight:750;color:#27523d}
+.atlas-app-coming-dialog .trade-dialog-body button.primary{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:11px 17px;margin:0;border:1px solid #2f5a43;border-radius:8px;background:#2f5a43;color:white;font:inherit;font-weight:750}
+
+.atlas-app-coming-dialog *{font-family:inherit}
+
+.atlas-app-coming-dialog .trade-dialog-header button::before{content:'';position:absolute;inset:-1px}

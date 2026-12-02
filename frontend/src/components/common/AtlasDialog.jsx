@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { useLabels } from '../../i18n/useLabels';
 import '../../styles/atlas-negotiation.css';
 
-export default function AtlasDialog({ title, label, subtitle, onClose, busy=false, closeIcon=false, children }) {
+export default function AtlasDialog({ title, label, subtitle, onClose, busy=false, closeIcon=false, variant, children }) {
   const l=useLabels(), id=useId(), dialog=useRef(null), close=useRef(null), state=useRef({onClose,busy});
   state.current={onClose,busy};
   useEffect(()=>{
@@ -22,7 +22,7 @@ export default function AtlasDialog({ title, label, subtitle, onClose, busy=fals
     document.addEventListener('keydown',key,true);
     return ()=>{document.removeEventListener('keydown',key,true);document.body.style.overflow=overflow;if(trigger?.isConnected)trigger.focus();};
   },[]);
-  return createPortal(<div className="atlas-trade-backdrop"><section ref={dialog} tabIndex="-1" role="dialog" aria-modal="true" aria-label={label} aria-labelledby={label?undefined:id} className="atlas-trade-dialog">
+  return createPortal(<div className={variant==='app-coming'?'atlas-trade-backdrop atlas-app-coming-backdrop':'atlas-trade-backdrop'} onClick={variant==='app-coming'?event=>{if(event.target===event.currentTarget&&!busy)onClose();}:undefined}><section ref={dialog} tabIndex="-1" role="dialog" aria-modal="true" aria-label={label} aria-labelledby={label?undefined:id} className={variant==='app-coming'?'atlas-trade-dialog atlas-app-coming-dialog':'atlas-trade-dialog'}>
     <header className="trade-dialog-header"><div><small>{subtitle ?? l('التفاوض وعرض السعر','Négociation et devis')}</small><h2 id={id}>{title}</h2></div><button ref={close} type="button" disabled={busy} onClick={onClose} aria-label={closeIcon?l('إغلاق','Fermer','Close'):undefined}>{closeIcon?<span aria-hidden="true">×</span>:l('إغلاق','Fermer')}</button></header>
     <div className="trade-dialog-body">{children}</div>
   </section></div>,document.body);
