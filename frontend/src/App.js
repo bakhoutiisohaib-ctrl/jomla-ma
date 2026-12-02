@@ -21,7 +21,7 @@ import { LanguageProvider, useTranslation } from './i18n/LanguageContext';
 import { useLabels } from './i18n/useLabels';
 import { apiRequest, clearSession } from './api/config';
 import { getSessionToken, useSessionToken } from './api/session';
-import MarketLayout, { MarketIcon } from './components/common/MarketLayout';
+import MarketLayout from './components/common/MarketLayout';
 import { QuoteCartProvider } from './components/cart/QuoteCartContext';
 import QuoteCartPage from './components/cart/QuoteCartPage';
 import { FavoritesProvider } from './components/favorites/FavoritesContext';
@@ -66,6 +66,7 @@ function AppContent() {
       total: 0
     });
   const [categoryRevision, setCategoryRevision] = useState(0);
+  const [filtersOpen,setFiltersOpen]=useState(false);
   const [priceContext, setPriceContext] = useState({});
   const [intentRemovals,setIntentRemovals]=useState([]),[structured,setStructured]=useState(null),[completedScope,setCompletedScope]=useState(null);
   const [products, setProducts] = useState([]),
@@ -304,15 +305,17 @@ function AppContent() {
         setProducts([]); setExternal(null); setVisual(null); setLoading(true); setNumber(1);
         setFilters(current => ({ ...current, taxonomyPath, category: '', categoryMode: '' }));
       }} />
-      <HomeCategories key={JSON.stringify([filters.businessType, filters.taxonomyPath, filters.supplierTrust, categoryRevision])} businessType={filters.businessType} taxonomyPath={filters.taxonomyPath} supplierTrust={filters.supplierTrust} selected={filters.category} exact={filters.categoryMode === 'exact'}
-        onSelect={category => {
-          const categoryMode = category ? 'exact' : '';
-          if (category === filters.category && categoryMode === filters.categoryMode) return;
-          setProducts([]); setExternal(null); setLoading(true);
-          setFilters(current => ({ ...current, category, categoryMode })); setNumber(1);
-        }} />
-      <SupplierTrustFilter value={filters.supplierTrust} onChange={selectSupplierTrust}/>
-      <section className="panel atlas-filters" aria-label={l('فلاتر البحث', 'Filtres de recherche')}><div className="atlas-section-heading"><h2>{l('اكتشف ما يناسب تجارتك', 'Trouvez ce qui vous convient')}</h2></div><details className="atlas-filter-disclosure"><summary><MarketIcon name="filter" />{l('تصفية النتائج', 'Filtrer les résultats')}<span>{Object.entries(filters).filter(([key, value]) => key !== 'categoryMode' && value !== '').length || ''}</span></summary><div className="filters">
+      <div className="atlas-reference-catalog-head"><h2>{l('اكتشف ما يناسب تجارتك','Trouvez ce qui vous convient','Find products for your business')}</h2>
+        {!catalogLoading&&!error&&!structured&&!visual&&<small>{pagination.total} {l('منتجات','produits','products')}</small>}
+      </div>
+      <section className="panel atlas-filters atlas-reference-filters" aria-label={l('فلاتر البحث','Filtres de recherche','Search filters')}>
+        <div className="atlas-reference-filter-row">
+          <button type="button" className="atlas-filter-toggle" aria-expanded={filtersOpen} aria-controls="catalog-filter-body" onClick={()=>setFiltersOpen(open=>!open)}>{filtersOpen?l('إخفاء الفلاتر','Masquer les filtres','Hide filters'):l('☷ تصفية النتائج','☷ Afficher les filtres','☷ Show filters')}</button>
+          {!catalogLoading&&!error&&!structured&&!visual&&<span className="atlas-reference-catalog-count" aria-hidden="true">{pagination.total} {l('منتجات','produits','products')}</span>}
+          {(term || image || Object.values(filters).some(Boolean))&&<button type="button" className="atlas-clear-filters" onClick={clearSearch}>{l('إعادة ضبط البحث','Réinitialiser la recherche','Reset search')}</button>}
+        </div>
+        <div id="catalog-filter-body" className="atlas-filter-body" hidden={!filtersOpen}>
+          <div className="filters">
         {[['city', l('المدينة', 'Ville'), 'text'], ['category', l('الفئة', 'Catégorie'), 'text'], ['quantity', l('الكمية المطلوبة', 'Quantité souhaitée'), 'number'], ['minPrice', l('أقل سعر', 'Prix minimum'), 'number'], ['maxPrice', l('أعلى سعر', 'Prix maximum'), 'number'], ['supplier', l('اسم المورد', 'Nom du fournisseur'), 'text']].map(([key, label, type]) => <Field key={key} label={label} type={type} min={type === 'number' ? 0 : undefined} value={filters[key]} onChange={e => {
               setFilters({
                 ...filters,
@@ -328,11 +331,21 @@ function AppContent() {
                 });
                 setNumber(1);
               }}><option value="">{l('الأقرب للبحث', 'Pertinence')}</option><option value="price_asc">{l('السعر تصاعدياً', 'Prix croissant')}</option><option value="price_desc">{l('السعر تنازلياً', 'Prix décroissant')}</option></select></Field>
-      </div></details></section>
-      <div className="atlas-catalog-tools">{(term || image || Object.values(filters).some(Boolean)) && <button className="atlas-clear-filters" onClick={clearSearch}>{l('إعادة ضبط البحث', 'Réinitialiser la recherche')}</button>}</div>
+          </div>
+          <SupplierTrustFilter value={filters.supplierTrust} onChange={selectSupplierTrust}/>
+      <HomeCategories key={JSON.stringify([filters.businessType, filters.taxonomyPath, filters.supplierTrust, categoryRevision])} businessType={filters.businessType} taxonomyPath={filters.taxonomyPath} supplierTrust={filters.supplierTrust} selected={filters.category} exact={filters.categoryMode === 'exact'}
+        onSelect={category => {
+          const categoryMode = category ? 'exact' : '';
+          if (category === filters.category && categoryMode === filters.categoryMode) return;
+          setProducts([]); setExternal(null); setLoading(true);
+          setFilters(current => ({ ...current, category, categoryMode })); setNumber(1);
+        }} />
+        </div>
+      </section>
+      {!catalogLoading&&!error&&!structured&&!visual&&<p className="atlas-catalog-evidence-note">{l('التقييمات وشارات التوثيق تعتمد على البيانات الفعلية.','Avis et badges fondés sur des données réelles.','Ratings and verification badges reflect actual marketplace data.')}</p>}
       {!catalogLoading&&structured&&<StructuredSearchSummary result={structured} onRemove={removeCondition} onClear={clearSearch}/>}
       {!catalogLoading&&visual&&<VisualSearchSummary result={visual} onClear={clearImage}/>}
-      {catalogLoading ? <p role="status">{l('جاري تحميل النتائج…', 'Chargement…')}</p> : error ? <button onClick={()=>setRefresh(n=>n+1)}>{l('إعادة المحاولة','Réessayer','Retry')}</button> : <>{!structured&&!visual&&<p className="muted">{pagination.total} {l('نتيجة', 'résultat(s)')}</p>}<div className="product-grid atlas-dense-product-grid">{products.map(p => <ProductCard key={p._id} product={p} referenceCompact priceContext={priceContext} user={user} onRfqCreated={() => setPage('buyer')} onRequireLogin={requireLogin} />)}</div></>}
+      {catalogLoading ? <p role="status">{l('جاري تحميل النتائج…', 'Chargement…')}</p> : error ? <button onClick={()=>setRefresh(n=>n+1)}>{l('إعادة المحاولة','Réessayer','Retry')}</button> : <><div className="product-grid atlas-dense-product-grid">{products.map(p => <ProductCard key={p._id} product={p} referenceCompact priceContext={priceContext} user={user} onRfqCreated={() => setPage('buyer')} onRequireLogin={requireLogin} />)}</div></>}
       {!catalogLoading && !products.length && !error && (!structured||structured.canRequestSourcing)&&(!visual||visual.canRequestSourcing) && <section className="panel empty"><h2>{visual?l('لم نجد صورة مشابهة كافية','Aucune image suffisamment similaire','No sufficiently similar image'):structured?l('لا توجد منتجات تطابق هذه الشروط','Aucun produit ne correspond à ces critères','No products match these conditions'):t('product_not_found')}</h2><p>{visual?l('جرّب صورة أخرى أو صف المنتج في طلب توريد.','Essayez une autre image ou décrivez le produit dans une demande.','Try another image or describe the product in a sourcing request.'):structured?l('يمكنك تعديل شروط البحث أو طلب توريد خاص.','Modifiez vos critères ou demandez un sourcing spécifique.','Edit your conditions or request sourcing.'):t('product_not_found_desc')}</p><button className="primary" onClick={() => user ? setSourcing(true) : requireLogin()}>{t('submit_sourcing_btn')}</button></section>}
       <div className="pager"><button disabled={number <= 1 || catalogLoading} onClick={() => setNumber(n => n - 1)}>{l('السابق', 'Précédent')}</button><span>{number} / {Math.max(1, pagination.pages || 1)}</span><button disabled={number >= (pagination.pages || 1) || catalogLoading} onClick={() => setNumber(n => n + 1)}>{l('التالي', 'Suivant')}</button></div>
       {!catalogLoading&&external?.enabled && <section className="panel"><span className="badge amber">{t('external_notice_badge')}</span><h2>{l('نتائج اكتشاف خارجية تجريبية', 'Découvertes externes expérimentales')}</h2><p>{t('external_notice_desc')}</p>{external.results?.map(result => <article className="panel" key={result.url}><h3><a href={result.url} target="_blank" rel="noopener noreferrer">{result.title}</a></h3><p>{result.description}</p><p className="muted">{result.sourceName} · {l('خارجي — غير موثق', 'Externe — non vérifié')}</p></article>)}</section>}

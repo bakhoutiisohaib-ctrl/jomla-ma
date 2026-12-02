@@ -26,10 +26,15 @@ beforeEach(()=>{
  });
 });
 const choose=name=>fireEvent.click(screen.getByRole('button',{name}));
-const rail=()=>screen.getByRole('region',{name:'استكشف حسب الفئة'});
+const rail=()=>screen.getByRole('region',{name:'فئات الموردين المسجلة'});
 const queries=()=>fetch.mock.calls.filter(([u])=>String(u).includes('/products/categories')).map(([u])=>new URL(u,'http://localhost').searchParams);
+function openCatalogFilters(){
+ const toggle=screen.getByRole('button',{name:'☷ تصفية النتائج'});
+ fireEvent.click(toggle);
+ expect(toggle).toHaveAttribute('aria-expanded','true');
+}
 test('directory pagination exposes categories beyond current product page without refetching products',async()=>{
- render(<App/>);await screen.findByRole('button',{name:'Textile'});
+ render(<App/>);openCatalogFilters();await screen.findByRole('button',{name:'Textile'});
  expect(screen.queryByRole('button',{name:'Beyond first page'})).toBeNull();
  const before=fetch.mock.calls.filter(([u])=>String(u).includes('/products/search')).length;
  choose('فئات أخرى');await screen.findByRole('button',{name:'Beyond first page'});
@@ -42,7 +47,7 @@ test('directory pagination exposes categories beyond current product page withou
  choose('كل الفئات');await screen.findByRole('button',{name:'معاينة سريعة: '+item.name});
 });
 test('directory is independent of search results, text/image requests retain exact selection',async()=>{
- render(<App/>);await screen.findByRole('button',{name:'Textile'});choose('Textile');
+ render(<App/>);openCatalogFilters();await screen.findByRole('button',{name:'Textile'});choose('Textile');
  fireEvent.change(screen.getByLabelText('البحث في الكتالوج'),{target:{value:'shoe'}});
  fireEvent.submit(screen.getByRole('search'));
  await waitFor(()=>expect(fetch.mock.calls.some(([u,o])=>String(u).includes('/ai-search')&&JSON.parse(o.body).categoryMode==='exact')).toBe(true));
@@ -55,7 +60,7 @@ test('directory is independent of search results, text/image requests retain exa
  expect(screen.getByRole('button',{name:'Textile'})).toHaveAttribute('aria-pressed','false');
 });
 test('activity scope hides old categories immediately and discards a late directory response',async()=>{
- requestDelay=true;render(<App/>);await waitFor(()=>expect(deferred).not.toBeNull());
+ requestDelay=true;render(<App/>);openCatalogFilters();await waitFor(()=>expect(deferred).not.toBeNull());
  choose('مصانع ومصنّعون');await screen.findByRole('button',{name:'Factory category'});
  expect(queries().some(p=>p.get('businessType')==='manufacturer'&&p.get('page')==='1')).toBe(true);
  await act(async()=>deferred(await reply(directory(1,labels))));
@@ -65,7 +70,7 @@ test('activity scope hides old categories immediately and discards a late direct
  choose('إعادة ضبط البحث');await screen.findByRole('button',{name:'Textile'});
 });
 test('directory error is not shown as empty, retries independently and never invents a category from products',async()=>{
- fail=true;render(<App/>);await screen.findByText('تعذر تحميل دليل الفئات.');
+ fail=true;render(<App/>);openCatalogFilters();await screen.findByText('تعذر تحميل دليل الفئات.');
  expect(within(rail()).queryByRole('button',{name:'Textile'})).toBeNull();
  expect(screen.queryByText('لا توجد فئات منشورة لهذا الاختيار حالياً.')).toBeNull();
  await screen.findByRole('button',{name:'معاينة سريعة: '+item.name});
@@ -78,6 +83,6 @@ test('directory error is not shown as empty, retries independently and never inv
 test('malformed directory response is rejected without exposing its labels',async()=>{
  const original=fetch.getMockImplementation();
  fetch.mockImplementation((url,opt)=>String(url).includes('/products/categories')?reply({data:[{category:'Private-looking label',count:-1}],pagination:{page:1,limit:12,total:1,pages:1,hasNextPage:false,hasPrevPage:false}}):original(url,opt));
- render(<App/>);await screen.findByText('تعذر تحميل دليل الفئات.');
+ render(<App/>);openCatalogFilters();await screen.findByText('تعذر تحميل دليل الفئات.');
  expect(screen.queryByRole('button',{name:'Private-looking label'})).toBeNull();
 });

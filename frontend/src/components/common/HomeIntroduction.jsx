@@ -100,7 +100,7 @@ export function HomeCategories({ businessType = '', taxonomyPath = '', supplierT
   const categories = result?.data || [];
   const hasSelected = exact && categories.some(item => item.category === selected);
   return <section className="atlas-home-categories" aria-labelledby="home-categories-title" aria-busy={loading}>
-    <h2 id="home-categories-title">{l('استكشف حسب الفئة', 'Explorez par catégorie', 'Explore by category')}</h2>
+    <h2 id="home-categories-title">{l('فئات الموردين المسجلة', 'Catégories déclarées par les fournisseurs', 'Supplier-entered categories')}</h2>
     <div className="atlas-home-category-list" aria-label={l('فئات الكتالوج', 'Catégories du catalogue', 'Catalog categories')}>
       <button type="button" aria-label={l('كل الفئات', 'Toutes les catégories', 'All categories')} aria-pressed={!selected} onClick={() => onSelect('')}>
         <span className="atlas-home-category-art atlas-home-category-all"><MarketIcon name="grid" /></span>

@@ -39,8 +39,13 @@ beforeEach(()=>{
 });
 const choose=name=>fireEvent.click(screen.getByRole('button',{name,exact:true}));
 const trust=()=>screen.getByRole('group',{name:'فلاتر الثقة'});
+function openCatalogFilters(){
+ const toggle=screen.getByRole('button',{name:'☷ تصفية النتائج'});
+ fireEvent.click(toggle);
+ expect(toggle).toHaveAttribute('aria-expanded','true');
+}
 test('verified is optional and distinct; verified filter reaches all search paths',async()=>{
- render(<App/>);await screen.findByText(other.name);
+ render(<App/>);openCatalogFilters();await screen.findByText(other.name);
  const toggle=within(trust()).getByRole('button',{name:'موردون موثقون'});
  expect(toggle).toHaveAttribute('aria-pressed','false');
  expect(within(trust()).getByRole('button',{name:'سرعة الاستجابة'})).toBeEnabled();
@@ -84,7 +89,7 @@ test('empty verified directory does not claim that all approved stores are absen
 });
 
 test('declared Morocco is distinct from verification and is propagated to every search path',async()=>{
- render(<App/>);await screen.findByText(product.name);
+ render(<App/>);openCatalogFilters();await screen.findByText(product.name);
  const toggle=within(trust()).getByRole('button',{name:'المغرب (بتصريح المورد)'});
  expect(toggle).toBeEnabled();choose('المغرب (بتصريح المورد)');
  await screen.findByText(other.name);await waitFor(()=>expect(screen.queryByText(product.name)).toBeNull());
@@ -110,7 +115,7 @@ test('declared Morocco directory empty state is scoped and clear restores all st
 });
 
 test('rated threshold is a separate filter, not a verification badge or sort order',async()=>{
- render(<App/>);await screen.findByText(product.name);choose('الأعلى تقييماً');
+ render(<App/>);openCatalogFilters();await screen.findByText(product.name);choose('الأعلى تقييماً');
  await screen.findByText(other.name);await waitFor(()=>expect(screen.queryByText(product.name)).toBeNull());
  expect(within(trust()).getByRole('button',{name:'الأعلى تقييماً'})).toHaveAttribute('aria-pressed','true');
  expect(screen.getByText(/معدل 4\.5\/5 فأكثر/)).toBeInTheDocument();
@@ -129,7 +134,7 @@ test('rated directory empty result uses threshold-specific copy',async()=>{
 });
 
 test.each(['/','/stores'])('rating verification outage never shows stale unfiltered results on %s',async route=>{
- window.history.replaceState({},'',route);ratedOutage=true;render(<App/>);
+ window.history.replaceState({},'',route);ratedOutage=true;render(<App/>);if(route==='/')openCatalogFilters();
  const stale=route==='/'?product.name:stores[0].name,match=route==='/'?other.name:stores[1].name;
  await screen.findByText(stale);choose('الأعلى تقييماً');
  await screen.findByText('تعذر حساب فلتر التقييمات حالياً. أعد المحاولة.');
@@ -139,7 +144,7 @@ test.each(['/','/stores'])('rating verification outage never shows stale unfilte
 });
 
 test('fast response threshold is independent; catalog, category, text and visual scope remain consistent',async()=>{
- render(<App/>);await screen.findByText(product.name);choose('سرعة الاستجابة');
+ render(<App/>);openCatalogFilters();await screen.findByText(product.name);choose('سرعة الاستجابة');
  await screen.findByText(other.name);await waitFor(()=>expect(screen.queryByText(product.name)).toBeNull());
  expect(within(trust()).getByRole('button',{name:'سرعة الاستجابة'})).toHaveAttribute('aria-pressed','true');
  expect(screen.getByText(/80% على الأقل/)).toBeInTheDocument();
@@ -157,7 +162,7 @@ test('response directory empty result uses threshold-specific copy',async()=>{
  choose('إلغاء فلترة الثقة');await screen.findByText(stores[0].name);
 });
 test.each(['/','/stores'])('response evidence outage never shows stale unfiltered results on %s',async route=>{
- window.history.replaceState({},'',route);responseOutage=true;render(<App/>);
+ window.history.replaceState({},'',route);responseOutage=true;render(<App/>);if(route==='/')openCatalogFilters();
  const stale=route==='/'?product.name:stores[0].name,match=route==='/'?other.name:stores[1].name;
  await screen.findByText(stale);choose('سرعة الاستجابة');
  await screen.findByText('تعذر حساب فلتر الاستجابة حالياً. أعد المحاولة.');

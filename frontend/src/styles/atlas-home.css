@@ -165,3 +165,33 @@ html[lang=ar] .atlas-public .atlas-home-copy .atlas-eyebrow { letter-spacing:nor
  .atlas-public .atlas-home-actions .atlas-home-app { font-size:10px; padding:6px; }
  .atlas-public .atlas-home-platforms svg { width:13px; height:13px; }
 }
+
+/* V4.9 collapsed catalog controls; preserve the live legacy category directory,
+   actual trust filters and all existing search fields inside the disclosure. */
+.atlas-public[data-page=home] #market-main>.atlas-reference-catalog-head,
+.atlas-public[data-page=home] #market-main>.atlas-reference-filters,
+.atlas-public[data-page=home] #market-main>.atlas-catalog-evidence-note {
+ --catalog-font:Inter,"IBM Plex Sans Arabic",system-ui,-apple-system,sans-serif;
+ margin-inline:-2px; font:400 14px/1.6 var(--catalog-font); color:#19372b;
+}
+html[lang=ar] .atlas-public[data-page=home] #market-main>:is(.atlas-reference-catalog-head,.atlas-reference-filters,.atlas-catalog-evidence-note) { --catalog-font:"IBM Plex Sans Arabic",Inter,system-ui,-apple-system,sans-serif; line-height:1.75; }
+.atlas-public[data-page=home] #market-main>.atlas-reference-catalog-head { display:flex; align-items:center; justify-content:space-between; gap:14px; margin-block:22px 8px; }
+.atlas-public .atlas-reference-catalog-head h2 { margin:0; font-family:var(--catalog-font); font-size:clamp(17px,1.8vw,22px); font-weight:700; line-height:1.5; letter-spacing:normal; }
+.atlas-public .atlas-reference-catalog-head small { font-family:var(--catalog-font); font-size:smaller; line-height:inherit; color:#56675b; }
+.atlas-public[data-page=home] #market-main>.atlas-reference-filters { display:block; padding:11px 13px; border:1px solid #dfe6dc; border-radius:12px; background:white; box-shadow:none; margin-block:0 10px; }
+.atlas-public .atlas-reference-filter-row { display:flex; align-items:center; flex-wrap:wrap; gap:10px; }
+.atlas-public .atlas-reference-filters .atlas-filter-toggle { display:flex; align-items:center; gap:7px; padding:1px 6px; background:none; border:0; min-height:35px; font:800 14px/1.6 var(--catalog-font); color:#244a35; }
+html[lang=ar] .atlas-public .atlas-reference-filters .atlas-filter-toggle { line-height:1.75; }
+.atlas-public .atlas-reference-catalog-count { margin-inline-start:auto; font-family:var(--catalog-font); font-size:12px; color:#627563; }
+.atlas-public .atlas-filter-body[hidden] { display:none!important; }
+.atlas-public .atlas-filter-body { border-top:1px solid #edf0ea; padding-top:10px; margin-top:10px; min-width:0; }
+.atlas-public .atlas-filter-body>.filters { margin-bottom:14px; }
+.atlas-public .atlas-filter-body .atlas-home-categories { margin:10px 0 0; }
+.atlas-public[data-page=home] #market-main>.atlas-catalog-evidence-note, html[lang=ar] .atlas-public[data-page=home] #market-main>.atlas-catalog-evidence-note { color:#71816f; font-size:11px; line-height:1.5; margin-block:0 8px; }
+.atlas-public[data-page=home] #market-main>.atlas-dense-product-grid { margin-top:7px; }
+@media(max-width:700px){
+ .atlas-public[data-page=home] #market-main>:is(.atlas-reference-catalog-head,.atlas-reference-filters,.atlas-catalog-evidence-note) { margin-inline:-5px; }
+ .atlas-public[data-page=home] #market-main>.atlas-reference-filters { padding:8px 10px; }
+ .atlas-public .atlas-reference-filter-row { gap:6px; }
+ .atlas-public .atlas-reference-catalog-count { font-size:11px; }
+}

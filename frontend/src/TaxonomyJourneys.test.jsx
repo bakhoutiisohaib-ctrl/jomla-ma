@@ -54,6 +54,11 @@ beforeEach(()=>{
 const choose=name=>fireEvent.click(screen.getByRole('button',{name,exact:true}));
 const editorOpen=()=>choose('اختيار القطاع والفئة الفرعية (اختياري)');
 const change=(label,value)=>fireEvent.change(screen.getByLabelText(label),{target:{value}});
+function openCatalogFilters(){
+ const toggle=screen.getByRole('button',{name:'☷ تصفية النتائج'});
+ fireEvent.click(toggle);
+ expect(toggle).toHaveAttribute('aria-expanded','true');
+}
 test('taxonomy parser rejects duplicate paths and accepts identical child keys in distinct sectors',()=>{
  expect(parseTaxonomy(directory)).toHaveLength(10);
  const broken=JSON.parse(JSON.stringify(directory));
@@ -76,7 +81,7 @@ test('buyer chooses sector and scoped leaf, combines activity, text and image th
  expect(screen.queryByRole('button',{name:'ملابس الأطفال'})).toBeNull();
 });
 test('sector transition clears stale free-text category and directory responses',async()=>{
- delayCategory=true;render(<App/>);await screen.findByRole('button',{name:'البناء والتجهيز'});await waitFor(()=>expect(delayed).not.toBeNull());
+ delayCategory=true;render(<App/>);openCatalogFilters();await screen.findByRole('button',{name:'البناء والتجهيز'});await waitFor(()=>expect(delayed).not.toBeNull());
  change('الفئة','Old free text');choose('البناء والتجهيز');choose('الأبواب والنوافذ');
  await waitFor(()=>expect(requests('/products/search').some(([url])=>params(url).get('taxonomyPath')==='building/fixtures'&&!params(url).has('category'))).toBe(true));
  await screen.findByRole('button',{name:'Scoped label'});
@@ -86,7 +91,7 @@ test('sector transition clears stale free-text category and directory responses'
  await waitFor(()=>expect(requests('/products/search').some(([url])=>params(url).get('taxonomyPath')==='home/fixtures')).toBe(true));
 });
 test('taxonomy service failure preserves ordinary catalog and retries without invented sectors',async()=>{
- failTaxonomy=true;render(<App/>);await screen.findByText('تعذر تحميل التصنيف.');
+ failTaxonomy=true;render(<App/>);openCatalogFilters();await screen.findByText('تعذر تحميل التصنيف.');
  expect(screen.queryByRole('button',{name:'النسيج والملابس'})).toBeNull();
  await screen.findByRole('button',{name:'Original label'});
  failTaxonomy=false;choose('إعادة تحميل القطاعات');await screen.findByRole('button',{name:'النسيج والملابس'});

@@ -14,6 +14,11 @@ beforeEach(() => {
     return reply({data:[],unreadCount:0});
   });
 });
+function openCatalogFilters(){
+ const toggle=screen.getByRole('button',{name:'☷ تصفية النتائج'});
+ fireEvent.click(toggle);
+ expect(toggle).toHaveAttribute('aria-expanded','true');
+}
 test('the real catalog search removes the introductory banner and reset restores it', async () => {
   render(<App/>);
   await screen.findByRole('button',{name:'معاينة سريعة: '+item.name});
@@ -28,6 +33,8 @@ test('the real catalog search removes the introductory banner and reset restores
 });
 test('category choice still filters the real catalog without inventing categories',async()=>{
   render(<App/>);
+  expect(screen.queryByRole('button',{name:item.category})).toBeNull();
+  openCatalogFilters();
   fireEvent.click(await screen.findByRole('button',{name:item.category}));
   expect(document.querySelector('.atlas-home-intro')).not.toBeInTheDocument();
   await waitFor(()=>expect(fetch.mock.calls.some(([url])=>new URL(url,'http://localhost').searchParams.get('category')===item.category)).toBe(true));
