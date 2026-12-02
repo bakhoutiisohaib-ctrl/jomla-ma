@@ -215,7 +215,7 @@ html[lang=ar] .atlas-public .atlas-density-card {
 /* Keep the additional real preview discoverable on touch and keyboard.
    On pointer devices it is shown when the card is hovered or focused. */
 @media(hover:hover) and (pointer:fine) {
- .atlas-public .atlas-reference-card:not(:hover):not(:focus-within) .atlas-quick-view { opacity:0; }
+ .atlas-public .atlas-reference-card:not(:hover):not(:focus-within) .atlas-quick-view { opacity:0; pointer-events:none; }
 }
 .atlas-public .atlas-density-card:not(.atlas-reference-card) .atlas-card-price>strong { font-weight:inherit; }
 

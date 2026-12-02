@@ -242,3 +242,17 @@ test('signed-in buyer quote from compact preview uses the revalidated detail rou
   expect(window.location.pathname).toBe('/products/'+pid);
   expect(fetch.mock.calls.filter(([url,options])=>String(url).endsWith('/rfq')&&options?.method==='POST')).toHaveLength(0);
 });
+
+test('reference compact card localizes known unit labels without changing the supplier name or stored product', async () => {
+  render(<App />);
+  const heading=await screen.findByRole('heading',{name:product.name});
+  const card=heading.closest('article');
+  expect(card.querySelector('.atlas-card-moq')).toHaveTextContent('10 قطعة');
+  fireEvent.change(screen.getByLabelText('لغة الواجهة'),{target:{value:'fr'}});
+  await screen.findByRole('button',{name:'Aperçu rapide : '+product.name});
+  expect(screen.getByRole('heading',{name:product.name}).closest('article').querySelector('.atlas-card-moq')).toHaveTextContent('10 pièce');
+  fireEvent.change(document.querySelector('.atlas-language-select'),{target:{value:'en'}});
+  await screen.findByRole('button',{name:'Quick preview: '+product.name});
+  expect(screen.getByRole('heading',{name:product.name}).closest('article').querySelector('.atlas-card-moq')).toHaveTextContent('10 piece');
+  expect(product.unit).toBe('قطعة');
+});

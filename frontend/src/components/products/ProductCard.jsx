@@ -10,6 +10,7 @@ import AddToQuoteCart from '../cart/AddToQuoteCart';
 import SupplierRating from './SupplierRating';
 import FavoriteButton from '../favorites/FavoriteButton';
 import { cardPrice } from './cardPrice';
+import { localCatalogUnit } from './localCatalogUnit';
 import '../../styles/atlas-cards.css';
 import { Link, productPath, storePath, supplierPath, navigate } from '../../navigation';
 import { useTranslation } from '../../i18n/LanguageContext';
@@ -45,6 +46,7 @@ export default function ProductCard({
   // Search-specific estimates, matches and unavailable offers keep explicit context.
   const minimal = referenceCompact && available && !priceContext?.structured &&
     !['exact','similar'].includes(product.matchType) && ['single','range'].includes(price.kind);
+  const unitLabel = minimal ? localCatalogUnit(product.unit, lang) : product.unit;
   function requestQuote(fresh) {
     if (!(fresh.availability === 'in_stock' || fresh.inStock === true) || (user && user.role !== 'buyer')) return;
     onView?.(fresh._id);
@@ -56,7 +58,7 @@ export default function ProductCard({
   return <article className={'product-card atlas-compact-card atlas-density-card' + (minimal?' atlas-reference-card':'')}>
     <div className="atlas-card-media">
       <Link to={productPath(product._id)} aria-label={l('صورة المنتج: ', 'Image du produit : ', 'Product image: ') + product.name}><ProtectedImage value={product.imageUrl} alt={product.name} loading="lazy" /></Link>
-      <button type="button" className="atlas-quick-view" aria-label={l('معاينة سريعة: ', 'Aperçu rapide : ') + product.name} onClick={() => setShowPreview(true)}><MarketIcon name="eye" /><span>{l('معاينة', 'Aperçu')}</span></button>
+      <button type="button" className="atlas-quick-view" aria-label={l('معاينة سريعة: ', 'Aperçu rapide : ', 'Quick preview: ') + product.name} onClick={() => setShowPreview(true)}><MarketIcon name="eye" /><span>{l('معاينة', 'Aperçu', 'Preview')}</span></button>
       <FavoriteButton product={product} />
       <div className="atlas-card-image-badges">
         <SupplierRating supplierId={supplierId} compact referenceBadge={minimal} />
@@ -66,22 +68,22 @@ export default function ProductCard({
     <div className="product-body">
       {!priceContext?.structured&&['exact', 'similar'].includes(product.matchType) && <span className="badge">{product.matchBasis === 'exact_image' ? l('الصورة نفسها', 'Même fichier image') : product.matchType === 'exact' ? l('تطابق نصي', 'Correspondance textuelle') : product.matchBasis==='similar_image'?l('تشابه بصري','Similarité visuelle','Visual similarity'):l('مرشح مشابه', 'Résultat similaire')}</span>}
     <h3><Link to={productPath(product._id)} title={product.name}>{product.name}</Link></h3>
-    <p className="price atlas-card-price" data-price-kind={price.kind} title={minimal ? l('السعر للوحدة: ','Prix par unité : ','Price per unit: ')+product.unit : undefined}><strong className={minimal?"atlas-reference-amount":undefined}>
+    <p className="price atlas-card-price" data-price-kind={price.kind} title={minimal ? l('السعر للوحدة: ','Prix par unité : ','Price per unit: ')+unitLabel : undefined}><strong className={minimal?"atlas-reference-amount":undefined}>
       {price.kind === 'request' ? l('السعر عند الطلب', 'Prix sur demande', 'Price on request')
         : price.kind === 'unknown' ? l('السعر غير متاح', 'Prix indisponible', 'Price unavailable')
         : price.kind === 'range' ? <RangePrice min={price.min} max={price.max} currency={product.currency} lang={lang} compact={minimal} />
         : minimal ? <RangePrice min={price.value} max={price.value} currency={product.currency} lang={lang} compact /> : <bdi>{formatMoney(price.value, product.currency, lang)}</bdi>}</strong>
-      {!['request','unknown'].includes(price.kind) && <small className="atlas-card-unit" title={product.unit}> / {product.unit}</small>}
+      {!['request','unknown'].includes(price.kind) && <small className="atlas-card-unit" title={product.unit}> / {unitLabel}</small>}
     </p>
     {['range','quantity','base','moq'].includes(price.kind) && <p className="atlas-card-price-context">
       {price.kind === 'range' ? l('حسب الكمية', 'Selon quantité', 'By quantity')
         : price.kind === 'base' ? l('السعر الأساسي للبحث', 'Prix de base du filtre', 'Search base price')
-        : (price.kind==='moq'?l('عند الحد الأدنى: ','Au minimum : ','At MOQ: '):l('للكمية المطلوبة: ', 'Pour la quantité : ', 'For quantity: ')) + price.quantity + ' ' + product.unit}
+        : (price.kind==='moq'?l('عند الحد الأدنى: ','Au minimum : ','At MOQ: '):l('للكمية المطلوبة: ', 'Pour la quantité : ', 'For quantity: ')) + price.quantity + ' ' + unitLabel}
     </p>}
     {!minimal && <div className="atlas-card-origin">
     {supplier?.name && <Link className="atlas-card-supplier" title={supplier.name} to={storeId ? storePath(storeId) : supplierPath(supplierId)}><MarketIcon name="store" /><span>{supplier.name}</span></Link>}
     {(product.city || supplier?.city) && <span className="atlas-card-city" title={product.city || supplier?.city}>{product.city || supplier?.city}</span>}</div>}{!available && <p className="atlas-card-unavailable">{l('غير متوفر', 'Indisponible', 'Unavailable')}</p>}
-    </div><div className="product-footer"><div className="actions"><p className="atlas-card-moq">{l('أقل طلب', 'Min.', 'MOQ')}: <strong>{product.moq} <span className="atlas-card-unit" title={product.unit}>{product.unit}</span></strong></p>
+    </div><div className="product-footer"><div className="actions"><p className="atlas-card-moq">{l('أقل طلب', 'Min.', 'MOQ')}: <strong>{product.moq} <span className="atlas-card-unit" title={product.unit}>{unitLabel}</span></strong></p>
       {!minimal && <button className="primary" aria-label={l('طلب عرض سعر', 'Demander un devis')} disabled={!available || Boolean(user && user.role !== 'buyer')} title={user && user.role !== 'buyer' ? l('طلب العرض متاح لحساب المشتري', 'Demande réservée aux acheteurs') : undefined} onClick={() => requestQuote(product)}>{l('طلب عرض', 'Devis')}</button>}
       <AddToQuoteCart product={product} user={user} compact />
     </div></div>
