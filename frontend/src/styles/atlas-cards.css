@@ -240,3 +240,9 @@ html[lang=ar] .atlas-public .atlas-density-card {
  .atlas-public .atlas-reference-card .atlas-card-rating>span { font-size:10px; }
  .atlas-public .atlas-reference-card .atlas-card-trust svg { width:10px; height:10px; }
 }
+
+/* The active reference compact card has no quick-preview control on touch.
+   The live preview remains available from the product details on those devices. */
+@media (hover:none), (pointer:coarse) {
+ .atlas-public .atlas-reference-card .atlas-quick-view { display:none; }
+}

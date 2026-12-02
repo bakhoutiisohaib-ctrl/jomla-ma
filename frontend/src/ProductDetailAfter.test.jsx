@@ -397,3 +397,27 @@ test('buyer product contact loads existing conversation without starting an RFQ 
  expect(fetch.mock.calls.filter(([url,options])=>String(url).includes('/direct-conversations')&&options?.method==='POST')).toHaveLength(0);
  expect(fetch.mock.calls.filter(([url,options])=>String(url).includes('/api/rfq')&&options?.method==='POST')).toHaveLength(0);
 });
+
+test('relocated preview loads fresh detail and opens reporting without stacked dialogs', async()=>{
+  await open();
+  const trigger=screen.getByRole('button',{name:'معاينة سريعة',exact:true});
+  trigger.focus();fireEvent.click(trigger);
+  const preview=await screen.findByRole('dialog',{name:'معاينة سريعة'});
+  await within(preview).findByText(source.description);
+  expect(fetch.mock.calls.filter(([url])=>String(url).endsWith('/products/'+pid)).length).toBeGreaterThanOrEqual(2);
+  fireEvent.click(within(preview).getByRole('button',{name:'إبلاغ عن المنتج'}));
+  expect(screen.getAllByRole('dialog')).toHaveLength(1);
+  expect(within(screen.getByRole('dialog')).getByText(source.name,{selector:'strong'})).toBeInTheDocument();
+  fireEvent.click(within(screen.getByRole('dialog')).getByRole('button',{name:'إغلاق'}));
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+});
+
+test('relocated preview never exposes actions for a withdrawn fresh product',async()=>{
+  await open();
+  productStatus=404;
+  fireEvent.click(screen.getByRole('button',{name:'معاينة سريعة',exact:true}));
+  const preview=await screen.findByRole('dialog',{name:'معاينة سريعة'});
+  await within(preview).findByRole('alert');
+  expect(within(preview).queryByRole('button',{name:'طلب عرض سعر'})).not.toBeInTheDocument();
+  expect(within(preview).queryByRole('button',{name:'إبلاغ عن المنتج'})).not.toBeInTheDocument();
+});

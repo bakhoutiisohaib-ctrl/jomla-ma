@@ -7,6 +7,8 @@ import { Notice } from '../common/WorkspaceUI';
 import { usePublicMeta, usePublicResource } from '../common/usePublicPage';
 import ShareLink from '../common/ShareLink';
 import ProductGallery from './ProductGallery';
+import ProductPreview from './ProductPreview';
+import ReportModal from '../common/ReportModal';
 import ProductSectionNav from './ProductSectionNav';
 import ProductQuantityPricing from './ProductQuantityPricing';
 import ComparableOffersDialog from './ComparableOffersDialog';
@@ -26,8 +28,10 @@ export default function ProductPage({ id, search, user, sessionLoading, onBack, 
   // Only the display budget survives visibility revalidation; cards never do.
   const [recommendationLimit, setRecommendationLimit] = useState(4);
   const [comparison,setComparison]=useState(null);
+  const [previewId,setPreviewId]=useState(null), [reportId,setReportId]=useState(null);
   const product = data?.product, store = data?.store, supplier = product?.supplierId;
   usePublicMeta(product?.name, product?.description, product ? productPath(id) : '');
+  useEffect(()=>{if(!product){setPreviewId(null);setReportId(null);}},[product]);
   const supplierId = supplier?._id || supplier;
   const available = product?.availability === 'in_stock' || product?.inStock === true;
   const rawQuantity = enteredQuantity ?? String(product?.moq ?? '');
@@ -74,12 +78,25 @@ export default function ProductPage({ id, search, user, sessionLoading, onBack, 
         <div id="product-details" className="atlas-detail-content" tabIndex="-1">
         <section className="atlas-detail-section" id="product-description"><div className="atlas-detail-info-grid"><div><h2>{l('عن هذا المنتج', 'À propos de ce produit')}</h2><p className="atlas-detail-description">{product.description || l('لم يضف المورد وصفاً بعد.', 'Le fournisseur n’a pas encore ajouté de description.')}</p></div>
           <div><h2>{l('المواصفات المتاحة', 'Caractéristiques disponibles')}</h2><dl className="atlas-detail-specs"><dt>{l('الفئة', 'Catégorie')}</dt><dd>{product.category}</dd><dt>{l('وحدة البيع', 'Unité de vente')}</dt><dd>{product.unit}</dd><dt>{l('الحد الأدنى للطلب', 'Commande minimum')}</dt><dd>{product.moq} {product.unit}</dd><dt>{l('العملة', 'Devise')}</dt><dd>{product.currency}</dd><dt>{l('موقع العرض', 'Localisation de l’offre')}</dt><dd>{product.city}{product.country ? ' · ' + product.country : ''}</dd></dl></div>
-        </div><ShareLink path={productPath(id)} /></section>
+        </div><ShareLink path={productPath(id)} />
+          <button type="button" className="atlas-detail-mobile-preview" onClick={()=>setPreviewId(id)}>{l('معاينة سريعة','Aperçu rapide','Quick preview')}</button>
+        </section>
         {supplierId && <ProductSupplierReviews key={supplierId + ':' + (user?._id || 'guest')} supplierId={supplierId} user={user} />}
         </div>
         <RelatedProducts key={id} product={product} visible={recommendationLimit} setVisible={setRecommendationLimit} user={user} onRequireLogin={onRequireLogin} onRfqCreated={onRfqCreated} />
       </>}
       {product&&available&&chat?.id===id&&chat.token===chatToken&&chat.actor===(user?._id||user?.id)&&user?.role==='buyer'&&<DirectProductDialog user={user} productId={id} onClose={()=>setChat(null)}/>}
+      {product&&previewId===id&&<ProductPreview id={id} user={user}
+        onRequestQuote={sessionLoading?undefined:fresh=>{
+          if(sessionLoading || (user&&user.role!=='buyer') || !(fresh.availability==='in_stock'||fresh.inStock===true))return;
+          setPreviewId(null);
+          if(!user)onRequireLogin(productPath(id)+'?rfq=1');
+          else navigate(productPath(id)+'?rfq=1');
+        }}
+        onCompare={fresh=>{setPreviewId(null);setComparison({id,quantity:parseQuantity(fresh.moq)});}}
+        onReport={()=>{setPreviewId(null);setReportId(id);}}
+        onClose={()=>setPreviewId(null)}/>}
+      {product&&reportId===id&&<ReportModal targetType="product" targetId={id} targetName={product.name} onClose={()=>setReportId(null)}/>}
       {product&&comparison?.id===id&&<ComparableOffersDialog productId={id} initialQuantity={comparison.quantity} onClose={()=>setComparison(null)}/>}
       {product && available && rfqIntent?.id === id && <RFQModal key={id + ':' + (user?._id || 'visitor')} product={product} user={user} initialQuantity={rfqIntent.quantity} onClose={() => setRfqIntent(null)} onRequireLogin={() => onRequireLogin(rfqPath(rfqIntent.quantity))} onSuccess={onRfqCreated} />}
     </main></>;

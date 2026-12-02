@@ -57,7 +57,7 @@ test('French language applies to catalog filters and registration journey', asyn
   fireEvent.change(screen.getByLabelText('لغة الواجهة'), { target: { value: 'fr' } });
   expect(screen.getByLabelText('Ville')).toBeInTheDocument();
   expect(document.documentElement.dir).toBe('ltr');
-  fireEvent.click(screen.getByRole('button', {
+  fireEvent.click(within(document.querySelector('.atlas-header')).getByRole('button', {
     name: 'Devenir Fournisseur'
   }));
   expect(screen.getByRole('heading', {
@@ -87,7 +87,7 @@ test('restored buyer session stays in the marketplace and logout clears both sto
   expect(screen.getByRole('heading', {
     name: 'منتجات لتجارتك، وموردون أقرب إليك.'
   })).toBeInTheDocument();
-  fireEvent.click(screen.getByRole('button', {
+  fireEvent.click(within(document.querySelector('.atlas-header')).getByRole('button', {
     name: 'خروج'
   }));
   await waitFor(() => expect(localStorage.getItem('supplierToken')).toBeNull());
