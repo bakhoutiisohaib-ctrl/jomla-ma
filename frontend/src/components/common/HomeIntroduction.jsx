@@ -42,10 +42,10 @@ export function HomeIntroduction({ user, onSupplier, onSourcing }) {
     </div>
     <aside className="atlas-home-supplier" aria-labelledby="home-supplier-title">
       <span className="atlas-home-promo-icon" aria-hidden="true">⌂</span>
-      <div><h2 id="home-supplier-title">{supplier ? l('متجرك يبدأ من مساحتك', 'Votre boutique, votre espace','Your supplier workspace') : user ? l('مساحتك التجارية', 'Votre espace commercial', 'Your business workspace') : l('أنت مورد؟', 'Fournisseur ?','Are you a supplier?')}</h2>
-        <p>{l('ابدأ بعرض منتجاتك واحفظ مسوداتك، ثم تابع طلبات التجار من مساحة واحدة.', 'Présentez vos produits, sauvegardez vos brouillons et suivez les devis.','Show your products, save drafts and manage quote requests.')}</p>
+      <div><h2 id="home-supplier-title">{supplier ? l('مساحة المورد', 'Espace fournisseur','Supplier workspace') : user ? l('مساحتك التجارية', 'Votre espace', 'Your workspace') : l('أنت مورد؟', 'Fournisseur ?','Are you a supplier?')}</h2>
+        <p>{user&&!supplier?l('تابع طلباتك وعروض الأسعار ومحادثاتك مع الموردين من مساحة واحدة.','Suivez vos demandes, devis et échanges avec les fournisseurs.','Track your requests, quotes and supplier conversations.'):l('ابدأ بعرض منتجاتك واحفظ مسوداتك، ثم تابع طلبات التجار من مساحة واحدة.', 'Présentez vos produits, sauvegardez vos brouillons et suivez les devis.','Show your products, save drafts and manage quote requests.')}</p>
         <small>{l('أسعار الكميات · تواصل مباشر · متاجر مورّدين', 'Tarifs dégressifs · Contact direct · Boutiques','Volume pricing · Direct enquiries · Supplier stores')}</small></div>
-      <button type="button" className="primary" onClick={onSupplier}>{supplier ? l('فتح مساحة المورد', 'Mon espace fournisseur','Open supplier workspace') : user ? l('فتح مساحة حسابي', 'Ouvrir mon espace','Open my workspace') : l('إنشاء حساب مورد', 'Créer un compte','Create supplier account')}{' ↗'}</button>
+      <button type="button" className="primary" onClick={onSupplier}>{supplier ? l('فتح مساحتي', 'Mon espace','My workspace') : user ? l('فتح مساحتي', 'Mon espace','My workspace') : l('إنشاء حساب مورد', 'Créer un compte','Create supplier account')}{' ↗'}</button>
     </aside>
     {appComing&&<AtlasDialog title={l('تطبيق Jomla قريباً','L’application Jomla arrive bientôt','Jomla app — coming soon')} subtitle="" closeIcon onClose={()=>setAppComing(false)}>
       <p>{l('لا يوجد رابط تنزيل أو تطبيق منشور حالياً. يمكنك استعمال الموقع من المتصفح.','Aucun téléchargement disponible pour le moment. Utilisez le site dans le navigateur.','No app download is currently available. Browse the website instead.')}</p>

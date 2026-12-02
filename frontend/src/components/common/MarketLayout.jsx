@@ -29,10 +29,11 @@ export function MarketIcon({ name, ...props }) {
 }
 
 function ReferenceMenuIcon({name}) {
-  return <svg className="atlas-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={name==='menu'?2:name==='home'?1.9:name==='cart'||name==='user'?1.8:1.85} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+  return <svg className="atlas-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={name==='menu'?2:name==='home'||name==='logout'?1.9:name==='cart'||name==='user'?1.8:1.85} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
     {name==='home'?<><path d="m3 10 9-7 9 7v10H3V10Z"/><path d="M9 20v-7h6v7"/></>:
     name==='cart'?<><path d="M2.5 4h2l2.1 11h12.9l2.1-8H5.3"/><circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/><path d="M10 10h7"/></>:
     name==='user'?<><circle cx="12" cy="8" r="3.8"/><path d="M4.5 21v-2.1a5.9 5.9 0 0 1 5.9-5.9h3.2a5.9 5.9 0 0 1 5.9 5.9V21"/></>:
+    name==='logout'?<path d="M10 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h5M14 16l4-4-4-4M18 12H8"/>:
     name==='menu'?<path d="M4 7h16M4 12h16M4 17h16"/>:
     <><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></>}
   </svg>;
@@ -120,7 +121,7 @@ export default function MarketLayout({ children, page, user, query = '', onQuery
         </div>
         {cart && <Link to="/cart" className="atlas-cart-link" aria-label={l('سلة طلبات العروض', 'Sélection de devis','Quote selection') + ' (' + cart.items.length + ')'}><ReferenceMenuIcon name="cart" /><span className="atlas-cart-count">{cart.items.length}</span><span className="atlas-cart-label">{l('سلة العروض', 'Sélection de devis','Quote selection')}</span></Link>}
         <LanguageSwitch compact />
-        {user ? <><NotificationBell user={user} onAccount={onAccount} /><button className="atlas-account-action" onClick={onAccount} aria-label={l('مساحتي', 'Mon espace')}><MarketIcon name="user" /><span>{l('مساحتي', 'Mon espace')}</span></button><button className="atlas-account-action atlas-account-logout" onClick={onLogout} aria-label={l('خروج', 'Déconnexion')}><MarketIcon name="logout" /><span>{l('خروج', 'Déconnexion')}</span></button></> : <>
+        {user ? <><NotificationBell user={user} onAccount={onAccount} /><button className="atlas-account-action" onClick={onAccount} aria-label={l('حسابي', 'Mon compte','My account')}><ReferenceMenuIcon name="user" /><span>{l('حسابي', 'Mon compte','My account')}</span></button><button className="atlas-account-action atlas-account-logout" onClick={onLogout} aria-label={l('الخروج', 'Déconnexion','Sign out')}><ReferenceMenuIcon name="logout" /><span>{l('الخروج', 'Déconnexion','Sign out')}</span></button></> : <>
           <button className="atlas-account-action" onClick={onLogin} aria-label={l('تسجيل الدخول', 'Connexion','Sign in')}><MarketIcon name="user" /><span>{l('تسجيل الدخول', 'Connexion','Sign in')}</span></button><button className="atlas-register" aria-label={l('سجل كمورد','Devenir Fournisseur','Become a supplier')} onClick={onRegister}>{l('سجل كمورد','Devenir fournisseur','Become a supplier')}</button></>}
       </nav>
     </div></header>

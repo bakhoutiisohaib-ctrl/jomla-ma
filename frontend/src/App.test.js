@@ -81,14 +81,14 @@ test('restored buyer session stays in the marketplace and logout clears both sto
     }
   }));
   render(<App />);
-  expect(await screen.findByRole('button', {
-    name: /مساحتي/
+  expect(await within(document.querySelector('.atlas-header')).findByRole('button', {
+    name: /حسابي/
   })).toBeInTheDocument();
   expect(screen.getByRole('heading', {
     name: 'منتجات لتجارتك، وموردون أقرب إليك.'
   })).toBeInTheDocument();
   fireEvent.click(within(document.querySelector('.atlas-header')).getByRole('button', {
-    name: 'خروج'
+    name: 'الخروج'
   }));
   await waitFor(() => expect(localStorage.getItem('supplierToken')).toBeNull());
   expect(localStorage.getItem('adminToken')).toBeNull();
@@ -162,7 +162,7 @@ test('returning from the supplier workspace refreshes the public catalog after a
   }) : catalogResponse(catalog));
   render(<App />);
   await screen.findByRole('heading', { name: pilotProduct.name });
-  fireEvent.click(await screen.findByRole('button', { name: 'Mon espace', exact: true }));
+  fireEvent.click(await within(document.querySelector('.atlas-header')).findByRole('button', { name: 'Mon compte', exact: true }));
   expect(screen.getByRole('heading', { name: 'Espace fournisseur isolé (test)' })).toBeInTheDocument();
 
   // The real backend publication is covered by the isolated journey tests. Here the

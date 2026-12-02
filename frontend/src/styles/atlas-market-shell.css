@@ -251,3 +251,13 @@ html[lang=ar] .atlas-public .atlas-reference-footer .atlas-footer-brand strong {
  .atlas-public .atlas-mobile-nav .atlas-icon { display:block; width:22px; height:22px; }
  .atlas-public:has(input:focus,textarea:focus) .atlas-mobile-nav { display:none; }
 }
+
+/* Authenticated notification control is an actual feature outside the demo.
+   Preserve its 44px hit target within the measured reference mobile row. */
+@media(max-width:700px){
+ .atlas-public .atlas-header .atlas-notifications { margin-block:-1.5px; }
+ .atlas-public .atlas-header .atlas-notifications>summary { width:44px; height:44px; min-width:44px; min-height:44px; }
+}
+@media(max-width:340px){
+ .atlas-public .atlas-header .atlas-notifications { margin-block:-3px; }
+}
