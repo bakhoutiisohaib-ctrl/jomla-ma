@@ -31,7 +31,7 @@ import './styles/private-pilot.css';
 import { HomeIntroduction, HomeCategories } from './components/common/HomeIntroduction';
 import './styles/atlas-home.css';
 import { BusinessTypeFilter, DeclaredBusinessTypes, BUSINESS_TYPES } from './components/common/BusinessTypes';
-import { TaxonomyBrowser } from './components/common/ProductTaxonomy';
+import { TaxonomyBrowser, useTaxonomy, taxonomyLabel } from './components/common/ProductTaxonomy';
 import SupplierTrustFilter from './components/common/SupplierTrustFilter';
 function AppContent() {
   const {
@@ -42,6 +42,7 @@ function AppContent() {
   const sessionToken = useSessionToken();
   const route = useRoute(), page = route.page;
   const setPage = value => navigate(pagePath(value));
+  const taxonomy=useTaxonomy(page==='home');
   const [account, setUser] = useState(null);
   const user = account?.sessionToken === sessionToken ? account.data : null;
   const sessionLoading = Boolean(sessionToken && account?.sessionToken !== sessionToken);
@@ -282,8 +283,13 @@ function AppContent() {
     newest:l('الأحدث','Plus récents','Newest')
   };
   const activity=BUSINESS_TYPES.find(([key])=>key===filters.businessType);
+  const selectedSector=taxonomy.sectors?.find(sector=>sector.key===filters.taxonomyPath.split('/')[0]);
+  const selectedLeaf=selectedSector?.children.find(leaf=>leaf.path===filters.taxonomyPath);
+  const selectedTaxonomy=selectedLeaf||(selectedSector?.key===filters.taxonomyPath?selectedSector:null);
+  const selectedTitle=selectedTaxonomy?l(...selectedTaxonomy.labels):'';
+  const catalogTitle=selectedTitle||l('اكتشف ما يناسب تجارتك','Trouvez ce qui vous convient','Find products for your business');
   const catalogChips=[
-    ['taxonomyPath',filters.taxonomyPath&&l('القطاع المختار','Secteur sélectionné','Selected sector')],
+    ['taxonomyPath',filters.taxonomyPath&&(selectedTaxonomy?taxonomyLabel(taxonomy.sectors,filters.taxonomyPath,lang):l('القطاع المختار','Secteur sélectionné','Selected sector'))],
     ['category',filters.category],
     ['businessType',activity&&l(...activity.slice(2,5))],
     ['supplierTrust',trustChipLabels[filters.supplierTrust]],
@@ -338,14 +344,15 @@ function AppContent() {
         <button type="button" disabled={storeNumber>=storePagination.pages} onClick={()=>browseStores(storeNumber+1)}>{l('التالي','Suivant','Next')}</button>
       </nav>}
       {!stores.length && <p>{filters.supplierTrust === 'verified' ? l('لا توجد متاجر لموردين موثقين تطابق هذا الاختيار حالياً.','Aucune boutique de fournisseur vérifié ne correspond à cette sélection actuellement.','No verified supplier stores match this selection currently.') : filters.supplierTrust==='fast_response' ? l('لا توجد متاجر تطابق معيار الاستجابة حالياً.','Aucune boutique ne correspond au seuil de réponse.','No stores meet the response threshold.') : filters.supplierTrust==='rated' ? l('لا توجد متاجر تطابق معيار التقييم حالياً.','Aucune boutique ne correspond au seuil de notation.','No stores meet the rating threshold.') : filters.supplierTrust==='declared_ma' ? l('لا توجد متاجر تطابق تصريح المغرب حالياً.','Aucune boutique ne correspond à cette déclaration de pays.','No stores match the declared Morocco filter.') : filters.businessType ? l('لا توجد متاجر مطابقة لهذا النشاط حالياً.', 'Aucune boutique pour cette activité actuellement.', 'No stores for this activity currently.') : l('لا توجد متاجر معتمدة بعد', 'Aucune boutique approuvée pour le moment')}</p>}</>}</section> : <>
-      <TaxonomyBrowser value={filters.taxonomyPath} onChange={taxonomyPath => {
+      <TaxonomyBrowser state={taxonomy} value={filters.taxonomyPath} onChange={taxonomyPath => {
         if (taxonomyPath === filters.taxonomyPath) return;
         setProducts([]); setExternal(null); setVisual(null); setLoading(true); setNumber(1);
         setFilters(current => ({ ...current, taxonomyPath, category: '', categoryMode: '' }));
       }} />
-      <div className="atlas-reference-catalog-head"><h2>{l('اكتشف ما يناسب تجارتك','Trouvez ce qui vous convient','Find products for your business')}</h2>
+      <div className="atlas-reference-catalog-head"><h2>{catalogTitle}</h2>
         {!catalogLoading&&!error&&!structured&&!visual&&<small>{pagination.total} {l('منتجات','produits','products')}</small>}
       </div>
+      {filters.taxonomyPath&&<SupplierTrustFilter referenceRail value={filters.supplierTrust} onChange={selectSupplierTrust}/>}
       <section className="panel atlas-filters atlas-reference-filters" aria-label={l('فلاتر البحث','Filtres de recherche','Search filters')}>
         <div className="atlas-reference-filter-row">
           <button type="button" className="atlas-filter-toggle" aria-expanded={filtersOpen} aria-controls="catalog-filter-body" onClick={()=>setFiltersOpen(open=>!open)}>{filtersOpen?l('☷ إخفاء الفلاتر','☷ Masquer les filtres','☷ Hide filters'):l('☷ تصفية النتائج','☷ Afficher les filtres','☷ Show filters')}</button>
@@ -368,7 +375,7 @@ function AppContent() {
           <div className="atlas-additional-filter-fields">
             {[['category',l('الفئة','Catégorie','Category'),'text'],['quantity',l('الكمية المطلوبة','Quantité souhaitée','Requested quantity'),'number'],['minPrice',l('أقل سعر','Prix minimum','Minimum price'),'number'],['supplier',l('اسم المورد','Nom du fournisseur','Supplier name'),'text']].map(([key,label,type])=><Field key={key} label={label} type={type} min={type==='number'?0:undefined} value={filters[key]} onChange={e=>updateCatalogField(key,e.target.value)}/>)}
           </div>
-          <SupplierTrustFilter value={filters.supplierTrust} onChange={selectSupplierTrust}/>
+          {!filters.taxonomyPath&&<SupplierTrustFilter value={filters.supplierTrust} onChange={selectSupplierTrust}/>}
       <HomeCategories key={JSON.stringify([filters.businessType, filters.taxonomyPath, filters.supplierTrust, categoryRevision])} businessType={filters.businessType} taxonomyPath={filters.taxonomyPath} supplierTrust={filters.supplierTrust} selected={filters.category} exact={filters.categoryMode === 'exact'}
         onSelect={category => {
           const categoryMode = category ? 'exact' : '';

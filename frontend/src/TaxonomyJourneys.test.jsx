@@ -142,3 +142,27 @@ test('all sectors directory opens the scoped subcategory dialog and restores foc
  expect(trigger).toHaveFocus();
  await waitFor(()=>expect(requests('/products/search').some(([url])=>params(url).get('taxonomyPath')==='home')).toBe(true));
 });
+
+test('validated sector and leaf titles share taxonomy with the rail; trust survives scope changes without duplicates',async()=>{
+ render(<App/>);
+ await screen.findByRole('button',{name:'النسيج والملابس'});
+ expect(screen.queryByRole('group',{name:'فلاتر الثقة'})).toBeNull();
+ choose('النسيج والملابس');
+ expect(within(document.querySelector('.atlas-reference-catalog-head')).getByRole('heading',{name:'النسيج والملابس'})).toBeInTheDocument();
+ choose('ملابس الأطفال');
+ expect(screen.getByRole('heading',{name:'ملابس الأطفال'})).toBeInTheDocument();
+ choose('موردون موثقون');
+ await waitFor(()=>expect(requests('/products/search').some(([url])=>params(url).get('taxonomyPath')==='textile/kids'&&params(url).get('supplierTrust')==='verified')).toBe(true));
+ openCatalogFilters();
+ expect(screen.getAllByRole('group',{name:'فلاتر الثقة'})).toHaveLength(1);
+ change('المدينة','طنجة');
+ choose('المنزل والديكور');choose('الأبواب والنوافذ');
+ expect(screen.getByRole('heading',{name:'الأبواب والنوافذ'})).toBeInTheDocument();
+ await waitFor(()=>expect(requests('/products/search').some(([url])=>params(url).get('taxonomyPath')==='home/fixtures'&&params(url).get('supplierTrust')==='verified'&&params(url).get('city')==='طنجة')).toBe(true));
+ choose('إلغاء فلترة الثقة');
+ await waitFor(()=>expect(requests('/products/search').some(([url])=>params(url).get('taxonomyPath')==='home/fixtures'&&!params(url).has('supplierTrust')&&params(url).get('city')==='طنجة')).toBe(true));
+ choose('كل الفئات — كل القطاعات');
+ expect(screen.getByRole('heading',{name:'اكتشف ما يناسب تجارتك'})).toBeInTheDocument();
+ expect(screen.getAllByRole('group',{name:'فلاتر الثقة'})).toHaveLength(1);
+ expect(requests('/products/taxonomy')).toHaveLength(1);
+});

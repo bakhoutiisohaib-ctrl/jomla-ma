@@ -87,8 +87,8 @@ function SectorChoices({ sectors, index, onSelect, active, firstRef }) {
     {sectors.map((s,n) => <button type="button" ref={n===0 ? firstRef : undefined} key={s.key} aria-pressed={active===s.key} onClick={()=>onSelect(s.key)}><DirectorySectorIcon sector={s.key}/><span>{s.labels[index]}</span></button>)}
   </div>;
 }
-export function TaxonomyBrowser({ value = '', onChange }) {
-  const l = useLabels(), { lang } = useTranslation(), state = useTaxonomy();
+export function TaxonomyBrowser({ value = '', onChange, state }) {
+  const l = useLabels(), { lang } = useTranslation();
   const i = languageIndex(lang), active = value.split('/')[0];
   const [popup,setPopup] = useState(null);
   const rail = useRef(null), firstChoice = useRef(null), switched = useRef(false);
@@ -150,7 +150,7 @@ export function TaxonomyBrowser({ value = '', onChange }) {
         <p className="atlas-taxonomy-status">{popup==='all'?l('القطاعات دليل تصنيف، وقد لا تتوفر منتجات في بعضها حالياً.','Certaines catégories n’ont pas encore de produits.','Some product categories may not have products yet.'):l('القطاعات دليل تصنيف، وقد لا تتوفر منتجات في بعضها حالياً.','Les secteurs structurent le catalogue ; certains peuvent ne pas avoir de produits actuellement.','Sectors organize the catalog; some may currently have no products.')}</p>
       </div>
     </AtlasDialog>}
-    {value && <p className="atlas-taxonomy-status">{taxonomyLabel(state.sectors,value,lang)}</p>}
+    {value && !state.sectors && <p className="atlas-taxonomy-status">{l('قطاع محدد','Secteur sélectionné','Selected sector')}</p>}
     <TaxonomyStatus state={state}/>
 
   </section>;
