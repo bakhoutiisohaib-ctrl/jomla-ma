@@ -124,3 +124,34 @@
 .atlas-public .atlas-density-card .product-footer,
 .atlas-public .atlas-density-card .product-footer .actions { min-width: 0; }
 .atlas-public .atlas-density-card .atlas-card-price-context { overflow-wrap: anywhere; }
+
+/* V4.9 measured card media and quick-add visuals. The protected image
+   authorization and all commercial controls are unchanged. */
+.atlas-public[data-page=home] #market-main > .atlas-dense-product-grid {
+ width:calc(100% + 4px); margin-inline:-2px; gap:12px;
+}
+@media(max-width:700px) {
+ .atlas-public[data-page=home] #market-main > .atlas-dense-product-grid {
+  width:calc(100% + 10px); margin-inline:-5px; gap:10px;
+ }
+}
+.atlas-public .product-card.atlas-density-card { border:0; align-self:start; height:auto; }
+.atlas-public .atlas-density-card .atlas-card-media>a img { object-fit:cover; background:transparent; }
+.atlas-public .atlas-density-card .product-body h3 { line-height:1.45; }
+.atlas-public .atlas-density-card .atlas-card-media .atlas-favorite-heart { left:0; top:0; color:#303c34; }
+.atlas-public .atlas-density-card .atlas-card-media .atlas-favorite-heart::before {
+ inset:6px 13px 13px 6px; border:0; box-shadow:0 1px 4px #0002;
+}
+.atlas-public .atlas-density-card .atlas-card-media .atlas-favorite-heart .atlas-icon {
+ transform:translate(-3.5px,-3.5px); width:17px; height:17px;
+}
+.atlas-public .atlas-density-card .product-footer .actions .atlas-add-cart-compact {
+ position:relative; isolation:isolate; border:0; background:transparent;
+ color:#2f5a43; border-radius:50%; font-size:20px; font-weight:700; line-height:1;
+}
+.atlas-public .atlas-density-card .product-footer .actions .atlas-add-cart-compact::before {
+ content:""; position:absolute; inset:5px; border:1px solid #2f5a43;
+ border-radius:50%; background:#fff; z-index:-1;
+}
+.atlas-public .atlas-density-card .product-footer .actions .atlas-add-cart-compact:not(:disabled):hover { color:white; }
+.atlas-public .atlas-density-card .product-footer .actions .atlas-add-cart-compact:not(:disabled):hover::before { background:#2f5a43; }

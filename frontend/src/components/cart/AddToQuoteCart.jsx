@@ -11,5 +11,5 @@ export default function AddToQuoteCart({ product, user, compact = false }) {
   return <><button type="button" className={'atlas-add-cart' + (compact ? ' atlas-add-cart-compact' : '')} aria-label={label} title={compact ? label : undefined} disabled={inCart || !available} onClick={() => {
     const result = cart.add(product._id);
     setError(result === 'full' ? l('السلة تستوعب حتى ' + CART_LIMIT + ' منتجاً.', 'La sélection accepte jusqu’à ' + CART_LIMIT + ' produits.', 'The quote cart holds up to ' + CART_LIMIT + ' products.') : ['invalid', 'unavailable'].includes(result) ? l('تعذر حفظ الاختيار في المتصفح.', 'Impossible de conserver la sélection dans ce navigateur.') : '');
-  }}>{compact && inCart ? <span aria-hidden="true">✓</span> : <MarketIcon name="package" />}{!compact && label}</button>{error && <p className="atlas-cart-add-status" role="status">{error}</p>}</>;
+  }}>{compact && inCart ? <span aria-hidden="true">✓</span> : compact ? <span className="atlas-cart-plus" aria-hidden="true">+</span> : <MarketIcon name="package" />}{!compact && label}</button>{error && <p className="atlas-cart-add-status" role="status">{error}</p>}</>;
 }
