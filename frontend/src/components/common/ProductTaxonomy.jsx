@@ -184,7 +184,7 @@ export function TaxonomyBrowser({ value = '', onChange, state }) {
     {popup==='all' && state.sectors && <AtlasDialog title={l('كل فئات المنتجات','Toutes les catégories','All product categories')} closeIcon subtitle={l('اختَر مجالاً لعرض تخصصاته ومنتجاته','Choisissez un secteur','Choose a product sector')} onClose={close}>
       <div className="atlas-taxonomy-modal">
         <SectorChoices sectors={state.sectors} index={i} active={active} onSelect={selectSector}/>
-        <p className="atlas-taxonomy-status">{l('القطاعات دليل تصنيف، وقد لا تتوفر منتجات في بعضها حالياً.','Certaines catégories n’ont pas encore de produits.','Some product categories may not have products yet.')}</p>
+        <p className="atlas-taxonomy-status">{l('هذه قائمة لتنظيم القطاعات؛ وقد لا تتوفر منتجات في جميع الفئات حالياً.','Certaines catégories n’ont pas encore de produits.','Some product categories may not have products yet.')}</p>
       </div>
     </AtlasDialog>}
     {sector && <SectorFlyout key={sector.key} sector={sector} index={i} value={value} rail={rail} returnFocus={returnFocus} onClose={close} onSelect={selectLeaf}/>}
