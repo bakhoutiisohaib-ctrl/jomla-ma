@@ -137,3 +137,14 @@ html[dir=rtl] .atlas-auth-login .auth-card form #auth-login-password {padding-le
  .atlas-auth-login .auth-reference-sso button {gap:4px;padding:0 3px}
  .atlas-auth-login .auth-reference-sso span {font-size:11px}
 }
+
+/* Recovery uses the same real input constraints and reference light card.
+   Preserve the reset/confirmation/error states; no simulated phone recovery. */
+html:has(.atlas-auth-recovery) {scrollbar-gutter:stable}
+.atlas-auth-recovery .auth-card {font-family:var(--auth-font);color:#19372b}
+.atlas-auth-recovery .auth-card .field {font-size:12.5px;font-weight:700;gap:5px;margin-bottom:13px}
+.atlas-auth-recovery .auth-card form input:is([type=email],[type=password]) {box-sizing:border-box;height:44px;min-height:44px;padding:0 13px;line-height:normal;border:1.5px solid #d5e0d7;border-radius:11px;color:#19372b;font-weight:400}
+.atlas-auth-recovery .auth-card .auth-submit {height:46px;min-height:46px;padding:0 8px;background:#2c5540}
+.atlas-auth-recovery .auth-create {border:0;padding:0;margin:18px 0 0;color:var(--auth-muted)}
+.atlas-auth-recovery .auth-create button {min-height:44px;text-decoration:none;color:#2c5540}
+@media(max-width:700px){.atlas-auth-recovery .auth-card form input:is([type=email],[type=password]) {font-size:16px}}

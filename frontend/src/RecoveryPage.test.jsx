@@ -7,7 +7,7 @@ jest.mock('./api/config', () => ({ apiRequest: jest.fn(), clearSession: jest.fn(
 beforeEach(() => { localStorage.clear(); window.history.replaceState({}, '', '/forgot-password'); jest.clearAllMocks(); });
 afterEach(cleanup);
 function show(props = {}) { return render(<LanguageProvider><RecoveryPage onBack={jest.fn()} onLogin={jest.fn()} onRequest={jest.fn()} {...props} /></LanguageProvider>); }
-test.each([['ar','استرجاع حسابك'],['fr','Récupérer votre compte'],['en','Recover your account']])('request form is localized in %s and does not claim an account exists', async (lang, heading) => {
+test.each([['ar','\u0627\u0633\u062a\u0639\u0627\u062f\u0629 \u0643\u0644\u0645\u0629 \u0627\u0644\u0645\u0631\u0648\u0631'],['fr','Mot de passe oubli\u00e9'],['en','Reset password']])('request form is localized in %s and does not claim an account exists', async (lang, heading) => {
   localStorage.setItem('jomla_lang', lang); apiRequest.mockResolvedValue({}); show();
   expect(screen.getByRole('heading', { name: heading })).toBeInTheDocument();
   fireEvent.change(screen.getByRole('textbox'), { target: { value: 'trial@example.test' } });
