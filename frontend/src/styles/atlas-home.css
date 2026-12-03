@@ -235,11 +235,11 @@ html[lang=ar] .atlas-public .atlas-reference-filters .atlas-catalog-chip { line-
 }
 
 .atlas-public[data-page=home] #market-main>.atlas-trust-strip {
- --trust-strip-font:Inter,"IBM Plex Sans Arabic",system-ui,-apple-system,sans-serif;
+ --trust-strip-font:"Jomla V49 Inter","Jomla V49 Plex",system-ui,-apple-system,sans-serif;
  display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin:26px -2px 0;
  color:#19372b; font:400 14px/1.6 var(--trust-strip-font);
 }
-html[lang=ar] .atlas-public[data-page=home] #market-main>.atlas-trust-strip { --trust-strip-font:"IBM Plex Sans Arabic",Inter,system-ui,-apple-system,sans-serif; line-height:1.75; }
+html[lang=ar] .atlas-public[data-page=home] #market-main>.atlas-trust-strip { --trust-strip-font:"Jomla V49 Plex","Jomla V49 Inter",system-ui,-apple-system,sans-serif; line-height:1.75; }
 .atlas-public .atlas-trust-strip>div { border:1px solid #e2e8dc; border-radius:11px; padding:14px; background:white; }
 .atlas-public .atlas-trust-strip strong { display:block; font:700 13px/1.6 var(--trust-strip-font); color:#19372b; }
 html[lang=ar] .atlas-public .atlas-trust-strip strong { line-height:1.75; }

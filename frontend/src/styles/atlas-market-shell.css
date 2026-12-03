@@ -219,18 +219,19 @@ html[lang=ar] .atlas-public .atlas-header .atlas-brand { letter-spacing:normal; 
 /* V4.9 public footer and fixed mobile bar. Real utility links remain
    available instead of reproducing demo-only legal copy. */
 .atlas-public .atlas-reference-footer {
- --footer-font:Inter,"IBM Plex Sans Arabic",system-ui,-apple-system,sans-serif;
+ --footer-font:"Jomla V49 Inter","Jomla V49 Plex",system-ui,-apple-system,sans-serif;
  box-sizing:border-box; display:block; max-width:none; width:100%; margin:2px 0 0; padding:29px 20px;
  border-top:1px solid var(--line); background:#f5f7f2; color:#586959; font:400 14px/1.6 var(--footer-font);
 }
-html[lang=ar] .atlas-public .atlas-reference-footer { --footer-font:"IBM Plex Sans Arabic",Inter,system-ui,-apple-system,sans-serif; line-height:1.75; }
+html[lang=ar] .atlas-public .atlas-reference-footer { --footer-font:"Jomla V49 Plex","Jomla V49 Inter",system-ui,-apple-system,sans-serif; line-height:1.75; }
 .atlas-reference-footer .atlas-footer-flex { display:flex; justify-content:space-between; align-items:flex-start; gap:20px; flex-wrap:wrap; max-width:1200px; margin:auto; }
 .atlas-reference-footer .atlas-footer-copy { min-width:0; }
 .atlas-public .atlas-reference-footer .atlas-footer-brand { color:#1f4d37; font-family:var(--footer-font); font-size:21px; line-height:inherit; text-decoration:none; }
 .atlas-public .atlas-reference-footer .atlas-footer-brand strong { font:700 21px/1.6 var(--footer-font); }
 html[lang=ar] .atlas-public .atlas-reference-footer .atlas-footer-brand strong { line-height:1.75; }
-.atlas-public .atlas-reference-footer p { margin:0 0 14px; color:#586959; font:inherit; }
+.atlas-public .atlas-reference-footer p { margin:0 0 14px; color:#586959; font:inherit; font-family:var(--footer-font); }
 .atlas-reference-footer .atlas-footer-flex>.atlas-footer-utilities { flex:1; justify-content:flex-end; min-width:0; }
+.atlas-public .atlas-reference-footer .atlas-footer-utilities :is(a,button) { font-family:var(--footer-font); }
 .atlas-public .atlas-reference-footer .atlas-footer-moderation { display:inline-flex; align-items:center; min-height:44px; padding:5px 8px; border:0; background:transparent; color:#586959; font:400 12px/1.6 var(--footer-font); }
 .atlas-public .atlas-reference-footer :is(a,button):focus-visible { outline:3px solid #b59a56; outline-offset:2px; }
 @media(max-width:700px){
