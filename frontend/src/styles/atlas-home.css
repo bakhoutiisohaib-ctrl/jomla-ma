@@ -98,16 +98,16 @@
 /* Approved V4.9 introduction. Original hero asset, native localized text,
    honest optional verification and real registration/sourcing actions. */
 .atlas-public .atlas-home-intro {
- --intro-font:Inter,"IBM Plex Sans Arabic",system-ui,-apple-system,sans-serif;
+ --intro-font:"Jomla V49 Inter","Jomla V49 Plex",system-ui,-apple-system,sans-serif;
  box-sizing:border-box; width:calc(100% - 36px); max-width:1244px; margin:14px auto 0; padding-inline:0;
  display:grid; grid-template-columns:minmax(0,1fr) 255px; gap:14px;
  font-family:var(--intro-font); font-size:14px; line-height:1.6; color:#19372b;
 }
-html[lang=ar] .atlas-public .atlas-home-intro { --intro-font:"IBM Plex Sans Arabic",Inter,system-ui,-apple-system,sans-serif; line-height:1.75; }
+html[lang=ar] .atlas-public .atlas-home-intro { --intro-font:"Jomla V49 Plex","Jomla V49 Inter",system-ui,-apple-system,sans-serif; line-height:1.75; }
 .atlas-public .atlas-home-intro :is(h1,h2,p,small,button,a,span,em,figcaption) { font-family:var(--intro-font); }
 .atlas-public .atlas-home-story { grid-template-columns:minmax(0,1.08fr) minmax(0,1fr); min-height:268px; border-radius:17px; background:#f4e9d9; }
 .atlas-public .atlas-home-copy { padding:22px 26px; }
-.atlas-public .atlas-home-copy .atlas-eyebrow { display:block; font-size:11px; font-weight:750; letter-spacing:.3px; margin:0; line-height:inherit; }
+.atlas-public .atlas-home-copy .atlas-eyebrow { display:block; font-family:var(--intro-font); font-size:11px; font-weight:750; letter-spacing:.3px; margin:0; line-height:inherit; }
 html[lang=ar] .atlas-public .atlas-home-copy .atlas-eyebrow { letter-spacing:normal; }
 .atlas-public .atlas-home-copy h1 { font-size:clamp(27px,2.65vw,38px); line-height:1.38; font-weight:700; margin:8px 0 7px; letter-spacing:normal; }
 .atlas-public .atlas-home-copy p { color:#556451; max-width:340px; font-size:14px; line-height:1.65; margin:0 0 14px; }
@@ -132,7 +132,7 @@ html[lang=ar] .atlas-public .atlas-home-copy .atlas-eyebrow { letter-spacing:nor
 .atlas-public .atlas-home-scene figcaption { bottom:10px; inset-inline-start:auto; inset-inline-end:8px; padding:3px 8px; font-size:10px; line-height:inherit; background:#fff9f1e9; color:#19372b; }
 .atlas-public .atlas-home-supplier { display:flex; flex-direction:column; justify-content:center; align-items:stretch; gap:8px; border-radius:16px; padding:18px 20px; background:linear-gradient(150deg,#fffefa,#f0f3ea); }
 .atlas-public .atlas-home-promo-icon { display:grid; place-items:center; width:40px; height:40px; font-size:22px; border-radius:50%; color:#315740; background:#dce7d6; }
-.atlas-public .atlas-home-supplier h2 { font-size:19px; font-weight:700; margin:0; line-height:inherit; }
+.atlas-public .atlas-home-supplier h2 { font-size:19px; font-weight:700; margin:0; line-height:inherit; letter-spacing:normal; }
 .atlas-public .atlas-home-supplier p { font-size:13px; line-height:1.75; margin:0; color:#607260; }
 .atlas-public .atlas-home-supplier small { display:block; font-size:11px; color:#69806d; border-top:1px solid #dce6db; margin:4px 0 0; padding:9px 0 0; line-height:inherit; }
 .atlas-public .atlas-home-supplier .primary { width:100%; font-size:13px; max-width:none; }
