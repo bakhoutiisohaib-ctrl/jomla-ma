@@ -1,3 +1,5 @@
+2026-12-03 - Supplier visual checkpoint: immutable reference verified, compact header/dock clearance, advanced verification/real priority/KPI structure corrected; 113/113 targeted FE, final dashboard 35/35, 24/24 scoped overview Chrome then 12/12 final advanced. Builds PASS, mock API only; full UI-LOCK.4/.5 remain open. See V49_SUPPLIER_VISUAL_CHECKPOINT.md.
+
 2026-12-03 - Buyer visual checkpoint: reference reopened, title/KPI palette and compact mobile navigation/locale corrections, 64/64 FE, build PASS, 12/12 scoped Chrome overview pairs plus six app states each. Mock API fixture only; full UI-LOCK.3 remains open. See V49_BUYER_VISUAL_CHECKPOINT.md.
 
 2026-12-03 - Auth shared visual resolution: reference/local font equivalent comparison, measured palette/brand/seller corrections, build PASS, final combined Chrome 72/72. No new functional changes. A01-A06 preserved, full UI-LOCK.3 and residual acceptance remain open; see V49_AUTH_SHARED_VISUAL_RESOLUTION.md.

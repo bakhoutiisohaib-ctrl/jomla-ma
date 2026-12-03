@@ -367,3 +367,21 @@ test('supplier RFQ progress reflects only confirmed server state',async()=>{
  expect([...document.querySelectorAll('.supplier-order-progress [aria-current=step]')].map(e=>e.textContent)).toEqual(['طلب جديد','أرسلت الثمن','قبول العرض']);
  expect(document.querySelectorAll('.supplier-order-card')).toHaveLength(5);
 });
+
+test('advanced office places optional verification and confirmed pending request before metrics',async()=>{
+ localStorage.setItem('jomla_lang','en');
+ const base=apiRequest.getMockImplementation();
+ let failed=false;
+ apiRequest.mockImplementation(async(p,o)=>p==='/rfq/supplier'?(failed?Promise.reject(new Error('Synthetic unavailable')):{data:[{_id:'fixture-priority',status:'pending',quantity:20,productId:{name:'Fixture product'}}]}):base(p,o));
+ show();
+ fireEvent.click(screen.getByRole('button',{name:'Advanced'}));
+ const alert=await screen.findByRole('button',{name:/You have a new quote request waiting/});
+ const metrics=document.querySelector('.office-metrics');
+ expect(document.querySelector('.office-verify').compareDocumentPosition(alert)&Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+ expect(alert.compareDocumentPosition(metrics)&Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+ expect(alert).toHaveTextContent('Fixture product');
+ failed=true;
+ fireEvent.click(screen.getByRole('button',{name:'Refresh workspace'}));
+ await waitFor(()=>expect(screen.queryByRole('button',{name:/You have a new quote request waiting/})).not.toBeInTheDocument());
+ expect(document.querySelectorAll('.office-metrics .office-tile b')[1]).toHaveTextContent('\u2014');
+});

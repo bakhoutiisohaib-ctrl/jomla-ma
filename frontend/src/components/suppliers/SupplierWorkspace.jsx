@@ -17,7 +17,7 @@ export function SupplierHeader({ title, advanced, onModeChange, unread, onNotifi
         </div>
         {children}
       </div>
-      <nav aria-label={l('الحساب واللغة','Compte et langue','Account and language')}><button onClick={onBack}>{l('السوق','Catalogue','Market')}</button><LanguageSwitch/><button className="supplier-bell" onClick={onNotifications} aria-label={l('تنبيهات الحساب','Alertes du compte','Account alerts')+': '+unread}><MarketIcon name="bell"/>{unread>0&&<span>{unread>99?'99+':unread}</span>}</button><button onClick={onLogout}>{l('خروج','Déconnexion','Sign out')}</button></nav>
+      <nav aria-label={l('الحساب واللغة','Compte et langue','Account and language')}><button onClick={onBack}>{l('السوق','Catalogue','Market')}</button><LanguageSwitch compact/><button className="supplier-bell" onClick={onNotifications} aria-label={l('تنبيهات الحساب','Alertes du compte','Account alerts')+': '+unread}><MarketIcon name="bell"/>{unread>0&&<span>{unread>99?'99+':unread}</span>}</button><button onClick={onLogout}>{l('خروج','Déconnexion','Sign out')}</button></nav>
     </header></>;
 }
 export const advancedSupplierTabs = ['wholesale','jobs','verification','reviews','trades'];

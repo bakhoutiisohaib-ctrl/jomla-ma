@@ -339,7 +339,7 @@ function SupplierContent({
   const listPages = tab === 'drafts' ? Math.ceil(drafts.length / 12) : pages;
   useEffect(()=>{if (['products','drafts'].includes(tab) && listReady && page>Math.max(1,listPages)) setPage(Math.max(1,listPages));},[tab,listReady,page,listPages]);
   return <div className="atlas-supplier" data-office-mode={advanced?"advanced":"simple"} data-office-tab={tab}><SupplierHeader title={tabs.find(([key])=>key===tab)?.[1]} advanced={advanced} onModeChange={changeMode} unread={unread} onNotifications={()=>chooseTab('notifications')} onBack={()=>chooseTab('market')} onLogout={onLogout}>
-      {tab!=='add'&&<button type="button" disabled={busy} onClick={refresh}>{l('تحديث مساحة العمل','Actualiser l’espace','Refresh workspace')}</button>}
+      {tab!=='add'&&<button type="button" className="supplier-refresh" disabled={busy} onClick={refresh} aria-label={l('\u062a\u062d\u062f\u064a\u062b \u0645\u0633\u0627\u062d\u0629 \u0627\u0644\u0639\u0645\u0644',"Actualiser l'espace",'Refresh workspace')}>{l('\u062a\u062d\u062f\u064a\u062b','Actualiser','Refresh')}</button>}
       {can('manage_products')&&tab!=='add'&&(tab!=='overview'||advanced)&&<button className="primary" onClick={()=>chooseTab('add')}>{l('إضافة منتج','Ajouter un produit','Add product')}</button>}
       {profile.role==='admin'&&<button onClick={onGoAdmin}>{l('الإشراف','Administration','Administration')}</button>}
     </SupplierHeader>

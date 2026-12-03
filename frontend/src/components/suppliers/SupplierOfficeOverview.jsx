@@ -15,6 +15,8 @@ export default function SupplierOfficeOverview({advanced,profile,can,metric,tota
   return <>
     <div className="office-greeting"><h2>{l('مرحباً','Bonjour','Hello')}، {profile.name}</h2><p>{advanced?l('مؤشرات تجارتك الفعلية','Indicateurs réels de votre activité','Your actual business metrics'):l('مكتبك التجاري اليومي','Votre bureau au quotidien','Your daily commercial office')}</p></div>
     {advanced?<section className="office-advanced">
+      {verification}
+      {rfqAccess&&metric('rfq',pending.length)!=='\u2014'&&pending.length>0&&<button type="button" className="office-task office-advanced-priority" onClick={()=>onRequest(pending[0])}><span className="office-icon"><MarketIcon name="message"/></span><span><strong>{l('\u0644\u062f\u064a\u0643 \u0637\u0644\u0628 \u062b\u0645\u0646 \u062c\u062f\u064a\u062f','Une nouvelle demande attend votre r\u00e9ponse','You have a new quote request waiting')}</strong><small>{pending[0].quantity} {'\u00b7'} {pending[0].productId?.name||l('\u0637\u0644\u0628 \u0639\u0631\u0636 \u0633\u0639\u0631','Demande de devis','Quote request')}</small></span><span className="office-task-cta">{l('\u0639\u0631\u0636 \u0627\u0644\u0637\u0644\u0628','Voir la demande','View request')}</span></button>}
       <div className="office-metrics">
         {productAccess&&tile('products','package',l('المنتجات','Produits','Products'),l('الكتالوج الخاص','Catalogue privé','Private catalogue'),metric('products',total))}
         {rfqAccess&&tile('rfq','message',l('الطلبات الجديدة','Nouvelles demandes','New requests'),l('بانتظار الرد','À traiter','Awaiting reply'),metric('rfq',pending.length))}
@@ -22,7 +24,6 @@ export default function SupplierOfficeOverview({advanced,profile,can,metric,tota
         {productAccess&&tile('jobs','camera',l('مهام الصور الفاشلة','Images en échec','Failed image jobs'),l('تحتاج مراجعة','À vérifier','Need review'),metric('jobs',failedJobs))}
       </div>
       {productAccess&&<section className="panel office-analysis"><h2>{l('إحصاءات الكتالوج حسب الفئة','Statistiques du catalogue par catégorie','Catalogue by category')}</h2>{Array.isArray(analytics?.categoryStats)?analytics.categoryStats.length?analytics.categoryStats.map((row,index)=><div className="office-analysis-row" key={row._id||index}><strong>{row._id||l('بدون فئة','Sans catégorie','Uncategorized')}</strong><span>{row.count}</span><span>{l('متوسط السعر','Prix moyen','Average price')}: {row.avgPrice==null?'—':Number(row.avgPrice).toFixed(2)}</span></div>):<p>{l('لا توجد إحصاءات بعد','Aucune statistique','No statistics yet')}</p>:<p role="status">{l('الإحصاءات غير مؤكدة','Statistiques non confirmées','Statistics unconfirmed')}</p>}</section>}
-      {verification}
     </section>:<div className="office-daily">
       <section className="office-tasks"><h2>{l('شنو خاصك تدير اليوم؟','Que faire aujourd’hui ?','What needs your attention today?')}</h2>
         <div className="office-priority">
