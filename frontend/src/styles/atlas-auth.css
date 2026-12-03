@@ -89,7 +89,7 @@ html:has(.atlas-auth-login) {scrollbar-gutter:stable}
 .atlas-auth-login .auth-header nav button {font-size:12px;padding:6px 12px;white-space:normal;overflow-wrap:anywhere}
 .atlas-auth-login .auth-brand {flex:none}
 .atlas-auth-login .auth-card .field {font-size:12.5px;font-weight:700;gap:5px;margin-bottom:13px}
-.atlas-auth-login .auth-card .field>span {line-height:1.75}
+.atlas-auth-login .auth-card .field>span {line-height:inherit}
 .atlas-auth-login .auth-card form :is(input[type=email],#auth-login-password) {box-sizing:border-box;height:44px;min-height:44px;padding:0 13px;line-height:normal}
 /* Common login input properties from the reference override workspace defaults. */
 .atlas-auth-login .auth-card {font-family:var(--auth-font);color:#19372b}

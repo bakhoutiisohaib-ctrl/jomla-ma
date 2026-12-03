@@ -11,13 +11,14 @@ beforeEach(()=>{localStorage.clear();localStorage.setItem('jomla_lang','en');jes
 test('disabled methods preserve original email form',()=>{
  useExternalMethods.mockReturnValue({phone:false,google:false});
  renderLang(<LoginPage onLogin={jest.fn()} onBack={jest.fn()}/>);
- for(const name of ['Google','Apple','Microsoft','Phone']){
+ for(const name of ['Google','Apple','Microsoft']){
    expect(screen.getByRole('button',{name})).toBeDisabled();
    click(name);
  }
  expect(externalRequest).not.toHaveBeenCalled();
  expect(screen.getByRole('textbox')).toHaveAttribute('type','email');
- expect(screen.getByText(/External sign-in unavailable. Use your email./)).toBeVisible();
+ expect(screen.queryByRole('button',{name:'Phone'})).not.toBeInTheDocument();expect(screen.queryByRole('button',{name:'Email'})).not.toBeInTheDocument();
+ expect(screen.getByText(/External sign-in and phone unavailable. Use your email./)).toBeVisible();
  expect(loadGoogleIdentity).not.toHaveBeenCalled();
 });
 test('reference provider row uses only reviewed available methods without initiating requests',()=>{
@@ -85,5 +86,19 @@ test('login password control toggles visibility without changing the entered val
  fireEvent.change(password,{target:{value:'SyntheticOnly123!'}});
  click('Show password');expect(password).toHaveAttribute('type','text');expect(password).toHaveValue('SyntheticOnly123!');
  click('Hide password');expect(password).toHaveAttribute('type','password');expect(password).toHaveValue('SyntheticOnly123!');
+ expect(externalRequest).not.toHaveBeenCalled();
+});
+
+test('no redundant method row when phone is unavailable; email return remains usable for selected Google',()=>{
+ useExternalMethods.mockReturnValue({phone:false,google:true,googleClientId:'example.apps.googleusercontent.com'});
+ renderLang(<LoginPage onLogin={jest.fn()} onBack={jest.fn()}/>);
+ expect(screen.queryByRole('button',{name:'Email'})).not.toBeInTheDocument();
+ expect(screen.getByRole('status')).toHaveTextContent('Phone');
+ click('Google');
+ expect(screen.getByRole('button',{name:'Continue to Google'})).toBeInTheDocument();
+ expect(screen.getByRole('button',{name:'Phone'})).toBeDisabled();
+ click('Email');
+ expect(screen.getByRole('textbox')).toHaveAttribute('type','email');
+ expect(screen.queryByRole('button',{name:'Email'})).not.toBeInTheDocument();
  expect(externalRequest).not.toHaveBeenCalled();
 });
