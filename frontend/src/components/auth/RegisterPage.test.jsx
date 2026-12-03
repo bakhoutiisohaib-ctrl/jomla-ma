@@ -171,3 +171,25 @@ test('compact native language selector preserves entered registration data',()=>
   expect(form.elements.email).toHaveValue('fixture@example.test');
   expect(apiRequest).not.toHaveBeenCalled();
 });
+
+test.each(['buyer','supplier'])('public %s signup has exactly the two reference account options',role=>{
+  localStorage.setItem('jomla_lang','en');
+  render(<LanguageProvider><RegisterPage initialRole={role} onBack={jest.fn()}/></LanguageProvider>);
+  expect(screen.getAllByRole('radio').map(x=>x.value)).toEqual(['buyer','supplier']);
+  expect(screen.queryByText(/staff|team member/i)).not.toBeInTheDocument();
+});
+test('dedicated team registration retains staff role and explains invitation acceptance',async()=>{
+  localStorage.setItem('jomla_lang','en');
+  const done=jest.fn();
+  apiRequest.mockResolvedValueOnce({token:'synthetic-staff',supplier:{id:'staff-fixture',role:'staff'}});
+  render(<LanguageProvider><RegisterPage initialRole="staff" onRegister={done} onBack={jest.fn()}/></LanguageProvider>);
+  expect(screen.getByRole('heading',{name:'Create team member account'})).toBeVisible();
+  expect(screen.getByText(/No company access before acceptance/)).toBeVisible();
+  expect(screen.queryAllByRole('radio')).toHaveLength(0);
+  const form=document.querySelector('form');
+  for(const [name,value] of Object.entries({name:'Fixture employee',email:'staff@example.test',password:'SyntheticOnly123!',confirmPassword:'SyntheticOnly123!',phone:'0611111111',city:'Rabat'}))fireEvent.change(form.elements[name],{target:{value}});
+  fireEvent.submit(form);
+  await waitFor(()=>expect(done).toHaveBeenCalledWith(expect.objectContaining({role:'staff'}),{browse:false}));
+  expect(apiRequest.mock.calls[0][1].body).toMatchObject({role:'staff',email:'staff@example.test'});
+  expect(apiRequest.mock.calls[0][1].body).not.toHaveProperty('permissions');
+});

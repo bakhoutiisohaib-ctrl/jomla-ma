@@ -126,7 +126,7 @@ export default function OrganizationPanel({
           display: 'block',
           overflowWrap: 'anywhere',
           direction: 'ltr'
-        }}>{token}</code></Notice>}
+        }}>{token}</code><p>{l('\u0623\u0631\u0633\u0644 \u0639\u0646\u0648\u0627\u0646 \u0627\u0644\u062a\u0633\u062c\u064a\u0644 \u0627\u0644\u062a\u0627\u0644\u064a \u0644\u0644\u0645\u0648\u0638\u0641 \u0625\u0630\u0627 \u0644\u0645 \u064a\u0643\u0646 \u0644\u062f\u064a\u0647 \u062d\u0633\u0627\u0628. \u0623\u0631\u0633\u0644 \u0631\u0645\u0632 \u0627\u0644\u062f\u0639\u0648\u0629 \u0628\u0634\u0643\u0644 \u0622\u0645\u0646 \u0648\u0645\u0646\u0641\u0635\u0644.','Transmettez cette adresse au collaborateur sans compte. Partagez le code s\u00e9par\u00e9ment par un canal de confiance.','Share this registration address with a new team member. Share the invitation code separately through a trusted channel.')}</p><code dir="ltr" style={{display:'block',overflowWrap:'anywhere'}}>{window.location.origin+'/register?role=staff'}</code></Notice>}
       <h3 style={{
         marginTop: 20
       }}>{l('العضويات', 'Membres')}</h3>{members.map(m => <div className="panel" key={m._id}><strong>{m.userId?.name || m.invitedEmail}</strong><p>{statusLabel(m.status, lang)} · {m.permissions?.map(p => options.find(([key]) => key === p)?.[1] || p).join('، ')}</p>{m.role === 'staff' && m.status === 'active' && <div className="actions">{options.map(([key, label]) => <label className="check" key={key}><input type="checkbox" checked={m.permissions?.includes(key) || false} disabled={busy || !ready} onChange={e => action(request => request('/suppliers/me/memberships/' + m._id, {

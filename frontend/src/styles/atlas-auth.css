@@ -71,7 +71,6 @@ html[lang=ar] .atlas-auth {--auth-font:"Jomla V49 Plex","Jomla V49 Inter",system
 .auth-role-option span {min-width:0;overflow-wrap:anywhere}
 .auth-role-option strong,.auth-role-option small {display:block;font-size:12px;line-height:1.5}
 .auth-role-option small {font-size:10px;font-weight:400;color:#57665d;margin-top:3px}
-.auth-card .auth-role-option:last-child {grid-column:1/-1;padding:6px 9px;background:#fff}
 .auth-card .atlas-type-choices {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 9px;margin:12px 0;padding:10px;border:1px solid #dce6df;border-radius:11px}
 .auth-card .atlas-type-choices p {grid-column:1/-1;font-size:11px;margin:0 0 4px}
 .auth-card .atlas-type-choices .check {min-width:0;min-height:34px;font-size:12px;padding:4px;margin:0;align-items:center}
@@ -208,17 +207,17 @@ html:has(.auth-registration-form) {scrollbar-gutter:stable}
 /* Match the prototype's two stacked-text role cards. The native inputs
    remain the source of truth and the entire label remains clickable. */
 .auth-registration .auth-card .auth-role-picker {gap:10px;margin-bottom:16px}
-.auth-registration .auth-role-picker .auth-role-option:not(:last-child) {display:flex;flex-direction:column;gap:3px;padding:12px}
-.auth-registration .auth-role-option:not(:last-child) input {position:absolute;inset:0;width:100%;height:100%;min-height:0;margin:0;opacity:0;cursor:pointer}
-.auth-registration .auth-role-option:not(:last-child)>span {display:flex;flex-direction:column;gap:3px}
-.auth-registration .auth-role-option:not(:last-child) small {margin-top:0}
+.auth-registration .auth-role-picker .auth-role-option {display:flex;flex-direction:column;gap:3px;padding:12px}
+.auth-registration .auth-role-option input {position:absolute;inset:0;width:100%;height:100%;min-height:0;margin:0;opacity:0;cursor:pointer}
+.auth-registration .auth-role-option>span {display:flex;flex-direction:column;gap:3px}
+.auth-registration .auth-role-option small {margin-top:0}
 .auth-registration .auth-role-option:focus-within {outline:3px solid #41634b;outline-offset:2px}
-.auth-registration .auth-role-option:not(:last-child):has(input:disabled) {cursor:default;opacity:.64}
-.auth-registration .auth-role-option:not(:last-child) input:disabled {cursor:default}
-.auth-registration .auth-role-option:not(:last-child).selected {box-shadow:inset 0 0 0 1px #2f5a43}
+.auth-registration .auth-role-option:has(input:disabled) {cursor:default;opacity:.64}
+.auth-registration .auth-role-option input:disabled {cursor:default}
+.auth-registration .auth-role-option.selected {box-shadow:inset 0 0 0 1px #2f5a43}
 .auth-registration .auth-registration-form>.auth-registration-providers:last-child {margin-bottom:0}
 @media(forced-colors:active){
- .auth-registration .auth-role-picker .auth-role-option:not(:last-child) {flex-direction:row}
- .auth-registration .auth-role-option:not(:last-child) input {position:static;width:16px;height:16px;min-height:16px;opacity:1;margin:3px 0 0}
+ .auth-registration .auth-role-picker .auth-role-option {flex-direction:row}
+ .auth-registration .auth-role-option input {position:static;width:16px;height:16px;min-height:16px;opacity:1;margin:3px 0 0}
  .auth-registration .auth-role-option:focus-within {outline-color:Highlight}
 }
