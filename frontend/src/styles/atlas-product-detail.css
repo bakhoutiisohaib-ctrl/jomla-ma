@@ -130,52 +130,53 @@
 .atlas-quantity-total { overflow-wrap: anywhere; font-size: 16px; }
 .atlas-quantity-error { color: #a44731; font-size: 13px; }
 
-/* Product actions share the same handlers in flow and in the fixed dock.
-   Replace the market bottom navigation only when a real product dock exists. */
-.atlas-public .atlas-detail-request .atlas-detail-store-action {
-  display: flex; align-items: center; justify-content: center; text-align: center;
-  min-height: 44px; min-width: 0; padding: 6px; border: 1px solid #ccd9c4;
-  border-radius: 9px; background: white; color: #355640; text-decoration: none;
-  font-weight: 600; overflow-wrap: anywhere;
+/* Original V4.9 three-action dock. Cart and comparison stay in the document
+   next to the quantity/estimate; the same validated handlers remain in use. */
+.atlas-public .atlas-detail-request {display:block;min-width:0}
+.atlas-public .atlas-detail-action-dock {
+  display:flex;align-items:center;justify-content:center;gap:9px;
+  background:#fff;border-top:1px solid #dfe6dc;border-radius:12px 12px 0 0;
+  padding:10px 15px max(10px,env(safe-area-inset-bottom,0px));
+  box-sizing:border-box;font:400 14px/1.6 var(--detail-font);color:#27372c;
 }
-@media (min-height: 421px) {
-  .atlas-public .atlas-detail-request {
-    position: fixed; z-index: 41; bottom: 0; inset-inline: 0;
-    width: min(100%, 840px); margin-inline: auto; box-sizing: border-box;
-    grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
-    align-items: stretch; gap: 6px; padding: 8px 12px calc(8px + env(safe-area-inset-bottom, 0px));
-    background: #fffffff9; border: 1px solid #dce3d3; border-bottom: 0;
-    border-radius: 14px 14px 0 0; box-shadow: 0 -4px 20px #263f2b1a;
-    max-height: calc(110px + env(safe-area-inset-bottom, 0px)); overflow-y: auto;
-  }
-
-  .atlas-public .atlas-detail-request > :is(button,a) {
-    min-height: 44px; min-width: 44px; width: 100%; margin: 0;
-    box-sizing: border-box; font-size: 13px; line-height: 1.35; padding: 6px;
-    white-space: normal; overflow-wrap: anywhere;
-  }
-  .atlas-public .atlas-detail-request .atlas-cart-add-status {
-    grid-column: 1 / -1; order: 1; margin: 0; font-size: 12px; overflow-wrap: anywhere;
-  }
-  .atlas-public[data-page=product]:has(.atlas-detail-request) { padding-bottom: calc(120px + env(safe-area-inset-bottom, 0px)); }
-  .atlas-public[data-page=product]:has(.atlas-detail-request) .atlas-mobile-nav { display: none; }
-  html:has(.atlas-public[data-page=product] .atlas-detail-request) { scroll-padding-block-end: calc(125px + env(safe-area-inset-bottom, 0px)); }
-  .atlas-detail-page :is(button,a,input,textarea,select,[tabindex]) { scroll-margin-block-end: 12px; }
+html[lang=ar] .atlas-public .atlas-detail-action-dock {line-height:1.75}
+.atlas-public .atlas-detail-action-dock > :is(button,a) {
+  box-sizing:border-box;position:relative;min-width:0;margin:0;
+  font-family:inherit;line-height:inherit;text-align:center;text-decoration:none;
 }
-@media (max-width: 600px) and (min-height: 421px) {
-  /* Five commercial actions no longer fit in the original single row.
-     Keep the primary quote action prominent and all hit targets reachable. */
-  .atlas-public .atlas-detail-request {
-    grid-template-columns: repeat(3, minmax(44px, 1fr));
-    border-radius: 0; padding-inline: 8px; gap: 5px;
-    max-height: calc(160px + env(safe-area-inset-bottom, 0px));
-  }
-  .atlas-public .atlas-detail-request > .primary { grid-column: span 2; }
-  .atlas-public[data-page=product]:has(.atlas-detail-request) { padding-bottom: calc(170px + env(safe-area-inset-bottom, 0px)); }
-  html:has(.atlas-public[data-page=product] .atlas-detail-request) { scroll-padding-block-end: calc(175px + env(safe-area-inset-bottom, 0px)); }
-  .atlas-public .atlas-detail-request > :is(button,a) { font-size: 12px; }
-  .atlas-public .atlas-detail-request .atlas-add-cart .atlas-icon { flex-shrink: 0; }
-  .atlas-public:has(input:focus,textarea:focus) .atlas-detail-request { position: static; width: auto; max-height: none; border-radius: 10px; box-shadow: none; }
+.atlas-public .atlas-detail-action-dock > button {
+  flex:1;max-width:330px;min-height:43px;border:1px solid #41634b;
+  border-radius:99px;font-weight:700;font-size:13px;padding:8px 10px;
+  min-width:auto;white-space:nowrap;overflow-wrap:normal;cursor:pointer;
+}
+.atlas-public .atlas-detail-action-dock > .atlas-detail-chat {background:#41634b;color:#fff}
+.atlas-public .atlas-detail-action-dock > .atlas-detail-quote {background:#fff;color:#41634b}
+.atlas-public .atlas-detail-action-dock > .atlas-detail-store-action {
+  display:grid;place-items:center;min-width:41px;min-height:43px;
+  flex:0 0 auto;border:0;border-radius:0;padding:0;
+  background:transparent;color:#41634b;font-size:11px;font-weight:400;line-height:1.15;
+}
+.atlas-public .atlas-detail-action-dock > .atlas-detail-store-action span {font:inherit;letter-spacing:normal}
+.atlas-detail-store-action svg {width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.6}
+.atlas-public .atlas-detail-action-dock > :is(button,a)::after {content:"";position:absolute;inset:-2px 0}
+.atlas-public .atlas-detail-action-dock > .atlas-detail-store-action::after {inset:-2px -2px}
+.atlas-public .atlas-detail-extra-actions {display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;margin-block:8px}
+.atlas-public .atlas-detail-extra-actions > button {flex:1 1 120px;min-width:0;min-height:44px;width:auto;font-size:12px}
+.atlas-public .atlas-detail-extra-actions .atlas-cart-add-status {flex-basis:100%;margin:0;font-size:12px;overflow-wrap:anywhere}
+@media(min-height:421px) {
+  .atlas-public .atlas-detail-action-dock {position:fixed;z-index:41;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,1180px);box-shadow:0 -4px 20px #1d382515}
+  .atlas-public[data-page=product]:has(.atlas-detail-action-dock) {padding-bottom:calc(80px + env(safe-area-inset-bottom,0px))}
+  .atlas-public[data-page=product]:has(.atlas-detail-action-dock) .atlas-mobile-nav {display:none}
+  html:has(.atlas-public[data-page=product] .atlas-detail-action-dock) {scroll-padding-block-end:calc(85px + env(safe-area-inset-bottom,0px))}
+  .atlas-detail-page :is(button,a,input,textarea,select,[tabindex]) {scroll-margin-block-end:12px}
+}
+@media(max-width:800px) {
+  .atlas-public .atlas-detail-action-dock {padding:8px 10px max(8px,env(safe-area-inset-bottom,0px));gap:7px}
+  .atlas-public .atlas-detail-action-dock > button {font-size:12px;padding:8px 6px}
+}
+@media(max-width:319px) { .atlas-public .atlas-detail-action-dock > button {min-width:0;white-space:normal;overflow-wrap:anywhere} }
+@media(max-width:600px) and (min-height:421px) {
+  .atlas-public:has(input:focus,textarea:focus) .atlas-detail-action-dock {position:static;transform:none;width:auto;box-shadow:none}
 }
 
 .atlas-discover-more { display: flex; justify-content: center; margin: 20px 0; }

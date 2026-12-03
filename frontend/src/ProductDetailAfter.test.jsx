@@ -152,8 +152,8 @@ test('failed suggestions can be retried without keeping old cards or navigating 
 test('an open RFQ cannot carry into a different product on navigation', async () => {
   localStorage.setItem('supplierToken', 'test.' + btoa(JSON.stringify({ id: buyerId, exp: 9999999999 })) + '.signature');
   await open();
-  await waitFor(() => expect(document.querySelector('.atlas-detail-request button')).toBeEnabled());
-  fireEvent.click(document.querySelector('.atlas-detail-request button'));
+  await waitFor(() => expect(document.querySelector('.atlas-detail-request button.primary')).toBeEnabled());
+  fireEvent.click(document.querySelector('.atlas-detail-request button.primary'));
   await screen.findByRole('dialog', { name: 'طلب عرض سعر بالجملة' });
   act(() => navigate('/products/' + otherId));
   await screen.findByRole('heading', { name: 'منتج مشابه', level: 1 });
@@ -263,11 +263,11 @@ test('quantity pricing selects a declared tier, estimates the total and blocks b
   expect(screen.getByRole('button', { name: 'ابتداءً من 50 قطعة' })).toHaveAttribute('aria-pressed', 'true');
   fireEvent.change(quantity, { target: { value: '9' } });
   expect(quantity).toHaveAttribute('aria-invalid', 'true');
-  expect(document.querySelector('.atlas-detail-request button')).toBeDisabled();
+  expect(document.querySelector('.atlas-detail-request button.primary')).toBeDisabled();
   expect(document.querySelector('.atlas-quantity-total')).toBeNull();
   fireEvent.click(screen.getByRole('button', { name: 'زيادة الكمية' }));
   expect(quantity).toHaveValue('10');
-  expect(document.querySelector('.atlas-detail-request button')).toBeEnabled();
+  expect(document.querySelector('.atlas-detail-request button.primary')).toBeEnabled();
   fireEvent.click(screen.getByRole('button', { name: 'زيادة الكمية' }));
   expect(quantity).toHaveValue('11');
   fireEvent.click(screen.getByRole('button', { name: 'تقليل الكمية' }));
@@ -281,7 +281,7 @@ test('quote-only product permits valid quantity but never displays a stale total
   expect(document.querySelector('.atlas-detail-price')).toHaveTextContent('السعر عند الطلب');
   expect(document.querySelector('.atlas-quantity-total')).toBeNull();
   expect(screen.queryByRole('table', { name: 'شرائح السعر حسب الكمية' })).not.toBeInTheDocument();
-  expect(document.querySelector('.atlas-detail-request button')).toBeEnabled();
+  expect(document.querySelector('.atlas-detail-request button.primary')).toBeEnabled();
 });
 
 test('quantity no longer meeting current MOQ on login return requires correction rather than opening a different request', async () => {
@@ -291,7 +291,7 @@ test('quantity no longer meeting current MOQ on login return requires correction
   await open();
   await waitFor(() => expect(window.location.search).toBe(''));
   expect(screen.getByLabelText('اختر الكمية')).toHaveValue('20');
-  expect(document.querySelector('.atlas-detail-request button')).toBeDisabled();
+  expect(document.querySelector('.atlas-detail-request button.primary')).toBeDisabled();
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
 });
 
@@ -384,7 +384,7 @@ test('failed evidence read offers explicit retry and does not leave a false empt
 });
 
 test('guest contact preserves product return route and makes no private request',async()=>{
- await open();fireEvent.click(screen.getByRole('button',{name:'مراسلة المورد'}));
+ await open();fireEvent.click(screen.getByRole('button',{name:'بدء المحادثة'}));
  expect(window.location.pathname).toBe('/login');expect(new URLSearchParams(window.location.search).get('returnTo')).toBe('/products/'+pid);
  expect(fetch.mock.calls.some(([url])=>String(url).includes('/direct-conversations'))).toBe(false);
 });
@@ -392,7 +392,7 @@ test('buyer product contact loads existing conversation without starting an RFQ 
  localStorage.setItem('supplierToken','test.'+btoa(JSON.stringify({id:buyerId,exp:9999999999}))+'.signature');
  const base=fetch.getMockImplementation(),thread='8'.repeat(24),now='2026-11-28T09:00:00Z';
  fetch.mockImplementation((url,options={})=>String(url).endsWith('/direct-conversations/product/'+pid)?response({actorId:buyerId,role:'buyer',productId:pid,conversation:{_id:thread,productId:pid,productName:source.name,counterpartName:'Synthetic supplier',lastMessageAt:now},messages:[{clientId:'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',role:'supplier',content:'Synthetic existing reply',sentAt:now}],canSend:true}):base(url,options));
- await open();fireEvent.click(await screen.findByRole('button',{name:'مراسلة المورد'}));
+ await open();fireEvent.click(await screen.findByRole('button',{name:'بدء المحادثة'}));
  await within(screen.getByRole('dialog')).findByText('Synthetic existing reply');
  expect(fetch.mock.calls.filter(([url,options])=>String(url).includes('/direct-conversations')&&options?.method==='POST')).toHaveLength(0);
  expect(fetch.mock.calls.filter(([url,options])=>String(url).includes('/api/rfq')&&options?.method==='POST')).toHaveLength(0);

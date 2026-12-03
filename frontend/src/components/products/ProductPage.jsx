@@ -67,11 +67,17 @@ export default function ProductPage({ id, search, user, sessionLoading, onBack, 
           <section className="atlas-detail-summary"><span className="atlas-eyebrow">{product.category}</span><h1>{product.name}</h1>
             <div className="atlas-detail-stock"><span className={'badge ' + (available ? 'green' : 'amber')}>{available ? l('متوفر بحسب المورد', 'Disponible selon le fournisseur') : l('غير متوفر', 'Indisponible')}</span><span>{product.city || supplier?.city}</span></div>
             <ProductQuantityPricing product={product} quantity={rawQuantity} onQuantityChange={setEnteredQuantity} />
-            <div className="atlas-detail-request" role="region" aria-label={l('إجراءات المنتج', 'Actions du produit', 'Product actions')}><button className="primary" disabled={sessionLoading || !available || quantity === null || Boolean(user && user.role !== 'buyer')} onClick={() => !user ? onRequireLogin(rfqPath(quantity)) : setRfqIntent({ id, quantity })}>{l('طلب عرض سعر', 'Demander un devis')}</button>
-            <button type="button" disabled={sessionLoading||!available||Boolean(user&&user.role!=='buyer')} onClick={()=>!user?onRequireLogin(productPath(id)):setChat({id,token:chatToken,actor:user._id||user.id})}>{l('مراسلة المورد','Contacter le fournisseur','Contact supplier')}</button>
-            <button type="button" onClick={()=>setComparison({id,quantity:parseQuantity(rawQuantity)})}>{l('مقارنة','Comparer','Compare')}</button>
-            {!sessionLoading && <AddToQuoteCart product={product} user={user} />}
-            {store?._id && <Link className="atlas-detail-store-action button-link" to={storePath(store._id)}>{l('المتجر', 'Boutique', 'Store')}</Link>}</div>
+            <div className="atlas-detail-request" role="region" aria-label={l('إجراءات المنتج', 'Actions du produit', 'Product actions')}>
+              <div className="atlas-detail-action-dock">
+                <button className="atlas-detail-chat" type="button" disabled={sessionLoading||!available||Boolean(user&&user.role!=='buyer')} onClick={()=>!user?onRequireLogin(productPath(id)):setChat({id,token:chatToken,actor:user._id||user.id})}>{l('بدء المحادثة','Discussion','Start chat')}</button>
+                <button className="primary atlas-detail-quote" disabled={sessionLoading || !available || quantity === null || Boolean(user && user.role !== 'buyer')} onClick={() => !user ? onRequireLogin(rfqPath(quantity)) : setRfqIntent({ id, quantity })}>{l('إرسال استفسار', 'Demande de devis', 'Send inquiry')}</button>
+                {store?._id && <Link className="atlas-detail-store-action button-link" to={storePath(store._id)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9 5 4h14l2 5v3a3 3 0 0 1-5 2 3 3 0 0 1-4 0 3 3 0 0 1-4 0 3 3 0 0 1-5-2zM5 15v6h14v-6M10 21v-6h4v6"/></svg><span>{l('المتجر', 'Boutique', 'Store')}</span></Link>}
+              </div>
+              <div className="atlas-detail-extra-actions">
+                {!sessionLoading && <AddToQuoteCart product={product} user={user} />}
+                <button type="button" onClick={()=>setComparison({id,quantity:parseQuantity(rawQuantity)})}>{l('مقارنة','Comparer','Compare')}</button>
+              </div>
+            </div>
             {!user && <p className="muted atlas-rfq-note">{l('تصفح دون حساب. إرسال الطلب يتطلب دخول المشتري.', 'Consultation libre. Un compte acheteur est requis pour envoyer la demande.')}</p>}
             {user && user.role !== 'buyer' && <p>{l('إرسال طلب عرض السعر متاح لحساب المشتري.', 'L’envoi d’une demande de devis est réservé au compte acheteur.')}</p>}
             {supplierId && <aside className="atlas-detail-supplier" aria-label={l('معلومات المورد', 'Informations du fournisseur')}><div className="atlas-detail-supplier-identity"><h2><Link to={supplierPath(supplierId)}>{supplier?.name || l('المورد', 'Fournisseur')}</Link></h2><p>{supplier?.city || product.city}{product.country ? ' · ' + product.country : ''}</p></div>

@@ -92,7 +92,7 @@ test('share links are canonical, copyable, open a native new tab and contain no 
 
 test('guest RFQ login return survives remount; successful buyer authentication opens the existing form and submits once', async () => {
   const view = openProduct(); await screen.findByRole('heading', { name: product.name, level: 1 });
-  fireEvent.click(screen.getByRole('button', { name: 'طلب عرض سعر', exact: true }));
+  fireEvent.click(screen.getByRole('button', { name: 'إرسال استفسار', exact: true }));
   await screen.findByRole('heading', { name: 'مرحباً بعودتك' });
   expect(window.location.pathname).toBe('/login');
   expect(new URLSearchParams(window.location.search).get('returnTo')).toBe(productPath(pid) + '?rfq=1');
@@ -136,7 +136,7 @@ test('French direct pages use LTR and public store/product links without invente
   localStorage.setItem('jomla_lang', 'fr');
   openProduct(); await screen.findByRole('heading', { name: product.name, level: 1 });
   expect(document.documentElement.dir).toBe('ltr');
-  expect(screen.getByRole('button', { name: 'Demander un devis', exact: true })).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Demande de devis', exact: true })).toBeInTheDocument();
   expect(screen.queryByText('Vérifié par la plateforme')).not.toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Copier le lien' })).toBeInTheDocument();
 });
@@ -155,7 +155,7 @@ test('a supplier session stays on the public product but cannot use its buyer RF
   localStorage.setItem('supplierToken', jwt); profile = { ...buyer, role: 'supplier' };
   openProduct();
   await screen.findByText('إرسال طلب عرض السعر متاح لحساب المشتري.');
-  expect(screen.getByRole('button', { name: 'طلب عرض سعر', exact: true })).toBeDisabled();
+  expect(screen.getByRole('button', { name: 'إرسال استفسار', exact: true })).toBeDisabled();
   expect(window.location.pathname).toBe(productPath(pid));
 });
 
@@ -178,7 +178,7 @@ test('guest chosen quantity is restored after login and sent once without turnin
   const view = openProduct();
   await screen.findByRole('heading', { name: product.name, level: 1 });
   fireEvent.change(screen.getByLabelText('اختر الكمية'), { target: { value: '50' } });
-  fireEvent.click(screen.getByRole('button', { name: 'طلب عرض سعر', exact: true }));
+  fireEvent.click(screen.getByRole('button', { name: 'إرسال استفسار', exact: true }));
   await screen.findByRole('heading', { name: 'مرحباً بعودتك' });
   expect(new URLSearchParams(window.location.search).get('returnTo')).toBe(productPath(pid) + '?rfq=1&qty=50');
   view.unmount(); render(<App />);
@@ -226,7 +226,7 @@ test('supplier action region has no buyer cart and cannot launch RFQ', async () 
 test('forgot-password round trip preserves a guest commercial intent without issuing a request', async () => {
   openProduct(); await screen.findByRole('heading', {name:product.name,level:1});
   fireEvent.change(screen.getByLabelText('اختر الكمية'), {target:{value:'50'}});
-  fireEvent.click(screen.getByRole('button',{name:'طلب عرض سعر',exact:true}));
+  fireEvent.click(screen.getByRole('button',{name:'إرسال استفسار',exact:true}));
   fireEvent.click(await screen.findByRole('button',{name:'نسيت كلمة المرور؟'}));
   await screen.findByRole('heading',{name:'استرجاع حسابك'});
   expect(new URLSearchParams(window.location.search).get('returnTo')).toBe(productPath(pid)+'?rfq=1&qty=50');
