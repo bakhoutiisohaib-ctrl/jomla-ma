@@ -238,3 +238,9 @@ html:has(.auth-registration-form) {scrollbar-gutter:stable}
 .auth-registration .auth-registration-actions {grid-template-columns:auto minmax(0,1fr);margin-top:6px}
 .auth-registration .auth-registration-back {padding:0 16px;font-size:13.5px}
 .auth-registration-verification-note {font-size:12px;line-height:1.6;color:var(--auth-muted);margin:0 0 14px}
+
+/* Integrated V4.9 corrections: retain the accessible group name without an
+   extra visible heading, and use the reference logical eye position in RTL. */
+.auth-registration .auth-role-picker legend {position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+html[dir=rtl] .auth-registration .auth-registration-form .auth-registration-password #auth-register-password {padding-left:52px;padding-right:13px}
+html[dir=rtl] .auth-registration .auth-registration-password .auth-password button {left:4px;right:auto}

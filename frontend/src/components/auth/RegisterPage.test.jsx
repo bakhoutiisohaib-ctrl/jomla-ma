@@ -275,3 +275,19 @@ test('A04 supplier signup keeps two stages, optional declared activities and sep
   expect(apiRequest.mock.calls[0][1].body).toMatchObject({role:'supplier',organization:'Fixture workshop',city:'Small fixture town',phone:'0611111111',businessTypes:['manufacturer','artisan']});
   for(const key of ['iceNumber','tradeRegistry','verificationDoc','isVerified','permissions'])expect(apiRequest.mock.calls[0][1].body).not.toHaveProperty(key);
 });
+
+test('integrated reference correction keeps account choice accessible and sign-in available through stage one',()=>{
+  localStorage.setItem('jomla_lang','en');
+  const login=jest.fn();
+  render(<LanguageProvider><RegisterPage initialRole="supplier" onGoLogin={login} onBack={jest.fn()}/></LanguageProvider>);
+  expect(screen.getByRole('group',{name:'Account type'})).toBeInTheDocument();
+  expect(screen.getByRole('button',{name:'Sign in'})).toBeInTheDocument();
+  const form=document.querySelector('form');
+  for(const [name,value] of Object.entries({name:'Fixture owner',email:'fixture@example.test',password:'SyntheticOnly123!',confirmPassword:'SyntheticOnly123!'}))fireEvent.change(form.elements[name],{target:{value}});
+  fireEvent.submit(form);
+  expect(screen.queryByRole('button',{name:'Sign in'})).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button',{name:'Back',exact:true}));
+  fireEvent.click(screen.getByRole('button',{name:'Sign in'}));
+  expect(login).toHaveBeenCalledTimes(1);
+  expect(apiRequest).not.toHaveBeenCalled();
+});

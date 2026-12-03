@@ -1,3 +1,5 @@
+2026-12-03 - Integrated auth checkpoint: original reference verified, 72/72 combined scoped Chrome baseline; three registration corrections, 94/94 targeted frontend and build PASS, 36/36 corrected registration Chrome. A01-A06 retained. Full visual parity and authenticated buyer/all-state coverage remain open; no release or security changes. See V49_AUTH_INTEGRATED_VISUAL_CHECKPOINT.md.
+
 2026-12-03 - A06 approved recovery/language disposition: 15-minute one-use email link copy, localized stable error codes, generic unknown failures, preserved input on locale change; 39/39 FE tests, build PASS, 12/12 scoped Chrome. Reference verified. A01-A06 scoped dispositions implemented; integrated visual UI-LOCK.3 remains open. Actual email/external services not activated. See V49_A06_RECOVERY_LANGUAGE.md.
 
 2026-12-03 - A05 approved external presentation: preserved actual V4.9 order, truthful partial availability, 57/57 scoped frontend, build PASS, 24/24 Chrome login pairs. Real external activation deferred; A06 and full UI-LOCK.3 remain open. See V49_A05_EXTERNAL_PRESENTATION.md.
