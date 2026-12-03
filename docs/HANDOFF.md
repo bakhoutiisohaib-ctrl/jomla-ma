@@ -1,3 +1,5 @@
+2026-12-04 - Mobile public header: restored account and cart icons across public routes; 55/55 targeted FE, build PASS, 24/24 scoped Chrome checks, mobile icon dimensions match reference; other UI-LOCK and release HOLD remain. See V49_MOBILE_HEADER_CORRECTION.md.
+
 2026-12-03 - Integrated local checkpoint: full FE 708/714 initially; corrected obsolete test navigation/title assertions only, three affected suites 46/46. All 714 have passing evidence across runs; no fresh single full pass claimed. Runtime 0085b5b unchanged. Identity owner decision and full UI-LOCK/operational/provider gates remain OPEN; release HOLD. See V49_INTEGRATED_LOCAL_READINESS_20261203.md.
 
 2026-12-03 - Supplier visual checkpoint: immutable reference verified, compact header/dock clearance, advanced verification/real priority/KPI structure corrected; 113/113 targeted FE, final dashboard 35/35, 24/24 scoped overview Chrome then 12/12 final advanced. Builds PASS, mock API only; full UI-LOCK.4/.5 remain open. See V49_SUPPLIER_VISUAL_CHECKPOINT.md.
