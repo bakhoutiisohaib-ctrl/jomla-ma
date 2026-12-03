@@ -1,0 +1,14 @@
+# OIDC authorization-code flow checkpoint
+
+2026-12-03, baseline f06faa0. Reopened original V4.9 ZIP and verified archive/index hashes; inspected renderSsoBlock38. Existing reference UI and disabled default routes unchanged.
+
+Implemented unwired Apple/Microsoft authorization flow with private Mongo challenge collection and explicit TTL index readiness, 5-minute random state/nonce, browser and intent binding, optional trusted account/session version binding, provider/client/redirect binding, atomic majority-acknowledged deletion BEFORE code exchange, and exact existing identity verification after exchange. Lost deletion acknowledgement never permits exchange. Failed/ambiguous exchange burns state; no retry with same challenge. Microsoft uses a configured single tenant, identity-only openid scope, S256 PKCE and confidential client secret. Apple requests authorization code with form_post and generates a short-lived ES256 client secret from a configured P-256 key. No email/profile/refresh scope requested. No credentials from HTTP claims. No session, account creation/linking, route, network access, default mount or schema migration.
+
+22 new synthetic cases in a disposable actual MongoDB, plus 40 existing OIDC verification cases and 16 Google challenge cases: 78/78 in three suites. Includes concurrent consumers, wrong browser/account/intent/version/provider, nonce, expiry, ambiguous deletion, transport failure and signed Apple secret/PKCE contract. Only injected synthetic exchange and key resolution exercised; no provider network traffic or actual provider credentials. Fixed URLs and deadlines are a contract for a future isolated transport, not proof that transport enforces them. Microsoft single-tenant limitation is deliberate fail-closed pilot scope, not a final general marketplace account policy. Apple form_post browser binding still requires a reviewed cross-site callback/cookie design. Future trusted HTTP adapter must never derive account/session/browser context from callback payload.
+
+Remaining: isolated TLS key and token exchange broker with bounded responses/deadlines and no redirects/retries; persistent unique provider/issuer/subject identity binding with password reauthentication and audit recovery; trusted callback/session handling, role-safe onboarding decision, provider configuration and actual HTTPS acceptance. Do not enable default HTTP storefront or relax Google/phone isolation. No physical-phone work, production, VPS, DNS, dependency changes or real paid messages. No gate closure.
+
+Provider requirements reviewed against official documentation:
+https://developer.apple.com/documentation/signinwithapplerestapi/request-an-authorization-to-the-sign-in-with-apple-server.
+https://developer.apple.com/documentation/SigninwithAppleRESTAPI/Generate-and-validate-tokens
+https://learn.microsoft.com/en-us/entra/identity-platform/v2-oauth2-auth-code-flow
