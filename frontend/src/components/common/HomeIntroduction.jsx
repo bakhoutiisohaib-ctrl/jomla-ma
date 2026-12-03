@@ -23,7 +23,7 @@ export function HomeIntroduction({ user, onSupplier }) {
         <h1 id="home-title">{l('منتجات لتجارتك،', 'Le gros,','Wholesale products,')} <em>{l('وموردون أقرب إليك.', 'plus proche.','closer suppliers.')}</em></h1>
         <p>{l('اكتشف المنتجات واطلب عرضاً يناسب احتياجك.', 'Découvrez les produits et demandez votre devis.','Discover products and ask suppliers for tailored quotes.')}</p>
         <div className="atlas-home-actions">
-          <a className="button-link primary" href="#market-main">{l('تصفح المنتجات', 'Explorer les produits','Explore products')+' ↗'}</a>
+          <button type="button" className="button-link primary atlas-home-supplier-cta" onClick={onSupplier}>{user ? l('فتح مساحتي', 'Mon espace','My workspace') : l('إنشاء حساب المورد', 'Créer un compte fournisseur','Create supplier account')}{' ↗'}</button>
           <button className="atlas-home-app" type="button" aria-label={appName+' · Android / iOS · '+l('قريباً','Bientôt','Coming soon')} onClick={()=>setAppComing(true)}>
             <svg className="atlas-home-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/></svg>
             <span>{appName}</span><span className="atlas-home-platforms" aria-hidden="true">
@@ -44,7 +44,6 @@ export function HomeIntroduction({ user, onSupplier }) {
       <div><h2 id="home-supplier-title">{supplier ? l('مساحة المورد', 'Espace fournisseur','Supplier workspace') : user ? l('مساحتك التجارية', 'Votre espace', 'Your workspace') : l('أنت مورد؟', 'Fournisseur ?','Are you a supplier?')}</h2>
         <p>{user&&!supplier?l('تابع طلباتك وعروض الأسعار ومحادثاتك مع الموردين من مساحة واحدة.','Suivez vos demandes, devis et échanges avec les fournisseurs.','Track your requests, quotes and supplier conversations.'):l('ابدأ بعرض منتجاتك واحفظ مسوداتك، ثم تابع طلبات التجار من مساحة واحدة.', 'Présentez vos produits, sauvegardez vos brouillons et suivez les devis.','Show your products, save drafts and manage quote requests.')}</p>
         <small>{l('أسعار الكميات · تواصل مباشر · متاجر مورّدين', 'Tarifs dégressifs · Contact direct · Boutiques','Volume pricing · Direct enquiries · Supplier stores')}</small></div>
-      <button type="button" className="primary" onClick={onSupplier}>{supplier ? l('فتح مساحتي', 'Mon espace','My workspace') : user ? l('فتح مساحتي', 'Mon espace','My workspace') : l('إنشاء حساب مورد', 'Créer un compte','Create supplier account')}{' ↗'}</button>
     </aside>
     {appComing&&<AtlasDialog variant="app-coming" title={l('تطبيق Jomla قريباً','L’application Jomla arrive bientôt','Jomla app — coming soon')} subtitle="" closeIcon onClose={()=>setAppComing(false)}>
       <p>{l('نخطط لتطبيق Android وiOS مستقبلاً. لا يوجد رابط تنزيل أو تطبيق منشور حالياً. يمكنك استعمال الموقع من المتصفح.','Les applications Android et iOS sont prévues. Aucun téléchargement disponible pour le moment. Utilisez le site dans le navigateur.','Android and iOS apps are planned. No app download is currently available. Browse the website instead.')}</p>

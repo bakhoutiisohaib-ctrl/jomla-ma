@@ -57,7 +57,7 @@ test('French language applies to catalog filters and registration journey', asyn
   fireEvent.change(screen.getByLabelText('لغة الواجهة'), { target: { value: 'fr' } });
   expect(screen.getByLabelText('Ville')).toBeInTheDocument();
   expect(document.documentElement.dir).toBe('ltr');
-  fireEvent.click(within(document.querySelector('.atlas-home-supplier')).getByRole('button', {
+  fireEvent.click(within(document.querySelector('.atlas-home-actions')).getByRole('button', {
     name: /Créer un compte/
   }));
   expect(screen.getByRole('heading', {
@@ -184,3 +184,15 @@ async function expandPreview(dialog) {
   if (button.getAttribute('aria-expanded') === 'false') fireEvent.click(button);
   expect(button).toHaveAttribute('aria-expanded','true');
 }
+
+
+test('landing supplier CTA replaces browse link and is not repeated in the supplier card', async()=>{
+  render(<App/>);
+  const actions=within(document.querySelector('.atlas-home-actions'));
+  expect(actions.queryByRole('link',{name:/تصفح المنتجات/})).toBeNull();
+  expect(within(document.querySelector('.atlas-home-supplier')).queryByRole('button')).toBeNull();
+  expect(actions.getByRole('button',{name:/تطبيق Jomla/})).toBeInTheDocument();
+  fireEvent.click(actions.getByRole('button',{name:/إنشاء حساب المورد/}));
+  expect(screen.getByRole('radio',{name:'صاحب متجر / مورّد'})).toBeChecked();
+  await waitFor(()=>expect(fetch).toHaveBeenCalled());
+});
