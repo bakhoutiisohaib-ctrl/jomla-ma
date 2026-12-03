@@ -352,3 +352,19 @@ test('buyer notification opens scoped direct chat and marks the exact notice onl
  await screen.findByText('Synthetic notice reply');await screen.findByRole('button',{name:'الإشعارات (0)'});
  expect(apiRequest.mock.calls.filter(([p])=>p==='/notifications/'+nid+'/read')).toHaveLength(1);
 });
+
+test('reference workspace heading and compact language selector preserve real request filters',async()=>{
+  localStorage.setItem('jomla_lang','en');
+  renderBuyer();
+  expect(screen.getByRole('heading',{name:'Buyer workspace',level:1})).toBeInTheDocument();
+  const cards=document.querySelector('.buyer-stat-grid');
+  await waitFor(()=>expect(cards.querySelector('button strong')).toHaveTextContent('1'));
+  fireEvent.click(cards.querySelector('button'));
+  expect(cards.querySelector('button')).toHaveAttribute('aria-pressed','true');
+  const language=screen.getByRole('combobox',{name:'Interface language'});
+  fireEvent.change(language,{target:{value:'fr'}});
+  expect(screen.getByRole('heading',{name:'Espace acheteur',level:1})).toBeInTheDocument();
+  expect(cards.querySelector('button')).toHaveAttribute('aria-pressed','true');
+  expect(document.querySelectorAll('.buyer-workspace-nav button')).toHaveLength(5);
+  expect(document.querySelectorAll('.buyer-quick-nav a')).toHaveLength(3);
+});

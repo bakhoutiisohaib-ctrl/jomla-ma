@@ -69,3 +69,27 @@ html[lang=ar] .atlas-buyer {--buyer-font:"Jomla V49 Plex","Jomla V49 Inter",syst
  .buyer-sidebar .buyer-workspace-nav button,.buyer-sidebar .buyer-quick-nav a {flex-basis:100px;font-size:12px}
  .buyer-request {padding:15px}
 }
+
+/* Reference palette and summary cards, retaining real filters and workspace actions. */
+.atlas-buyer {--buyer-ink:#19372b;--buyer-green:#2f5a43;--buyer-muted:#56675b}
+.buyer-brand>span,.atlas-buyer button.primary {background:var(--buyer-green)}
+.atlas-buyer button.primary {border-color:var(--buyer-green)}
+.buyer-stat-grid {gap:12px}
+.buyer-stat-grid>div {border-radius:11px;background:#f2f5ee}
+.buyer-stat-action {background:#f2f5ee;padding:17px;border-radius:10px}
+.buyer-stat-action strong {color:var(--buyer-green)}
+.buyer-stat-action[aria-pressed=true] {background:#e4eee0;border-color:#64816b}
+.buyer-header .atlas-lang-selector {position:relative;box-sizing:border-box;flex:0 0 44px;width:44px;height:44px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;border:1px solid #d4dfd6;border-radius:10px;color:#244d3a;background:white;cursor:pointer}
+.buyer-header .atlas-lang-globe {position:relative;display:grid;place-items:center;width:27px;height:27px}
+.buyer-header .atlas-lang-globe svg {width:27px;height:27px}
+.buyer-header .atlas-lang-code {position:absolute;font-size:9px;font-weight:700;line-height:1}
+.buyer-header .atlas-lang-chevron {display:grid;place-items:center;width:12px;height:12px}
+.buyer-header .atlas-lang-chevron svg {width:12px;height:12px}
+.buyer-header .atlas-lang-selector .atlas-language-select {position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;min-width:0;border:0;padding:0;z-index:2}
+.buyer-header .atlas-lang-selector:focus-within {outline:3px solid #41634b;outline-offset:2px}
+@media(max-width:700px) {
+ .buyer-sidebar .buyer-workspace-nav,.buyer-sidebar .buyer-quick-nav {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+ .buyer-sidebar .buyer-workspace-nav button,.buyer-sidebar .buyer-quick-nav a {font-size:11px;padding:7px 3px;min-height:44px}
+ .buyer-header nav {gap:4px;justify-content:flex-end}
+ .buyer-header>p {min-width:0;overflow-wrap:anywhere}
+}
