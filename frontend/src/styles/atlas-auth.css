@@ -244,3 +244,14 @@ html:has(.auth-registration-form) {scrollbar-gutter:stable}
 .auth-registration .auth-role-picker legend {position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
 html[dir=rtl] .auth-registration .auth-registration-form .auth-registration-password #auth-register-password {padding-left:52px;padding-right:13px}
 html[dir=rtl] .auth-registration .auth-registration-password .auth-password button {left:4px;right:auto}
+
+/* Reference shell palette: shared by login, registration and recovery.
+   Keep the approved compact language control and accessible touch targets. */
+.atlas-auth {--auth-ink:#19372b;--auth-muted:#56675b}
+.atlas-auth .auth-brand {font-weight:800;color:var(--auth-ink)}
+.atlas-auth .auth-brand strong {font-weight:800}
+.atlas-auth .auth-brand-mark {background:#2f5a43;font-size:21px;line-height:normal}
+.atlas-auth .auth-method-divider {color:var(--auth-muted)}
+.atlas-auth .auth-seller {padding:13px 16px;gap:12px}
+.atlas-auth .auth-seller .auth-seller-cta {border-color:#2f5a43;color:#2f5a43}
+.atlas-auth .auth-seller .auth-seller-cta:not(:disabled):hover {background:#2f5a43;color:white}

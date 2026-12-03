@@ -1,3 +1,5 @@
+2026-12-03 - Auth shared visual resolution: reference/local font equivalent comparison, measured palette/brand/seller corrections, build PASS, final combined Chrome 72/72. No new functional changes. A01-A06 preserved, full UI-LOCK.3 and residual acceptance remain open; see V49_AUTH_SHARED_VISUAL_RESOLUTION.md.
+
 2026-12-03 - Integrated auth checkpoint: original reference verified, 72/72 combined scoped Chrome baseline; three registration corrections, 94/94 targeted frontend and build PASS, 36/36 corrected registration Chrome. A01-A06 retained. Full visual parity and authenticated buyer/all-state coverage remain open; no release or security changes. See V49_AUTH_INTEGRATED_VISUAL_CHECKPOINT.md.
 
 2026-12-03 - A06 approved recovery/language disposition: 15-minute one-use email link copy, localized stable error codes, generic unknown failures, preserved input on locale change; 39/39 FE tests, build PASS, 12/12 scoped Chrome. Reference verified. A01-A06 scoped dispositions implemented; integrated visual UI-LOCK.3 remains open. Actual email/external services not activated. See V49_A06_RECOVERY_LANGUAGE.md.
