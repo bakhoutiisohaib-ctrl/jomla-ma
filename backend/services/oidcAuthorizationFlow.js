@@ -19,17 +19,18 @@ function scope(c){
  if(c.intent==='link'&&own(c,['intent','browserSecret','accountId','tokenVersion'])&&typeof c.accountId==='string'&&/^[a-f0-9]{24}(?![\s\S])/.test(c.accountId)&&Number.isSafeInteger(c.tokenVersion)&&c.tokenVersion>=0)return {intent:'link',browserHash:digest(c.browserSecret),accountId:c.accountId,tokenVersion:c.tokenVersion}
  throw invalid()
 }
-function createOidcAuthorizationFlow({provider,clientId,tenant,microsoftCommon=false,redirectUri,appleTeamId,appleKeyId,applePrivateKey,microsoftSecret,collection,resolveKey,exchange,clock=Date.now}={}){
+function createOidcAuthorizationFlow({provider,clientId,tenant,microsoftCommon=false,redirectUri,appleTeamId,appleKeyId,applePrivateKey,microsoftSecret,brokerCredentials=false,collection,resolveKey,exchange,clock=Date.now}={}){
  const ms=provider==='microsoft'
+ if(typeof brokerCredentials!=='boolean'||(brokerCredentials&&[microsoftSecret,appleTeamId,appleKeyId,applePrivateKey].some(x=>x!==undefined)))throw unavailable()
  if(typeof microsoftCommon!=='boolean'||(microsoftCommon&&(!ms||tenant!=='common')))throw unavailable()
  if(!['apple','microsoft'].includes(provider)||!collection||typeof exchange!=='function'||typeof clock!=='function')throw unavailable()
  let redirect
  try{redirect=new URL(redirectUri)}catch{throw unavailable()}
  if(redirect.protocol!=='https:'||redirect.username||redirect.password||redirect.search||redirect.hash||redirect.href!==redirectUri||
    !redirect.hostname.includes('.')||redirect.hostname==='localhost'||/^[0-9.]+$/.test(redirect.hostname))throw unavailable()
- if(ms&&((!microsoftCommon&&(typeof tenant!=='string'||!uuid.test(tenant)))||typeof microsoftSecret!=='string'||!microsoftSecret||microsoftSecret.length>4096))throw unavailable()
+ if(ms&&((!microsoftCommon&&(typeof tenant!=='string'||!uuid.test(tenant)))||(!brokerCredentials&&(typeof microsoftSecret!=='string'||!microsoftSecret||microsoftSecret.length>4096))))throw unavailable()
  let appleKey
- if(!ms){
+ if(!ms&&!brokerCredentials){
    if(!/^[A-Z0-9]{10}$/.test(appleTeamId||'')||! /^[A-Z0-9]{10}$/.test(appleKeyId||''))throw unavailable()
    try{appleKey=createPrivateKey(applePrivateKey);if(appleKey.asymmetricKeyType!=='ec'||appleKey.asymmetricKeyDetails.namedCurve!=='prime256v1')throw unavailable()}catch{throw unavailable()}
  }
@@ -66,8 +67,8 @@ function createOidcAuthorizationFlow({provider,clientId,tenant,microsoftCommon=f
    if(!deleted.acknowledged)throw unavailable()
    if(deleted.deletedCount!==1)throw invalid()
    const iat=Math.floor(now().getTime()/1000)
-   const secret=ms?microsoftSecret:jwt.sign({iss:appleTeamId,sub:clientId,aud:'https://appleid.apple.com',iat,exp:iat+300},appleKey,{algorithm:'ES256',keyid:appleKeyId})
-   const body=new URLSearchParams({client_id:clientId,client_secret:secret,grant_type:'authorization_code',code:input.code,redirect_uri:redirectUri,...(ms?{code_verifier:row.pkce}:{})}).toString()
+   const secret=brokerCredentials?undefined:ms?microsoftSecret:jwt.sign({iss:appleTeamId,sub:clientId,aud:'https://appleid.apple.com',iat,exp:iat+300},appleKey,{algorithm:'ES256',keyid:appleKeyId})
+   const body=new URLSearchParams({client_id:clientId,...(brokerCredentials?{}:{client_secret:secret}),grant_type:'authorization_code',code:input.code,redirect_uri:redirectUri,...(ms?{code_verifier:row.pkce}:{})}).toString()
    let response
    // Transport MUST be the reviewed isolated broker; no default network path.
    // Contract: exact fixed URL, POST form, no retry/redirect, bounded deadline.

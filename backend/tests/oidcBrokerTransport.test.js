@@ -233,3 +233,45 @@ describe('Microsoft explicit common transport',()=>{
   for(const opts of [{tenant:'common'},{tenant,microsoftCommon:true},{tenant:'https://example.test',microsoftCommon:true},{tenant:'common',microsoftCommon:'true'}])expect(()=>setup('microsoft',undefined,()=>0,opts)).toThrow('OIDC_TRANSPORT_UNAVAILABLE')
  })
 })
+
+describe('broker-only credentials',()=>{
+ const {createOidcCredentialBrokerTransport}=require('../services/oidcCredentialBroker')
+ const jwt=require('jsonwebtoken'),ec=generateKeyPairSync('ec',{namedCurve:'prime256v1'}),wall=Date.now()
+ function credentialFixture(provider){
+  const m=provider==='microsoft',id=m?tenant:clientId,root=m?'https://login.microsoftonline.com/common':apple
+  const credential=m?{secret:'synthetic+secret&percent%'}:{teamId:'TEAM123456',keyId:'KEY1234567',privateKey:ec.privateKey.export({type:'pkcs8',format:'pem'})}
+  const fetchImpl=jest.fn(async url=>response(url,{id_token:'a.b.c',access_token:'discard'}))
+  const config={provider,clientId:id,...(m?{tenant:'common',microsoftCommon:true}:{}),redirectUri,fetchImpl,credential,clock:()=>0,wallClock:()=>wall}
+  const broker=createOidcCredentialBrokerTransport(config)
+  const input={url:root+(m?'/oauth2/v2.0/token':'/auth/token'),body:new URLSearchParams({client_id:id,grant_type:'authorization_code',code:'code',redirect_uri:redirectUri,...(m?{code_verifier:'a'.repeat(43)}:{})}).toString(),timeoutMs:5000,maxBytes:65536}
+  return {broker,fetchImpl,input,config,credential}
+ }
+ test.each(['apple','microsoft'])('%s adds private credential only inside broker; returns ID token only',async provider=>{
+  const {broker,fetchImpl,input,credential}=credentialFixture(provider)
+  expect(await broker.exchange(input)).toEqual({status:200,idToken:'a.b.c'})
+  expect(fetchImpl).toHaveBeenCalledTimes(1)
+  const p=new URLSearchParams(fetchImpl.mock.calls[0][1].body)
+  expect(new URLSearchParams(input.body).has('client_secret')).toBe(false)
+  expect(p.get('code')).toBe('code')
+  if(provider==='microsoft'){expect(p.get('client_secret')).toBe(credential.secret);expect(p.get('code_verifier')).toBe('a'.repeat(43))}
+  else{
+   const proof=jwt.verify(p.get('client_secret'),ec.publicKey,{algorithms:['ES256'],audience:'https://appleid.apple.com',issuer:'TEAM123456',subject:clientId,clockTimestamp:Math.floor(wall/1000)})
+   expect(proof.exp-proof.iat).toBe(300);expect(jwt.decode(p.get('client_secret'),{complete:true}).header.kid).toBe('KEY1234567')
+  }
+ })
+ test.each(['apple','microsoft'])('%s refuses API-supplied secret, duplicate fields, wrong endpoint and redirect',async provider=>{
+  const {broker,fetchImpl,input}=credentialFixture(provider)
+  for(const patch of [{body:input.body+'&client_secret=unexpected'},{body:input.body+'&code=duplicate'},{url:'https://example.test/token'},{body:input.body.replace(encodeURIComponent(redirectUri),encodeURIComponent('https://evil.test/callback'))}])await expect(broker.exchange({...input,...patch})).rejects.toMatchObject({status:503,message:'OIDC_CREDENTIAL_BROKER_UNAVAILABLE'})
+  expect(fetchImpl).not.toHaveBeenCalled()
+ })
+ test('wrong provider credential shape and signing curve rejected',()=>{
+  const {config}=credentialFixture('apple')
+  expect(()=>createOidcCredentialBrokerTransport({...config,credential:{secret:'bad'}})).toThrow()
+  expect(()=>createOidcCredentialBrokerTransport({...config,credential:{...config.credential,privateKey:generateKeyPairSync('ec',{namedCurve:'secp384r1'}).privateKey.export({type:'pkcs8',format:'pem'})}})).toThrow()
+ })
+ test('invalid Apple wall clock prevents token request',async()=>{
+  const {config,input,fetchImpl}=credentialFixture('apple')
+  await expect(createOidcCredentialBrokerTransport({...config,wallClock:()=>NaN}).exchange(input)).rejects.toMatchObject({status:503})
+  expect(fetchImpl).not.toHaveBeenCalled()
+ })
+})

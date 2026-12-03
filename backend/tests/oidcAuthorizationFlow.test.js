@@ -130,3 +130,15 @@ describe('Microsoft common authorization',()=>{
   expect(()=>build('apple',jest.fn(),{tenant:'common',microsoftCommon:true})).toThrow('OIDC_FLOW_UNAVAILABLE')
  })
 })
+
+test.each(['apple','microsoft'])('%s broker-owned credential mode sends code and PKCE but no client secret',async provider=>{
+ const options={brokerCredentials:true,microsoftSecret:undefined,appleTeamId:undefined,appleKeyId:undefined,applePrivateKey:undefined}
+ const {flow,exchange,input,params}=await setup(provider,options)
+ expect(await flow.complete(input)).toMatchObject({provider,subject:'fixture-subject'})
+ const form=new URLSearchParams(exchange.mock.calls[0][0].body)
+ expect(form.has('client_secret')).toBe(false)
+ expect([...form.keys()].sort()).toEqual(['client_id','code','grant_type','redirect_uri',...(provider==='microsoft'?['code_verifier']:[])].sort())
+ if(provider==='microsoft')expect(createHash('sha256').update(form.get('code_verifier')).digest('base64url')).toBe(params.get('code_challenge'))
+ expect(()=>build(provider,exchange,{...options,microsoftSecret:'unexpected'})).toThrow('OIDC_FLOW_UNAVAILABLE')
+ expect(()=>build(provider,exchange,{...options,applePrivateKey:'unexpected'})).toThrow('OIDC_FLOW_UNAVAILABLE')
+})
