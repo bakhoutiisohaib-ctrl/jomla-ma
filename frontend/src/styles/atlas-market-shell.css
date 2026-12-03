@@ -240,8 +240,12 @@ html[lang=ar] .atlas-public .atlas-reference-footer .atlas-footer-brand strong {
 @media(max-width:700px){
  .atlas-public:has(.atlas-reference-footer) { padding-bottom:0; }
  .atlas-public .atlas-reference-footer { padding-bottom:calc(90px + env(safe-area-inset-bottom,0px)); }
- .atlas-reference-footer .atlas-footer-flex { display:block; }
- .atlas-reference-footer .atlas-footer-flex>.atlas-footer-utilities { justify-content:flex-start; }
+ /* Keep actual utility destinations together where space permits; never hide them. */
+ .atlas-public .atlas-reference-footer .atlas-footer-flex { display:flex; gap:0 4px; align-items:center; }
+ .atlas-public .atlas-reference-footer .atlas-footer-copy { flex:0 0 100%; }
+ .atlas-public .atlas-reference-footer .atlas-footer-flex>.atlas-footer-utilities { display:contents; }
+ .atlas-public .atlas-reference-footer .atlas-footer-utilities :is(a,button),
+ .atlas-public .atlas-reference-footer .atlas-footer-moderation { padding-inline:4px; gap:4px; min-width:44px; }
  .atlas-public .atlas-mobile-nav {
   --nav-font:"Jomla V49 Inter","Jomla V49 Plex",system-ui,-apple-system,sans-serif;
   position:fixed; inset-inline:0; bottom:0; display:flex; justify-content:space-around; align-items:center;
@@ -254,6 +258,15 @@ html[lang=ar] .atlas-public .atlas-reference-footer .atlas-footer-brand strong {
  .atlas-public .atlas-mobile-nav [aria-current=page] { color:#1b5142; font-weight:800; background:transparent; }
  .atlas-public .atlas-mobile-nav .atlas-icon { display:block; width:22px; height:22px; }
  .atlas-public:has(input:focus,textarea:focus) .atlas-mobile-nav { display:none; }
+}
+
+/* Narrow mobile footer: use two columns so localized destinations remain readable. */
+@media(max-width:340px){
+ .atlas-public .atlas-reference-footer .atlas-footer-flex { display:grid; grid-template-columns:max-content minmax(0,1fr); justify-content:start; }
+ .atlas-public .atlas-reference-footer .atlas-footer-copy { grid-column:1/-1; }
+ .atlas-public .atlas-reference-footer p { margin-bottom:4px; }
+ .atlas-public .atlas-reference-footer .atlas-footer-utilities :is(a,button),
+ .atlas-public .atlas-reference-footer .atlas-footer-moderation { justify-self:start; text-align:start; }
 }
 
 /* Authenticated notification control is an actual feature outside the demo.
