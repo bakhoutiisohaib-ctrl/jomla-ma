@@ -1,3 +1,5 @@
+2026-12-03 - A03 approved minimal buyer registration: removed gender control and payload, retained deferred contact gate and optional profile completion; 39/39 targeted tests, build PASS, 12/12 Chrome checks across four widths/three locales. Original reference verified; A04-A06 and full UI-LOCK.3 remain open. See V49_A03_MINIMAL_BUYER.md.
+
 2026-12-03 - A02 approved password confirmation: reference eye in registration, 44px target, confirmation masked, mismatch blocked, visibility reset; 27/27 targeted FE tests, build PASS, 12/12 scoped Chrome checks. Existing backend unchanged; A03-A06 and whole-screen UI-LOCK.3 remain open. See V49_A02_PASSWORD_CONFIRMATION.md.
 
 2026-12-03 - A01 owner disposition: public registration restored to two reference roles; staff dedicated existing route and owner-only invitation receipt address separate from code. Company access still requires valid invitation; unassociated staff registration remains possible. 64/64 targeted frontend, build PASS, 12/12 actual Chrome role/keyboard/route checks. Original reference verified. A02-A06 and full UI-LOCK.3 remain open. See V49_A01_STAFF_ENTRY.md.

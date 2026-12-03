@@ -229,3 +229,20 @@ test('supplier password is hidden when returning to account stage',()=>{
   expect(form.elements.password).toHaveValue('SyntheticOnly123!');
   expect(apiRequest).not.toHaveBeenCalled();
 });
+
+test('A03 buyer registration collects only email and password fields before optional profile completion',async()=>{
+  localStorage.setItem('jomla_lang','en');
+  const done=jest.fn();
+  apiRequest.mockResolvedValueOnce({token:'synthetic-a03',supplier:{id:'fixture-buyer',role:'buyer',profilePending:true}});
+  render(<LanguageProvider><RegisterPage onRegister={done} onBack={jest.fn()}/></LanguageProvider>);
+  const form=document.querySelector('form');
+  expect([...form.querySelectorAll('input:not([type=radio]),select,textarea')].map(e=>e.name)).toEqual(['email','password','confirmPassword']);
+  expect(screen.queryByText('Gender (optional)')).not.toBeInTheDocument();
+  for(const [name,value] of Object.entries({email:'fixture@example.test',password:'SyntheticOnly123!',confirmPassword:'SyntheticOnly123!'}))fireEvent.change(form.elements[name],{target:{value}});
+  fireEvent.submit(form);
+  await screen.findByRole('heading',{name:'Your account is ready'});
+  expect(apiRequest.mock.calls[0][1].body).toEqual({role:'buyer',email:'fixture@example.test',password:'SyntheticOnly123!',confirmPassword:'SyntheticOnly123!'});
+  expect(done).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole('button',{name:/Continue browsing/}));
+  expect(done).toHaveBeenCalledWith(expect.objectContaining({role:'buyer',profilePending:true}),{browse:true});
+});
