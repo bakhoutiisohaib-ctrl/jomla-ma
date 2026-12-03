@@ -2,7 +2,7 @@ import { useSyncExternalStore } from 'react';
 import { parseQuantity } from './components/products/detailPricing';
 
 const EVENT = 'jomla:navigate';
-const pages = { '/': 'home', '/stores': 'stores', '/login': 'login', '/register': 'register',
+const pages = { '/': 'home', '/stores': 'stores', '/login': 'login', '/auth/oidc/complete': 'oidcComplete', '/register': 'register',
   '/forgot-password': 'forgotPassword', '/reset-password': 'resetPassword',
   '/opportunities': 'opportunities', '/cart': 'cart', '/favorites': 'favorites',
   '/buyer': 'buyer', '/supplier': 'supplier', '/admin': 'admin' };

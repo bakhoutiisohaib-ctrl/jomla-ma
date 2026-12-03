@@ -34,7 +34,7 @@ async function requireSession(context){
 }
 async function auditClear(id){
  const unresolved=await AuditLog.exists({action:ACTION,targetType:'Supplier',targetId:id,$or:[
-   {phase:'pending'},{phase:'failed',failure:{$in:[UNKNOWN,'PHONE_LINK_OUTCOME_UNKNOWN']}}
+   {phase:'pending'},{phase:'failed',failure:{$in:[UNKNOWN,'PHONE_LINK_OUTCOME_UNKNOWN','OIDC_LINK_OUTCOME_UNKNOWN']}}
  ]}).read('primary').maxTimeMS(5000)
  if(unresolved)throw unavailable()
 }

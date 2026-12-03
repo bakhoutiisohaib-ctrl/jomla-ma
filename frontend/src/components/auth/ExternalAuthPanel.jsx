@@ -4,6 +4,7 @@ import {useLabels} from '../../i18n/useLabels';
 import {Field,Notice} from '../common/WorkspaceUI';
 import {externalRequest,externalProfile,loadGoogleIdentity,useExternalMethods} from './externalAuth';
 import '../../styles/atlas-external-auth.css';
+import {OidcStartPanel} from './OidcAuthPanel';
 
 const idPattern=/^[A-Za-z0-9_-]{43}(?![\s\S])/;
 const accountPattern=/^[a-f0-9]{24}(?![\s\S])/;
@@ -16,9 +17,11 @@ export function reviewedGoogleWidth(width){ const available=width||280; const se
 
 export function ExternalMethodButtons({methods,selected='',onSelect,disabled=false,includeEmail=false}){
  const l=useLabels();
- if(!methods.phone&&!methods.google)return null;
+ if(!methods.phone&&!methods.google&&!methods.apple&&!methods.microsoft)return null;
  return <div className="auth-method-options" aria-label={l('\u0637\u0631\u0642 \u0627\u0644\u0645\u0635\u0627\u062f\u0642\u0629','Modes de connexion','Authentication methods')}>
    {includeEmail&&<button type="button" aria-pressed={!selected} disabled={disabled} onClick={()=>onSelect('')}>{l('\u0627\u0644\u0628\u0631\u064a\u062f \u0627\u0644\u0625\u0644\u0643\u062a\u0631\u0648\u0646\u064a','E-mail','Email')}</button>}
+      {methods.apple===true&&<button type="button" aria-pressed={selected==='apple'} disabled={disabled} onClick={()=>onSelect('apple')}>Apple</button>}
+   {methods.microsoft===true&&<button type="button" aria-pressed={selected==='microsoft'} disabled={disabled} onClick={()=>onSelect('microsoft')}>Microsoft</button>}
    {methods.google&&<button type="button" aria-pressed={selected==='google'} disabled={disabled} onClick={()=>onSelect('google')}>Google</button>}
    {methods.phone&&<button type="button" aria-pressed={selected==='phone'} disabled={disabled} onClick={()=>onSelect('phone')}>{l('\u0627\u0644\u0647\u0627\u062a\u0641','T\u00e9l\u00e9phone','Phone')}</button>}
  </div>;
@@ -134,9 +137,9 @@ export function ExternalAuthPanel({method,googleClientId,intent='login',accountI
 export function ExternalLinkPanel({account}){
  const methods=useExternalMethods(),[selected,setSelected]=useState(''),l=useLabels();
  const accountId=String(account?._id||account?.id||'');
- if(!['buyer','supplier'].includes(account?.role)||!accountPattern.test(accountId)||(!methods.phone&&!methods.google))return null;
+ if(!['buyer','supplier'].includes(account?.role)||!accountPattern.test(accountId)||(!methods.phone&&!methods.google&&!methods.apple&&!methods.microsoft))return null;
  return <section className="panel external-link-panel"><h2>{l('\u0637\u0631\u0642 \u0627\u0644\u062f\u062e\u0648\u0644 \u0625\u0644\u0649 \u062d\u0633\u0627\u0628\u0643','Vos modes de connexion','Your sign-in methods')}</h2><p>{l('\u0627\u0631\u0628\u0637 \u0637\u0631\u064a\u0642\u0629 \u062f\u062e\u0648\u0644 \u0625\u0636\u0627\u0641\u064a\u0629 \u0628\u062d\u0633\u0627\u0628\u0643 \u0627\u0644\u062d\u0627\u0644\u064a.','Liez un mode de connexion suppl\u00e9mentaire \u00e0 votre compte actuel.','Link another sign-in method to your existing account.')}</p>
  <ExternalMethodButtons methods={methods} selected={selected} onSelect={m=>setSelected(old=>old===m?'':m)}/>
- {selected&&methods[selected]&&<ExternalAuthPanel key={selected+':'+accountId} method={selected} googleClientId={methods.googleClientId} intent="link" accountId={accountId}/>}
+ {selected&&methods[selected]&&(['apple','microsoft'].includes(selected)?<OidcStartPanel key={selected+':'+accountId} method={selected} intent="link" accountId={accountId}/>:<ExternalAuthPanel key={selected+':'+accountId} method={selected} googleClientId={methods.googleClientId} intent="link" accountId={accountId}/>)}
  </section>;
 }

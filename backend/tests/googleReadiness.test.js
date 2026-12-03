@@ -83,7 +83,7 @@ test('wrong TTL index and nonempty challenges block without repair or deletion',
  expect(result.blockers).toEqual(expect.arrayContaining(['INDEX_DEFINITION_MISMATCH','CHALLENGE_COLLECTION_NOT_EMPTY']))
  expect(await c.countDocuments()).toBe(1)
 })
-test.each([{phase:'pending'},{phase:'failed',failure:'GOOGLE_LINK_OUTCOME_UNKNOWN'}])('unresolved audit blocks setup',async state=>{
+test.each([{phase:'pending'},{phase:'failed',failure:'GOOGLE_LINK_OUTCOME_UNKNOWN'},{phase:'failed',failure:'OIDC_LINK_OUTCOME_UNKNOWN'}])('unresolved audit blocks setup',async state=>{
  await db.collection('auditlogs').insertOne({action:'ACCOUNT_EXTERNAL_IDENTITY_LINKED',targetType:'Supplier',...state})
  expect((await check()).blockers).toContain('UNRESOLVED_LINK_AUDIT')
 })

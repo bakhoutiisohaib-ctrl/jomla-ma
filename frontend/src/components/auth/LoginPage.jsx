@@ -6,6 +6,7 @@ import { Field, Notice } from '../common/WorkspaceUI';
 import { MarketIcon } from '../common/MarketLayout';
 import AuthScene from './AuthScene';
 import {ExternalAuthPanel} from './ExternalAuthPanel';
+import {OidcStartPanel} from './OidcAuthPanel';
 import ReferenceSignInMethods from './ReferenceSignInMethods';
 import {useExternalMethods} from './externalAuth';
 export default function LoginPage({
@@ -68,7 +69,7 @@ export default function LoginPage({
   </>}>
     <h1>{supplierPortal?l('دخول المورد','Connexion fournisseur','Supplier sign in'):l('تسجيل الدخول','Connexion','Sign in')}</h1>
     <p className="auth-intro">{supplierPortal?l('لوحة مستقلة لإدارة منتجاتك ورسائلك','Espace dédié pour gérer vos produits et messages','Manage your products and messages in your dedicated office'):l('احفظ سلتك، رسائلك مع الموردين، وتوصياتك في مكان واحد','Retrouvez votre panier, vos messages et vos préférences','Keep your cart, supplier messages, and recommendations in sync')}</p>
-    {external&&methods[external]?<ExternalAuthPanel key={external} method={external} googleClientId={methods.googleClientId} onLogin={onLogin}/>:<form onSubmit={submit} aria-busy={busy}>
+    {external&&methods[external]?(['apple','microsoft'].includes(external)?<OidcStartPanel key={external} method={external}/>:<ExternalAuthPanel key={external} method={external} googleClientId={methods.googleClientId} onLogin={onLogin}/>):<form onSubmit={submit} aria-busy={busy}>
       <Field label={l('البريد الإلكتروني', 'Adresse e-mail','Email')} type="email" name="email" dir="ltr" placeholder="name@company.ma" autoComplete="username" autoCapitalize="none" spellCheck={false} required value={form.email} onChange={e => setForm({...form,email:e.target.value})}/>
       <div className="auth-label-row"><label htmlFor="auth-login-password">{l('كلمة المرور','Mot de passe','Password')}</label>{onForgotPassword && <button className="auth-forgot" type="button" onClick={onForgotPassword}>{l('نسيت كلمة المرور؟','Mot de passe oublié ?','Forgot password?')}</button>}</div>
       <div className="auth-password"><input id="auth-login-password" type={showPassword?'text':'password'} name="password" dir="ltr" placeholder="••••••••" autoComplete="current-password" autoCapitalize="none" spellCheck={false} required value={form.password} onChange={e=>setForm({...form,password:e.target.value})}/><button type="button" aria-pressed={showPassword} aria-label={showPassword?l('إخفاء كلمة المرور','Masquer le mot de passe','Hide password'):l('إظهار كلمة المرور','Afficher le mot de passe','Show password')} onClick={()=>setShowPassword(value=>!value)}><MarketIcon name="eye"/>{showPassword&&<svg className="auth-eye-slash" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M4 4 20 20"/></svg>}</button></div>

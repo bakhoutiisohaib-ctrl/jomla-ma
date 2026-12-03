@@ -72,7 +72,7 @@ async function inspectPhoneReadiness(db,{maxMessages}={}){
      }
      if(batch.some(x=>!proven.has(x)))blockers.add('PHONE_RECEIPT_REVIEW')
    }
-   counts.unresolvedAudits=await audits.countDocuments({action:ACTION,targetType:'Supplier',$or:[{phase:'pending'},{phase:'failed',failure:{$in:['PHONE_LINK_OUTCOME_UNKNOWN','GOOGLE_LINK_OUTCOME_UNKNOWN']}}]},{...read,limit:MAX_ROWS+1})
+   counts.unresolvedAudits=await audits.countDocuments({action:ACTION,targetType:'Supplier',$or:[{phase:'pending'},{phase:'failed',failure:{$in:['PHONE_LINK_OUTCOME_UNKNOWN','GOOGLE_LINK_OUTCOME_UNKNOWN','OIDC_LINK_OUTCOME_UNKNOWN']}}]},{...read,limit:MAX_ROWS+1})
    if(counts.unresolvedAudits)blockers.add('UNRESOLVED_LINK_AUDIT')
    for(const [name,counter,code] of [[CHALLENGES,'challengeRows','CHALLENGE_COLLECTION_NOT_EMPTY'],[ABUSE,'abuseRows','ABUSE_COLLECTION_NOT_EMPTY']]){
      if(exists.has(name)){counts[counter]=await db.collection(name).countDocuments({},{...read,limit:MAX_ROWS+1});if(counts[counter])blockers.add(code)}

@@ -136,3 +136,83 @@ test('common Microsoft issuer separation through explicit buyer/supplier linking
  await expect(perform(null,'33333333-3333-3333-3333-333333333333')).rejects.toMatchObject({status:401})
  expect(await Supplier.countDocuments()).toBe(2)
 })
+
+const {inspectOidcReadiness}=require('../services/oidcReadiness')
+const {inspectOidcLinkRecovery,reconcileOidcLinkRecovery}=require('../services/oidcLinkRecovery')
+const {COLLECTION:HANDOFF,TTL_INDEX:HANDOFF_TTL}=require('../services/oidcHandoff')
+describe('OIDC maintenance receipt recovery',()=>{
+ test.each(['apple','microsoft'])('%s ambiguous committed binding reconciles only with exact receipt',async provider=>{
+  const u=await account(),a=await attempt(provider,u),original=Supplier.updateOne.bind(Supplier)
+  jest.spyOn(Supplier,'updateOne').mockImplementationOnce(async(...args)=>{await original(...args);throw Error('synthetic lost acknowledgement')})
+  await expect(a.complete()).rejects.toMatchObject({status:503});jest.restoreAllMocks()
+  const e=await AuditLog.findOne({targetId:u._id}).lean(),auditId=String(e._id)
+  const before=await Supplier.findById(u._id).select('+'+field(provider)+' +'+receipt(provider)+' +password +tokenVersion').lean()
+  expect(await inspectOidcLinkRecovery({provider,auditId})).toEqual({status:'RECEIPT_MATCH'})
+  expect(await inspectOidcLinkRecovery({provider:provider==='apple'?'microsoft':'apple',auditId})).toEqual({status:'NOT_UNRESOLVED'})
+  await expect(reconcileOidcLinkRecovery({provider,auditId})).rejects.toMatchObject({status:409})
+  await expect((await attempt(provider)).complete()).rejects.toMatchObject({status:503})
+  expect(await reconcileOidcLinkRecovery({provider,auditId,maintenanceConfirmed:true})).toEqual({status:'RECONCILED'})
+  expect(await Supplier.findById(u._id).select('+'+field(provider)+' +'+receipt(provider)+' +password +tokenVersion').lean()).toEqual(before)
+  expect((await AuditLog.findById(e._id)).details.recovery).toBe('receipt-confirmed-v1')
+  expect((await (await attempt(provider)).complete()).account.id).toBe(String(u._id))
+  expect(await reconcileOidcLinkRecovery({provider,auditId,maintenanceConfirmed:true})).toEqual({status:'NOT_UNRESOLVED'})
+ })
+ test('uncommitted binding and wrong actor cannot be inferred or reconciled',async()=>{
+  const u=await account(),other=await account()
+  const e=await AuditLog.create({action:ACTION,targetType:'Supplier',targetId:u._id,performedBy:{id:u._id,role:'buyer'},details:{provider:'apple'},phase:'pending'})
+  const opts={provider:'apple',auditId:String(e._id),maintenanceConfirmed:true}
+  expect(await reconcileOidcLinkRecovery(opts)).toEqual({status:'MANUAL_REVIEW'})
+  await Supplier.updateOne({_id:u._id},{$set:{authAppleIdentityHash:'a'.repeat(64),authAppleLinkAuditId:String(e._id)}})
+  await AuditLog.updateOne({_id:e._id},{$set:{'performedBy.id':other._id}})
+  expect(await reconcileOidcLinkRecovery(opts)).toEqual({status:'MANUAL_REVIEW'})
+  expect((await AuditLog.findById(e._id)).phase).toBe('pending')
+ })
+})
+describe('read-only OIDC database preflight',()=>{
+ let db,seq2=0
+ beforeEach(async()=>{db=mongoose.connection.getClient().db('jomla_oidc_readiness_isolated_'+ ++seq2);await db.createCollection('suppliers');await db.createCollection('auditlogs')})
+ const setup=async db=>{
+  for(const {key,...opts} of INDEXES)await db.collection('suppliers').createIndex(key,opts)
+  await db.collection(COLLECTION).createIndex({expiresAt:1},{name:TTL_INDEX,expireAfterSeconds:0})
+  await db.collection(HANDOFF).createIndex({expiresAt:1},{name:HANDOFF_TTL,expireAfterSeconds:0})
+ }
+ test('reports missing setup without mutating schema, then passes additive fixture setup',async()=>{
+  const before=await db.listCollections().toArray(),r=await inspectOidcReadiness(db)
+  expect(r.status).toBe('SETUP_REQUIRED');expect(r.missing).toHaveLength(6);expect(await db.listCollections().toArray()).toEqual(before)
+  await setup(db);expect((await inspectOidcReadiness(db)).status).toBe('DATABASE_CHECK_PASS')
+ })
+ test('linked identity requires completed correct provider audit and role',async()=>{
+  await setup(db)
+  const id=new mongoose.Types.ObjectId(),audit=new mongoose.Types.ObjectId()
+  await db.collection('suppliers').insertOne({_id:id,role:'buyer',authMicrosoftIdentityHash:'a'.repeat(64),authMicrosoftLinkAuditId:String(audit)})
+  await db.collection('auditlogs').insertOne({_id:audit,action:ACTION,targetType:'Supplier',targetId:id,performedBy:{id,role:'buyer'},phase:'completed',details:{provider:'microsoft'}})
+  expect((await inspectOidcReadiness(db)).status).toBe('DATABASE_CHECK_PASS')
+  await db.collection('auditlogs').updateOne({_id:audit},{$set:{'details.provider':'apple'}})
+  const r=await inspectOidcReadiness(db)
+  expect(r.status).toBe('BLOCKED');expect(r.blockers).toContain('OIDC_RECEIPT_REVIEW');expect(JSON.stringify(r)).not.toContain('a'.repeat(64))
+ })
+ test('duplicate malformed identity and ambiguous audit deny readiness',async()=>{
+  await db.collection('suppliers').insertMany([{authAppleIdentityHash:'a'.repeat(64)},{authAppleIdentityHash:'a'.repeat(64)},{authMicrosoftIdentityHash:['invalid']}])
+  await db.collection('auditlogs').insertOne({action:ACTION,targetType:'Supplier',phase:'failed',failure:UNKNOWN})
+  const r=await inspectOidcReadiness(db)
+  expect(r.status).toBe('BLOCKED');expect(r.blockers).toEqual(expect.arrayContaining(['DUPLICATE_IDENTITY','MALFORMED_IDENTITY','UNRESOLVED_LINK_AUDIT']))
+ })
+ test('wrong TTL and live callback rows block without deleting anything',async()=>{
+  await db.collection(HANDOFF).createIndex({expiresAt:1},{name:HANDOFF_TTL,expireAfterSeconds:3600})
+  await db.collection(HANDOFF).insertOne({expiresAt:new Date(Date.now()+60000)})
+  const r=await inspectOidcReadiness(db)
+  expect(r.blockers).toEqual(expect.arrayContaining(['INDEX_DEFINITION_MISMATCH','ACTIVE_CALLBACK_STATE']))
+  expect(await db.collection(HANDOFF).countDocuments()).toBe(1)
+ })
+ test('connection errors return sanitized blocked status',async()=>{
+  const r=await inspectOidcReadiness({listCollections(){throw Error('private database URI')}})
+  expect(r.blockers).toEqual(['INSPECTION_UNAVAILABLE']);expect(r.status).toBe('BLOCKED')
+ })
+})
+test('default app rejects both provider callbacks before logging or enabling',async()=>{
+ for(const p of ['apple','microsoft']){
+  const r=await request(app).get('/api/auth/oidc/'+p+'/callback?code=synthetic-not-for-logs')
+  expect(r.status).toBe(404);expect(r.body).toEqual({code:'OIDC_AUTH_DISABLED'});expect(r.headers['cache-control']).toContain('no-store')
+ }
+ expect((await request(app).get('/api/auth/methods')).body).toEqual({google:false,phone:false})
+})

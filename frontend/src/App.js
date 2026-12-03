@@ -7,6 +7,7 @@ import ProductCard from './components/products/ProductCard';
 import { cardPrice } from './components/products/cardPrice';
 import RegisterPage from './components/auth/RegisterPage';
 import LoginPage from './components/auth/LoginPage';
+import {OidcCompletePage} from './components/auth/OidcAuthPanel';
 import RecoveryPage from './components/auth/RecoveryPage';
 import SupplierPage from './components/suppliers/SupplierPage';
 import StorePage from './components/suppliers/StorePage';
@@ -244,7 +245,7 @@ function AppContent() {
   }
   function authenticated(account, options = {}) {
     setUser({ data: account, sessionToken: getSessionToken() });
-    navigate(safeReturnTo(route.search, account.role) || (options.browse ? '/' : dashboardPath(account.role)), { replace: true });
+    navigate(safeReturnTo(options.returnSearch ?? route.search, account.role) || (options.browse ? '/' : dashboardPath(account.role)), { replace: true });
   }
   function dashboard() {
     setPage(user?.role === 'buyer' ? 'buyer' : user?.role === 'admin' ? 'admin' : 'supplier');
@@ -316,6 +317,7 @@ function AppContent() {
     onSourcing={() => { setPage('home'); user ? setSourcing(true) : requireLogin(); }} imageControl={imageControl} voiceControl={<VoiceSearchControl key={JSON.stringify([route.href,lang,sessionToken])} onUse={setQuery}/>}>
     {content}
   </MarketLayout></FavoritesProvider>;
+  if (page === 'oidcComplete') return <OidcCompletePage onLogin={authenticated} onBack={()=>navigate('/login',{replace:true})}/>;
   if (page === 'login') return <LoginPage key={route.search} onLogin={authenticated} onBack={back} onForgotPassword={() => navigate(authContinuationPath('/forgot-password', route.search))} supplierPortal={new URLSearchParams(route.search).get('returnTo')==='/supplier'} onCreateAccount={() => registerAs(new URLSearchParams(route.search).get('returnTo')==='/supplier'?'supplier':'buyer')} onBecomeSupplier={() => navigate(loginPath('/supplier'))} />;
   if (page === 'forgotPassword' || page === 'resetPassword') return <RecoveryPage key={page + route.search} reset={page === 'resetPassword'} onBack={back} onLogin={() => navigate(authContinuationPath('/login', route.search))} onRequest={() => navigate(authContinuationPath('/forgot-password', route.search))} />;
   if (page === 'register') return <RegisterPage key={route.search} initialRole={new URLSearchParams(route.search).get('role') || 'buyer'} onRegister={authenticated} onBack={back} onGoLogin={() => navigate(authContinuationPath('/login', route.search))} />;

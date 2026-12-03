@@ -1,20 +1,24 @@
 import {useEffect,useState} from 'react';
 
-const disabled=Object.freeze({phone:false,google:false});
+const disabled=Object.freeze({phone:false,google:false,apple:false,microsoft:false});
 const clientPattern=/^[A-Za-z0-9_-]{1,200}\.apps\.googleusercontent\.com(?![\s\S])/;
 export function parseExternalMethods(value){
  const google=value?.google===true&&typeof value.googleClientId==='string'&&clientPattern.test(value.googleClientId);
- return {phone:value?.phone===true,google,googleClientId:google?value.googleClientId:undefined};
+ return {phone:value?.phone===true,apple:value?.apple===true,microsoft:value?.microsoft===true,google,googleClientId:google?value.googleClientId:undefined};
 }
 async function jsonRequest(path,{body,token,signal}={}){
  if(window.location.protocol!=='https:')throw Object.assign(new Error('AUTH_UNAVAILABLE'),{status:503});
  const response=await fetch(path,{method:body===undefined?'GET':'POST',credentials:'same-origin',redirect:'error',cache:'no-store',referrerPolicy:'no-referrer',signal,
- headers:{...(body===undefined?{}:{'Content-Type':'application/json'}),...(path.startsWith('/api/auth/phone/')?{'X-Jomla-Auth-Intent':'phone-v1'}:path.startsWith('/api/auth/google/')?{'X-Jomla-Auth-Intent':'google-v1'}:{}),...(token?{Authorization:'Bearer '+token}:{})},
+ headers:{...(body===undefined?{}:{'Content-Type':'application/json'}),...(path.startsWith('/api/auth/oidc/')?{'X-Jomla-Auth-Intent':'oidc-v1'}:path.startsWith('/api/auth/phone/')?{'X-Jomla-Auth-Intent':'phone-v1'}:path.startsWith('/api/auth/google/')?{'X-Jomla-Auth-Intent':'google-v1'}:{}),...(token?{Authorization:'Bearer '+token}:{})},
  ...(body===undefined?{}:{body:JSON.stringify(body)})});
  if(!response.ok)throw Object.assign(new Error('AUTH_REQUEST_FAILED'),{status:response.status});
  return response.json();
 }
 export function externalRequest(method,intent,step,body,token,signal){
+ if(['apple','microsoft'].includes(method)){
+  if(!['login','link'].includes(intent)||!['begin','complete'].includes(step)||(intent==='link'&&!token))throw new Error('AUTH_REQUEST_INVALID');
+  return jsonRequest('/api/auth/oidc/'+method+'/'+intent+'/'+step,{body,token:intent==='link'?token:undefined,signal});
+ }
  if(!['phone','google'].includes(method)||!['login','link'].includes(intent)||!['challenge','complete'].includes(step)||(intent==='link'&&!token))throw new Error('AUTH_REQUEST_INVALID');
  return jsonRequest('/api/auth/'+method+'/'+intent+'/'+step,{body,token:intent==='link'?token:undefined,signal});
 }

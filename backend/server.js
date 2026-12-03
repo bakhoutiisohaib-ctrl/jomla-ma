@@ -18,6 +18,9 @@ const app = express()
 app.use('/api/auth/google', require('./routes/googleAuth').createGoogleAuthRouter())
 // Phone auth remains unavailable until the provider and account flow are accepted.
 app.use('/api/auth/phone', require('./routes/phoneAuth').createPhoneAuthRouter())
+// Disabled handlers precede loggers and parsers; no OIDC capability advertised.
+app.use('/api/auth/oidc/apple', require('./routes/oidcAuth').createOidcAuthRouter())
+app.use('/api/auth/oidc/microsoft', require('./routes/oidcAuth').createOidcAuthRouter())
 app.get('/api/auth/methods', (_req,res)=>res.set('Cache-Control','private, no-store').json({google:false,phone:false}))
 const mediaRoutes = require('./routes/media')
 // Apply cache policy before parsing, rate limiting and authorization, including

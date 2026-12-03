@@ -26,7 +26,7 @@ async function requireSession(ctx){
  return row
 }
 async function auditClear(id){
- if(await AuditLog.exists({action:ACTION,targetType:'Supplier',targetId:id,$or:[{phase:'pending'},{phase:'failed',failure:{$in:[UNKNOWN,'GOOGLE_LINK_OUTCOME_UNKNOWN']}}]}).read('primary').maxTimeMS(5000))throw unavailable()
+ if(await AuditLog.exists({action:ACTION,targetType:'Supplier',targetId:id,$or:[{phase:'pending'},{phase:'failed',failure:{$in:[UNKNOWN,'GOOGLE_LINK_OUTCOME_UNKNOWN','OIDC_LINK_OUTCOME_UNKNOWN']}}]}).read('primary').maxTimeMS(5000))throw unavailable()
 }
 const safe=new Map([['EXTERNAL_REAUTH_REQUIRED',403],['EXTERNAL_IDENTITY_CONFLICT',409],['EXTERNAL_IDENTITY_RETRY',409],['EXTERNAL_IDENTITY_UNAVAILABLE',503],['EXTERNAL_IDENTITY_INVALID',400]])
 function createPhoneAccountFlow(options){
