@@ -74,3 +74,46 @@ html[lang=ar] .atlas-product-preview-dialog {font-family:"Jomla V49 Plex","Jomla
 .atlas-product-preview-dialog .atlas-preview-more .atlas-preview-secondary>* {box-sizing:border-box;display:flex;align-items:center;justify-content:center;font-size:12px;text-align:center}
 .atlas-product-preview-dialog .trade-dialog-header>button {width:42px;padding:0;box-sizing:border-box}
 .atlas-product-preview-dialog {scrollbar-width:thin}
+
+/* Restore the original compact preview hierarchy. The truthful price context
+   and secondary-action disclosure share the helper row, never a fake badge. */
+.atlas-product-preview-dialog .atlas-preview h3 {
+ font-size:21px;line-height:inherit;margin:0 0 .83em;font-weight:700;letter-spacing:normal;
+}
+.atlas-product-preview-dialog .atlas-preview-price {
+ font-size:18px;line-height:1.45;font-weight:850;margin:0;color:#41634b;
+}
+.atlas-product-preview-dialog .atlas-preview-content>.atlas-preview-moq {
+ font:inherit;color:inherit;margin:0 0 14px;
+}
+.atlas-product-preview-dialog .atlas-preview-helper {
+ display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 8px;min-width:0;
+}
+.atlas-product-preview-dialog .atlas-preview-context {flex:1;min-width:0}
+.atlas-product-preview-dialog .atlas-preview-price-context {
+ margin:0;font-family:inherit;font-weight:400;font-size:12px;line-height:1.6;color:#68766a;overflow-wrap:anywhere;
+}
+html[lang=ar] .atlas-product-preview-dialog .atlas-preview-price-context {line-height:1.75}
+.atlas-product-preview-dialog .atlas-preview-helper>.atlas-preview-more-toggle {
+ width:auto;flex:none;min-width:44px;min-height:44px;margin:0;padding:5px 8px;
+ font-size:12px;line-height:inherit;font-weight:600;background:transparent;border:0;
+ color:#41634b;text-decoration:underline;gap:5px;
+}
+.atlas-product-preview-dialog .atlas-preview-helper>.atlas-preview-more-toggle span {font-family:inherit}
+.atlas-product-preview-dialog .atlas-preview-actions {
+ display:flex;flex-direction:row;align-items:stretch;justify-content:flex-start;flex-wrap:wrap;gap:8px;
+}
+.atlas-product-preview-dialog .atlas-preview-actions>.button-link,
+.atlas-product-preview-dialog .atlas-preview-actions>.atlas-add-cart {
+ width:auto;flex:0 1 auto;min-width:44px;max-width:100%;min-height:44px;
+ font-family:inherit;font-weight:750;font-size:14px;line-height:1.6;border:1px solid #41634b;border-radius:9px;
+ padding:11px 17px;overflow-wrap:anywhere;
+}
+.atlas-product-preview-dialog .atlas-preview-actions>.button-link {background:#41634b;color:white}
+.atlas-product-preview-dialog .atlas-preview-actions>.atlas-add-cart {background:#fff;color:#41634b}
+html[lang=ar] .atlas-product-preview-dialog .atlas-preview-actions>:is(.button-link,.atlas-add-cart) {line-height:1.75}
+.atlas-product-preview-dialog .atlas-preview-actions>.atlas-cart-add-status {flex-basis:100%;margin:0}
+@media(max-width:520px) {
+ .atlas-product-preview-dialog .atlas-preview-actions>.button-link {flex:1 1 95px}
+ .atlas-product-preview-dialog .atlas-preview-actions>.atlas-add-cart {flex:1.2 1 120px;padding-inline:10px}
+}

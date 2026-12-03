@@ -358,3 +358,8 @@ html[lang=ar] .atlas-product-gallery-dialog {line-height:1.75}
 .atlas-product-gallery-dialog .atlas-gallery-bottom>.atlas-add-cart .atlas-icon {width:16px;height:16px}
 .atlas-product-gallery-dialog .atlas-zoom-toolbar {position:absolute;inset-block-start:14px;inset-inline:0;z-index:1;width:max-content;max-width:100%;margin:auto;border-radius:999px;background:#000b;padding:0 4px;box-sizing:border-box}
 .atlas-product-gallery-dialog .atlas-zoom-toolbar button {background:transparent}
+
+.atlas-public #product-description .atlas-detail-description-photo {
+ display:block;width:100%;aspect-ratio:1.5/1;max-height:340px;object-fit:contain;
+ border-radius:10px;background:#f5f6f2;
+}

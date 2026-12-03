@@ -38,15 +38,20 @@ export default function ProductPreview({ id, priceContext, onClose, user, onComp
           : price.kind === 'unknown' ? l('السعر غير متاح', 'Prix indisponible', 'Price unavailable')
           : price.kind === 'range' ? <><bdi>{money(price.min)}</bdi> – <bdi>{money(price.max)}</bdi></> : <bdi>{money(price.value)}</bdi>}
           {!['request','unknown'].includes(price.kind) && <small> / {product.unit}</small>}</p>
-        {['range','quantity','base','moq'].includes(price.kind) && <p className="atlas-preview-price-context">{price.kind === 'range' ? l('حسب الكمية', 'Selon quantité', 'By quantity') : price.kind === 'base' ? l('السعر الأساسي للبحث', 'Prix de base du filtre', 'Search base price') : <>{price.kind==='moq'?l('عند الحد الأدنى: ','Au minimum : ','At MOQ: '):l('للكمية المطلوبة: ', 'Pour la quantité : ', 'For quantity: ')}<bdi dir="ltr">{price.quantity}</bdi> {product.unit}</>}</p>}
-        <p className="atlas-preview-moq">{l('أقل طلب', 'Commande minimum', 'Minimum order')}: <strong>{product.moq} {product.unit}</strong></p>
+        <p className="atlas-preview-moq">MOQ: <bdi>{product.moq}</bdi> {product.unit}</p>
+        <div className="atlas-preview-helper">
+          <div className="atlas-preview-context">
+            {['range','quantity','base','moq'].includes(price.kind) && <p className="atlas-preview-price-context">{price.kind === 'range' ? l('حسب الكمية', 'Selon quantité', 'By quantity') : price.kind === 'base' ? l('السعر الأساسي للبحث', 'Prix de base du filtre', 'Search base price') : <>{price.kind==='moq'?l('عند الحد الأدنى: ','Au minimum : ','At MOQ: '):l('للكمية المطلوبة: ', 'Pour la quantité : ', 'For quantity: ')}<bdi dir="ltr">{price.quantity}</bdi> {product.unit}</>}</p>}
+            {!['range','quantity','base','moq'].includes(price.kind) && <p className="atlas-preview-price-context">{l('حسب اتفاق المورد', 'Selon accord fournisseur', 'Subject to supplier agreement')}</p>}
+          </div>
+          <button type="button" className="atlas-preview-more-toggle" aria-expanded={more} aria-controls={moreId} aria-label={l('معلومات وإجراءات إضافية', 'Informations et actions supplémentaires', 'More information and actions')} onClick={()=>setMore(value=>!value)}>
+            {l('المزيد', 'Plus', 'More')} <span aria-hidden="true">{more?'−':'+'}</span>
+          </button>
+        </div>
         <div className="atlas-preview-actions">
-          <Link className="button-link" to={productPath(id)} onClick={onClose}>{l('التفاصيل وطلب عرض سعر', 'Détails et demande de devis')}</Link>
+          <Link className="button-link" to={productPath(id)} onClick={onClose}>{l('تفاصيل المنتج', 'Détails du produit', 'Product details')}</Link>
           <AddToQuoteCart product={product} user={user} />
         </div>
-        <button type="button" className="atlas-preview-more-toggle" aria-expanded={more} aria-controls={moreId} onClick={()=>setMore(value=>!value)}>
-          {l('معلومات وإجراءات إضافية', 'Informations et actions supplémentaires', 'More information and actions')} <span aria-hidden="true">{more?'−':'+'}</span>
-        </button>
         <div id={moreId} className="atlas-preview-more" hidden={!more}>
         <SupplierRating supplierId={supplierId} />
         <dl><div><dt>{l('الفئة', 'Catégorie', 'Category')}</dt><dd>{product.category}</dd></div><div><dt>{l('المدينة', 'Ville')}</dt><dd>{product.city || product.supplierId?.city || '—'}</dd></div><div><dt>{l('المورد', 'Fournisseur')}</dt><dd>{product.supplierId?.name || '—'}</dd></div></dl>

@@ -6,6 +6,8 @@ import { Link, productPath, storePath, supplierPath, navigate } from '../../navi
 import { Notice } from '../common/WorkspaceUI';
 import { usePublicMeta, usePublicResource } from '../common/usePublicPage';
 import ShareLink from '../common/ShareLink';
+import ProtectedImage from '../common/ProtectedImage';
+import { mediaUrl } from '../../api/media';
 import ProductGallery from './ProductGallery';
 import ProductPreview from './ProductPreview';
 import ReportModal from '../common/ReportModal';
@@ -89,9 +91,10 @@ export default function ProductPage({ id, search, user, sessionLoading, onBack, 
         </div>
         <div id="product-details" className="atlas-detail-content" tabIndex="-1">
         <section className="atlas-detail-section" id="product-description">
-          <h2>{l('المواصفات المتاحة', 'Caractéristiques disponibles')}</h2>
-          <dl className="atlas-detail-specs"><dt>{l('اسم المنتج', 'Nom du produit', 'Product name')}</dt><dd>{product.name}</dd><dt>{l('الفئة', 'Catégorie')}</dt><dd>{product.category}</dd><dt>{l('وحدة البيع', 'Unité de vente')}</dt><dd>{product.unit}</dd><dt>{l('الحد الأدنى للطلب', 'Commande minimum')}</dt><dd>{product.moq} {product.unit}</dd><dt>{l('العملة', 'Devise')}</dt><dd>{product.currency}</dd><dt>{l('موقع العرض', 'Localisation de l’offre')}</dt><dd>{product.city}{product.country ? ' · ' + product.country : ''}</dd></dl>
-          <h3>{l('عن هذا المنتج', 'À propos de ce produit')}</h3><p className="atlas-detail-description">{product.description || l('لم يضف المورد وصفاً بعد.', 'Le fournisseur n’a pas encore ajouté de description.')}</p>
+          <h2>{l('المواصفات والتفاصيل', 'Caractéristiques et détails', 'Specifications and details')}</h2>
+          <dl className="atlas-detail-specs"><dt>{l('اسم المنتج', 'Nom du produit', 'Product name')}</dt><dd>{product.name}</dd><dt>{l('الفئة', 'Catégorie')}</dt><dd>{product.category}</dd><dt>{l('وحدة البيع', 'Unité de vente')}</dt><dd>{product.unit}</dd><dt>{l('الحد الأدنى للطلب', 'Commande minimum')}</dt><dd>{product.moq} {product.unit}</dd><dt>{l('العملة', 'Devise')}</dt><dd>{product.currency}</dd><dt>{l('موقع العرض', 'Localisation de l’offre')}</dt><dd>{product.city}{product.country ? ' · ' + product.country : ''}</dd><dt>{l('المورد', 'Fournisseur', 'Supplier')}</dt><dd>{supplier?.name || l('غير متاح', 'Indisponible', 'Unavailable')}</dd></dl>
+          <h3>{l('وصف المنتج والصور', 'Description et photos', 'Description and photos')}</h3><p className="atlas-detail-description">{product.description || l('لم يضف المورد وصفاً بعد.', 'Le fournisseur n’a pas encore ajouté de description.')}</p>
+          {mediaUrl(product.imageUrl) && <ProtectedImage className="atlas-detail-description-photo" value={product.imageUrl} alt={product.name + " · " + l('صورة الوصف', 'Photo descriptive', 'Description photo')} loading="lazy" />}
           <div id="product-share"><ShareLink path={productPath(id)} /></div>
           <button type="button" className="atlas-detail-mobile-preview" onClick={()=>setPreviewId(id)}>{l('معاينة سريعة','Aperçu rapide','Quick preview')}</button>
         </section>

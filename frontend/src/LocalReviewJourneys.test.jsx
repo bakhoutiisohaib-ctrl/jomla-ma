@@ -68,7 +68,7 @@ test('a withdrawn preview never falls back to stale card metadata', async () => 
   fireEvent.click(trigger); const dialog = await screen.findByRole('dialog');
   expect(await within(dialog).findByRole('alert')).toHaveTextContent('لم يعد متاحاً');
   expect(within(dialog).queryByText(product.description)).not.toBeInTheDocument();
-  expect(within(dialog).queryByRole('link', { name: 'التفاصيل وطلب عرض سعر' })).not.toBeInTheDocument();
+  expect(within(dialog).queryByRole('link', { name: 'تفاصيل المنتج' })).not.toBeInTheDocument();
   expect(within(dialog).queryByRole('button', { name: 'مقارنة' })).not.toBeInTheDocument();
   expect(within(dialog).queryByRole('button', { name: 'أضف لسلة العروض' })).not.toBeInTheDocument();
 });
@@ -109,7 +109,7 @@ test('French preview actions remain accessible and card RFQ preserves the detail
   await expandPreview(dialog);
   expect(await within(dialog).findByRole('button', { name: 'Comparer' })).toBeEnabled();
   expect(within(dialog).getByRole('button', { name: 'Ajouter à la sélection' })).toBeEnabled();
-  expect(within(dialog).getByRole('link', { name: 'Détails et demande de devis' })).toHaveAttribute('href', '/products/' + pid);
+  expect(within(dialog).getByRole('link', { name: 'Détails du produit' })).toHaveAttribute('href', '/products/' + pid);
   expect(within(dialog).getByRole('button',{name:'Demander un devis',exact:true})).toBeEnabled();
   fireEvent.click(within(dialog).getByRole('button', { name: 'Demander un devis' }));
   expect(window.location.pathname).toBe('/login');
@@ -292,7 +292,7 @@ test('quick preview keeps primary actions visible and additional actions accessi
   const dialog = await screen.findByRole('dialog', {name:'معاينة سريعة'});
   const toggle = await within(dialog).findByRole('button', {name:'معلومات وإجراءات إضافية'});
   expect(toggle).toHaveAttribute('aria-expanded','false');
-  expect(within(dialog).getByRole('link', {name:'التفاصيل وطلب عرض سعر'})).toBeVisible();
+  expect(within(dialog).getByRole('link', {name:'تفاصيل المنتج'})).toBeVisible();
   expect(within(dialog).getByRole('button', {name:'أضف لسلة العروض'})).toBeVisible();
   expect(within(dialog).queryByRole('button', {name:'مقارنة'})).not.toBeInTheDocument();
   await expandPreview(dialog);

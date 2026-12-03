@@ -126,7 +126,7 @@ test('French page exposes translated gallery, specifications, reviews and discov
   localStorage.setItem('jomla_lang', 'fr'); await open();
   expect(document.documentElement.dir).toBe('ltr');
   expect(screen.getByRole('button', { name: 'Agrandir l’image du produit' })).toBeInTheDocument();
-  expect(screen.getByRole('heading', { name: 'Caractéristiques disponibles' })).toBeInTheDocument();
+  expect(screen.getByRole('heading', { name: 'Caractéristiques et détails' })).toBeInTheDocument();
   expect(screen.getByRole('region', { name: 'Avis et commentaires sur le fournisseur' })).toBeInTheDocument();
   expect(await screen.findByRole('region', { name: 'Produits similaires' })).toBeInTheDocument();
 });
@@ -439,4 +439,14 @@ test('fullscreen gallery adds the real product to the quote cart without sending
   expect(fetch.mock.calls.filter(([url,options])=>String(url).includes('/api/rfq')&&options?.method==='POST')).toHaveLength(0);
   fireEvent.keyDown(document,{key:'Escape'});
   expect(screen.getByRole('link',{name:'سلة طلبات العروض (1)'})).toBeInTheDocument();
+});
+
+
+test('description displays actual supplier and only the authorized published photo', async()=>{
+  await open();
+  const section=document.querySelector('#product-description');
+  expect(within(section).getByText(source.supplierId.name)).toBeVisible();
+  const img=await within(section).findByRole('img',{name:source.name+' · صورة الوصف'});
+  expect(img.getAttribute('src')).toMatch(/^blob:/);
+  expect(fetch.mock.calls.some(([url])=>String(url).includes('untrusted.example'))).toBe(false);
 });
