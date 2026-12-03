@@ -56,7 +56,8 @@ test('relocated preview loads fresh public details and closes with Escape withou
   const trigger = await ordinaryPreview();
   trigger.focus(); fireEvent.click(trigger);
   const dialog = await screen.findByRole('dialog', { name: 'معاينة سريعة' });
-  expect(await within(dialog).findByText(product.description)).toBeInTheDocument();
+  await expandPreview(dialog);
+  expect(await within(dialog).findByText(product.description)).toBeVisible();
   expect(window.location.pathname).toBe('/products/'+pid);
   fireEvent.keyDown(document, { key: 'Escape' });
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument(); expect(trigger).toHaveFocus();
@@ -81,6 +82,7 @@ test('compact cards keep detail links and move comparison and reporting into the
   const trigger=await ordinaryPreview();
   fireEvent.click(trigger);
   const dialog = await screen.findByRole('dialog');
+  await expandPreview(dialog);
   const compare = await within(dialog).findByRole('button', { name: 'مقارنة' });
   fireEvent.click(compare);
   const comparison=screen.getByRole('dialog',{name:'مقارنة منتجات من النوع نفسه'});
@@ -88,7 +90,8 @@ test('compact cards keep detail links and move comparison and reporting into the
   fireEvent.click(within(comparison).getByRole('button',{name:'إغلاق'}));
   fireEvent.click(trigger);
   const reopened=await screen.findByRole('dialog',{name:'معاينة سريعة'});
-  await within(reopened).findByText(product.description);
+  await expandPreview(reopened);
+  expect(await within(reopened).findByText(product.description)).toBeVisible();
   fireEvent.click(within(reopened).getByRole('button', { name: 'أضف لسلة العروض' }));
   expect(within(reopened).getByRole('button', { name: 'في سلة العروض' })).toBeDisabled();
   expect(screen.getByRole('link', { name: 'سلة طلبات العروض (1)' })).toBeInTheDocument();
@@ -103,6 +106,7 @@ test('French preview actions remain accessible and card RFQ preserves the detail
   fireEvent.change(screen.getByLabelText('لغة الواجهة'), { target: { value: 'fr' } });
   fireEvent.click(await ordinaryPreview('fr'));
   const dialog = await screen.findByRole('dialog', { name: 'Aperçu rapide' });
+  await expandPreview(dialog);
   expect(await within(dialog).findByRole('button', { name: 'Comparer' })).toBeEnabled();
   expect(within(dialog).getByRole('button', { name: 'Ajouter à la sélection' })).toBeEnabled();
   expect(within(dialog).getByRole('link', { name: 'Détails et demande de devis' })).toHaveAttribute('href', '/products/' + pid);
@@ -255,6 +259,7 @@ test('signed-in buyer quote from compact preview uses the revalidated detail rou
   const trigger=await ordinaryPreview();
   fireEvent.click(trigger);
   const dialog=await screen.findByRole('dialog',{name:'معاينة سريعة'});
+  await expandPreview(dialog);
   fireEvent.click(await within(dialog).findByRole('button',{name:'طلب عرض سعر',exact:true}));
   await screen.findByRole('dialog',{name:'طلب عرض سعر بالجملة'});
   expect(window.location.pathname).toBe('/products/'+pid);
@@ -273,4 +278,27 @@ test('reference compact card localizes known unit labels without changing the su
   await screen.findByRole('heading',{name:product.name,level:3});
   expect(screen.getByRole('heading',{name:product.name}).closest('article').querySelector('.atlas-card-moq')).toHaveTextContent('10 piece');
   expect(product.unit).toBe('قطعة');
+});
+
+async function expandPreview(dialog) {
+  const button = await within(dialog).findByRole('button', { name: /معلومات وإجراءات إضافية|Informations et actions supplémentaires|More information and actions/ });
+  if (button.getAttribute('aria-expanded') === 'false') fireEvent.click(button);
+  expect(button).toHaveAttribute('aria-expanded','true');
+}
+
+test('quick preview keeps primary actions visible and additional actions accessible on demand', async () => {
+  render(<App />);
+  fireEvent.click(await ordinaryPreview());
+  const dialog = await screen.findByRole('dialog', {name:'معاينة سريعة'});
+  const toggle = await within(dialog).findByRole('button', {name:'معلومات وإجراءات إضافية'});
+  expect(toggle).toHaveAttribute('aria-expanded','false');
+  expect(within(dialog).getByRole('link', {name:'التفاصيل وطلب عرض سعر'})).toBeVisible();
+  expect(within(dialog).getByRole('button', {name:'أضف لسلة العروض'})).toBeVisible();
+  expect(within(dialog).queryByRole('button', {name:'مقارنة'})).not.toBeInTheDocument();
+  await expandPreview(dialog);
+  expect(within(dialog).getByRole('button',{name:'مقارنة'})).toBeVisible();
+  expect(within(dialog).getByRole('button',{name:'إبلاغ عن المنتج'})).toBeVisible();
+  fireEvent.click(toggle);
+  expect(toggle).toHaveAttribute('aria-expanded','false');
+  expect(within(dialog).queryByRole('button', {name:'إبلاغ عن المنتج'})).not.toBeInTheDocument();
 });

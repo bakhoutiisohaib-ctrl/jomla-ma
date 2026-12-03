@@ -403,7 +403,8 @@ test('relocated preview loads fresh detail and opens reporting without stacked d
   const trigger=screen.getByRole('button',{name:'معاينة سريعة',exact:true});
   trigger.focus();fireEvent.click(trigger);
   const preview=await screen.findByRole('dialog',{name:'معاينة سريعة'});
-  await within(preview).findByText(source.description);
+  await expandPreview(preview);
+  expect(await within(preview).findByText(source.description)).toBeVisible();
   expect(fetch.mock.calls.filter(([url])=>String(url).endsWith('/products/'+pid)).length).toBeGreaterThanOrEqual(2);
   fireEvent.click(within(preview).getByRole('button',{name:'إبلاغ عن المنتج'}));
   expect(screen.getAllByRole('dialog')).toHaveLength(1);
@@ -420,4 +421,22 @@ test('relocated preview never exposes actions for a withdrawn fresh product',asy
   await within(preview).findByRole('alert');
   expect(within(preview).queryByRole('button',{name:'طلب عرض سعر'})).not.toBeInTheDocument();
   expect(within(preview).queryByRole('button',{name:'إبلاغ عن المنتج'})).not.toBeInTheDocument();
+});
+
+async function expandPreview(dialog) {
+  const button = await within(dialog).findByRole('button', { name: /معلومات وإجراءات إضافية|Informations et actions supplémentaires|More information and actions/ });
+  if (button.getAttribute('aria-expanded') === 'false') fireEvent.click(button);
+  expect(button).toHaveAttribute('aria-expanded','true');
+}
+
+test('fullscreen gallery adds the real product to the quote cart without sending an RFQ', async()=>{
+  await open();
+  fireEvent.click(screen.getByRole('button',{name:'تكبير صورة المنتج'}));
+  const dialog=screen.getByRole('dialog',{name:'صور المنتج'});
+  const add=within(dialog).getByRole('button',{name:'أضف لسلة العروض'});
+  fireEvent.click(add);
+  expect(within(dialog).getByRole('button',{name:'في سلة العروض'})).toBeDisabled();
+  expect(fetch.mock.calls.filter(([url,options])=>String(url).includes('/api/rfq')&&options?.method==='POST')).toHaveLength(0);
+  fireEvent.keyDown(document,{key:'Escape'});
+  expect(screen.getByRole('link',{name:'سلة طلبات العروض (1)'})).toBeInTheDocument();
 });

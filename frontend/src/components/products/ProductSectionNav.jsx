@@ -4,7 +4,7 @@ import { useLabels } from '../../i18n/useLabels';
 const sections = ['product-overview', 'product-details', 'product-discover'];
 function selectedSection() {
   const id = window.location.hash.slice(1);
-  if (id === 'product-description' || id === 'product-reviews') return 'product-details';
+  if (id === 'product-description' || id === 'product-reviews' || id === 'product-share') return 'product-details';
   return sections.includes(id) ? id : 'product-overview';
 }
 
@@ -19,7 +19,7 @@ export default function ProductSectionNav() {
     // The product is fetched asynchronously; a direct fragment may have
     // been resolved before its section existed.
     const id = window.location.hash.slice(1);
-    if ([...sections, 'product-description', 'product-reviews'].includes(id)) {
+    if ([...sections, 'product-description', 'product-reviews', 'product-share'].includes(id)) {
       document.getElementById(id)?.scrollIntoView?.({ block: 'start' });
     }
     return () => window.removeEventListener('hashchange', sync);

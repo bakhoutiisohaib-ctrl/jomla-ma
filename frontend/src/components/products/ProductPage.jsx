@@ -63,7 +63,7 @@ export default function ProductPage({ id, search, user, sessionLoading, onBack, 
           <ProductSectionNav />
         </div>
         <div className="atlas-detail-layout" id="product-overview" tabIndex="-1">
-          <ProductGallery key={id} product={product} onCompare={()=>setComparison({id,quantity:parseQuantity(rawQuantity)})}/>
+          <ProductGallery key={id} product={product} user={user} sessionLoading={sessionLoading} onCompare={()=>setComparison({id,quantity:parseQuantity(rawQuantity)})} onShare={()=>{window.location.hash="product-share";requestAnimationFrame(()=>document.querySelector("#product-share input")?.focus({preventScroll:true}));}}/>
           <section className="atlas-detail-summary"><span className="atlas-eyebrow">{product.category}</span><h1>{product.name}</h1>
             <div className="atlas-detail-stock"><span className={'badge ' + (available ? 'green' : 'amber')}>{available ? l('متوفر بحسب المورد', 'Disponible selon le fournisseur') : l('غير متوفر', 'Indisponible')}</span><span>{product.city || supplier?.city}</span></div>
             <ProductQuantityPricing product={product} quantity={rawQuantity} onQuantityChange={setEnteredQuantity} />
@@ -74,7 +74,7 @@ export default function ProductPage({ id, search, user, sessionLoading, onBack, 
             {store?._id && <Link className="atlas-detail-store-action button-link" to={storePath(store._id)}>{l('المتجر', 'Boutique', 'Store')}</Link>}</div>
             {!user && <p className="muted atlas-rfq-note">{l('تصفح دون حساب. إرسال الطلب يتطلب دخول المشتري.', 'Consultation libre. Un compte acheteur est requis pour envoyer la demande.')}</p>}
             {user && user.role !== 'buyer' && <p>{l('إرسال طلب عرض السعر متاح لحساب المشتري.', 'L’envoi d’une demande de devis est réservé au compte acheteur.')}</p>}
-            {supplierId && <aside className="atlas-detail-supplier" aria-label={l('معلومات المورد', 'Informations du fournisseur')}><span className="atlas-detail-muted">{l('مقدم هذا المنتج', 'Proposé par')}</span><h2><Link to={supplierPath(supplierId)}>{supplier?.name || l('المورد', 'Fournisseur')}</Link></h2><p>{supplier?.city || product.city}{product.country ? ' · ' + product.country : ''}</p>
+            {supplierId && <aside className="atlas-detail-supplier" aria-label={l('معلومات المورد', 'Informations du fournisseur')}><div className="atlas-detail-supplier-identity"><h2><Link to={supplierPath(supplierId)}>{supplier?.name || l('المورد', 'Fournisseur')}</Link></h2><p>{supplier?.city || product.city}{product.country ? ' · ' + product.country : ''}</p></div>
               {supplier?.isVerified && supplier.verificationStatus === 'verified' && <p className="badge green">{l('راجعته إدارة المنصة', 'Vérifié par la plateforme')}</p>}
               <SupplierRating supplierId={supplierId} />
               {store?._id && <Link className="button-link" to={storePath(store._id)}>{store.name}</Link>}
@@ -82,9 +82,11 @@ export default function ProductPage({ id, search, user, sessionLoading, onBack, 
           </section>
         </div>
         <div id="product-details" className="atlas-detail-content" tabIndex="-1">
-        <section className="atlas-detail-section" id="product-description"><div className="atlas-detail-info-grid"><div><h2>{l('عن هذا المنتج', 'À propos de ce produit')}</h2><p className="atlas-detail-description">{product.description || l('لم يضف المورد وصفاً بعد.', 'Le fournisseur n’a pas encore ajouté de description.')}</p></div>
-          <div><h2>{l('المواصفات المتاحة', 'Caractéristiques disponibles')}</h2><dl className="atlas-detail-specs"><dt>{l('الفئة', 'Catégorie')}</dt><dd>{product.category}</dd><dt>{l('وحدة البيع', 'Unité de vente')}</dt><dd>{product.unit}</dd><dt>{l('الحد الأدنى للطلب', 'Commande minimum')}</dt><dd>{product.moq} {product.unit}</dd><dt>{l('العملة', 'Devise')}</dt><dd>{product.currency}</dd><dt>{l('موقع العرض', 'Localisation de l’offre')}</dt><dd>{product.city}{product.country ? ' · ' + product.country : ''}</dd></dl></div>
-        </div><div id="product-share"><ShareLink path={productPath(id)} /></div>
+        <section className="atlas-detail-section" id="product-description">
+          <h2>{l('المواصفات المتاحة', 'Caractéristiques disponibles')}</h2>
+          <dl className="atlas-detail-specs"><dt>{l('اسم المنتج', 'Nom du produit', 'Product name')}</dt><dd>{product.name}</dd><dt>{l('الفئة', 'Catégorie')}</dt><dd>{product.category}</dd><dt>{l('وحدة البيع', 'Unité de vente')}</dt><dd>{product.unit}</dd><dt>{l('الحد الأدنى للطلب', 'Commande minimum')}</dt><dd>{product.moq} {product.unit}</dd><dt>{l('العملة', 'Devise')}</dt><dd>{product.currency}</dd><dt>{l('موقع العرض', 'Localisation de l’offre')}</dt><dd>{product.city}{product.country ? ' · ' + product.country : ''}</dd></dl>
+          <h3>{l('عن هذا المنتج', 'À propos de ce produit')}</h3><p className="atlas-detail-description">{product.description || l('لم يضف المورد وصفاً بعد.', 'Le fournisseur n’a pas encore ajouté de description.')}</p>
+          <div id="product-share"><ShareLink path={productPath(id)} /></div>
           <button type="button" className="atlas-detail-mobile-preview" onClick={()=>setPreviewId(id)}>{l('معاينة سريعة','Aperçu rapide','Quick preview')}</button>
         </section>
         {supplierId && <ProductSupplierReviews key={supplierId + ':' + (user?._id || 'guest')} supplierId={supplierId} user={user} />}

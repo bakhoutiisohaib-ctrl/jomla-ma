@@ -304,3 +304,55 @@ html[lang=ar] .atlas-product-gallery-dialog {font-family:"Jomla V49 Plex","Jomla
 @media(max-width:340px) {
  .atlas-public .atlas-tier-list .atlas-tier-choice {flex-basis:83px}
 }
+
+/* Fullscreen reference: close, comparison and share above the photo;
+   true photo count and accessible zoom controls below it. */
+.atlas-product-gallery-dialog .trade-dialog-header {flex-direction:row;justify-content:space-between;gap:8px}
+.atlas-product-gallery-dialog .trade-dialog-header>div {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.atlas-product-gallery-dialog .trade-dialog-header>button {flex:none;width:44px;height:44px;display:grid;place-items:center;padding:0;border:0;background:transparent;color:white}
+.atlas-product-gallery-dialog .trade-dialog-header>.atlas-gallery-compare {width:auto;min-width:0;max-width:calc(100% - 104px);padding:5px 10px;border:1px solid #ffffffc7;font-size:12px;white-space:normal;line-height:1.35}
+.atlas-product-gallery-dialog .trade-dialog-body {gap:0}
+.atlas-product-gallery-dialog .atlas-zoom-viewport {margin-block:8px;min-height:100px}
+.atlas-product-gallery-dialog .atlas-gallery-bottom {flex:none;width:100%;max-width:520px;margin:auto auto 0;display:flex;flex-direction:column;gap:8px}
+.atlas-product-gallery-dialog .atlas-gallery-bottom .atlas-gallery-controls {min-height:22px;gap:8px;font-size:13px}
+.atlas-product-gallery-dialog .atlas-zoom-toolbar {display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:nowrap}
+.atlas-product-gallery-dialog .atlas-zoom-toolbar button {flex:0 0 auto;min-width:44px;padding:6px 10px;font-size:13px}
+.atlas-product-gallery-dialog .atlas-zoom-toolbar output {min-width:44px;font-size:12px}
+.atlas-public .atlas-detail-supplier {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px 10px;border-radius:10px;padding:10px 12px;margin-top:12px;background:#f5f7f1}
+.atlas-public .atlas-detail-supplier-identity {min-width:0}
+.atlas-public .atlas-detail-supplier h2 {font-size:14px;margin:0}
+.atlas-public .atlas-detail-supplier p {font-size:12px;margin:3px 0}
+.atlas-public .atlas-detail-supplier>.button-link {grid-column:2;grid-row:1;margin:0;max-width:145px;align-items:center;text-align:center;padding:6px 8px;font-size:12px}
+.atlas-public .atlas-detail-supplier>.atlas-supplier-rating,.atlas-public .atlas-detail-supplier>.badge {grid-column:1/-1}
+@media(max-width:420px) {
+ .atlas-public .atlas-quantity-panel {grid-template-columns:minmax(144px,1fr) minmax(0,1fr);gap:6px 8px}
+ .atlas-public #atlas-detail-estimate {grid-column:2;grid-row:1/span 2}
+ .atlas-public .atlas-quantity-stepper {max-width:none;gap:3px}
+ .atlas-public .atlas-detail-supplier>.button-link {max-width:110px}
+}
+
+/* Reference specifications are full-width rows, followed by the description.
+   Currency and the other actual public fields remain present. */
+.atlas-public .atlas-detail-section#product-description {padding:16px;margin-top:12px}
+.atlas-public #product-description>h2 {font-size:19px;margin:0 0 12px}
+.atlas-public #product-description>h3 {font-size:15px;margin:18px 0 9px}
+.atlas-public #product-description .atlas-detail-description {font-size:13px;line-height:1.6}
+.atlas-public #product-description .atlas-detail-specs {grid-template-columns:1fr 1.4fr;border:1px solid #e3e9e1;border-radius:8px;overflow:hidden;font-size:12px;margin:0}
+.atlas-public #product-description .atlas-detail-specs :is(dt,dd) {padding:10px;border-bottom:1px solid #e3e9e1}
+.atlas-public #product-description .atlas-detail-specs dt {background:#f1f4ee;color:#5b6a5d}
+.atlas-public #product-description .atlas-detail-specs dd {font-weight:500}
+.atlas-public #product-description .atlas-detail-specs :nth-last-child(-n+2) {border-bottom:0}
+@media(max-width:800px) {
+ .atlas-public .atlas-detail-section#product-description {padding:12px}
+}
+/* Keep the real quote-cart CTA at the original fullscreen location.
+   Zoom controls remain explicit, layered on the image rather than
+   consuming the bottom action area. */
+.atlas-product-gallery-dialog .trade-dialog-body {position:relative}
+html[lang=ar] .atlas-product-gallery-dialog {line-height:1.75}
+.atlas-product-gallery-dialog .atlas-gallery-bottom {gap:12px}
+.atlas-product-gallery-dialog .atlas-gallery-bottom .atlas-gallery-controls {min-height:0;line-height:inherit;font-weight:600}
+.atlas-product-gallery-dialog .atlas-gallery-bottom>.atlas-add-cart {width:100%;height:46px;min-height:46px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:6px;border:1px solid #ffffffd9;background:#ffffff0a;color:white;border-radius:999px;font-family:inherit;font-size:14.5px;font-weight:700;line-height:1.5}
+.atlas-product-gallery-dialog .atlas-gallery-bottom>.atlas-add-cart .atlas-icon {width:16px;height:16px}
+.atlas-product-gallery-dialog .atlas-zoom-toolbar {position:absolute;inset-block-start:14px;inset-inline:0;z-index:1;width:max-content;max-width:100%;margin:auto;border-radius:999px;background:#000b;padding:0 4px;box-sizing:border-box}
+.atlas-product-gallery-dialog .atlas-zoom-toolbar button {background:transparent}

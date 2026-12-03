@@ -55,3 +55,21 @@ html[lang=ar] .atlas-product-preview-dialog {font-family:"Jomla V49 Plex","Jomla
 .atlas-product-preview-dialog .atlas-preview dl {padding-block:6px;margin-block:8px}
 .atlas-product-preview-dialog .atlas-preview-actions {gap:8px}
 .atlas-product-preview-dialog :is(button,a) {font-family:inherit}
+
+/* Keep genuine commercial metadata available without making it the first view. */
+.atlas-product-preview-dialog .atlas-preview-image>span {display:none}
+.atlas-product-preview-dialog .atlas-preview-price {font-size:21px;line-height:1.45;font-weight:700}
+.atlas-product-preview-dialog .atlas-preview-price small {white-space:normal}
+.atlas-product-preview-dialog .atlas-preview-price-context {margin:0 0 6px;font-size:11px}
+.atlas-product-preview-dialog .atlas-preview-moq {margin:6px 0 12px}
+.atlas-product-preview-dialog .atlas-preview-actions {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.atlas-product-preview-dialog .atlas-preview-actions>.button-link {display:flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:44px;font-size:12px;padding:6px}
+.atlas-product-preview-dialog .atlas-preview-actions>.atlas-add-cart {min-width:0;font-size:12px;padding:6px}
+.atlas-product-preview-dialog .atlas-preview-actions>.atlas-cart-add-status {grid-column:1/-1}
+.atlas-product-preview-dialog .atlas-preview-more-toggle {display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;margin-top:8px;padding:6px 8px;background:#f4f6ef;border:1px solid #e1e7dd;color:#41634b;font-size:12px;min-height:44px;border-radius:8px}
+.atlas-product-preview-dialog .atlas-preview-more[hidden] {display:none!important}
+.atlas-product-preview-dialog .atlas-preview-more {padding-top:8px}
+.atlas-product-preview-dialog .atlas-preview-more .atlas-preview-secondary {margin-top:8px}
+.atlas-product-preview-dialog .atlas-preview-more .atlas-preview-secondary>* {box-sizing:border-box;display:flex;align-items:center;justify-content:center;font-size:12px;text-align:center}
+.atlas-product-preview-dialog .trade-dialog-header>button {width:44px;padding:0;box-sizing:border-box}
+.atlas-product-preview-dialog {scrollbar-width:thin}

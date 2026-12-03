@@ -126,6 +126,7 @@ test.each([
   fireEvent.click(within(card).getByRole('link',{name:pilotProduct.name}));
   await screen.findByRole('heading',{name:pilotProduct.name,level:1});
   fireEvent.click(screen.getByRole('button',{name:lang==='fr'?'Aperçu rapide':'معاينة سريعة',exact:true}));
+  await expandPreview(screen.getByRole('dialog'));
   fireEvent.click(await within(screen.getByRole('dialog')).findByRole('button', { name: compareLabel, exact: true }));
   await waitFor(()=>expect(screen.getByRole('dialog').querySelector('.atlas-comparison-row')).toHaveTextContent(pilotProduct.name));
   fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: lang === 'fr' ? 'Fermer' : 'إغلاق' }));
@@ -148,6 +149,7 @@ test('comparison follows the requested quantity when the catalog price changes f
   const card = title.closest('article');
   await waitFor(() => expect(card.querySelector('.price')).toHaveTextContent(/22[,.]00/));
   fireEvent.click(within(card).getByRole('button', { name: 'Aperçu rapide : ' + pilotProduct.name }));
+  await expandPreview(screen.getByRole('dialog'));
   fireEvent.click(await within(screen.getByRole('dialog')).findByRole('button', { name: 'Comparer' }));
   const comparison=screen.getByRole('dialog',{name:'Comparer le même type'});
   await waitFor(()=>expect(comparison.querySelector('.atlas-comparison-row b')).toHaveTextContent(/22[,.]00/));
@@ -176,3 +178,9 @@ test('returning from the supplier workspace refreshes the public catalog after a
   fireEvent.click(screen.getByRole('button', { name: 'Retour au catalogue (test)' }));
   expect(await screen.findByRole('heading', { name: published.name })).toBeInTheDocument();
 });
+
+async function expandPreview(dialog) {
+  const button = await within(dialog).findByRole('button', { name: /معلومات وإجراءات إضافية|Informations et actions supplémentaires|More information and actions/ });
+  if (button.getAttribute('aria-expanded') === 'false') fireEvent.click(button);
+  expect(button).toHaveAttribute('aria-expanded','true');
+}
