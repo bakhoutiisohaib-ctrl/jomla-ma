@@ -31,11 +31,32 @@ function createOidcBrokerTransport({provider,tenant,clientId,redirectUri,fetchIm
   }
   next=t+REFRESH
  }
+ // Respect upstream overload hints for the disabled-by-default pilot.
+ // Use server Date when supplied; without a trustworthy date, fail closed
+ // rather than shorten an absolute Retry-After using a skewed local clock.
+ function overloadDelay(headers){
+  const raw=headers.get('retry-after')
+  if(raw===null)return REFRESH
+  if(/^[0-9]+(?![\s\S])/.test(raw)){
+   const ms=Number(raw)*1000
+   return Number.isSafeInteger(ms)?Math.max(REFRESH,ms):Infinity
+  }
+  const format=/^(Mon|Tue|Wed|Thu|Fri|Sat|Sun), [0-9]{2} (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) [0-9]{4} [0-9]{2}:[0-9]{2}:[0-9]{2} GMT$/
+  const date=headers.get('date')||''
+  if(!format.test(raw)||!format.test(date))return Infinity
+  const until=Date.parse(raw),base=Date.parse(date)
+  if(!Number.isFinite(until)||!Number.isFinite(base)||new Date(until).toUTCString()!==raw||new Date(base).toUTCString()!==date)return Infinity
+  return Math.max(REFRESH,until-base)
+ }
  async function json(url,body){
   const signal=AbortSignal.timeout(TIMEOUT)
   let response,reader
   try{
    response=await fetchImpl(url,{method:body===undefined?'GET':'POST',redirect:'error',credentials:'omit',cache:'no-store',signal,headers:{Accept:'application/json',...(body===undefined?{}:{'Content-Type':'application/x-www-form-urlencoded'})},...(body===undefined?{}:{body})})
+   if(appleCapacityPilot&&url===keysUrl&&!response.redirected&&response.url===url&&[429,503].includes(response.status)){
+    const deadline=now()+overloadDelay(response.headers)
+    next=Math.max(next,Number.isSafeInteger(deadline)?deadline:Infinity)
+   }
    if(response.status!==200||response.redirected||response.url!==url||!/^application\/json(?:\s*;|$)/i.test(response.headers.get('content-type')||'')||!response.body)throw unavailable()
    const declared=response.headers.get('content-length')
    if(declared!==null&&(!/^[0-9]+(?![\s\S])/.test(declared)||Number(declared)>MAX_BYTES))throw unavailable()
@@ -103,7 +124,7 @@ function createOidcBrokerTransport({provider,tenant,clientId,redirectUri,fetchIm
      next=keys.has(kid)&&!shareable?completed+PILOT_SPACING:completed+REFRESH
     }
     return fresh
-   }catch{cache=null;if(appleCapacityPilot)next=now()+REFRESH;throw unavailable()}
+   }catch{cache=null;if(appleCapacityPilot)next=Math.max(next,now()+REFRESH);throw unavailable()}
   })()
   try{return (await inFlight).keys.get(kid)||null}finally{inFlight=null}
  }

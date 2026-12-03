@@ -185,3 +185,27 @@ describe('explicit Apple capacity pilot (mocked upstream, not live quota)',()=>{
   t=72000;await broker.resolveKey('test');expect(fetchImpl).toHaveBeenCalledTimes(2)
  })
 })
+describe('Apple pilot provider backoff',()=>{
+ test.each([
+  [429,{'retry-after':'120'},120000],
+  [503,{'retry-after':'Thu, 03 Dec 2026 14:02:00 GMT','date':'Thu, 03 Dec 2026 14:00:00 GMT'},120000],
+  [429,{'retry-after':'0'},30000],
+  [503,{},30000]
+ ])('honors %s Retry-After without automatic retry',async(status,headers,delay)=>{
+  let t=0,overloaded=true
+  const {broker,fetchImpl}=setup('apple',url=>overloaded?response(url,{}, {status,headers}):response(url,{keys:[jwk]},{headers:{'cache-control':'no-store'}}),()=>t,{appleCapacityPilot:true})
+  t=60000;await expect(broker.resolveKey('test')).rejects.toThrow('OIDC_TRANSPORT_UNAVAILABLE')
+  overloaded=false;t+=delay-1
+  await expect(broker.resolveKey('test')).rejects.toThrow('OIDC_TRANSPORT_UNAVAILABLE')
+  expect(fetchImpl).toHaveBeenCalledTimes(1)
+  t++;expect((await broker.resolveKey('test')).kid).toBe('test')
+  expect(fetchImpl).toHaveBeenCalledTimes(2)
+ })
+ test.each(['999999999999999999999999','Thu, 03 Dec 2026 14:02:00 GMT','invalid'])('ambiguous overload hint fails closed: %s',async raw=>{
+  let t=0
+  const {broker,fetchImpl}=setup('apple',url=>response(url,{}, {status:429,headers:{'retry-after':raw}}),()=>t,{appleCapacityPilot:true})
+  t=60000;await expect(broker.resolveKey('test')).rejects.toThrow('OIDC_TRANSPORT_UNAVAILABLE')
+  t+=86400000;await expect(broker.resolveKey('test')).rejects.toThrow('OIDC_TRANSPORT_UNAVAILABLE')
+  expect(fetchImpl).toHaveBeenCalledTimes(1)
+ })
+})
