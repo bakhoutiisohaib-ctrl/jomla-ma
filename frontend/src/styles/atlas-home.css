@@ -224,7 +224,7 @@ html[lang=ar] .atlas-public .atlas-reference-filters .atlas-catalog-chip { line-
 .atlas-public .atlas-reference-filters .atlas-catalog-reset-row { display:flex; justify-content:flex-end; margin-top:4px; }
 .atlas-public .atlas-reference-filters .atlas-catalog-reset-row .atlas-clear-filters { min-height:44px; max-width:100%; }
 .atlas-public .atlas-reference-filters .atlas-catalog-chip bdi { font:inherit; min-width:0; overflow-wrap:anywhere; }
-.atlas-public .atlas-reference-filters .atlas-catalog-chip span { flex:none; }
+.atlas-public .atlas-reference-filters .atlas-catalog-chip span { flex:none; font:inherit; }
 .atlas-public .atlas-reference-filters :is(button,input,select):focus-visible { outline:3px solid #b59a56; outline-offset:2px; }
 @media(max-width:700px){
  .atlas-public .atlas-reference-filters .atlas-filter-body { margin-top:6px; }
