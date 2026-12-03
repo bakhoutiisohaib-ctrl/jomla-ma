@@ -7,6 +7,12 @@ export default function ReferenceSignInMethods({methods,selected,onSelect,disabl
  const unavailable=l('غير متاح حالياً','Indisponible actuellement','Currently unavailable');
  const enabled={google:methods.google===true,apple:methods.apple===true,microsoft:methods.microsoft===true,phone:methods.phone===true};
  const choose=method=>{if(!disabled&&(method===''||enabled[method]))onSelect(method)};
+ const unavailableMethods=[!enabled.google&&'Google',!enabled.apple&&'Apple',!enabled.microsoft&&'Microsoft',!enabled.phone&&l('\u0627\u0644\u0647\u0627\u062a\u0641','T\u00e9l\u00e9phone','Phone')].filter(Boolean);
+ const availability=unavailableMethods.length===4
+  ? l('\u0627\u0644\u062f\u062e\u0648\u0644 \u0627\u0644\u062e\u0627\u0631\u062c\u064a \u063a\u064a\u0631 \u0645\u062a\u0627\u062d \u062d\u0627\u0644\u064a\u0627\u064b. \u0627\u0633\u062a\u062e\u062f\u0645 \u0628\u0631\u064a\u062f\u0643 \u0627\u0644\u0625\u0644\u0643\u062a\u0631\u0648\u0646\u064a.','Connexion externe indisponible. Utilisez votre e-mail.','External sign-in unavailable. Use your email.')
+  : unavailableMethods.length
+   ? l('\u063a\u064a\u0631 \u0645\u062a\u0627\u062d \u062d\u0627\u0644\u064a\u0627\u064b: ','Indisponibles : ','Unavailable: ')+unavailableMethods.join(' \u00b7 ')
+   : l('\u0627\u0644\u062f\u062e\u0648\u0644 \u0627\u0644\u062e\u0627\u0631\u062c\u064a \u0644\u0644\u062d\u0633\u0627\u0628\u0627\u062a \u0627\u0644\u0645\u0631\u062a\u0628\u0637\u0629 \u0645\u0633\u0628\u0642\u0627\u064b.','Connexion externe pour les comptes d\u00e9j\u00e0 li\u00e9s.','External sign-in is for previously linked accounts.');
  return <>
   <div className="auth-method-divider">{l('أو المتابعة عبر','Ou continuer avec','Or continue with')}</div>
   <div className="auth-reference-sso" role="group" aria-label={l('طرق الدخول الخارجية','Connexions externes','External sign-in methods')}>
@@ -15,9 +21,9 @@ export default function ReferenceSignInMethods({methods,selected,onSelect,disabl
    <button type="button" disabled={disabled||!enabled.microsoft} aria-pressed={selected==='microsoft'} title={!enabled.microsoft?unavailable:undefined} onClick={()=>choose('microsoft')}><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="9.5" height="9.5" fill="#F25022"/><rect x="12.5" y="2" width="9.5" height="9.5" fill="#7FBA00"/><rect x="2" y="12.5" width="9.5" height="9.5" fill="#00A4EF"/><rect x="12.5" y="12.5" width="9.5" height="9.5" fill="#FFB900"/></svg><span>Microsoft</span></button>
   </div>
   <div className="auth-reference-secondary">
-   <button type="button" disabled={disabled||!enabled.phone} aria-pressed={selected==='phone'} onClick={()=>choose('phone')}>{l('الهاتف','Téléphone','Phone')}</button>
+   <button type="button" disabled={disabled||!enabled.phone} title={!enabled.phone?unavailable:undefined} aria-pressed={selected==='phone'} onClick={()=>choose('phone')}>{l('الهاتف','Téléphone','Phone')}</button>
    <button type="button" disabled={disabled} aria-pressed={!selected} onClick={()=>choose('')}>{l('البريد الإلكتروني','E-mail','Email')}</button>
   </div>
-  <p className="auth-method-availability">{!enabled.google&&!enabled.phone?l('الدخول عبر Google والهاتف غير متاح حالياً. استخدم بريدك الإلكتروني.','Google et téléphone indisponibles actuellement. Utilisez votre e-mail.','Google and phone sign-in are currently unavailable. Use your email.'):!enabled.google?l('Google غير متاح حالياً.','Google est indisponible actuellement.','Google is currently unavailable.'):!enabled.phone?l('الدخول بالهاتف غير متاح حالياً.','Connexion par téléphone indisponible actuellement.','Phone sign-in is currently unavailable.'):l('الدخول الخارجي للحسابات المرتبطة مسبقاً.','Connexion externe pour les comptes déjà liés.','External sign-in is for previously linked accounts.')} {' '}{!enabled.apple&&!enabled.microsoft?l('Apple وMicrosoft غير مفعّلين بعد.','Apple et Microsoft ne sont pas encore activés.','Apple and Microsoft are not enabled yet.'):!enabled.apple?l("Apple غير متاح حالياً.","Apple est indisponible actuellement.","Apple is currently unavailable."):!enabled.microsoft?l("Microsoft غير متاح حالياً.","Microsoft est indisponible actuellement.","Microsoft is currently unavailable."):null}</p>
+  <p className="auth-method-availability" role="status">{availability}</p>
  </>;
 }

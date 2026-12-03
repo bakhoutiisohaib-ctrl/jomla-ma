@@ -91,6 +91,9 @@ html:has(.atlas-auth-login) {scrollbar-gutter:stable}
 .atlas-auth-login .auth-card .field {font-size:12.5px;font-weight:700;gap:5px;margin-bottom:13px}
 .atlas-auth-login .auth-card .field>span {line-height:1.75}
 .atlas-auth-login .auth-card form :is(input[type=email],#auth-login-password) {box-sizing:border-box;height:44px;min-height:44px;padding:0 13px;line-height:normal}
+/* Common login input properties from the reference override workspace defaults. */
+.atlas-auth-login .auth-card {font-family:var(--auth-font);color:#19372b}
+.atlas-auth-login .auth-card form :is(input[type=email],#auth-login-password) {border:1.5px solid #d5e0d7;border-radius:11px;color:#19372b;font-weight:400}
 .atlas-auth-login .auth-card .auth-label-row {min-height:32px;margin-bottom:5px}
 .atlas-auth-login .auth-card .auth-forgot {min-height:32px;padding:0;text-decoration:underline;text-underline-offset:2px}
 .atlas-auth-login .auth-card .auth-password {margin-bottom:13px}
@@ -101,7 +104,7 @@ html[dir=rtl] .atlas-auth-login .auth-card form #auth-login-password {padding-le
 .atlas-auth-login .auth-card .auth-submit {height:46px;min-height:46px;padding:0 8px}
 .atlas-auth-login .auth-create {display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:2px 5px;border:0;padding:0;margin:18px 0 0;color:var(--auth-muted)}
 .atlas-auth-login .auth-create button {min-height:36px;line-height:inherit;padding:0 4px}
-.atlas-auth-login .auth-method-availability {margin:18px 0 0;padding:9px 10px;border:1px solid #e1e9e2;border-radius:10px;background:#f5f8f5;color:var(--auth-muted);font-size:12px;line-height:1.6;text-align:center;overflow-wrap:anywhere}
+.atlas-auth-login .auth-method-availability {margin:8px 0 0;padding:0;border:0;background:transparent;color:var(--auth-muted);font-size:12px;line-height:1.6;text-align:center;overflow-wrap:anywhere}
 .atlas-auth-login .auth-method-options {grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:8px;margin:0}
 .atlas-auth-login .auth-method-options button {font-size:12px;min-width:0;overflow-wrap:anywhere;line-height:1.5;padding:6px}
 .atlas-auth-login .auth-method-options button[aria-pressed=true] {background:#e8f1eb;color:#234b38;border-color:#729683}

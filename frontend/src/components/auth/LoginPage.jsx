@@ -67,8 +67,8 @@ export default function LoginPage({
     <div><strong>{l('بوابة الموردين وأصحاب المتاجر','Portail Fournisseurs & Boutiques','Supplier & Store Portal')}</strong><span>{l('لوحة مستقلة لإدارة منتجاتك ورسائلك والترويج','Espace dédié pour gérer votre boutique','Dedicated studio to manage your store')}</span></div>
     <button type="button" className="auth-seller-cta" onClick={onBecomeSupplier}>{l('دخول المورد','Espace vendeur','Seller Portal')}</button>
   </>}>
-    <h1>{supplierPortal?l('دخول المورد','Connexion fournisseur','Supplier sign in'):l('تسجيل الدخول','Connexion','Sign in')}</h1>
-    <p className="auth-intro">{supplierPortal?l('لوحة مستقلة لإدارة منتجاتك ورسائلك','Espace dédié pour gérer vos produits et messages','Manage your products and messages in your dedicated office'):l('احفظ سلتك، رسائلك مع الموردين، وتوصياتك في مكان واحد','Retrouvez votre panier, vos messages et vos préférences','Keep your cart, supplier messages, and recommendations in sync')}</p>
+    <h1>{l('تسجيل الدخول','Connexion','Sign in')}</h1>
+    <p className="auth-intro">{l('احفظ سلتك، رسائلك مع الموردين، وتوصياتك في مكان واحد','Retrouvez votre panier, vos messages et vos préférences','Keep your cart, supplier messages, and recommendations in sync')}</p>
     {external&&methods[external]?(['apple','microsoft'].includes(external)?<OidcStartPanel key={external} method={external}/>:<ExternalAuthPanel key={external} method={external} googleClientId={methods.googleClientId} onLogin={onLogin}/>):<form onSubmit={submit} aria-busy={busy}>
       <Field label={l('البريد الإلكتروني', 'Adresse e-mail','Email')} type="email" name="email" dir="ltr" placeholder="name@company.ma" autoComplete="username" autoCapitalize="none" spellCheck={false} required value={form.email} onChange={e => setForm({...form,email:e.target.value})}/>
       <div className="auth-label-row"><label htmlFor="auth-login-password">{l('كلمة المرور','Mot de passe','Password')}</label>{onForgotPassword && <button className="auth-forgot" type="button" onClick={onForgotPassword}>{l('نسيت كلمة المرور؟','Mot de passe oublié ?','Forgot password?')}</button>}</div>
