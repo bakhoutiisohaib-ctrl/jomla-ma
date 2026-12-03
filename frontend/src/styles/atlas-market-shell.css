@@ -160,6 +160,7 @@ html[lang=ar] .atlas-public .atlas-header .atlas-header-inner { --header-font:"J
 .atlas-public .atlas-header .atlas-brand-subtitle { display:block; font-size:10px; font-weight:500; line-height:1.75; color:#728176; margin-top:-5px; letter-spacing:0; }
 .atlas-public .atlas-header .atlas-account { flex:none; gap:5px; margin-inline-start:auto; font:inherit; }
 .atlas-public .atlas-header .atlas-account :is(button,a,.atlas-lang-selector) { font-family:var(--header-font); }
+.atlas-public .atlas-header .atlas-account :is(.atlas-more-trigger,.atlas-cart-link,.atlas-account-action) span { font-family:var(--header-font); }
 .atlas-public .atlas-header .atlas-account :is(.atlas-more-trigger,.atlas-cart-link,.atlas-account-action) {
  box-sizing:border-box; display:flex; align-items:center; justify-content:center; min-height:43px; height:43px; padding:7px 10px;
  border:1px solid transparent; border-radius:10px; background:white; color:#2c4336; font-size:12px; font-weight:650; line-height:1.75; gap:6px;
@@ -168,6 +169,8 @@ html[lang=ar] .atlas-public .atlas-header .atlas-header-inner { --header-font:"J
 .atlas-public .atlas-header .atlas-account .atlas-cart-link { border-color:#d6e4d5; background:#f0f5ef; color:#214c37; }
 .atlas-public .atlas-header .atlas-account .atlas-icon { display:block; width:20px; height:20px; flex:none; }
 .atlas-public .atlas-header .atlas-cart-count { min-width:18px; height:18px; padding:0 4px; margin:0; font-size:11px; line-height:18px; }
+.atlas-public .atlas-header .atlas-cart-count { font-weight:inherit; color:inherit; line-height:1.6; }
+html[lang=ar] .atlas-public .atlas-header .atlas-cart-count { line-height:1.75; }
 .atlas-public .atlas-header .atlas-account .atlas-register {
  display:block; min-height:0; padding:8px 10px; border:1px solid #d8e4db; border-radius:8px;
  background:transparent; color:#23543a; font-size:14px; font-weight:400; line-height:1.75;
