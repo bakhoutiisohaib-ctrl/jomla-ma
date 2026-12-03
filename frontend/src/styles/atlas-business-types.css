@@ -23,12 +23,12 @@
 /* V4.9 home discovery rail only. Six independently declared server
    activities are retained; the two wholesale activities share one entry. */
 .atlas-public .atlas-reference-types {
- --types-font:Inter,"IBM Plex Sans Arabic",system-ui,-apple-system,sans-serif;
+ --types-font:"Jomla V49 Inter","Jomla V49 Plex",system-ui,-apple-system,sans-serif;
  box-sizing:border-box; margin:0 -2px 14px; padding:12px 16px; border:1px solid #e0e8dc;
  border-radius:16px; background:linear-gradient(110deg,#f4f5eb,#fffefa);
  font:400 14px/1.6 var(--types-font); color:#19372b;
 }
-html[lang=ar] .atlas-public .atlas-reference-types { --types-font:"IBM Plex Sans Arabic",Inter,system-ui,-apple-system,sans-serif; line-height:1.75; }
+html[lang=ar] .atlas-public .atlas-reference-types { --types-font:"Jomla V49 Plex","Jomla V49 Inter",system-ui,-apple-system,sans-serif; line-height:1.75; }
 .atlas-public .atlas-reference-types :is(h2,small,button,span,p) { font-family:var(--types-font); }
 .atlas-public .atlas-reference-types .atlas-business-heading { gap:14px; margin:0 0 8px; }
 .atlas-public .atlas-reference-types .atlas-business-heading h2 { font-size:16px; font-weight:700; line-height:1.5; margin:0; letter-spacing:normal; }

@@ -9,10 +9,10 @@
 /* V4.9 sector-specific trust rail. Filters remain real evidence-based
    server constraints, not demo ratings or geographic verification. */
 .atlas-public[data-page=home] #market-main>.atlas-reference-trust-rail {
- --trust-font:Inter,"IBM Plex Sans Arabic",system-ui,-apple-system,sans-serif;
+ --trust-font:"Jomla V49 Inter","Jomla V49 Plex",system-ui,-apple-system,sans-serif;
  margin:3px -2px 9px; min-width:0; color:#19372b; font:400 14px/1.6 var(--trust-font);
 }
-html[lang=ar] .atlas-public[data-page=home] #market-main>.atlas-reference-trust-rail { --trust-font:"IBM Plex Sans Arabic",Inter,system-ui,-apple-system,sans-serif; line-height:1.75; }
+html[lang=ar] .atlas-public[data-page=home] #market-main>.atlas-reference-trust-rail { --trust-font:"Jomla V49 Plex","Jomla V49 Inter",system-ui,-apple-system,sans-serif; line-height:1.75; }
 .atlas-public .atlas-reference-trust-rail .atlas-trust-wrap { display:flex; flex-wrap:wrap; align-items:center; gap:7px; margin:0 0 8px; min-width:0; }
 .atlas-public .atlas-reference-trust-rail h2 { display:inline-flex; align-items:center; gap:5px; margin:0; font:400 11px/1.6 var(--trust-font); letter-spacing:normal; white-space:nowrap; color:#4a624e; }
 html[lang=ar] .atlas-public .atlas-reference-trust-rail h2 { line-height:1.75; }

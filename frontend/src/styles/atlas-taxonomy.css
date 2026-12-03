@@ -45,7 +45,7 @@ html:has(.atlas-sector-grid) { scrollbar-gutter: stable; }
 .atlas-trade-dialog:has(.atlas-sector-grid) {
  width:min(1000px,100%); max-height:91dvh; height:auto;
  padding:24px; box-sizing:border-box; background:#fff;
- color:#19372b; border-radius:17px; font-size:14px; line-height:1.6; --directory-font:Inter,"IBM Plex Sans Arabic",system-ui,-apple-system,sans-serif; font-family:var(--directory-font); box-shadow:0 30px 80px #0007;
+ color:#19372b; border-radius:17px; font-size:14px; line-height:1.6; --directory-font:"Jomla V49 Inter","Jomla V49 Plex",system-ui,-apple-system,sans-serif; font-family:var(--directory-font); box-shadow:0 30px 80px #0007;
 }
 .atlas-trade-dialog:has(.atlas-sector-grid) .trade-dialog-header {
  position:static; padding:0; border:0; gap:0; background:transparent;
@@ -80,7 +80,7 @@ html:has(.atlas-sector-grid) { scrollbar-gutter: stable; }
 }
 
 html[lang="ar"] .atlas-trade-dialog:has(.atlas-sector-grid) {
- --directory-font:"IBM Plex Sans Arabic",Inter,system-ui,-apple-system,sans-serif; font-family:var(--directory-font); line-height:1.75;
+ --directory-font:"Jomla V49 Plex","Jomla V49 Inter",system-ui,-apple-system,sans-serif; font-family:var(--directory-font); line-height:1.75;
 }
 .atlas-trade-dialog:has(.atlas-sector-grid) .atlas-directory-icon { width:27px; height:27px; flex:none; }
 
@@ -112,10 +112,10 @@ html[lang="ar"] .atlas-trade-dialog:has(.atlas-sector-grid) {
 /* Active V4.9 sector strip; the live category directory and taxonomy
    selection logic remain independent. */
 .atlas-public .atlas-reference-rail {
- --rail-font:Inter,"IBM Plex Sans Arabic",system-ui,-apple-system,sans-serif;
+ --rail-font:"Jomla V49 Inter","Jomla V49 Plex",system-ui,-apple-system,sans-serif;
  margin:14px -2px; font:400 14px/1.6 var(--rail-font); color:#19372b;
 }
-html[lang=ar] .atlas-public .atlas-reference-rail { --rail-font:"IBM Plex Sans Arabic",Inter,system-ui,-apple-system,sans-serif; line-height:1.75; }
+html[lang=ar] .atlas-public .atlas-reference-rail { --rail-font:"Jomla V49 Plex","Jomla V49 Inter",system-ui,-apple-system,sans-serif; line-height:1.75; }
 .atlas-public .atlas-reference-rail :is(.atlas-taxonomy-head,.atlas-taxonomy-head *, .atlas-taxonomy-shell,.atlas-taxonomy-shell *) { font-family:var(--rail-font); }
 .atlas-public .atlas-reference-rail .atlas-taxonomy-head { gap:10px; margin:0 0 8px; }
 .atlas-public .atlas-reference-rail .atlas-taxonomy-head h2 { margin:0; font-size:17px; font-weight:700; line-height:1.3; color:#19372b; letter-spacing:normal; }
@@ -159,14 +159,14 @@ html[lang=ar] .atlas-public .atlas-reference-rail { --rail-font:"IBM Plex Sans A
    No demo sample labels: taxonomy rows come from the validated API. */
 .atlas-sector-flyout-backdrop { position:fixed; inset:0; z-index:210; background:transparent; }
 .atlas-sector-flyout {
- --flyout-font:Inter,"IBM Plex Sans Arabic",system-ui,-apple-system,sans-serif;
+ --flyout-font:"Jomla V49 Inter","Jomla V49 Plex",system-ui,-apple-system,sans-serif;
  position:fixed; z-index:211; box-sizing:border-box; width:min(268px,calc(100vw - 22px));
  max-height:min(340px,52vh); overflow:auto; overscroll-behavior:contain;
  background:#fffffdf8; backdrop-filter:blur(10px); border:1px solid #dce5d8;
  box-shadow:0 15px 40px #122d1f3d; border-radius:16px; padding:8px 11px 10px;
  color:#233f31; font:400 14px/1.6 var(--flyout-font);
 }
-html[lang=ar] .atlas-sector-flyout { --flyout-font:"IBM Plex Sans Arabic",Inter,system-ui,-apple-system,sans-serif; line-height:1.75; }
+html[lang=ar] .atlas-sector-flyout { --flyout-font:"Jomla V49 Plex","Jomla V49 Inter",system-ui,-apple-system,sans-serif; line-height:1.75; }
 .atlas-sector-flyout .atlas-flyout-title { padding:7px 6px 9px; font:850 13px/1.6 var(--flyout-font); border-bottom:1px solid #e3eadf; display:flex; align-items:center; gap:7px; justify-content:space-between; }
 .atlas-sector-flyout .atlas-flyout-title button { position:relative; box-sizing:border-box; flex:none; min-width:0; min-height:0; width:30px; height:30px; padding:1px 6px; margin:0; background:#f3f6f0; border:0; border-radius:8px; color:#2b513d; font:850 18px/1.6 var(--flyout-font); }
 html[lang=ar] .atlas-sector-flyout :is(.atlas-flyout-title,.atlas-flyout-title button) { line-height:1.75; }

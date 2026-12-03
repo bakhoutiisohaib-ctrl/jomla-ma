@@ -33,7 +33,7 @@ export function HomeIntroduction({ user, onSupplier, onSourcing }) {
           </button>
           <button className="atlas-home-sourcing" type="button" onClick={onSourcing}>{l('طلب توريد خاص', 'Demande spéciale','Sourcing request')}</button>
         </div>
-        <small className="atlas-home-note">{l('✓ تصفح دون حساب · توثيق الموردين اختياري · تفاوض مباشر مع الموردين','✓ Accès sans compte · Vérification facultative · Contact direct','✓ Browse freely · Optional verification · Direct negotiation')}</small>
+        <small className="atlas-home-note">{l('✓ تصفح دون حساب · توثيق الموردين اختياري · تفاوض مباشر مع الموردين','✓ Accès sans compte · Vérification facultative · Contact direct','✓ Browse freely · Opt-in verification · Direct contact')}</small>
       </div>
       <figure className="atlas-home-scene">
         <img src="/atlas-trade-home.webp" alt={l('صورة توضيحية للمغرب', 'Illustration du Maroc','Illustrative Moroccan scene')} />

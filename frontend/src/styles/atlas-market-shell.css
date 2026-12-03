@@ -51,12 +51,12 @@
 html:has(.atlas-more-links) { scrollbar-gutter:stable; }
 .atlas-trade-backdrop:has(.atlas-more-links) { padding:16px; background:#07180fc9; place-items:center; }
 .atlas-trade-dialog:has(.atlas-more-links) {
- --more-font:Inter,"IBM Plex Sans Arabic",system-ui,-apple-system,sans-serif;
+ --more-font:"Jomla V49 Inter","Jomla V49 Plex",system-ui,-apple-system,sans-serif;
  width:min(500px,100%); height:auto; max-height:91dvh; padding:24px; box-sizing:border-box;
  background:#fff; color:#19372b; border-radius:17px; box-shadow:0 30px 80px #0007;
  font-family:var(--more-font); font-size:14px; line-height:1.6;
 }
-html[lang=ar] .atlas-trade-dialog:has(.atlas-more-links) { --more-font:"IBM Plex Sans Arabic",Inter,system-ui,-apple-system,sans-serif; line-height:1.75; }
+html[lang=ar] .atlas-trade-dialog:has(.atlas-more-links) { --more-font:"Jomla V49 Plex","Jomla V49 Inter",system-ui,-apple-system,sans-serif; line-height:1.75; }
 .atlas-trade-dialog:has(.atlas-more-links) :is(.trade-dialog-header,.trade-dialog-header *, .trade-dialog-body,.trade-dialog-body *) { font-family:var(--more-font); }
 .atlas-trade-dialog:has(.atlas-more-links) .trade-dialog-header { position:static; padding:0; border:0; gap:0; background:transparent; }
 .atlas-trade-dialog:has(.atlas-more-links) .trade-dialog-header>div { display:flex; flex-direction:column; min-width:0; }
@@ -102,13 +102,13 @@ html[lang=ar] .atlas-trade-dialog:has(.atlas-more-links) { --more-font:"IBM Plex
 /* Active V4.9 rich-search reference: camera, field, microphone, submit.
    Preserve the real upload validation and the opt-in speech workflow. */
 .atlas-public .atlas-header .atlas-search {
- --search-font:Inter,"IBM Plex Sans Arabic",system-ui,-apple-system,sans-serif;
+ --search-font:"Jomla V49 Inter","Jomla V49 Plex",system-ui,-apple-system,sans-serif;
  box-sizing:border-box; height:48px; padding:0; gap:0; border:1px solid #c3d5c6;
  border-radius:13px; background:#fff; color:#19372b; font-family:var(--search-font);
  font-size:14px; line-height:1.75; max-width:none; overflow:visible; min-width:0;
 }
 html[lang=ar] .atlas-public .atlas-header .atlas-search {
- --search-font:"IBM Plex Sans Arabic",Inter,system-ui,-apple-system,sans-serif; line-height:1.75;
+ --search-font:"Jomla V49 Plex","Jomla V49 Inter",system-ui,-apple-system,sans-serif; line-height:1.75;
 }
 .atlas-public .atlas-header .atlas-search > #market-query {
  height:100%; box-sizing:border-box; min-width:0; margin:0; border:0; border-radius:0;
@@ -147,11 +147,11 @@ html[dir=rtl] .atlas-public .atlas-header .atlas-search > .atlas-search-submit {
 /* V4.9 shared header: measured reference mark, subtitle and native language
    selector. Authenticated notification functionality remains intact. */
 .atlas-public .atlas-header .atlas-header-inner {
- --header-font:Inter,"IBM Plex Sans Arabic",system-ui,-apple-system,sans-serif;
+ --header-font:"Jomla V49 Inter","Jomla V49 Plex",system-ui,-apple-system,sans-serif;
  max-width:1300px; min-height:0; padding:10px 18px; gap:12px;
  font-family:var(--header-font); font-size:14px; line-height:1.75; color:#19372b;
 }
-html[lang=ar] .atlas-public .atlas-header .atlas-header-inner { --header-font:"IBM Plex Sans Arabic",Inter,system-ui,-apple-system,sans-serif; }
+html[lang=ar] .atlas-public .atlas-header .atlas-header-inner { --header-font:"Jomla V49 Plex","Jomla V49 Inter",system-ui,-apple-system,sans-serif; }
 .atlas-public .atlas-header .atlas-brand { flex:none; gap:9px; color:#19372b; font-family:var(--header-font); font-size:26px; font-weight:850; letter-spacing:-1px; line-height:1.75; }
 .atlas-public .atlas-header .atlas-brand strong { font:inherit; letter-spacing:inherit; }
 .atlas-public .atlas-header .atlas-brand strong>span:not(.atlas-brand-subtitle) { color:#b99358; }

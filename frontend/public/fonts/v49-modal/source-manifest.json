@@ -88,5 +88,53 @@
         "url":  "https://fonts.gstatic.com/s/inter/v20/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1ZL7.woff2",
         "sha256":  "3100E775E8616CD2611BEECFA23A4263D7037586789B43F035236A2E6FBD4C62",
         "bytes":  48256
+    },
+    {
+        "file":  "Qw3NZRtWPQCuHme67tEYUIx3Kh0PHR9N6YPO_-CRXMR5Kw.woff2",
+        "url":  "https://fonts.gstatic.com/s/ibmplexsansarabic/v15/Qw3NZRtWPQCuHme67tEYUIx3Kh0PHR9N6YPO_-CRXMR5Kw.woff2",
+        "sha256":  "90AEF64FEA9794F232332E907D45810AB268D1A11721340025EBA2A2CDB36D5C",
+        "bytes":  45296
+    },
+    {
+        "file":  "Qw3NZRtWPQCuHme67tEYUIx3Kh0PHR9N6YPO_-CZXMR5Kw.woff2",
+        "url":  "https://fonts.gstatic.com/s/ibmplexsansarabic/v15/Qw3NZRtWPQCuHme67tEYUIx3Kh0PHR9N6YPO_-CZXMR5Kw.woff2",
+        "sha256":  "93AE908392A01F9AF1F73E86E99F1665F899A5B58FE9E56517ABD199E47DCD01",
+        "bytes":  1456
+    },
+    {
+        "file":  "Qw3NZRtWPQCuHme67tEYUIx3Kh0PHR9N6YPO_-CaXMR5Kw.woff2",
+        "url":  "https://fonts.gstatic.com/s/ibmplexsansarabic/v15/Qw3NZRtWPQCuHme67tEYUIx3Kh0PHR9N6YPO_-CaXMR5Kw.woff2",
+        "sha256":  "AE5C1A58C18D253E20691F00E401319F01FC568D24D0E50165F276D1A99035B5",
+        "bytes":  6540
+    },
+    {
+        "file":  "Qw3NZRtWPQCuHme67tEYUIx3Kh0PHR9N6YPO_-CUXMQ.woff2",
+        "url":  "https://fonts.gstatic.com/s/ibmplexsansarabic/v15/Qw3NZRtWPQCuHme67tEYUIx3Kh0PHR9N6YPO_-CUXMQ.woff2",
+        "sha256":  "BE6A3B2E37F3AD67AA822A55CE356D28C416331C97530A1EC076C2118240CA2D",
+        "bytes":  20088
+    },
+    {
+        "file":  "Qw3NZRtWPQCuHme67tEYUIx3Kh0PHR9N6YPi-OCRXMR5Kw.woff2",
+        "url":  "https://fonts.gstatic.com/s/ibmplexsansarabic/v15/Qw3NZRtWPQCuHme67tEYUIx3Kh0PHR9N6YPi-OCRXMR5Kw.woff2",
+        "sha256":  "16734A5ADB27B0F363E566CBBEACEC480DA0DC0BAA19C8F0053251C2E2BC0EAC",
+        "bytes":  45688
+    },
+    {
+        "file":  "Qw3NZRtWPQCuHme67tEYUIx3Kh0PHR9N6YPi-OCZXMR5Kw.woff2",
+        "url":  "https://fonts.gstatic.com/s/ibmplexsansarabic/v15/Qw3NZRtWPQCuHme67tEYUIx3Kh0PHR9N6YPi-OCZXMR5Kw.woff2",
+        "sha256":  "95875E4FA8928FA68E01E53E0B2CDB0F6DBEC1AC61D9AF493BB05D2ED230F350",
+        "bytes":  1476
+    },
+    {
+        "file":  "Qw3NZRtWPQCuHme67tEYUIx3Kh0PHR9N6YPi-OCaXMR5Kw.woff2",
+        "url":  "https://fonts.gstatic.com/s/ibmplexsansarabic/v15/Qw3NZRtWPQCuHme67tEYUIx3Kh0PHR9N6YPi-OCaXMR5Kw.woff2",
+        "sha256":  "0F7C03BB523B8084A84C4B7D95A5C7B294B7318F88B2E51829D5FE7AAEF0D0BB",
+        "bytes":  6680
+    },
+    {
+        "file":  "Qw3NZRtWPQCuHme67tEYUIx3Kh0PHR9N6YPi-OCUXMQ.woff2",
+        "url":  "https://fonts.gstatic.com/s/ibmplexsansarabic/v15/Qw3NZRtWPQCuHme67tEYUIx3Kh0PHR9N6YPi-OCUXMQ.woff2",
+        "sha256":  "63F4757271E403F7BAEC0862F284FFAA4560EA6096BA9FE8BC6E585CA656E724",
+        "bytes":  20500
     }
 ]

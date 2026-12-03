@@ -172,10 +172,10 @@ html[lang=ar] .atlas-public .atlas-home-copy .atlas-eyebrow { letter-spacing:nor
 .atlas-public[data-page=home] #market-main>.atlas-reference-catalog-head,
 .atlas-public[data-page=home] #market-main>.atlas-reference-filters,
 .atlas-public[data-page=home] #market-main>.atlas-catalog-evidence-note {
- --catalog-font:Inter,"IBM Plex Sans Arabic",system-ui,-apple-system,sans-serif;
+ --catalog-font:"Jomla V49 Inter","Jomla V49 Plex",system-ui,-apple-system,sans-serif;
  margin-inline:-2px; font:400 14px/1.6 var(--catalog-font); color:#19372b;
 }
-html[lang=ar] .atlas-public[data-page=home] #market-main>:is(.atlas-reference-catalog-head,.atlas-reference-filters,.atlas-catalog-evidence-note) { --catalog-font:"IBM Plex Sans Arabic",Inter,system-ui,-apple-system,sans-serif; line-height:1.75; }
+html[lang=ar] .atlas-public[data-page=home] #market-main>:is(.atlas-reference-catalog-head,.atlas-reference-filters,.atlas-catalog-evidence-note) { --catalog-font:"Jomla V49 Plex","Jomla V49 Inter",system-ui,-apple-system,sans-serif; line-height:1.75; }
 .atlas-public[data-page=home] #market-main>.atlas-reference-catalog-head { display:flex; align-items:center; justify-content:space-between; gap:14px; margin-block:22px 8px; }
 .atlas-public .atlas-reference-catalog-head h2 { margin:0; font-family:var(--catalog-font); font-size:clamp(17px,1.8vw,22px); font-weight:700; line-height:1.5; letter-spacing:normal; }
 .atlas-public .atlas-reference-catalog-head small { font-family:var(--catalog-font); font-size:smaller; line-height:inherit; color:#56675b; }
@@ -254,13 +254,13 @@ html[lang=ar] .atlas-public .atlas-trust-strip strong { line-height:1.75; }
 /* V4.9 empty results surface; reuse the surface (not invented reference
    behavior) for pending and failed real catalog requests. */
 .atlas-public[data-page=home] #market-main>.atlas-catalog-state {
- --state-font:Inter,"IBM Plex Sans Arabic",system-ui,-apple-system,sans-serif;
+ --state-font:"Jomla V49 Inter","Jomla V49 Plex",system-ui,-apple-system,sans-serif;
  box-sizing:border-box; display:block; margin:7px -2px 0; padding:32px;
  border:1px dashed #dfe6dc; border-radius:14px; background:#fff; box-shadow:none;
  color:#56675b; text-align:center; font:400 14px/1.75 var(--state-font);
  overflow-wrap:anywhere;
 }
-html[lang=ar] .atlas-public[data-page=home] #market-main>.atlas-catalog-state { --state-font:"IBM Plex Sans Arabic",Inter,system-ui,-apple-system,sans-serif; line-height:1.75; }
+html[lang=ar] .atlas-public[data-page=home] #market-main>.atlas-catalog-state { --state-font:"Jomla V49 Plex","Jomla V49 Inter",system-ui,-apple-system,sans-serif; line-height:1.75; }
 .atlas-public[data-page=home] #market-main>.atlas-catalog-empty { margin-top:0; }
 .atlas-public .atlas-catalog-state strong { font:700 14px/1.75 var(--state-font); color:inherit; }
 html[lang=ar] .atlas-public .atlas-catalog-state strong { line-height:1.75; }
