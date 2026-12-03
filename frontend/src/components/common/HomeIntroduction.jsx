@@ -11,7 +11,7 @@ const categoryIllustrations = {
   'نسيج': '/atlas-category-textile.svg'
 };
 
-export function HomeIntroduction({ user, onSupplier, onSourcing }) {
+export function HomeIntroduction({ user, onSupplier }) {
   const l = useLabels();
   const [appComing,setAppComing]=useState(false);
   const supplier = ['supplier', 'staff'].includes(user?.role);
@@ -31,7 +31,6 @@ export function HomeIntroduction({ user, onSupplier, onSourcing }) {
               <svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.3 12.5c0-2 1.6-3 1.7-3.1a4 4 0 0 0-3.1-1.7c-1.3-.1-2.6.8-3.3.8-.7 0-1.7-.8-2.8-.8-1.4 0-2.6.8-3.3 1.9-1.4 2.3-.4 5.6 1 7.6.7 1 1.4 2 2.4 2 .9 0 1.3-.6 2.6-.6 1.2 0 1.6.6 2.7.5 1.1 0 1.8-1 2.4-1.9.7-1 1-1.9 1.1-2a4 4 0 0 1-1.4-2.7zM15.1 6.6c.6-.8 1.1-1.8 1-2.9-1 .1-2.1.8-2.8 1.6-.6.7-1.1 1.7-1 2.6 1.1.1 2.1-.5 2.8-1.3z"/></svg>
             </span>
           </button>
-          <button className="atlas-home-sourcing" type="button" onClick={onSourcing}>{l('طلب توريد خاص', 'Demande spéciale','Sourcing request')}</button>
         </div>
         <small className="atlas-home-note">{l('✓ تصفح دون حساب · توثيق الموردين اختياري · تفاوض مباشر مع الموردين','✓ Accès sans compte · Vérification facultative · Contact direct','✓ Browse freely · Opt-in verification · Direct contact')}</small>
       </div>

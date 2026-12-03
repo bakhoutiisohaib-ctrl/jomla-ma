@@ -332,8 +332,7 @@ function AppContent() {
   if (page === 'notFound') return publicPage(<main className="container panel" id="market-main" tabIndex="-1"><h1>{l('الرابط غير موجود', 'Page introuvable')}</h1><p>{l('تحقق من الرابط أو عد إلى السوق.', 'Vérifiez le lien ou revenez au catalogue.')}</p><Link to="/">{l('العودة للسوق', 'Retour au catalogue')}</Link></main>);
   return publicPage(<>
     {page === 'home' && !term && !image && !Object.values(filters).some(Boolean) && number === 1 && <HomeIntroduction user={user}
-      onSupplier={() => user ? dashboard() : registerAs('supplier')}
-      onSourcing={() => user ? setSourcing(true) : requireLogin()} />}
+      onSupplier={() => user ? dashboard() : registerAs('supplier')} />}
     <main className="container" id="market-main" tabIndex="-1"><Notice error>{page === 'stores' ? storeError : ''}</Notice>
       <BusinessTypeFilter selected={filters.businessType} onSelect={selectBusinessType} referenceHome={page==="home"} />
       {page === 'stores' && <SupplierTrustFilter value={filters.supplierTrust} onChange={selectSupplierTrust}/>}

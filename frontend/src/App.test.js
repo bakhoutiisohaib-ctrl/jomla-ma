@@ -57,8 +57,8 @@ test('French language applies to catalog filters and registration journey', asyn
   fireEvent.change(screen.getByLabelText('لغة الواجهة'), { target: { value: 'fr' } });
   expect(screen.getByLabelText('Ville')).toBeInTheDocument();
   expect(document.documentElement.dir).toBe('ltr');
-  fireEvent.click(within(document.querySelector('.atlas-header')).getByRole('button', {
-    name: 'Devenir Fournisseur'
+  fireEvent.click(within(document.querySelector('.atlas-home-supplier')).getByRole('button', {
+    name: /Créer un compte/
   }));
   expect(screen.getByRole('heading', {
     name: 'Ouvrir une boutique'
