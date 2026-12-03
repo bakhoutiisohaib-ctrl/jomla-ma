@@ -1,3 +1,5 @@
+2026-12-03 - A04 supplier signup: approved two-stage fields and separate verification, canonical optional business types retained, stage styling/labels/note corrected. 37/37 scoped frontend, build PASS, 12/12 Chrome two-stage checks across four widths and three locales. Original reference verified. A05-A06 and UI-LOCK.3 remain open. See V49_A04_SUPPLIER_SIGNUP.md.
+
 2026-12-03 - A03 approved minimal buyer registration: removed gender control and payload, retained deferred contact gate and optional profile completion; 39/39 targeted tests, build PASS, 12/12 Chrome checks across four widths/three locales. Original reference verified; A04-A06 and full UI-LOCK.3 remain open. See V49_A03_MINIMAL_BUYER.md.
 
 2026-12-03 - A02 approved password confirmation: reference eye in registration, 44px target, confirmation masked, mismatch blocked, visibility reset; 27/27 targeted FE tests, build PASS, 12/12 scoped Chrome checks. Existing backend unchanged; A03-A06 and whole-screen UI-LOCK.3 remain open. See V49_A02_PASSWORD_CONFIRMATION.md.

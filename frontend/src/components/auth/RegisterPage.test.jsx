@@ -246,3 +246,32 @@ test('A03 buyer registration collects only email and password fields before opti
   fireEvent.click(screen.getByRole('button',{name:/Continue browsing/}));
   expect(done).toHaveBeenCalledWith(expect.objectContaining({role:'buyer',profilePending:true}),{browse:true});
 });
+
+test('A04 supplier signup keeps two stages, optional declared activities and separate verification',async()=>{
+  localStorage.setItem('jomla_lang','en');
+  const done=jest.fn();
+  apiRequest.mockResolvedValueOnce({token:'synthetic-a04',supplier:{id:'fixture-supplier',role:'supplier',isVerified:false}});
+  render(<LanguageProvider><RegisterPage initialRole="supplier" onRegister={done} onBack={jest.fn()}/></LanguageProvider>);
+  const form=document.querySelector('form');
+  expect(screen.getByLabelText('Account holder name')).toBeRequired();
+  expect(screen.getByLabelText('Store or factory name (optional)')).not.toBeRequired();
+  expect([...form.querySelectorAll('input:not([type=radio])')].map(x=>x.name)).toEqual(['name','organization','email','password','confirmPassword']);
+  const fill=(name,value)=>fireEvent.change(form.elements[name],{target:{value}});
+  for(const [name,value] of Object.entries({name:'Fixture owner',organization:'Fixture workshop',email:'owner@example.test',password:'SyntheticOnly123!',confirmPassword:'SyntheticOnly123!'}))fill(name,value);
+  fireEvent.submit(form);
+  expect(apiRequest).not.toHaveBeenCalled();
+  expect(form.querySelector('[aria-current="step"]')).toHaveTextContent('Business');
+  expect(screen.getByLabelText('Business phone')).toBeRequired();
+  expect(screen.getAllByRole('checkbox')).toHaveLength(6);
+  expect(screen.getAllByRole('checkbox').every(x=>!x.checked)).toBe(true);
+  expect(screen.getByText(/Verification is separate from registration/)).toBeVisible();
+  expect(form.querySelector('input[name=iceNumber],input[name=tradeRegistry],input[name=verificationDoc]')).toBeNull();
+  fill('city','Small fixture town');fill('phone','0611111111');
+  fireEvent.click(screen.getByRole('checkbox',{name:'Manufacturer'}));
+  fireEvent.click(screen.getByRole('checkbox',{name:'Artisan or co-op'}));
+  fireEvent.submit(form);
+  await waitFor(()=>expect(done).toHaveBeenCalledWith(expect.objectContaining({role:'supplier',isVerified:false}),{browse:false}));
+  expect(apiRequest).toHaveBeenCalledTimes(1);
+  expect(apiRequest.mock.calls[0][1].body).toMatchObject({role:'supplier',organization:'Fixture workshop',city:'Small fixture town',phone:'0611111111',businessTypes:['manufacturer','artisan']});
+  for(const key of ['iceNumber','tradeRegistry','verificationDoc','isVerified','permissions'])expect(apiRequest.mock.calls[0][1].body).not.toHaveProperty(key);
+});
