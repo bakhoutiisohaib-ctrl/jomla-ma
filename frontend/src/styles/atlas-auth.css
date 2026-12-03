@@ -193,3 +193,14 @@ html:has(.auth-registration-form) {scrollbar-gutter:stable}
 .atlas-auth .auth-header .atlas-lang-chevron svg {width:13px;height:12px}
 .atlas-auth .auth-header .atlas-lang-selector .atlas-language-select {position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;min-width:0;border:0;padding:0;z-index:2}
 .atlas-auth .auth-header .atlas-lang-selector:focus-within {outline:3px solid #41634b;outline-offset:2px}
+
+/* Shared reference palette and type inheritance; preserve actual form semantics.
+   Local V49 font faces are the offline equivalents of the reference font stack. */
+.atlas-auth .auth-card {font-family:var(--auth-font);color:#19372b}
+.atlas-auth .auth-card .auth-submit {background:#2f5a43}
+.atlas-auth .auth-card .auth-submit:not(:disabled):hover {filter:brightness(.95)}
+.atlas-auth .auth-card .auth-role-option {border:1.5px solid #dce5dd;background:#fafcfa;border-radius:14px}
+.atlas-auth .auth-card .auth-role-option.selected {border-color:#2f5a43;background:#edf6f0;box-shadow:none}
+.atlas-auth .auth-role-option strong {font-size:13.5px;color:#19372b}
+.atlas-auth .auth-role-option.selected strong {color:#2f5a43}
+.atlas-auth .auth-role-option small {font-size:11.5px;line-height:1.4}
