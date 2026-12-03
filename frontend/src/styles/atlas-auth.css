@@ -148,3 +148,18 @@ html:has(.atlas-auth-recovery) {scrollbar-gutter:stable}
 .atlas-auth-recovery .auth-create {border:0;padding:0;margin:18px 0 0;color:var(--auth-muted)}
 .atlas-auth-recovery .auth-create button {min-height:44px;text-decoration:none;color:#2c5540}
 @media(max-width:700px){.atlas-auth-recovery .auth-card form input:is([type=email],[type=password]) {font-size:16px}}
+
+/* Registration form only: reference grouping and button rhythm, actual fields retained. */
+html:has(.auth-registration-form) {scrollbar-gutter:stable}
+.auth-registration .auth-registration-form {color:#19372b;font-family:var(--auth-font)}
+.auth-registration-form .auth-registration-steps {grid-column:1/-1;justify-content:center;align-items:center;margin:0 0 14px}
+.auth-registration-form .auth-registration-steps [aria-current=step] {background:#2c5540;color:#fff}
+.auth-registration .auth-registration-form .field {font-size:12.5px;font-weight:700;gap:5px;margin-bottom:13px}
+.auth-registration .auth-registration-form .field input:not([type=radio]):not([type=checkbox]),.auth-registration .auth-registration-form .field select {box-sizing:border-box;min-height:44px;height:44px;padding:0 13px;border:1.5px solid #d5e0d7;border-radius:11px;font-weight:400;color:#19372b}
+.auth-registration .auth-registration-form .auth-submit {height:46px;min-height:46px;padding:0 8px;background:#2c5540}
+.auth-registration-actions {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:10px;align-items:stretch;margin-top:4px}
+.auth-registration .auth-registration-actions .auth-submit {margin:0;height:auto;min-height:46px;white-space:normal;overflow-wrap:anywhere}
+.auth-registration .auth-registration-back {border:1.5px solid #d5e0d7;border-radius:12px;background:#fff;color:#19372b;font-size:13px;font-weight:700;min-height:46px;padding:6px 8px}
+.auth-registration-form+.auth-create {border:0;padding:0;margin:18px 0 0;color:var(--auth-muted)}
+.auth-registration-form+.auth-create button {text-decoration:none;color:#2c5540}
+@media(max-width:700px){.auth-registration .auth-registration-form .field input:not([type=radio]):not([type=checkbox]),.auth-registration .auth-registration-form .field select {font-size:16px}}

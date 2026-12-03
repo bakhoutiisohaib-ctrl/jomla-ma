@@ -114,3 +114,31 @@ test('contact submission stays blocked for incomplete server result and ignores 
   expect(signal.aborted).toBe(true);
   expect(content).not.toHaveBeenCalled();
 });
+
+test('supplier stages retain account and business data on back without submitting',()=>{
+  localStorage.setItem('jomla_lang','en');
+  const done=jest.fn();
+  render(<LanguageProvider><RegisterPage initialRole="supplier" onRegister={done} onBack={jest.fn()}/></LanguageProvider>);
+  const form=document.querySelector('form');
+  const fill=(name,value)=>fireEvent.change(form.elements[name],{target:{value}});
+  for(const [name,value] of Object.entries({name:'Synthetic owner',organization:'Fixture store',email:'fixture@example.test',password:'SyntheticOnly123!',confirmPassword:'SyntheticOnly123!'}))fill(name,value);
+  expect(form.elements.organization).not.toBeRequired();
+  expect(form.querySelector('.auth-role-picker').compareDocumentPosition(form.querySelector('.auth-registration-steps'))&Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  fireEvent.submit(form);
+  expect(apiRequest).not.toHaveBeenCalled();
+  expect(screen.getByRole('heading',{name:'Business details'})).toHaveFocus();
+  expect(form.elements.organization).toBeUndefined();
+  expect(form.querySelector('.auth-registration-actions').querySelectorAll('button')).toHaveLength(2);
+  fill('city','Fes');fill('phone','0611111111');
+  fireEvent.click(screen.getByRole('checkbox',{name:'Manufacturer'}));
+  fireEvent.click(screen.getByRole('button',{name:'Back',exact:true}));
+  expect(screen.getByRole('heading',{name:'Open a supplier store'})).toHaveFocus();
+  expect(form.elements.organization).toHaveValue('Fixture store');
+  expect(form.elements.confirmPassword).toHaveValue('SyntheticOnly123!');
+  fireEvent.submit(form);
+  expect(form.elements.city).toHaveValue('Fes');
+  expect(form.elements.phone).toHaveValue('0611111111');
+  expect(screen.getByRole('checkbox',{name:'Manufacturer'})).toBeChecked();
+  expect(apiRequest).not.toHaveBeenCalled();
+  expect(done).not.toHaveBeenCalled();
+});
