@@ -143,7 +143,7 @@ test('French direct pages use LTR and public store/product links without invente
 
 test('an unauthenticated workspace URL returns to the requested allowed workspace after login', async () => {
   window.history.replaceState({}, '', '/supplier'); render(<App />);
-  await screen.findByRole('heading', { name: 'دخول المورد' });
+  await screen.findByRole('heading', { name: '\u062a\u0633\u062c\u064a\u0644 \u0627\u0644\u062f\u062e\u0648\u0644' });
   expect(new URLSearchParams(window.location.search).get('returnTo')).toBe('/supplier');
   fireEvent.click(screen.getByRole('button', { name: 'إنشاء حساب', exact: true }));
   await screen.findByRole('heading', { name: 'فتح متجر مورّد' });
@@ -228,7 +228,7 @@ test('forgot-password round trip preserves a guest commercial intent without iss
   fireEvent.change(screen.getByLabelText('اختر الكمية'), {target:{value:'50'}});
   fireEvent.click(screen.getByRole('button',{name:'إرسال استفسار',exact:true}));
   fireEvent.click(await screen.findByRole('button',{name:'نسيت كلمة المرور؟'}));
-  await screen.findByRole('heading',{name:'استرجاع حسابك'});
+  await screen.findByRole('heading',{name:'\u0627\u0633\u062a\u0639\u0627\u062f\u0629 \u0643\u0644\u0645\u0629 \u0627\u0644\u0645\u0631\u0648\u0631'});
   expect(new URLSearchParams(window.location.search).get('returnTo')).toBe(productPath(pid)+'?rfq=1&qty=50');
   fireEvent.click(screen.getByRole('button',{name:'العودة للدخول'}));
   await screen.findByRole('heading',{name:'تسجيل الدخول'});
@@ -247,7 +247,7 @@ test('duplicate login submission is blocked and a late login response after leav
   const calls=fetch.mock.calls.filter(([url])=>String(url).endsWith('/suppliers/login'));
   expect(calls).toHaveLength(1);
   act(()=>navigate('/forgot-password'));
-  await screen.findByRole('heading',{name:'استرجاع حسابك'});
+  await screen.findByRole('heading',{name:'\u0627\u0633\u062a\u0639\u0627\u062f\u0629 \u0643\u0644\u0645\u0629 \u0627\u0644\u0645\u0631\u0648\u0631'});
   expect(calls[0][1].signal.aborted).toBe(true);
   await act(async()=>{finish(await response({token:jwt,supplier:buyer}));});
   expect(localStorage.getItem('supplierToken')).toBeNull();

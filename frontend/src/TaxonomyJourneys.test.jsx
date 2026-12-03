@@ -100,6 +100,7 @@ test('supplier explicitly selects a leaf, retains legacy label and replays same 
  const saved=jest.fn();
  render(<LanguageProvider><ProductEditor stores={[]} onSaved={saved} onCancel={()=>{}}/></LanguageProvider>);
  expect(requests('/products/taxonomy')).toHaveLength(0);
+ choose('\u0627\u0644\u062a\u0627\u0644\u064a');
  change('الفئة','Original label');editorOpen();await screen.findByLabelText('القطاع الرئيسي');
  change('القطاع الرئيسي','textile');change('الفئة الفرعية','textile/kids');
  choose('التالي');choose('التالي');
@@ -114,7 +115,7 @@ test('supplier editing retains existing path on load failure and can explicitly 
  failTaxonomy=true;const saved=jest.fn();
  const product={...item,editRevision:0,category:'Original label',storeId:''};
  render(<LanguageProvider><ProductEditor product={product} actorId="actor-a" stores={[]} onSaved={saved} onCancel={()=>{}}/></LanguageProvider>);
- editorOpen();await screen.findByText('تعذر تحميل التصنيف.');
+ choose('\u0627\u0644\u062a\u0627\u0644\u064a');editorOpen();await screen.findByText('تعذر تحميل التصنيف.');
  expect(screen.getByLabelText('الفئة')).toHaveValue('Original label');
  choose('إزالة التصنيف الهرمي');choose('حفظ مسودة خاصة');
  await waitFor(()=>expect(saved).toHaveBeenCalledWith(true));

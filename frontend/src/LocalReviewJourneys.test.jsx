@@ -48,7 +48,7 @@ test.each([['إنشاء حساب', 'buyer']])('login action %s selects the inten
 test('seller portal opens a real login then supplier signup without bypassing authentication',()=>{
   window.history.replaceState({}, '', '/login');render(<App/>);
   fireEvent.click(screen.getByRole('button',{name:'دخول المورد',exact:true}));
-  expect(screen.getByRole('heading',{name:'دخول المورد'})).toBeVisible();
+  expect(screen.getByRole('heading',{name:'\u062a\u0633\u062c\u064a\u0644 \u0627\u0644\u062f\u062e\u0648\u0644'})).toBeVisible();
   expect(new URLSearchParams(window.location.search).get('returnTo')).toBe('/supplier');
   expect(fetch.mock.calls.filter(([u,o])=>String(u).endsWith('/suppliers/login')&&o?.method==='POST')).toHaveLength(0);
   fireEvent.click(screen.getByRole('button',{name:'إنشاء حساب',exact:true}));
