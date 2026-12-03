@@ -112,3 +112,23 @@ html[dir=rtl] .atlas-auth-login .auth-card form #auth-login-password {padding-le
  .atlas-auth-login .auth-card form :is(input[type=email],#auth-login-password) {font-size:16px}
  .atlas-auth-login .auth-seller .auth-seller-cta {flex:0 0 auto;max-width:40%;padding-inline:9px}
 }
+
+/* Exact reference three-column provider row; never disguise inactive methods
+   as an authenticated session. The live Google button is SDK-rendered in its
+   existing reviewed panel after the provider is chosen. */
+.atlas-auth-login .auth-reference-sso {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.atlas-auth-login .auth-reference-sso button {display:inline-flex;align-items:center;justify-content:center;gap:7px;height:44px;min-height:44px;min-width:0;padding:0 10px;border-radius:11px;border:1.5px solid #dbe3dc;background:#fff;color:#1f2b24;font-size:13px;font-weight:700;cursor:pointer;transition:border-color .15s,background .15s}
+.atlas-auth-login .auth-reference-sso button:not(:disabled):hover {border-color:#41634b;background:#f5faf6}
+.atlas-auth-login .auth-reference-sso button[aria-pressed=true] {border-color:#729683;background:#e8f1eb}
+.atlas-auth-login .auth-reference-sso button:disabled {cursor:not-allowed;opacity:.64}
+.atlas-auth-login .auth-reference-sso svg {width:18px;height:18px;flex:0 0 auto}
+.atlas-auth-login .auth-reference-sso span {font-size:12px;min-width:0}
+.atlas-auth-login .auth-reference-secondary {display:flex;justify-content:center;gap:8px;margin:8px 0 0}
+.atlas-auth-login .auth-reference-secondary button {min-height:44px;flex:1;min-width:0;background:white;border:1px solid #dbe3dc;border-radius:11px;color:#41634b;font:600 12px/1.5 var(--auth-font)}
+.atlas-auth-login .auth-reference-secondary button:disabled {opacity:.64;cursor:not-allowed}
+.atlas-auth-login .auth-reference-secondary button[aria-pressed=true] {background:#e8f1eb;border-color:#729683}
+.atlas-auth-login .auth-method-availability {margin-top:8px}
+@media(max-width:420px){
+ .atlas-auth-login .auth-reference-sso button {gap:4px;padding:0 3px}
+ .atlas-auth-login .auth-reference-sso span {font-size:11px}
+}

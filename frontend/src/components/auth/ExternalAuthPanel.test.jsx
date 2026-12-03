@@ -11,15 +11,19 @@ beforeEach(()=>{localStorage.clear();localStorage.setItem('jomla_lang','en');jes
 test('disabled methods preserve original email form',()=>{
  useExternalMethods.mockReturnValue({phone:false,google:false});
  renderLang(<LoginPage onLogin={jest.fn()} onBack={jest.fn()}/>);
- expect(screen.queryByRole('button',{name:'Phone'})).not.toBeInTheDocument();
- expect(screen.queryByRole('button',{name:'Google'})).not.toBeInTheDocument();
+ for(const name of ['Google','Apple','Microsoft','Phone']){
+   expect(screen.getByRole('button',{name})).toBeDisabled();
+   click(name);
+ }
+ expect(externalRequest).not.toHaveBeenCalled();
  expect(screen.getByRole('textbox')).toHaveAttribute('type','email');
  expect(screen.getByText(/Google and phone sign-in are currently unavailable/)).toBeVisible();
  expect(loadGoogleIdentity).not.toHaveBeenCalled();
 });
-test('three methods share the existing login screen without initiating requests',()=>{
+test('reference provider row uses only reviewed available methods without initiating requests',()=>{
  renderLang(<LoginPage onLogin={jest.fn()} onBack={jest.fn()}/>);
  expect(screen.getByRole('button',{name:'Email'})).toHaveAttribute('aria-pressed','true');
+ expect(screen.getByRole('button',{name:'Apple'})).toBeDisabled();expect(screen.getByRole('button',{name:'Microsoft'})).toBeDisabled();
  click('Phone');expect(screen.getByLabelText('Mobile number')).toBeInTheDocument();
  click('Google');expect(screen.getByRole('button',{name:'Continue to Google'})).toBeInTheDocument();
  click('Email');expect(screen.getByRole('textbox')).toHaveAttribute('type','email');

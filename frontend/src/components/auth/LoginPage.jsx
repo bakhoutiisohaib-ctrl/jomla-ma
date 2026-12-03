@@ -5,7 +5,8 @@ import { useLabels } from '../../i18n/useLabels';
 import { Field, Notice } from '../common/WorkspaceUI';
 import { MarketIcon } from '../common/MarketLayout';
 import AuthScene from './AuthScene';
-import {ExternalAuthPanel,ExternalMethodButtons} from './ExternalAuthPanel';
+import {ExternalAuthPanel} from './ExternalAuthPanel';
+import ReferenceSignInMethods from './ReferenceSignInMethods';
 import {useExternalMethods} from './externalAuth';
 export default function LoginPage({
   onLogin,
@@ -73,8 +74,7 @@ export default function LoginPage({
       <div className="auth-password"><input id="auth-login-password" type={showPassword?'text':'password'} name="password" dir="ltr" placeholder="••••••••" autoComplete="current-password" autoCapitalize="none" spellCheck={false} required value={form.password} onChange={e=>setForm({...form,password:e.target.value})}/><button type="button" aria-pressed={showPassword} aria-label={showPassword?l('إخفاء كلمة المرور','Masquer le mot de passe','Hide password'):l('إظهار كلمة المرور','Afficher le mot de passe','Show password')} onClick={()=>setShowPassword(value=>!value)}><MarketIcon name="eye"/>{showPassword&&<svg className="auth-eye-slash" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M4 4 20 20"/></svg>}</button></div>
       <Notice error>{error}</Notice><button className="primary auth-submit" disabled={busy}>{busy?l('جاري الدخول…','Connexion…','Signing in…'):l('دخول','Se connecter','Sign in')}</button>
     </form>}
-    {(methods.google||methods.phone)&&<><div className="auth-method-divider">{l('أو تابع عبر','Ou continuer avec','Or continue with')}</div><ExternalMethodButtons methods={methods} selected={external} onSelect={setExternal} disabled={busy} includeEmail/></>}
-    {!methods.google&&!methods.phone&&<p className="auth-method-availability">{l('الدخول عبر Google والهاتف غير متاح حالياً. استخدم بريدك الإلكتروني.','Google et téléphone indisponibles actuellement. Utilisez votre e-mail.','Google and phone sign-in are currently unavailable. Use your email.')}</p>}
+    <ReferenceSignInMethods methods={methods} selected={external} onSelect={setExternal} disabled={busy}/>
     {onCreateAccount&&<div className="auth-create"><span>{l('ليس لديك حساب بعد؟','Pas encore de compte ?','New to Jomla?')}</span><button type="button" onClick={onCreateAccount}>{l('إنشاء حساب','Créer un compte','Create account')}</button></div>}
   </AuthScene>;
 }
