@@ -10,11 +10,11 @@ function response(url,data,opts={}){
  Object.defineProperty(r,'redirected',{value:!!opts.redirected})
  return r
 }
-function setup(provider='apple',fn,clock=()=>0){
+function setup(provider='apple',fn,clock=()=>0,options={}){
  const microsoft=provider==='microsoft'
  const id=microsoft?tenant:clientId,root=microsoft?ms:apple
  const fetchImpl=jest.fn(fn||((url)=>Promise.resolve(response(url,{id_token:'a.b.c',access_token:'discard'}))))
- const broker=createOidcBrokerTransport({provider,...(microsoft?{tenant}:{}),clientId:id,redirectUri,fetchImpl,clock})
+ const broker=createOidcBrokerTransport({provider,...(microsoft?{tenant}:{}),clientId:id,redirectUri,fetchImpl,clock,...options})
  const input={url:root+(microsoft?'/oauth2/v2.0/token':'/auth/token'),body:new URLSearchParams({client_id:id,client_secret:'synthetic',grant_type:'authorization_code',code:'code',redirect_uri:redirectUri,...(microsoft?{code_verifier:'a'.repeat(43)}:{})}).toString(),timeoutMs:5000,maxBytes:65536}
  return {broker,fetchImpl,input}
 }
@@ -126,4 +126,62 @@ test('unknown no-store key gives null only to initiating request',async()=>{
  const [a,b]=await Promise.allSettled([broker.resolveKey('unknown'),broker.resolveKey('test')])
  expect(a).toEqual({status:'fulfilled',value:null});expect(b.status).toBe('rejected')
  expect(fetchImpl).toHaveBeenCalledTimes(1)
+})
+describe('explicit Apple capacity pilot (mocked upstream, not live quota)',()=>{
+ const enabled={appleCapacityPilot:true}
+ const noStore=(url,keys=[jwk])=>response(url,{keys},{headers:{'cache-control':'no-store'}})
+ test('default remains 30 seconds, opt-in only and Apple only',async()=>{
+  const {broker,fetchImpl}=setup('apple',url=>noStore(url),()=>0)
+  await broker.resolveKey('test')
+  await expect(broker.resolveKey('test')).rejects.toThrow('OIDC_TRANSPORT_UNAVAILABLE')
+  expect(fetchImpl).toHaveBeenCalledTimes(1)
+  expect(()=>setup('microsoft',undefined,()=>0,enabled)).toThrow('OIDC_TRANSPORT_UNAVAILABLE')
+  expect(()=>setup('apple',undefined,()=>0,{appleCapacityPilot:'true'})).toThrow('OIDC_TRANSPORT_UNAVAILABLE')
+ })
+ test('cold start refuses requests for a full minute, including new instance',async()=>{
+  let t=0
+  const f=()=>setup('apple',url=>noStore(url),()=>t,enabled)
+  const a=f();t=59999
+  await expect(a.broker.resolveKey('test')).rejects.toThrow('OIDC_TRANSPORT_UNAVAILABLE')
+  expect(a.fetchImpl).not.toHaveBeenCalled()
+  t=60000;await a.broker.resolveKey('test')
+  const b=f();await expect(b.broker.resolveKey('test')).rejects.toThrow('OIDC_TRANSPORT_UNAVAILABLE')
+  expect(b.fetchImpl).not.toHaveBeenCalled()
+ })
+ test('six fresh lookups per minute and no reuse or extra fetch under burst',async()=>{
+  let t=0
+  const {broker,fetchImpl}=setup('apple',url=>noStore(url),()=>t,enabled)
+  for(let i=0;i<6;i++){
+   t=60000+i*10000
+   const result=await Promise.allSettled(Array.from({length:20},()=>broker.resolveKey('test')))
+   expect(result.filter(x=>x.status==='fulfilled')).toHaveLength(1)
+   expect(result.filter(x=>x.status==='rejected')).toHaveLength(19)
+   expect(fetchImpl).toHaveBeenCalledTimes(i+1)
+   t+=9999
+   await expect(broker.resolveKey('test')).rejects.toThrow('OIDC_TRANSPORT_UNAVAILABLE')
+  }
+  t=120000
+  expect((await broker.resolveKey('test')).kid).toBe('test')
+  expect(fetchImpl).toHaveBeenCalledTimes(7)
+ })
+ test.each(['unknown','http-error','malformed'])('%s invokes full cooldown',async kind=>{
+  let t=0,bad=true
+  const {broker,fetchImpl}=setup('apple',url=>bad?(kind==='unknown'?noStore(url,[{...jwk,kid:'other'}]):kind==='http-error'?response(url,{}, {status:429}):noStore(url,[{...jwk,n:'bad'}])):noStore(url),()=>t,enabled)
+  t=60000
+  if(kind==='unknown')expect(await broker.resolveKey('test')).toBeNull()
+  else await expect(broker.resolveKey('test')).rejects.toThrow('OIDC_TRANSPORT_UNAVAILABLE')
+  bad=false;t=89999
+  await expect(broker.resolveKey('test')).rejects.toThrow('OIDC_TRANSPORT_UNAVAILABLE')
+  expect(fetchImpl).toHaveBeenCalledTimes(1)
+  t=90000;expect((await broker.resolveKey('test')).kid).toBe('test')
+  expect(fetchImpl).toHaveBeenCalledTimes(2)
+ })
+ test('minimum spacing starts after response completion',async()=>{
+  let t=0
+  const {broker,fetchImpl}=setup('apple',url=>{t+=2000;return noStore(url)},()=>t,enabled)
+  t=60000;await broker.resolveKey('test')
+  t=71999;await expect(broker.resolveKey('test')).rejects.toThrow('OIDC_TRANSPORT_UNAVAILABLE')
+  expect(fetchImpl).toHaveBeenCalledTimes(1)
+  t=72000;await broker.resolveKey('test');expect(fetchImpl).toHaveBeenCalledTimes(2)
+ })
 })

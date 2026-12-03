@@ -1,14 +1,15 @@
 // Broker-side OIDC transport candidate. NOT an API route or an isolation boundary.
 // Inject fetch only in the dedicated broker process; never wire this in API startup.
 const {createPublicKey}=require('node:crypto')
-const MAX_BYTES=65536,TIMEOUT=5000,REFRESH=30000
+const MAX_BYTES=65536,TIMEOUT=5000,REFRESH=30000,PILOT_SPACING=10000,PILOT_WINDOW=60000
 const uuid=/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}(?![\s\S])/
 const kidPattern=/^[A-Za-z0-9_-]{1,128}(?![\s\S])/
 const b64=/^[A-Za-z0-9_-]+(?![\s\S])/
 const unavailable=()=>Object.assign(Error('OIDC_TRANSPORT_UNAVAILABLE'),{code:'OIDC_TRANSPORT_UNAVAILABLE',status:503})
 const exact=(o,ks)=>o&&typeof o==='object'&&!Array.isArray(o)&&Object.keys(o).length===ks.length&&ks.every(k=>Object.hasOwn(o,k))
-function createOidcBrokerTransport({provider,tenant,clientId,redirectUri,fetchImpl,clock=()=>Number(process.hrtime.bigint()/1000000n)}={}){
+function createOidcBrokerTransport({provider,tenant,clientId,redirectUri,fetchImpl,appleCapacityPilot=false,clock=()=>Number(process.hrtime.bigint()/1000000n)}={}){
  const ms=provider==='microsoft'
+ if(typeof appleCapacityPilot!=='boolean'||(appleCapacityPilot&&provider!=='apple'))throw unavailable()
  if(!['apple','microsoft'].includes(provider)||typeof fetchImpl!=='function'||typeof clock!=='function'||typeof clientId!=='string'||(ms?(!uuid.test(tenant||'')||!uuid.test(clientId)):(!/^[A-Za-z0-9.-]{1,255}(?![\s\S])/.test(clientId)||tenant!==undefined)))throw unavailable()
  let redirect
  try{redirect=new URL(redirectUri)}catch{throw unavailable()}
@@ -17,7 +18,19 @@ function createOidcBrokerTransport({provider,tenant,clientId,redirectUri,fetchIm
  const tokenUrl=root+(ms?'/oauth2/v2.0/token':'/auth/token')
  const keysUrl=root+(ms?'/discovery/v2.0/keys':'/auth/keys')
  let last=-1,cache=null,inFlight=null,next=0
+ const attempts=[]
  function now(){const t=clock();if(!Number.isSafeInteger(t)||t<last||t<0)throw unavailable();last=t;return t}
+ // Disabled by default. The pilot is a bounded capacity experiment, not
+ // approval for a live provider quota. Start cold after every new instance.
+ if(appleCapacityPilot)next=now()+PILOT_WINDOW
+ function admit(t){
+  if(appleCapacityPilot){
+   while(attempts.length&&attempts[0]<=t-PILOT_WINDOW)attempts.shift()
+   if(attempts.length>=6)throw unavailable()
+   attempts.push(t)
+  }
+  next=t+REFRESH
+ }
  async function json(url,body){
   const signal=AbortSignal.timeout(TIMEOUT)
   let response,reader
@@ -77,7 +90,7 @@ function createOidcBrokerTransport({provider,tenant,clientId,redirectUri,fetchIm
    return fresh.keys.get(kid)||null
   }
   if(t<next){if(!cache||t>=cache.expires)throw unavailable();return null}
-  next=t+REFRESH
+  admit(t)
   cache=null
   inFlight=(async()=>{
    try{
@@ -85,8 +98,12 @@ function createOidcBrokerTransport({provider,tenant,clientId,redirectUri,fetchIm
     const keys=parseKeys(data),expires=t+ttl(headers),shareable=now()<expires
     const fresh={keys,expires,shareable}
     if(shareable)cache=fresh
+    if(appleCapacityPilot){
+     const completed=now()
+     next=keys.has(kid)&&!shareable?completed+PILOT_SPACING:completed+REFRESH
+    }
     return fresh
-   }catch{cache=null;throw unavailable()}
+   }catch{cache=null;if(appleCapacityPilot)next=now()+REFRESH;throw unavailable()}
   })()
   try{return (await inFlight).keys.get(kid)||null}finally{inFlight=null}
  }
