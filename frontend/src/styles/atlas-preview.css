@@ -42,9 +42,10 @@
 }
 html[lang=ar] .atlas-product-preview-dialog {font-family:"Jomla V49 Plex","Jomla V49 Inter",system-ui,sans-serif;line-height:1.75}
 .atlas-product-preview-dialog .trade-dialog-header {position:static;padding:0;background:transparent;border:0;align-items:start;gap:10px}
-.atlas-product-preview-dialog .trade-dialog-header h2 {font-size:21px;line-height:inherit;margin:0 0 12px;color:#19372b}
+.atlas-product-preview-dialog .trade-dialog-header h2 {font-size:21px;line-height:inherit;margin:0 0 .83em;color:#19372b}
 .atlas-product-preview-dialog .trade-dialog-header small {display:none}
-.atlas-product-preview-dialog .trade-dialog-header>button {flex:none;min-width:44px;min-height:44px;border:0;border-radius:50%;background:#edf2eb;color:#000;font-size:21px}
+.atlas-product-preview-dialog .trade-dialog-header>button {position:relative;flex:none;min-width:42px;min-height:42px;height:42px;border:0;border-radius:50%;background:#edf2eb;color:#000;font-size:21px;font-weight:400}
+.atlas-product-preview-dialog .trade-dialog-header>button::after {content:"";position:absolute;inset:-1px}
 .atlas-product-preview-dialog .trade-dialog-body {padding:0}
 .atlas-product-preview-dialog .atlas-preview {display:block;color:#19372b}
 .atlas-product-preview-dialog .atlas-preview-image {min-height:0;border-radius:10px;background:#f3f4ee}
@@ -71,5 +72,5 @@ html[lang=ar] .atlas-product-preview-dialog {font-family:"Jomla V49 Plex","Jomla
 .atlas-product-preview-dialog .atlas-preview-more {padding-top:8px}
 .atlas-product-preview-dialog .atlas-preview-more .atlas-preview-secondary {margin-top:8px}
 .atlas-product-preview-dialog .atlas-preview-more .atlas-preview-secondary>* {box-sizing:border-box;display:flex;align-items:center;justify-content:center;font-size:12px;text-align:center}
-.atlas-product-preview-dialog .trade-dialog-header>button {width:44px;padding:0;box-sizing:border-box}
+.atlas-product-preview-dialog .trade-dialog-header>button {width:42px;padding:0;box-sizing:border-box}
 .atlas-product-preview-dialog {scrollbar-width:thin}

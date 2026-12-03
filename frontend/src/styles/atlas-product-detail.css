@@ -227,7 +227,7 @@ html[lang=ar] .atlas-public .atlas-detail-sticky .atlas-detail-section-nav-top a
 .atlas-public .atlas-detail-section {border-radius:12px;margin-block:10px;padding:17px}
 .atlas-detail-page :is(#product-overview,#product-details,#product-description,#product-reviews,#product-discover,#product-share) {scroll-margin-block-start:100px}
 @media(max-width:800px) {
- .atlas-public .container.atlas-detail-page {padding:9px 9px 92px}
+ .atlas-public .container.atlas-detail-page {padding:14px 9px 92px}
  .atlas-public .atlas-detail-layout {grid-template-columns:1fr;padding:8px;gap:10px}
  .atlas-public .atlas-detail-sticky .atlas-detail-section-nav-top a {font-size:12px}
  .atlas-public .atlas-detail-summary h1 {font-size:19px}
@@ -266,8 +266,9 @@ html[lang=ar] .atlas-product-gallery-dialog {font-family:"Jomla V49 Plex","Jomla
 
 /* Keep the tier cards compact; the selected price and estimate live together
    below them, without repeating a separate large price above the tiers. */
-.atlas-public .atlas-detail-top>a {min-width:44px;min-height:35px;position:relative;justify-content:center;color:#647367}
-.atlas-public .atlas-detail-top>a::after {content:"";position:absolute;inset:-9px 0 0}
+.atlas-public .atlas-detail-top>a {min-width:44px;min-height:0;position:relative;justify-content:center;color:#647367;line-height:inherit;padding-block:7px}
+.atlas-public .atlas-detail-top>.atlas-detail-back {font-weight:700}
+.atlas-public .atlas-detail-top>a::after {content:"";position:absolute;inset-block:-6px;inset-inline:0}
 .atlas-public .atlas-detail-pricing {background:transparent;border:0;padding:0;margin-block:13px 12px}
 .atlas-public .atlas-tier-box {background:#f2f5ef;border:1px solid #e5ebe1;border-radius:10px;padding:12px 10px}
 .atlas-public .atlas-tier-list .atlas-tier-choice {flex:1 0 96px}
@@ -333,7 +334,7 @@ html[lang=ar] .atlas-product-gallery-dialog {font-family:"Jomla V49 Plex","Jomla
 
 /* Reference specifications are full-width rows, followed by the description.
    Currency and the other actual public fields remain present. */
-.atlas-public .atlas-detail-section#product-description {padding:16px;margin-top:12px}
+.atlas-public .atlas-detail-section#product-description {padding:16px;margin-top:12px;border:0}
 .atlas-public #product-description>h2 {font-size:19px;margin:0 0 12px}
 .atlas-public #product-description>h3 {font-size:15px;margin:18px 0 9px}
 .atlas-public #product-description .atlas-detail-description {font-size:13px;line-height:1.6}
