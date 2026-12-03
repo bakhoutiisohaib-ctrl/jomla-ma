@@ -7,8 +7,9 @@ const kidPattern=/^[A-Za-z0-9_-]{1,128}(?![\s\S])/
 const b64=/^[A-Za-z0-9_-]+(?![\s\S])/
 const unavailable=()=>Object.assign(Error('OIDC_TRANSPORT_UNAVAILABLE'),{code:'OIDC_TRANSPORT_UNAVAILABLE',status:503})
 const exact=(o,ks)=>o&&typeof o==='object'&&!Array.isArray(o)&&Object.keys(o).length===ks.length&&ks.every(k=>Object.hasOwn(o,k))
-function createOidcBrokerTransport({provider,tenant,clientId,redirectUri,fetchImpl,appleCapacityPilot=false,clock=()=>Number(process.hrtime.bigint()/1000000n)}={}){
+function createOidcBrokerTransport({provider,tenant,clientId,redirectUri,fetchImpl,appleCapacityPilot=false,pilotGuard,clock=()=>Number(process.hrtime.bigint()/1000000n)}={}){
  const ms=provider==='microsoft'
+ if(pilotGuard!==undefined&&(!appleCapacityPilot||!pilotGuard||typeof pilotGuard.begin!=='function'))throw unavailable()
  if(typeof appleCapacityPilot!=='boolean'||(appleCapacityPilot&&provider!=='apple'))throw unavailable()
  if(!['apple','microsoft'].includes(provider)||typeof fetchImpl!=='function'||typeof clock!=='function'||typeof clientId!=='string'||(ms?(!uuid.test(tenant||'')||!uuid.test(clientId)):(!/^[A-Za-z0-9.-]{1,255}(?![\s\S])/.test(clientId)||tenant!==undefined)))throw unavailable()
  let redirect
@@ -112,6 +113,8 @@ function createOidcBrokerTransport({provider,tenant,clientId,redirectUri,fetchIm
   }
   if(t<next){if(!cache||t>=cache.expires)throw unavailable();return null}
   admit(t)
+  let finish
+  try{if(pilotGuard)finish=pilotGuard.begin(t)}catch{throw unavailable()}
   cache=null
   inFlight=(async()=>{
    try{
@@ -123,8 +126,9 @@ function createOidcBrokerTransport({provider,tenant,clientId,redirectUri,fetchIm
      const completed=now()
      next=keys.has(kid)&&!shareable?completed+PILOT_SPACING:completed+REFRESH
     }
+    if(finish){const save=finish;finish=null;save(next,now())}
     return fresh
-   }catch{cache=null;if(appleCapacityPilot)next=Math.max(next,now()+REFRESH);throw unavailable()}
+   }catch{cache=null;if(appleCapacityPilot)next=Math.max(next,now()+REFRESH);if(finish){const save=finish;finish=null;try{save(next,now())}catch{next=Infinity}}else if(pilotGuard)next=Infinity;throw unavailable()}
   })()
   try{return (await inFlight).keys.get(kid)||null}finally{inFlight=null}
  }
