@@ -158,3 +158,16 @@ test.each(['buyer','supplier'])('registration shows reference provider buttons w
   expect(seller).toHaveBeenCalledTimes(1);
   expect(apiRequest).not.toHaveBeenCalled();
 });
+
+test('compact native language selector preserves entered registration data',()=>{
+  localStorage.setItem('jomla_lang','en');
+  render(<LanguageProvider><RegisterPage initialRole="supplier" onBack={jest.fn()}/></LanguageProvider>);
+  const form=document.querySelector('form');
+  fireEvent.change(form.elements.email,{target:{value:'fixture@example.test'}});
+  const language=screen.getByRole('combobox',{name:'Interface language'});
+  expect(language.tagName).toBe('SELECT');
+  fireEvent.change(language,{target:{value:'fr'}});
+  expect(document.querySelector('.auth-header .atlas-lang-code')).toHaveTextContent('FR');
+  expect(form.elements.email).toHaveValue('fixture@example.test');
+  expect(apiRequest).not.toHaveBeenCalled();
+});

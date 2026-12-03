@@ -9,7 +9,7 @@ export default function AuthScene({ children, onBack, seller, onSeller, registra
     <main className="auth-stage" id="auth-main">
       <header className="auth-header">
         <BrandHomeLink className="auth-brand" aria-label={l('Jomla.ma — العودة إلى الموقع', 'Jomla.ma — Retour au site')}><span className="auth-brand-mark">ج</span><strong dir="ltr">jomla<span>.</span><small>ma</small></strong></BrandHomeLink>
-        <nav aria-label={l('اللغة والعودة للموقع', 'Langue et retour au site')}><LanguageSwitch /><button type="button" onClick={onBack}>{login?l('العودة للمتجر','Retour à la boutique','Back to store'):l('العودة إلى الموقع', 'Retour au site','Back to store')}</button></nav>
+        <nav aria-label={l('اللغة والعودة للموقع', 'Langue et retour au site')}><LanguageSwitch compact /><button type="button" onClick={onBack}>{login?l('العودة للمتجر','Retour à la boutique','Back to store'):l('العودة إلى الموقع', 'Retour au site','Back to store')}</button></nav>
       </header>
       <section className="auth-card">{children}</section>
             {(seller||onSeller) && <aside className="auth-seller">{seller||<>

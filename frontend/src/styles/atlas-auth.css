@@ -182,3 +182,14 @@ html:has(.auth-registration-form) {scrollbar-gutter:stable}
  :is(.auth-registration,.atlas-auth-recovery) .auth-brand {gap:5px}
  :is(.auth-registration,.atlas-auth-recovery) .auth-seller .auth-seller-cta {flex:0 0 auto;max-width:40%;padding-inline:9px}
 }
+
+/* Reuse the marketplace's native language selector and complete visible code
+   instead of clipping full language names in a narrow authentication header. */
+.atlas-auth .auth-header .atlas-lang-selector {position:relative;box-sizing:border-box;flex:0 0 44px;width:44px;height:44px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;border:1px solid #d4dfd6;border-radius:10px;color:#244d3a;background:#fff;cursor:pointer}
+.atlas-auth .auth-header .atlas-lang-globe {position:relative;display:grid;place-items:center;width:27px;height:27px}
+.atlas-auth .auth-header .atlas-lang-globe svg {width:100%;height:100%;color:#41624c}
+.atlas-auth .auth-header .atlas-lang-code {position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:#fffefaed;border-radius:3px;padding:0 2px;line-height:1.1;font-size:10px;font-weight:850}
+.atlas-auth .auth-header .atlas-lang-chevron {height:10px;display:grid;place-items:center}
+.atlas-auth .auth-header .atlas-lang-chevron svg {width:13px;height:12px}
+.atlas-auth .auth-header .atlas-lang-selector .atlas-language-select {position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;min-width:0;border:0;padding:0;z-index:2}
+.atlas-auth .auth-header .atlas-lang-selector:focus-within {outline:3px solid #41634b;outline-offset:2px}
