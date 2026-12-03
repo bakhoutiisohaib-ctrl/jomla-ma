@@ -86,7 +86,7 @@ test('supplier registration sends only explicit selected activities after both s
 test('buyer registration does not send supplier declaration',async()=>{
  const view=wrap(<RegisterPage initialRole="supplier" onRegister={jest.fn()}/>);
  supplierAccountStep();fireEvent.click(screen.getByRole('checkbox',{name:'مصنّع'}));
- fireEvent.change(screen.getByLabelText('نوع الحساب'),{target:{value:'buyer'}});
+ fireEvent.click(screen.getByRole('button',{name:'رجوع',exact:true}));fireEvent.click(screen.getByRole('radio',{name:'مشتري بالجملة'}));
  expect(screen.queryByRole('checkbox',{name:'مصنّع'})).toBeNull();
  const form=document.querySelector('form');
  for(const [name,value] of Object.entries({email:'test@local.test',password:'Synthetic123!',confirmPassword:'Synthetic123!'}))fireEvent.change(form.elements[name],{target:{value}});

@@ -61,9 +61,9 @@ test('French language applies to catalog filters and registration journey', asyn
     name: 'Devenir Fournisseur'
   }));
   expect(screen.getByRole('heading', {
-    name: 'Rejoignez le marché B2B'
+    name: 'Ouvrir une boutique'
   })).toBeInTheDocument();
-  expect(screen.getByLabelText('Type de compte')).toBeInTheDocument();
+  expect(screen.getByRole('group',{name:'Type de compte'})).toBeInTheDocument();
   await waitFor(() => expect(fetch).toHaveBeenCalled());
 });
 test('restored buyer session stays in the marketplace and logout clears both stored tokens', async () => {

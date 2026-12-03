@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { setSession } from '../../api/session';
 import ProductEditor from './ProductEditor';
 import { LanguageProvider } from '../../i18n/LanguageContext';
@@ -24,7 +24,9 @@ const completeProduct = { _id: 'product-a', editRevision:2, name: 'منتج صح
 const editAck=(isDraft,status='queued')=>({product:{...completeProduct,editRevision:3,isDraft},update:{version:1,baseRevision:2,revision:3,replayed:false},visualIndex:{status}});
 const editStatus=(phase='saved',currentRevision=3)=>({version:1,productId:'product-a',actorId:'actor-a',baseRevision:2,currentRevision,phase});
 function next() { fireEvent.click(screen.getByRole('button', { name: 'التالي', exact: true })); }
-function stepOne() { fireEvent.click(screen.getByRole('button', { name: /الصور والبيانات/ })); }
+function stepOne() { fireEvent.click(screen.getByRole('button', { name: /^1 الصورة/ })); }
+function nameStep(){fireEvent.click(screen.getByRole('button',{name:/^2 الاسم/}));}
+function titleField(){if(!screen.queryByLabelText('عنوان المنتج'))nameStep();return screen.getByLabelText('عنوان المنتج');}
 beforeEach(() => {
   localStorage.clear();sessionStorage.clear();
   jest.clearAllMocks();
@@ -37,7 +39,7 @@ test('failed draft save preserves supplier input and does not signal success', a
   apiRequest.mockRejectedValue(new Error('تعذر الحفظ'));
   const saved = jest.fn();
   render(<LanguageProvider><ProductEditor stores={[]} onSaved={saved} onCancel={() => {}} /></LanguageProvider>);
-  fireEvent.change(screen.getByLabelText('عنوان المنتج'), {
+  fireEvent.change(titleField(), {
     target: {
       value: 'منتج لمراجعة المورد'
     }
@@ -46,7 +48,7 @@ test('failed draft save preserves supplier input and does not signal success', a
     name: 'حفظ مسودة خاصة'
   }));
   expect(await screen.findByRole('alert')).toHaveTextContent('تعذر الحفظ');
-  expect(screen.getByLabelText('عنوان المنتج')).toHaveValue('منتج لمراجعة المورد');
+  expect(titleField()).toHaveValue('منتج لمراجعة المورد');
   expect(saved).not.toHaveBeenCalled();
 });
 test('publication starts without preselected rights or approval and changing rights resets approval', () => {
@@ -54,7 +56,7 @@ test('publication starts without preselected rights or approval and changing rig
   expect(screen.queryByRole('button', { name: 'اعتماد ونشر' })).not.toBeInTheDocument();
   expect(screen.getAllByRole('checkbox').every(box => !box.checked)).toBe(true);
   fireEvent.click(screen.getByLabelText('أقر بأنني أملك حق استخدام هذه الصورة لهذا المنتج.'));
-  next(); next();
+  next(); next(); next();
   const publish = screen.getByRole('button', { name: 'اعتماد ونشر' });
   expect(publish).toBeDisabled();
   fireEvent.click(screen.getByLabelText('راجعت الصورة والوصف والسعر والكمية والتوفر وأعتمد نشر هذه البيانات.'));
@@ -65,7 +67,7 @@ test('publication starts without preselected rights or approval and changing rig
       value: 'licensed'
     }
   });
-  next(); next();
+  next(); next(); next();
   expect(screen.getByRole('button', { name: 'اعتماد ونشر' })).toBeDisabled();
 });
 
@@ -79,7 +81,7 @@ test('queued image analysis waits for its result and requires a fresh publicatio
   fireEvent.click(screen.getByRole('button', { name: 'اقتراح وصف من الصورة' }));
   expect(await screen.findByText('الصورة محفوظة، والتحليل جارٍ في الخلفية…')).toBeInTheDocument();
   complete({ imageUrl: '/uploads/example.png', draft: { title: 'حذاء ظاهر', category: 'أحذية', description: 'وصف مرئي يحتاج المراجعة' } });
-  expect(await screen.findByDisplayValue('حذاء ظاهر')).toBeInTheDocument();
+  nameStep();expect(await screen.findByDisplayValue('حذاء ظاهر')).toBeInTheDocument();
   next();
   expect(screen.getByLabelText('سعر الوحدة')).toHaveValue(null);
   next();
@@ -96,10 +98,10 @@ test('a delayed AI result preserves fields the supplier edited while waiting', a
   fireEvent.change(screen.getByLabelText('ملف الصورة (حتى 10MB)'), { target: { files: [new File(['png'], 'owned.png', { type: 'image/png' })] } });
   fireEvent.click(screen.getByRole('button', { name: 'اقتراح وصف من الصورة' }));
   await screen.findByText('الصورة محفوظة، والتحليل جارٍ في الخلفية…');
-  fireEvent.change(screen.getByLabelText('عنوان المنتج'), { target: { value: 'عنوان المورد الذي راجعه' } });
+  fireEvent.change(titleField(), { target: { value: 'عنوان المورد الذي راجعه' } });
   complete({ imageUrl: '/uploads/example.png', draft: { title: 'اقتراح متأخر', category: 'فئة', description: 'وصف' } });
   await screen.findByText('راجع الوصف المرئي، وأدخل الأسعار والتوفر والمواصفات بنفسك.');
-  expect(screen.getByLabelText('عنوان المنتج')).toHaveValue('عنوان المورد الذي راجعه');
+  expect(titleField()).toHaveValue('عنوان المورد الذي راجعه');
 });
 
 test('legacy external product images must be replaced instead of saved as managed media', async () => {
@@ -128,7 +130,7 @@ test('an upload response from the prior account is discarded after a session swi
 test('back and next preserve all pricing inputs, tiers and private draft payload', async () => {
   apiRequest.mockResolvedValue({product:{_id:'new-draft',isDraft:true}}); const saved=jest.fn();
   render(<LanguageProvider><ProductEditor stores={stores} onSaved={saved} onCancel={()=>{}} /></LanguageProvider>);
-  fireEvent.change(screen.getByLabelText('عنوان المنتج'),{target:{value:'مسودة بخطوات'}});
+  fireEvent.change(titleField(),{target:{value:'مسودة بخطوات'}});
   next();
   fireEvent.change(screen.getByLabelText('سعر الوحدة'),{target:{value:'45'}});
   fireEvent.change(screen.getByLabelText('الحد الأدنى للطلب MOQ'),{target:{value:'12'}});
@@ -139,7 +141,7 @@ test('back and next preserve all pricing inputs, tiers and private draft payload
   expect(screen.getByLabelText('سعر الوحدة')).toHaveValue(45);
   expect(screen.getByLabelText('سعر الوحدة في الشريحة')).toHaveValue(40);
   fireEvent.click(screen.getByRole('button',{name:'السابق'}));
-  expect(screen.getByLabelText('عنوان المنتج')).toHaveValue('مسودة بخطوات');
+  expect(titleField()).toHaveValue('مسودة بخطوات');
   fireEvent.click(screen.getByRole('button',{name:'حفظ مسودة خاصة'}));
   await screen.findByLabelText('عنوان المنتج');
   expect(apiRequest).toHaveBeenCalledWith('/products',expect.objectContaining({method:'POST',body:expect.objectContaining({isDraft:true,publishApproved:false,hasImageRights:false,price:45,moq:12,priceTiers:[{minQty:12,maxQty:null,price:40}]})}));
@@ -149,19 +151,19 @@ test('back and next preserve all pricing inputs, tiers and private draft payload
 test('a late save cannot complete the previous account or retain its text', async () => {
   let complete; setSession('synthetic-a'); apiRequest.mockImplementation(()=>new Promise(resolve=>{complete=resolve;})); const saved=jest.fn();
   render(<LanguageProvider><ProductEditor stores={[]} onSaved={saved} onCancel={()=>{}} /></LanguageProvider>);
-  fireEvent.change(screen.getByLabelText('عنوان المنتج'),{target:{value:'PRIVATE ACCOUNT A'}});
+  fireEvent.change(titleField(),{target:{value:'PRIVATE ACCOUNT A'}});
   fireEvent.click(screen.getByRole('button',{name:'حفظ مسودة خاصة'}));
   const signal=apiRequest.mock.calls[0][1].signal;
   act(()=>setSession('synthetic-b')); await act(async()=>complete({}));
   expect(signal.aborted).toBe(true); expect(saved).not.toHaveBeenCalled();
-  expect(screen.getByLabelText('عنوان المنتج')).toHaveValue('');
+  expect(titleField()).toHaveValue('');
 });
 
 test('explicit review publishes exactly once using existing contract; Enter never publishes', async () => {
   apiRequest.mockResolvedValueOnce(editAck(false)).mockResolvedValueOnce(editStatus()); const saved=jest.fn();
   render(<LanguageProvider><ProductEditor product={completeProduct} actorId="actor-a" stores={stores} onSaved={saved} onCancel={()=>{}} /></LanguageProvider>);
   fireEvent.click(screen.getByLabelText('أقر بأنني أملك حق استخدام هذه الصورة لهذا المنتج.'));
-  fireEvent.submit(screen.getByLabelText('عنوان المنتج').closest('form'));
+  fireEvent.submit(titleField().closest('form'));
   expect(apiRequest).not.toHaveBeenCalled(); next(); next();
   fireEvent.click(screen.getByLabelText('راجعت الصورة والوصف والسعر والكمية والتوفر وأعتمد نشر هذه البيانات.'));
   const publish=screen.getByRole('button',{name:'اعتماد ونشر'});
@@ -176,7 +178,7 @@ test('unapproved store and missing license block publication without blocking dr
   apiRequest.mockResolvedValue({product:{_id:'product-a',isDraft:true}});
   render(<LanguageProvider><ProductEditor product={completeProduct} actorId="actor-a" stores={[{...stores[0],reviewStatus:'pending'}]} onSaved={()=>{}} onCancel={()=>{}} /></LanguageProvider>);
   fireEvent.click(screen.getByLabelText('أقر بأنني أملك حق استخدام هذه الصورة لهذا المنتج.'));
-  fireEvent.change(screen.getByLabelText('مصدر حق الصورة'),{target:{value:'licensed'}}); next();next();
+  fireEvent.change(screen.getByLabelText('مصدر حق الصورة'),{target:{value:'licensed'}}); next(); next(); next();
   fireEvent.click(screen.getByLabelText('راجعت الصورة والوصف والسعر والكمية والتوفر وأعتمد نشر هذه البيانات.'));
   expect(screen.getByRole('button',{name:'اعتماد ونشر'})).toBeDisabled();
   expect(screen.getByText('أدخل مرجع الترخيص.')).toBeInTheDocument();
@@ -192,7 +194,7 @@ test('failed upload keeps inputs and allows a manual retry for a secondary manag
   fireEvent.change(screen.getByLabelText('ملف الصورة (حتى 10MB)'),{target:{files:[new File(['png'],'extra.png',{type:'image/png'})]}});
   fireEvent.click(screen.getByRole('button',{name:'رفع الصورة'}));
   expect(await screen.findByRole('alert')).toHaveTextContent('network failure');
-  expect(screen.getByLabelText('عنوان المنتج')).toHaveValue(completeProduct.name);
+  expect(titleField()).toHaveValue(completeProduct.name);stepOne();
   fireEvent.click(screen.getByRole('button',{name:'رفع الصورة'})); await screen.findByText('تم رفع الصورة. راجع البيانات قبل النشر.');
   expect(screen.getByRole('button',{name:'إزالة الصورة 1'})).toBeInTheDocument();
   fireEvent.click(screen.getByRole('button',{name:'حفظ مسودة خاصة'}));await act(async()=>{});
@@ -202,7 +204,7 @@ test('failed upload keeps inputs and allows a manual retry for a secondary manag
 test('failed publication preserves review data, clears approval and needs an explicit retry', async () => {
   apiRequest.mockRejectedValue(new Error('save unavailable'));
   render(<LanguageProvider><ProductEditor product={completeProduct} actorId="actor-a" stores={stores} onSaved={jest.fn()} onCancel={()=>{}} /></LanguageProvider>);
-  fireEvent.click(screen.getByLabelText('أقر بأنني أملك حق استخدام هذه الصورة لهذا المنتج.'));next();next();
+  fireEvent.click(screen.getByLabelText('أقر بأنني أملك حق استخدام هذه الصورة لهذا المنتج.'));next(); next(); next();
   const consent=screen.getByLabelText('راجعت الصورة والوصف والسعر والكمية والتوفر وأعتمد نشر هذه البيانات.');
   fireEvent.click(consent);fireEvent.click(screen.getByRole('button',{name:'اعتماد ونشر'}));
   expect(await screen.findByRole('alert')).toHaveTextContent('save unavailable');
@@ -216,16 +218,16 @@ test('lost creation acknowledgement recovers the exact frozen payload and key wi
   apiRequest.mockRejectedValueOnce(lost).mockRejectedValueOnce(unavailable).mockResolvedValueOnce({ product: { _id: 'one-product', isDraft: true }, creation: { replayed: true } });
   const saved = jest.fn();
   render(<LanguageProvider><ProductEditor stores={stores} onSaved={saved} onCancel={()=>{}} /></LanguageProvider>);
-  fireEvent.change(screen.getByLabelText('عنوان المنتج'), { target: { value: 'مسودة واحدة فقط' } });
+  fireEvent.change(titleField(), { target: { value: 'مسودة واحدة فقط' } });
   fireEvent.click(screen.getByRole('button', { name: 'حفظ مسودة خاصة' }));
   const recovery = await screen.findByRole('button', { name: 'استكمال محاولة الحفظ' });
   const first = apiRequest.mock.calls[0][1];
   expect(first.headers['Idempotency-Key']).toMatch(/^[A-Za-z0-9_-]{16,128}$/);
   expect(screen.getByRole('button', { name: 'حفظ مسودة خاصة' })).toBeDisabled();
-  expect(screen.getByLabelText('عنوان المنتج')).toBeDisabled();
+  expect(titleField()).toBeDisabled();
   expect(screen.getByRole('button', { name: 'إلغاء', exact: true })).toBeDisabled();
   // Even a queued input event cannot change the payload already submitted.
-  fireEvent.change(screen.getByLabelText('عنوان المنتج'), { target: { value: 'تعديل لم يرسل' } });
+  fireEvent.change(titleField(), { target: { value: 'تعديل لم يرسل' } });
   fireEvent.click(screen.getByRole('button', { name: 'حفظ مسودة خاصة' }));
   expect(apiRequest).toHaveBeenCalledTimes(1);
   fireEvent.click(recovery);
@@ -249,7 +251,7 @@ test('publication recovery reuses the explicit original consent without preselec
   const saved = jest.fn();
   render(<LanguageProvider><ProductEditor initialDraft={initialDraft} stores={stores} onSaved={saved} onCancel={()=>{}} /></LanguageProvider>);
   fireEvent.click(screen.getByLabelText('أقر بأنني أملك حق استخدام هذه الصورة لهذا المنتج.'));
-  next(); next();
+  next(); next(); next();
   const approval = screen.getByLabelText('راجعت الصورة والوصف والسعر والكمية والتوفر وأعتمد نشر هذه البيانات.');
   expect(approval).not.toBeChecked();
   fireEvent.click(approval);
@@ -301,7 +303,7 @@ test('a definitive validation rejection permits corrected data with a fresh crea
   fireEvent.click(screen.getByRole('button', { name: 'حفظ مسودة خاصة' }));
   await screen.findByText('invalid data');
   expect(screen.queryByRole('button', { name: 'استكمال محاولة الحفظ' })).not.toBeInTheDocument();
-  fireEvent.change(screen.getByLabelText('عنوان المنتج'), { target: { value: 'بيانات مصححة' } });
+  fireEvent.change(titleField(), { target: { value: 'بيانات مصححة' } });
   fireEvent.click(screen.getByRole('button', { name: 'حفظ مسودة خاصة' }));
   await act(async()=>{});
   expect(apiRequest.mock.calls[1][1].headers['Idempotency-Key']).not.toBe(apiRequest.mock.calls[0][1].headers['Idempotency-Key']);
@@ -313,15 +315,15 @@ test('account switching discards unresolved creation data and never reuses its k
   apiRequest.mockRejectedValueOnce(Object.assign(new Error('lost for A'), { status: 0 })).mockResolvedValueOnce({ product: { _id: 'b-product', isDraft: true } });
   const saved=jest.fn();
   render(<LanguageProvider><ProductEditor stores={[]} onSaved={saved} onCancel={()=>{}} /></LanguageProvider>);
-  fireEvent.change(screen.getByLabelText('عنوان المنتج'), { target: { value: 'PRIVATE R1 A' } });
+  fireEvent.change(titleField(), { target: { value: 'PRIVATE R1 A' } });
   fireEvent.click(screen.getByRole('button', { name: 'حفظ مسودة خاصة' }));
   await screen.findByRole('button', { name: 'استكمال محاولة الحفظ' });
   const original=apiRequest.mock.calls[0][1];
   act(()=>setSession('supplier-r1-b'));
   expect(screen.queryByRole('button', { name: 'استكمال محاولة الحفظ' })).not.toBeInTheDocument();
-  expect(screen.getByLabelText('عنوان المنتج')).toHaveValue('');
+  expect(titleField()).toHaveValue('');
   expect(original.signal.aborted).toBe(true);
-  fireEvent.change(screen.getByLabelText('عنوان المنتج'), { target: { value: 'PRODUCT B' } });
+  fireEvent.change(titleField(), { target: { value: 'PRODUCT B' } });
   fireEvent.click(screen.getByRole('button', { name: 'حفظ مسودة خاصة' }));
   await act(async()=>{});
   const current=apiRequest.mock.calls[1][1];
@@ -346,7 +348,7 @@ test('existing product edits freeze the original PUT body and key until confirme
  const saved=jest.fn();apiRequest.mockRejectedValueOnce(Object.assign(new Error('edit unavailable'),{status:503})).mockResolvedValueOnce(editAck(true)).mockResolvedValueOnce(editStatus());
  render(<LanguageProvider><ProductEditor product={completeProduct} actorId="actor-a" stores={stores} onSaved={saved} onCancel={()=>{}}/></LanguageProvider>);
  fireEvent.click(screen.getByRole('button',{name:'حفظ مسودة خاصة'}));await screen.findByText('edit unavailable');
- expect(screen.getByLabelText('عنوان المنتج')).toBeDisabled();
+ expect(titleField()).toBeDisabled();
  expect(screen.getByRole('button',{name:'حفظ مسودة خاصة'})).toBeDisabled();
  fireEvent.click(screen.getByRole('button',{name:'استكمال محاولة الحفظ'}));await act(async()=>{});
  const first=apiRequest.mock.calls[0][1],second=apiRequest.mock.calls[1][1];
@@ -415,7 +417,7 @@ test('removing an image during analysis cancels the result and cannot restore it
  await act(async()=>finish({imageUrl:'/uploads/example.png',draft:{title:'Late suggestion'}}));
  expect(waitForJob.mock.calls[0][1].signal.aborted).toBe(true);
  expect(screen.queryByRole('button',{name:'إزالة الرئيسية'})).not.toBeInTheDocument();
- expect(screen.getByLabelText('عنوان المنتج')).toHaveValue('');
+ expect(titleField()).toHaveValue('');
 });
 test('an external upload result never becomes a managed product image',async()=>{
  apiRequest.mockResolvedValue({imageUrl:'https://example.invalid/not-owned.png'});
@@ -431,7 +433,7 @@ test('missing creation acknowledgement retains the original key and cannot signa
  const saved=jest.fn();
  apiRequest.mockResolvedValueOnce({}).mockResolvedValueOnce({product:{_id:'confirmed-on-replay',isDraft:true}});
  render(<LanguageProvider><ProductEditor stores={[]} onSaved={saved} onCancel={()=>{}} /></LanguageProvider>);
- fireEvent.change(screen.getByLabelText('عنوان المنتج'),{target:{value:'One draft'}});
+ fireEvent.change(titleField(),{target:{value:'One draft'}});
  fireEvent.click(screen.getByRole('button',{name:'حفظ مسودة خاصة'}));
  const retry=await screen.findByRole('button',{name:'استكمال محاولة الحفظ'});
  expect(saved).not.toHaveBeenCalled();
@@ -443,11 +445,11 @@ test('missing creation acknowledgement retains the original key and cannot signa
 test.each([{_id:'other',isDraft:true},{_id:'product-a',isDraft:false}])('an inconsistent edit acknowledgement retains inputs: %j',async result=>{
  const saved=jest.fn();apiRequest.mockResolvedValue({product:result});
  render(<LanguageProvider><ProductEditor product={completeProduct} actorId="actor-a" stores={stores} onSaved={saved} onCancel={()=>{}} /></LanguageProvider>);
- fireEvent.change(screen.getByLabelText('عنوان المنتج'),{target:{value:'Edited but unconfirmed'}});
+ fireEvent.change(titleField(),{target:{value:'Edited but unconfirmed'}});
  fireEvent.click(screen.getByRole('button',{name:'حفظ مسودة خاصة'}));
  expect(await screen.findByRole('alert')).toHaveTextContent('تعذر تأكيد نتيجة حفظ المنتج.');
  expect(saved).not.toHaveBeenCalled();
- expect(screen.getByLabelText('عنوان المنتج')).toHaveValue('Edited but unconfirmed');
+ expect(titleField()).toHaveValue('Edited but unconfirmed');
  expect(screen.getByText(/قد يكون التعديل محفوظاً بالفعل/)).toBeInTheDocument();
 });
 
@@ -457,14 +459,14 @@ test('stale editor stays frozen and reloads the authorized current revision befo
  .mockResolvedValueOnce(editStatus('superseded',3)).mockResolvedValueOnce(editStatus('superseded',3))
  .mockResolvedValueOnce({product:{...completeProduct,name:'Newer name',editRevision:3,isDraft:true}});
  render(<LanguageProvider><ProductEditor product={completeProduct} actorId="actor-a" stores={stores} onSaved={saved} onCancel={()=>{}}/></LanguageProvider>);
- fireEvent.change(screen.getByLabelText('عنوان المنتج'),{target:{value:'Stale title'}});
+ fireEvent.change(titleField(),{target:{value:'Stale title'}});
  fireEvent.click(screen.getByRole('button',{name:'حفظ مسودة خاصة'}));
  await screen.findByRole('alert');
- expect(screen.getByLabelText('عنوان المنتج')).toBeDisabled();
+ expect(titleField()).toBeDisabled();
  fireEvent.click(screen.getByRole('button',{name:'التحقق من محاولة التعديل'}));
  fireEvent.click(await screen.findByRole('button',{name:'مراجعة النسخة الحالية دون إعادة الإرسال'}));
- await screen.findByDisplayValue('Newer name');
- expect(screen.getByLabelText('عنوان المنتج')).toBeEnabled();
+ await waitFor(()=>expect(screen.queryByRole('button',{name:'التحقق من محاولة التعديل'})).toBeNull());nameStep();await screen.findByDisplayValue('Newer name');
+ expect(titleField()).toBeEnabled();
  expect(saved).not.toHaveBeenCalled();
  expect(apiRequest.mock.calls.filter(([,o])=>o.method==='PUT')).toHaveLength(1);
  expect(sessionStorage.length).toBe(0);
@@ -472,7 +474,7 @@ test('stale editor stays frozen and reloads the authorized current revision befo
 test('lost edit acknowledgement after remount checks stored key and returns with indexing warning without resending',async()=>{
  const saved=jest.fn();apiRequest.mockRejectedValueOnce(Object.assign(Error('lost'),{status:0}));
  const view=render(<LanguageProvider><ProductEditor product={completeProduct} actorId="actor-a" stores={stores} onSaved={saved} onCancel={()=>{}}/></LanguageProvider>);
- fireEvent.change(screen.getByLabelText('عنوان المنتج'),{target:{value:'Synthetic private edit'}});
+ fireEvent.change(titleField(),{target:{value:'Synthetic private edit'}});
  fireEvent.click(screen.getByRole('button',{name:'حفظ مسودة خاصة'}));await screen.findByRole('alert');
  const raw=sessionStorage.getItem('jomla:product-edit:v1:actor-a:product-a');
  expect(raw).not.toContain('Synthetic private edit');const meta=JSON.parse(raw);
@@ -516,10 +518,10 @@ test('missing revision refuses unkeyed update; foreign status cannot confirm an 
 test('storage failure prevents an existing product PUT and preserves editable inputs',async()=>{
  const saved=jest.fn();
  render(<LanguageProvider><ProductEditor product={completeProduct} actorId="actor-a" stores={stores} onSaved={saved} onCancel={()=>{}}/></LanguageProvider>);
- fireEvent.change(screen.getByLabelText('عنوان المنتج'),{target:{value:'Unsaved change'}});
+ fireEvent.change(titleField(),{target:{value:'Unsaved change'}});
  const spy=jest.spyOn(Storage.prototype,'setItem').mockImplementationOnce(()=>{throw Error('storage denied')});
  try{fireEvent.click(screen.getByRole('button',{name:'حفظ مسودة خاصة'}));
- expect(await screen.findByRole('alert')).toHaveTextContent(/لم يبدأ الحفظ/);expect(apiRequest).not.toHaveBeenCalled();expect(screen.getByLabelText('عنوان المنتج')).toHaveValue('Unsaved change');}
+ expect(await screen.findByRole('alert')).toHaveTextContent(/لم يبدأ الحفظ/);expect(apiRequest).not.toHaveBeenCalled();expect(titleField()).toHaveValue('Unsaved change');}
  finally{spy.mockRestore();}
 });
 test('absent attempt after remount cannot resend unavailable original data; explicit current-version review replaces inputs',async()=>{
@@ -527,8 +529,22 @@ test('absent attempt after remount cannot resend unavailable original data; expl
  sessionStorage.setItem('jomla:product-edit:v1:actor-a:product-a',JSON.stringify({key:'synthetic-key-123456',baseRevision:2,isDraft:true}));
  apiRequest.mockResolvedValueOnce(editStatus('absent',2)).mockResolvedValueOnce(editStatus('absent',2)).mockResolvedValueOnce({product:{...completeProduct,isDraft:true}});
  render(<LanguageProvider><ProductEditor product={completeProduct} actorId="actor-a" stores={stores} onSaved={saved} onCancel={()=>{}}/></LanguageProvider>);
- expect(screen.getByLabelText('عنوان المنتج')).toBeDisabled();expect(screen.queryByRole('button',{name:'استكمال محاولة الحفظ'})).toBeNull();
+ expect(titleField()).toBeDisabled();expect(screen.queryByRole('button',{name:'استكمال محاولة الحفظ'})).toBeNull();
  fireEvent.click(screen.getByRole('button',{name:'التحقق من محاولة التعديل'}));
  fireEvent.click(await screen.findByRole('button',{name:'مراجعة النسخة الحالية دون إعادة الإرسال'}));await act(async()=>{});
- expect(screen.getByLabelText('عنوان المنتج')).toBeEnabled();expect(apiRequest.mock.calls.every(([,o])=>!o.method)).toBe(true);expect(saved).not.toHaveBeenCalled();expect(sessionStorage.length).toBe(0);
+ expect(titleField()).toBeEnabled();expect(apiRequest.mock.calls.every(([,o])=>!o.method)).toBe(true);expect(saved).not.toHaveBeenCalled();expect(sessionStorage.length).toBe(0);
+});
+
+
+test('four-stage reference studio separates photo, name, price and review without writing',()=>{
+ render(<LanguageProvider><ProductEditor stores={stores} onSaved={jest.fn()} onCancel={()=>{}}/></LanguageProvider>);
+ expect(screen.getByRole('heading',{name:'صوّر السلعة ديالك'})).toBeVisible();
+ expect(screen.queryByLabelText('عنوان المنتج')).toBeNull();
+ next();expect(screen.getByRole('heading',{name:'شنو هي السلعة؟'})).toBeVisible();
+ expect(screen.getByLabelText('عنوان المنتج')).toBeVisible();
+ next();expect(screen.getByRole('heading',{name:'بشحال غادي تبيع؟'})).toBeVisible();
+ expect(screen.getByLabelText('سعر الوحدة')).toBeVisible();
+ next();expect(screen.getByRole('heading',{name:'راجع السلعة قبل النشر'})).toBeVisible();
+ expect(screen.getByRole('button',{name:'اعتماد ونشر'})).toBeDisabled();
+ expect(apiRequest).not.toHaveBeenCalled();
 });

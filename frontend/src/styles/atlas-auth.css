@@ -61,3 +61,18 @@ html[lang=ar] .atlas-auth {--auth-font:"Jomla V49 Plex","Jomla V49 Inter",system
 .auth-card .auth-method-options button {margin:0;border:1.5px solid #dbe3dc;background:#fff;border-radius:11px;font-size:13px}
 
 .auth-registration-steps {display:flex;gap:8px;margin:0 0 14px;font-size:12px;font-weight:700}.auth-registration-steps span {border-radius:999px;background:#eef3ef;padding:3px 10px}.auth-registration-steps [aria-current=step] {background:#41634b;color:#fff}
+
+/* Reference role choices replace the dropdown; native radios preserve keyboard and form semantics. */
+.auth-card .auth-role-picker {border:0;margin:0 0 12px;padding:0;min-width:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.auth-role-picker legend {font-size:12px;font-weight:700;padding:0;margin-bottom:5px}
+.auth-card .auth-role-option {position:relative;display:flex;align-items:start;gap:7px;padding:10px 9px;border:1px solid #dce6df;border-radius:12px;background:#f7f9f7;min-width:0;cursor:pointer}
+.auth-role-option.selected {border-color:#729683;background:#e8f1eb;box-shadow:inset 0 0 0 1px #729683}
+.auth-card .auth-role-option input {appearance:auto;accent-color:#41634b;width:16px;height:16px;min-height:16px;flex:0 0 16px;margin:3px 0 0;padding:0}
+.auth-role-option span {min-width:0;overflow-wrap:anywhere}
+.auth-role-option strong,.auth-role-option small {display:block;font-size:12px;line-height:1.5}
+.auth-role-option small {font-size:10px;font-weight:400;color:#57665d;margin-top:3px}
+.auth-card .auth-role-option:last-child {grid-column:1/-1;padding:6px 9px;background:#fff}
+.auth-card .atlas-type-choices {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 9px;margin:12px 0;padding:10px;border:1px solid #dce6df;border-radius:11px}
+.auth-card .atlas-type-choices p {grid-column:1/-1;font-size:11px;margin:0 0 4px}
+.auth-card .atlas-type-choices .check {min-width:0;min-height:34px;font-size:12px;padding:4px;margin:0;align-items:center}
+.auth-card .atlas-type-choices input[type=checkbox] {width:16px;height:16px;min-height:16px;flex:none;padding:0;accent-color:#41634b}

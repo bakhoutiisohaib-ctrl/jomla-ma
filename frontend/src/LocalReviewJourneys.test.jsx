@@ -38,11 +38,11 @@ async function ordinaryPreview(lang='ar'){
 test.each([['إنشاء حساب', 'buyer']])('login action %s selects the intended registration role and preserves returnTo', async (button, role) => {
   window.history.replaceState({}, '', '/login?returnTo=%2Fcart'); render(<App />);
   fireEvent.click(screen.getByRole('button', { name: button, exact: true }));
-  expect(screen.getByLabelText('نوع الحساب')).toHaveValue(role);
+  expect(screen.getByRole('radio',{name:'مشتري بالجملة'})).toBeChecked();
   expect(new URLSearchParams(window.location.search).get('returnTo')).toBe('/cart');
   fireEvent.change(screen.getByLabelText('لغة الواجهة'), { target: { value: 'fr' } });
   expect(document.documentElement.dir).toBe('ltr');
-  expect(screen.getByLabelText('Type de compte')).toHaveValue(role);
+  expect(screen.getByRole('radio',{name:'Acheteur B2B'})).toBeChecked();
 });
 
 test('seller portal opens a real login then supplier signup without bypassing authentication',()=>{
@@ -52,13 +52,13 @@ test('seller portal opens a real login then supplier signup without bypassing au
   expect(new URLSearchParams(window.location.search).get('returnTo')).toBe('/supplier');
   expect(fetch.mock.calls.filter(([u,o])=>String(u).endsWith('/suppliers/login')&&o?.method==='POST')).toHaveLength(0);
   fireEvent.click(screen.getByRole('button',{name:'إنشاء حساب',exact:true}));
-  expect(screen.getByLabelText('نوع الحساب')).toHaveValue('supplier');
+  expect(screen.getByRole('radio',{name:'صاحب متجر / مورّد'})).toBeChecked();
   expect(new URLSearchParams(window.location.search).get('returnTo')).toBe('/supplier');
 });
 test('invalid registration role defaults to buyer and does not offer an admin role', () => {
   window.history.replaceState({}, '', '/register?role=admin'); render(<App />);
-  expect(screen.getByLabelText('نوع الحساب')).toHaveValue('buyer');
-  expect(screen.queryByRole('option', { name: /admin|مشرف/i })).not.toBeInTheDocument();
+  expect(screen.getByRole('radio',{name:'مشتري بالجملة'})).toBeChecked();
+  expect(screen.queryByRole('radio', { name: /admin|مشرف/i })).not.toBeInTheDocument();
 });
 
 test('relocated preview loads fresh public details and closes with Escape without leaving the detail route', async () => {

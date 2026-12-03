@@ -131,7 +131,7 @@ test('refreshing revoked product permission removes the currently open private p
 
 test('leaving the editor offers stay or explicit discard without auto-saving or publishing',async()=>{
  show();fireEvent.click(await screen.findByRole('button',{name:'إضافة منتج',exact:true}));
- fireEvent.change(screen.getByLabelText('عنوان المنتج'),{target:{value:'مدخلات غير محفوظة'}});
+ fireEvent.click(screen.getByRole('button',{name:/^2 الاسم/}));fireEvent.change(screen.getByLabelText('عنوان المنتج'),{target:{value:'مدخلات غير محفوظة'}});
  fireEvent.click(screen.getByRole('button',{name:'متاجري',exact:true}));
  expect(screen.getByRole('alert')).toHaveTextContent('ستفقد المدخلات غير المحفوظة');
  expect(screen.getByLabelText('عنوان المنتج')).toHaveValue('مدخلات غير محفوظة');
@@ -155,7 +155,7 @@ test('office starts simple, advanced tools remain accessible and returning to si
  fireEvent.click(screen.getByRole('button',{name:'مبسط'}));
  expect(screen.getByRole('heading',{name:'مكتبي'})).toBeInTheDocument();
  fireEvent.click(screen.getByRole('button',{name:'إضافة منتج',exact:true}));
- fireEvent.change(screen.getByLabelText('عنوان المنتج'),{target:{value:'Synthetic unsaved'}});
+ fireEvent.click(screen.getByRole('button',{name:/^2 الاسم/}));fireEvent.change(screen.getByLabelText('عنوان المنتج'),{target:{value:'Synthetic unsaved'}});
  fireEvent.click(screen.getByRole('button',{name:'متقدم'}));
  fireEvent.click(screen.getByRole('button',{name:'مبسط'}));
  expect(screen.getByLabelText('عنوان المنتج')).toHaveValue('Synthetic unsaved');
@@ -355,4 +355,15 @@ test('reference simple office has one add action and advanced view replaces dail
  expect(document.querySelector('.office-metrics')).toBeVisible();
  expect(screen.getAllByRole('button',{name:'إضافة منتج',exact:true})).toHaveLength(1);
  await act(async()=>{});
+});
+
+
+test('supplier RFQ progress reflects only confirmed server state',async()=>{
+ const base=apiRequest.getMockImplementation();
+ apiRequest.mockImplementation(async(p,o)=>p==='/rfq/supplier'?{data:['pending','responded','accepted','deciding','rejected'].map((status,i)=>({_id:'rfq-'+i,status,quantity:10,productId:{name:'Product '+status,unit:'piece'}}))}:base(p,o));
+ show();fireEvent.click(await screen.findByRole('button',{name:'طلبات الأسعار',exact:true}));
+ await screen.findByRole('heading',{name:'Product accepted'});
+ await waitFor(()=>expect(document.querySelectorAll('.supplier-order-progress')).toHaveLength(3));
+ expect([...document.querySelectorAll('.supplier-order-progress [aria-current=step]')].map(e=>e.textContent)).toEqual(['طلب جديد','أرسلت الثمن','قبول العرض']);
+ expect(document.querySelectorAll('.supplier-order-card')).toHaveLength(5);
 });

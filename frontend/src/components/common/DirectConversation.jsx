@@ -171,12 +171,12 @@ function Inbox({token,actor,role}){
   return()=>c.abort();
  },[token,actor,role,page,revision]);
  const rows=result?.page===page?result:null;
- return <section className="panel"><h2>{l('المحادثات المباشرة','Conversations directes','Direct conversations')}</h2>
+ return <section className={"panel"+(role==="supplier"?" supplier-inbox":"")}><h2>{role==="supplier"?l('رسائل تجار الجملة','Messagerie acheteurs','Wholesale buyer inbox'):l('المحادثات المباشرة','Conversations directes','Direct conversations')}</h2>
   <button type="button" onClick={()=>refresh(v=>v+1)}>{l('تحديث المحادثات','Actualiser les conversations','Refresh conversations')}</button>
   {error&&<Notice error>{l('تعذر تحميل المحادثات.','Impossible de charger les conversations.','Could not load conversations.')}</Notice>}
   {!rows&&!error&&<p role="status">{l('جاري التحميل…','Chargement…','Loading…')}</p>}
   {rows?.data.length===0&&<p>{l('لا توجد محادثات مباشرة بعد.','Aucune conversation directe.','No direct conversations yet.')}</p>}
-  {rows?.data.map(s=><article className="panel" key={s._id}><h3>{s.productName}</h3><p>{s.counterpartName}</p><button onClick={()=>setSelected(s)}>{l('فتح المحادثة','Ouvrir la conversation','Open conversation')}</button></article>)}
+  {rows?.data.map(s=><article className={role==="supplier"?"supplier-inbox-row":"panel"} key={s._id}>{role==="supplier"&&<div className="supplier-inbox-meta"><strong>{s.counterpartName}</strong><time dateTime={s.lastMessageAt}>{new Date(s.lastMessageAt).toLocaleString(l('ar-MA','fr-MA','en-GB'),{dateStyle:"short",timeStyle:"short"})}</time></div>}<h3>{s.productName}</h3>{role!=="supplier"&&<p>{s.counterpartName}</p>}<button onClick={()=>setSelected(s)}>{l('فتح المحادثة','Ouvrir la conversation','Open conversation')}</button></article>)}
   {rows&&(page>1||rows.hasNext)&&<nav className="pager"><button disabled={page===1} onClick={()=>setPage(v=>v-1)}>{l('السابق','Précédent','Previous')}</button><span>{page}</span><button disabled={!rows.hasNext||page>=1000} onClick={()=>setPage(v=>v+1)}>{l('التالي','Suivant','Next')}</button></nav>}
   {selected&&<AtlasDialog title={selected.productName} subtitle={l('محادثة مباشرة','Conversation directe','Direct conversation')} onClose={()=>{setSelected(null);refresh(v=>v+1);}}><Link to={productPath(selected.productId)}>{l('صفحة المنتج','Page du produit','Product page')}</Link><Chat key={selected._id} {...{token,actor,role}} productId={selected.productId} threadId={selected._id}/></AtlasDialog>}
  </section>;
