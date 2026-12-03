@@ -102,3 +102,17 @@ test('no redundant method row when phone is unavailable; email return remains us
  expect(screen.queryByRole('button',{name:'Email'})).not.toBeInTheDocument();
  expect(externalRequest).not.toHaveBeenCalled();
 });
+
+test.each([false,true])('A05 provider order and partial availability stay truthful in supplierPortal=%s',supplierPortal=>{
+ useExternalMethods.mockReturnValue({phone:false,google:true,googleClientId:'example.apps.googleusercontent.com',apple:false,microsoft:true});
+ renderLang(<LoginPage supplierPortal={supplierPortal} onLogin={jest.fn()} onBack={jest.fn()}/>);
+ const buttons=[...document.querySelectorAll('.auth-reference-sso button')];
+ expect(buttons.map(b=>b.textContent)).toEqual(['Google','Apple','Microsoft']);
+ expect(buttons.map(b=>b.disabled)).toEqual([false,true,false]);
+ expect(screen.getByRole('status')).toHaveTextContent('Unavailable: Apple');
+ expect(screen.getByRole('status')).toHaveTextContent('Available external methods are for previously linked accounts.');
+ expect(document.querySelector('.auth-card form').compareDocumentPosition(buttons[0])&Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+ fireEvent.click(buttons[1]);
+ expect(externalRequest).not.toHaveBeenCalled();
+ expect(loadGoogleIdentity).not.toHaveBeenCalled();
+});

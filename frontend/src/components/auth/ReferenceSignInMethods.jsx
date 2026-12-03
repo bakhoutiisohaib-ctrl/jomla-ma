@@ -1,6 +1,6 @@
 import {useLabels} from '../../i18n/useLabels';
 
-// Only the previously reviewed HTTPS Google and phone adapters are callable.
+// Login uses only explicitly enabled, reviewed HTTPS adapters; registration does not invoke them.
 // Unsupported providers are visible, explicitly unavailable and never invoked.
 export default function ReferenceSignInMethods({methods,selected,onSelect,disabled=false,registration=false}){
  const l=useLabels();
@@ -26,6 +26,6 @@ export default function ReferenceSignInMethods({methods,selected,onSelect,disabl
    <button type="button" disabled={disabled||!enabled.phone} title={!enabled.phone?unavailable:undefined} aria-pressed={selected==='phone'} onClick={()=>choose('phone')}>{l('الهاتف','Téléphone','Phone')}</button>
    <button type="button" disabled={disabled} aria-pressed={!selected} onClick={()=>choose('')}>{l('البريد الإلكتروني','E-mail','Email')}</button>
   </div>}
-  <p className="auth-method-availability" role="status">{availability}</p>
+  <p className="auth-method-availability" role="status">{availability}{!registration&&unavailableMethods.length>0&&unavailableMethods.length<4&&' '}{!registration&&unavailableMethods.length>0&&unavailableMethods.length<4&&l('\u0627\u0644\u0637\u0631\u0642 \u0627\u0644\u062e\u0627\u0631\u062c\u064a\u0629 \u0627\u0644\u0645\u062a\u0627\u062d\u0629 \u0644\u0644\u062d\u0633\u0627\u0628\u0627\u062a \u0627\u0644\u0645\u0631\u062a\u0628\u0637\u0629 \u0645\u0633\u0628\u0642\u0627\u064b.','Les connexions externes disponibles sont r\u00e9serv\u00e9es aux comptes d\u00e9j\u00e0 li\u00e9s.','Available external methods are for previously linked accounts.')}</p>
  </>;
 }

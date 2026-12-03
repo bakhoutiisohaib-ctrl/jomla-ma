@@ -1,3 +1,5 @@
+2026-12-03 - A05 approved external presentation: preserved actual V4.9 order, truthful partial availability, 57/57 scoped frontend, build PASS, 24/24 Chrome login pairs. Real external activation deferred; A06 and full UI-LOCK.3 remain open. See V49_A05_EXTERNAL_PRESENTATION.md.
+
 2026-12-03 - A04 supplier signup: approved two-stage fields and separate verification, canonical optional business types retained, stage styling/labels/note corrected. 37/37 scoped frontend, build PASS, 12/12 Chrome two-stage checks across four widths and three locales. Original reference verified. A05-A06 and UI-LOCK.3 remain open. See V49_A04_SUPPLIER_SIGNUP.md.
 
 2026-12-03 - A03 approved minimal buyer registration: removed gender control and payload, retained deferred contact gate and optional profile completion; 39/39 targeted tests, build PASS, 12/12 Chrome checks across four widths/three locales. Original reference verified; A04-A06 and full UI-LOCK.3 remain open. See V49_A03_MINIMAL_BUYER.md.
