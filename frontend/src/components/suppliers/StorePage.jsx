@@ -26,24 +26,25 @@ export default function StorePage({ id, search, user, onBack, onRequireLogin, on
       <nav className="atlas-breadcrumbs" aria-label={l('مسار الصفحة', 'Fil d’Ariane')}><Link to="/">{l('السوق', 'Catalogue')}</Link><span>/</span><Link to="/stores">{l('المتاجر', 'Boutiques')}</Link></nav>
       <section className="panel atlas-store-cover"><ProtectedImage value={store.logoUrl} alt={l('شعار المتجر', 'Logo de la boutique')} className="store-logo" />
         <div><span className="atlas-eyebrow">{l('متجر على Jomla.ma', 'BOUTIQUE SUR JOMLA.MA')}</span><h1>{store.name}</h1><p>{store.description}</p><p>{store.city} {store.address && '· ' + store.address}</p></div>
-      </section><div className="atlas-store-layout"><aside className="panel atlas-store-about"><h2>{l('عن المتجر', 'À propos de la boutique')}</h2>
-        <p>{l('المورد', 'Fournisseur')}: {supplier.name}</p>{supplier.description && <p>{supplier.description}</p>}
-        {(store.phone || supplier.phone) && <p>{l('الهاتف', 'Téléphone')}: {store.phone || supplier.phone}</p>}
-        {supplier.isVerified && supplier.verificationStatus === 'verified' && <span className="badge green">{l('راجعته إدارة المنصة', 'Vérifié par la plateforme')}</span>}
-        <ShareLink path={storePath(id)} />
-      </aside><section className="atlas-store-products" aria-label={l('منتجات المتجر', 'Produits de la boutique')}>
+      </section><div className="atlas-store-layout"><section className="atlas-store-products" aria-label={l('منتجات المتجر', 'Produits de la boutique')}>
+      <h2>{l('منتجات المورد', 'Produits du fournisseur', 'Supplier products')}</h2>
       <form className="panel actions" onSubmit={event => { event.preventDefault(); browse(input, 1); }}>
         <Field label={l('البحث داخل المتجر', 'Rechercher dans la boutique')} value={input} maxLength={120} onChange={event => setInput(event.target.value)} />
         <button className="primary">{l('بحث', 'Chercher')}</button>
       </form>
       <p>{data.pagination?.total || 0} {l('منتج منشور', 'produit(s) publié(s)')}</p>
-      <div className="product-grid">{data.products.map(product => <ProductCard key={product._id} product={product} user={user} onRequireLogin={onRequireLogin} onRfqCreated={onRfqCreated} />)}</div>
+      <div className="product-grid">{data.products.map(product => <ProductCard key={product._id} product={product} referenceCompact user={user} onRequireLogin={onRequireLogin} onRfqCreated={onRfqCreated} />)}</div>
       {!data.products.length && <p className="panel">{l('لا توجد منتجات منشورة تطابق البحث.', 'Aucun produit publié ne correspond à la recherche.')}</p>}
       <nav className="pager" aria-label={l('صفحات منتجات المتجر', 'Pages des produits de la boutique')}>
         <button disabled={page <= 1} onClick={() => browse(q, page - 1)}>{l('السابق', 'Précédent')}</button><span>{page} / {Math.max(1, data.pagination?.pages || 1)}</span>
         <button disabled={!data.pagination?.hasNextPage} onClick={() => browse(q, page + 1)}>{l('التالي', 'Suivant')}</button>
       </nav>
-      </section></div>
+      </section><aside className="panel atlas-store-about"><h2>{l('عن المتجر', 'À propos de la boutique')}</h2>
+        <p>{l('المورد', 'Fournisseur')}: {supplier.name}</p>{supplier.description && <p>{supplier.description}</p>}
+        {(store.phone || supplier.phone) && <p>{l('الهاتف', 'Téléphone')}: {store.phone || supplier.phone}</p>}
+        {supplier.isVerified && supplier.verificationStatus === 'verified' && <span className="badge green">{l('راجعته إدارة المنصة', 'Vérifié par la plateforme')}</span>}
+        <ShareLink path={storePath(id)} />
+      </aside></div>
       <ReviewSection supplierId={supplier._id} user={user} />
     </>}
   </main></>;

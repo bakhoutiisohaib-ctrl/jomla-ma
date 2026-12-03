@@ -153,7 +153,7 @@ test('office starts simple, advanced tools remain accessible and returning to si
  fireEvent.click(screen.getByRole('button',{name:'توثيق المورد',exact:true}));
  expect(screen.getByRole('heading',{name:'طلب مراجعة وتوثيق المورد'})).toBeInTheDocument();
  fireEvent.click(screen.getByRole('button',{name:'مبسط'}));
- expect(screen.getByRole('heading',{name:'نظرة عامة'})).toBeInTheDocument();
+ expect(screen.getByRole('heading',{name:'مكتبي'})).toBeInTheDocument();
  fireEvent.click(screen.getByRole('button',{name:'إضافة منتج',exact:true}));
  fireEvent.change(screen.getByLabelText('عنوان المنتج'),{target:{value:'Synthetic unsaved'}});
  fireEvent.click(screen.getByRole('button',{name:'متقدم'}));
@@ -182,9 +182,10 @@ test('office counts use pagination totals and failed RFQ reads do not show zero'
  });
  show();
  await screen.findByText('Synthetic RFQ load failure');
- expect(document.querySelector('.supplier-content .stat-grid').textContent).toContain('103');
- expect(document.querySelector('.supplier-priorities button strong')).toHaveTextContent('—');
- expect(document.querySelectorAll('.supplier-content .stat-grid strong')[1]).toHaveTextContent('—');
+ expect(document.querySelector('.office-orders b')).toHaveTextContent('—');
+ fireEvent.click(screen.getByRole('button',{name:'متقدم'}));
+ expect(document.querySelector('.office-metrics').textContent).toContain('103');
+ expect(document.querySelectorAll('.office-metrics .office-tile b')[1]).toHaveTextContent('—');
 });
 
 test('notification summary uses the server total, not the bounded inbox length',async()=>{
@@ -278,7 +279,7 @@ test.each([
 });
 test('switching tab during pending lookup cancels late target and does not mark read',async()=>{
  let finish;targetMock({'/rfq/rfq-target':()=>new Promise(r=>{finish=r})});show();fireEvent.click(await openInbox());
- fireEvent.click(screen.getByRole('button',{name:'نظرة عامة',exact:true}));await act(async()=>finish(directRfq));
+ fireEvent.click(screen.getByRole('button',{name:'مكتبي',exact:true}));await act(async()=>finish(directRfq));
  expect(screen.queryByRole('dialog')).toBeNull();expect(apiRequest.mock.calls.some(([p])=>p==='/rfq/rfq-target/thread'||p.endsWith('/read'))).toBe(false);
 });
 test('session replacement drops pending target and prevents old-session private dialog',async()=>{
@@ -341,4 +342,17 @@ test('owner notification opens direct conversation and refreshes unread count',a
  show();fireEvent.click(await screen.findByRole('button',{name:'الإشعارات (1)'}));fireEvent.click(await screen.findByRole('button',{name:'فتح المحادثة'}));
  await screen.findByText('Synthetic owner inquiry');await screen.findByRole('button',{name:'الإشعارات (0)'});
  expect(apiRequest.mock.calls.filter(([p])=>p==='/notifications/'+nid+'/read')).toHaveLength(1);
+});
+
+
+test('reference simple office has one add action and advanced view replaces daily tasks',async()=>{
+ show();
+ expect(screen.getAllByRole('button',{name:'إضافة منتج',exact:true})).toHaveLength(1);
+ expect(screen.getByRole('heading',{name:'شنو خاصك تدير اليوم؟'})).toBeVisible();
+ expect(document.querySelector('.office-metrics')).toBeNull();
+ fireEvent.click(screen.getByRole('button',{name:'متقدم'}));
+ expect(document.querySelector('.office-daily')).toBeNull();
+ expect(document.querySelector('.office-metrics')).toBeVisible();
+ expect(screen.getAllByRole('button',{name:'إضافة منتج',exact:true})).toHaveLength(1);
+ await act(async()=>{});
 });

@@ -35,7 +35,7 @@ async function ordinaryPreview(lang='ar'){
   return screen.getByRole('button',{name:lang==='fr'?'Aperçu rapide':'معاينة سريعة',exact:true});
 }
 
-test.each([['إنشاء حساب', 'buyer'], ['ابدأ البيع', 'supplier']])('login action %s selects the intended registration role and preserves returnTo', async (button, role) => {
+test.each([['إنشاء حساب', 'buyer']])('login action %s selects the intended registration role and preserves returnTo', async (button, role) => {
   window.history.replaceState({}, '', '/login?returnTo=%2Fcart'); render(<App />);
   fireEvent.click(screen.getByRole('button', { name: button, exact: true }));
   expect(screen.getByLabelText('نوع الحساب')).toHaveValue(role);
@@ -45,6 +45,16 @@ test.each([['إنشاء حساب', 'buyer'], ['ابدأ البيع', 'supplier']
   expect(screen.getByLabelText('Type de compte')).toHaveValue(role);
 });
 
+test('seller portal opens a real login then supplier signup without bypassing authentication',()=>{
+  window.history.replaceState({}, '', '/login');render(<App/>);
+  fireEvent.click(screen.getByRole('button',{name:'دخول المورد',exact:true}));
+  expect(screen.getByRole('heading',{name:'دخول المورد'})).toBeVisible();
+  expect(new URLSearchParams(window.location.search).get('returnTo')).toBe('/supplier');
+  expect(fetch.mock.calls.filter(([u,o])=>String(u).endsWith('/suppliers/login')&&o?.method==='POST')).toHaveLength(0);
+  fireEvent.click(screen.getByRole('button',{name:'إنشاء حساب',exact:true}));
+  expect(screen.getByLabelText('نوع الحساب')).toHaveValue('supplier');
+  expect(new URLSearchParams(window.location.search).get('returnTo')).toBe('/supplier');
+});
 test('invalid registration role defaults to buyer and does not offer an admin role', () => {
   window.history.replaceState({}, '', '/register?role=admin'); render(<App />);
   expect(screen.getByLabelText('نوع الحساب')).toHaveValue('buyer');

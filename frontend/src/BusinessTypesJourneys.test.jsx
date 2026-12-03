@@ -66,17 +66,26 @@ test('directory filters declared activity and distinguishes empty from failure',
  expect(screen.queryByText('لا توجد متاجر مطابقة لهذا النشاط حالياً.')).toBeNull();
  failedStore=false;choose('إعادة المحاولة');await screen.findByText(store.name);
 });
-test('supplier registration sends only explicit selected activities',async()=>{
+function supplierAccountStep(){
+ const form=document.querySelector('form');
+ for(const [name,value] of Object.entries({name:'Synthetic owner',email:'test@local.test',password:'Synthetic123!',confirmPassword:'Synthetic123!'}))fireEvent.change(form.elements[name],{target:{value}});
+ fireEvent.submit(form);
+ expect(screen.getByRole('heading',{name:'تفاصيل نشاطك التجاري'})).toBeVisible();
+ expect(fetch.mock.calls.some(([u])=>String(u).endsWith('/suppliers/register'))).toBe(false);
+}
+test('supplier registration sends only explicit selected activities after both steps',async()=>{
  const onRegister=jest.fn();wrap(<RegisterPage initialRole="supplier" onRegister={onRegister}/>);
+ expect(screen.queryByRole('checkbox',{name:'مصنّع'})).toBeNull();
+ supplierAccountStep();
  fireEvent.click(screen.getByRole('checkbox',{name:'مصنّع'}));fireEvent.click(screen.getByRole('checkbox',{name:'مستورد'}));
  const form=document.querySelector('form');
- for(const [name,value] of Object.entries({name:'Synthetic owner',email:'test@local.test',password:'Synthetic123!',confirmPassword:'Synthetic123!',phone:'0611111111',city:'Fes'}))fireEvent.change(form.elements[name],{target:{value}});
+ for(const [name,value] of Object.entries({phone:'0611111111',city:'Fes'}))fireEvent.change(form.elements[name],{target:{value}});
  fireEvent.submit(form);await waitFor(()=>expect(onRegister).toHaveBeenCalled());
  expect(JSON.parse(fetch.mock.calls.find(([u])=>String(u).endsWith('/suppliers/register'))[1].body).businessTypes).toEqual(['manufacturer','importer']);
 });
 test('buyer registration does not send supplier declaration',async()=>{
  const view=wrap(<RegisterPage initialRole="supplier" onRegister={jest.fn()}/>);
- fireEvent.click(screen.getByRole('checkbox',{name:'مصنّع'}));
+ supplierAccountStep();fireEvent.click(screen.getByRole('checkbox',{name:'مصنّع'}));
  fireEvent.change(screen.getByLabelText('نوع الحساب'),{target:{value:'buyer'}});
  expect(screen.queryByRole('checkbox',{name:'مصنّع'})).toBeNull();
  const form=document.querySelector('form');

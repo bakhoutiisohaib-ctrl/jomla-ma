@@ -36,3 +36,36 @@
  .buyer-section-heading label{flex-wrap:wrap;gap:5px}
  .buyer-section-heading select{flex:1 1 150px;min-width:0;max-width:100%}
 }
+
+/* Reference full-width buyer workspace, with actual sections grouped into
+   compact navigation below the heading instead of a second desktop column. */
+.atlas-buyer {--buyer-font:"Jomla V49 Inter","Jomla V49 Plex",system-ui,sans-serif;font:400 14px/1.6 var(--buyer-font);background:#f7f7f2}
+html[lang=ar] .atlas-buyer {--buyer-font:"Jomla V49 Plex","Jomla V49 Inter",system-ui,sans-serif;line-height:1.75}
+.atlas-buyer :is(button,a,h1,h2,h3,input,select,textarea) {font-family:var(--buyer-font);letter-spacing:normal}
+.buyer-header {box-sizing:border-box;max-width:none;min-height:58px;padding:8px max(18px,calc((100% - 1244px)/2));gap:10px}
+.buyer-header>p {flex-basis:auto;margin:0;font-size:12px}
+.buyer-brand>span {width:34px;height:34px;border-radius:10px;font-family:var(--buyer-font);font-size:22px}
+.buyer-brand strong {font-size:22px;letter-spacing:normal}
+.buyer-shell {box-sizing:border-box;display:block;max-width:1280px;padding:14px 18px 34px}
+.buyer-page-heading {margin:0 0 16px}
+.buyer-page-heading h1 {font-size:27px;line-height:inherit}
+.buyer-page-heading .buyer-eyebrow {display:none}
+.buyer-shell .buyer-sidebar {position:static;box-sizing:border-box;width:100%;padding:8px;margin:0 0 14px;border-radius:14px}
+.buyer-sidebar>.buyer-eyebrow {display:none}
+.buyer-sidebar .buyer-workspace-nav,.buyer-sidebar .buyer-quick-nav {display:flex;flex-direction:row;flex-wrap:wrap;gap:6px}
+.buyer-sidebar .buyer-workspace-nav button,.buyer-sidebar .buyer-quick-nav a {flex:1 1 120px;font-size:13px;min-height:44px;justify-content:center;text-align:center;padding:7px}
+.buyer-sidebar>.muted {margin:6px 0 0;padding:6px 8px 0;font-size:12px}
+.buyer-stat-grid {gap:12px}
+.buyer-stat-grid>div {border:1px solid #e0e8df;border-radius:14px}
+.buyer-stat-action {padding:13px}
+.buyer-stat-grid strong {font-size:27px}
+.buyer-request-grid {grid-template-columns:minmax(0,1fr);gap:12px}
+.buyer-request {border-radius:15px;padding:19px}
+@media(max-width:700px) {
+ .buyer-header {padding:8px 11px;gap:6px}
+ .buyer-header nav {flex-wrap:wrap;max-width:100%;gap:0}
+ .buyer-shell {padding:14px 11px 25px}
+ .buyer-stat-grid {grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .buyer-sidebar .buyer-workspace-nav button,.buyer-sidebar .buyer-quick-nav a {flex-basis:100px;font-size:12px}
+ .buyer-request {padding:15px}
+}

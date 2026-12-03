@@ -93,7 +93,7 @@ test('share links are canonical, copyable, open a native new tab and contain no 
 test('guest RFQ login return survives remount; successful buyer authentication opens the existing form and submits once', async () => {
   const view = openProduct(); await screen.findByRole('heading', { name: product.name, level: 1 });
   fireEvent.click(screen.getByRole('button', { name: 'إرسال استفسار', exact: true }));
-  await screen.findByRole('heading', { name: 'مرحباً بعودتك' });
+  await screen.findByRole('heading', { name: 'تسجيل الدخول' });
   expect(window.location.pathname).toBe('/login');
   expect(new URLSearchParams(window.location.search).get('returnTo')).toBe(productPath(pid) + '?rfq=1');
   view.unmount(); render(<App />);
@@ -143,10 +143,10 @@ test('French direct pages use LTR and public store/product links without invente
 
 test('an unauthenticated workspace URL returns to the requested allowed workspace after login', async () => {
   window.history.replaceState({}, '', '/supplier'); render(<App />);
-  await screen.findByRole('heading', { name: 'مرحباً بعودتك' });
+  await screen.findByRole('heading', { name: 'دخول المورد' });
   expect(new URLSearchParams(window.location.search).get('returnTo')).toBe('/supplier');
   fireEvent.click(screen.getByRole('button', { name: 'إنشاء حساب', exact: true }));
-  await screen.findByRole('heading', { name: 'انضم إلى سوق الجملة' });
+  await screen.findByRole('heading', { name: 'فتح متجر مورّد' });
   expect(window.location.pathname).toBe('/register');
   expect(new URLSearchParams(window.location.search).get('returnTo')).toBe('/supplier');
 });
@@ -179,7 +179,7 @@ test('guest chosen quantity is restored after login and sent once without turnin
   await screen.findByRole('heading', { name: product.name, level: 1 });
   fireEvent.change(screen.getByLabelText('اختر الكمية'), { target: { value: '50' } });
   fireEvent.click(screen.getByRole('button', { name: 'إرسال استفسار', exact: true }));
-  await screen.findByRole('heading', { name: 'مرحباً بعودتك' });
+  await screen.findByRole('heading', { name: 'تسجيل الدخول' });
   expect(new URLSearchParams(window.location.search).get('returnTo')).toBe(productPath(pid) + '?rfq=1&qty=50');
   view.unmount(); render(<App />);
   fireEvent.change(screen.getByLabelText('البريد الإلكتروني'), { target: { value: 'buyer@synthetic.test' } });
@@ -231,7 +231,7 @@ test('forgot-password round trip preserves a guest commercial intent without iss
   await screen.findByRole('heading',{name:'استرجاع حسابك'});
   expect(new URLSearchParams(window.location.search).get('returnTo')).toBe(productPath(pid)+'?rfq=1&qty=50');
   fireEvent.click(screen.getByRole('button',{name:'العودة للدخول'}));
-  await screen.findByRole('heading',{name:'مرحباً بعودتك'});
+  await screen.findByRole('heading',{name:'تسجيل الدخول'});
   expect(new URLSearchParams(window.location.search).get('returnTo')).toBe(productPath(pid)+'?rfq=1&qty=50');
   expect(fetch.mock.calls.filter(([url,options])=>String(url).endsWith('/rfq') && options.method==='POST')).toHaveLength(0);
 });

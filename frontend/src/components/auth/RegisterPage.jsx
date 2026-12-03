@@ -14,6 +14,8 @@ export default function RegisterPage({ onBack, onRegister, onGoLogin, initialRol
   const [error, setError] = useState(''), [busy, setBusy] = useState(false), [created, setCreated] = useState(null), [details, setDetails] = useState(false);
   const [businessTypes, setBusinessTypes] = useState([]);
   const buyer = form.role === 'buyer';
+  const [supplierStep,setSupplierStep]=useState(1);
+  const supplier=form.role==='supplier';
   const attempt = useAccountAttempt(), sessionToken = useSessionToken();
   function proceed(account, token = created?.token) {
     if (!token || getSessionToken() !== token) return;
@@ -22,6 +24,7 @@ export default function RegisterPage({ onBack, onRegister, onGoLogin, initialRol
   async function submit(e) {
     e.preventDefault(); if (created) return; setError('');
     if (form.password !== form.confirmPassword) { setError(l('كلمتا المرور غير متطابقتين', 'Les mots de passe ne correspondent pas', 'Passwords do not match')); return; }
+    if(supplier&&supplierStep===1){setSupplierStep(2);return;}
     const active = attempt.begin(); if (!active) return; setBusy(true);
     try {
       const body = buyer ? { role: 'buyer', email: form.email, password: form.password, confirmPassword: form.confirmPassword, gender: form.gender } : form.role === 'supplier' ? { ...form, businessTypes } : form;
@@ -47,13 +50,14 @@ export default function RegisterPage({ onBack, onRegister, onGoLogin, initialRol
   if (!buyer) fields.unshift(['name', l('الاسم', 'Nom', 'Name'), 'text', 'name'], ['organization', l('اسم الشركة', 'Entreprise', 'Company'), 'text', 'organization']);
   if (!buyer) fields.push(['phone', l('الهاتف', 'Téléphone', 'Phone'), 'tel', 'tel'], ['city', l('المدينة', 'Ville', 'City'), 'text', 'address-level2']);
   return <AuthScene onBack={onBack} registration>
-    <form onSubmit={submit} aria-busy={busy}><h1>{l('انضم إلى سوق الجملة', 'Rejoignez le marché B2B', 'Join the wholesale marketplace')}</h1>
+    <form onSubmit={submit} aria-busy={busy}><h1>{supplier?(supplierStep===1?l('فتح متجر مورّد','Ouvrir une boutique','Open a supplier store'):l('تفاصيل نشاطك التجاري','Détails de votre activité','Business details')):l('إنشاء حساب جديد','Créer un compte','Create account')}</h1>
     <p className="auth-intro">{buyer ? l('سجّل ببريدك وابدأ التصفح. يمكنك إضافة معلوماتك لاحقاً.', 'Inscrivez-vous avec votre e-mail et commencez à explorer. Ajoutez vos coordonnées plus tard.', 'Sign up with your email and start browsing. Add your details later.') : l('أنشئ حسابك، ثم جهز شركتك ومتجرك من مساحة المورد.', 'Créez votre compte, puis préparez votre entreprise et votre boutique dans votre espace.', 'Create your account, then set up your company and store.')}</p>
+    {supplier&&<div className="auth-registration-steps" aria-label={l('مراحل التسجيل','Étapes','Registration steps')}><span aria-current={supplierStep===1?"step":undefined}>1 · {l("بيانات المتجر","Compte","Account")}</span><span aria-current={supplierStep===2?"step":undefined}>2 · {l("تفاصيل النشاط","Activité","Business")}</span></div>}
     <div className="form-grid">
-      <Field label={l('نوع الحساب', 'Type de compte', 'Account type')}><select disabled={busy} value={form.role} onChange={e => setForm({ ...form, role: e.target.value })}><option value="buyer">{l('مشتري', 'Acheteur', 'Buyer')}</option><option value="supplier">{l('مورد', 'Fournisseur', 'Supplier')}</option><option value="staff">{l('موظف مورد (يتطلب دعوة)', 'Collaborateur (invitation requise)', 'Staff (invitation required)')}</option></select></Field>
-      {fields.map(([key, label, type, autoComplete]) => <Field key={key} label={label} name={key} disabled={busy} type={type} dir={['email', 'password', 'tel'].includes(type) ? 'ltr' : undefined} autoCapitalize="none" required={key !== 'organization'} minLength={type === 'password' ? 8 : undefined} autoComplete={autoComplete} value={form[key]} onChange={e => setForm({ ...form, [key]: e.target.value })} />)}
+      <Field label={l('نوع الحساب', 'Type de compte', 'Account type')}><select disabled={busy} value={form.role} onChange={e => {setSupplierStep(1);setForm({...form,role:e.target.value});}}><option value="buyer">{l('مشتري', 'Acheteur', 'Buyer')}</option><option value="supplier">{l('مورد', 'Fournisseur', 'Supplier')}</option><option value="staff">{l('موظف مورد (يتطلب دعوة)', 'Collaborateur (invitation requise)', 'Staff (invitation required)')}</option></select></Field>
+      {fields.filter(([key])=>!supplier||(supplierStep===1?!['phone','city'].includes(key):['phone','city'].includes(key))).map(([key, label, type, autoComplete]) => <Field key={key} label={label} name={key} disabled={busy} type={type} dir={['email', 'password', 'tel'].includes(type) ? 'ltr' : undefined} autoCapitalize="none" required={key !== 'organization'} minLength={type === 'password' ? 8 : undefined} autoComplete={autoComplete} value={form[key]} onChange={e => setForm({ ...form, [key]: e.target.value })} />)}
       {buyer && <Field label={l('الجنس (اختياري)', 'Genre (facultatif)', 'Gender (optional)')}><select disabled={busy} value={form.gender} onChange={e => setForm({ ...form, gender: e.target.value })}><option value="undisclosed">{l('أفضل عدم الإفصاح', 'Je préfère ne pas préciser', 'Prefer not to say')}</option><option value="female">{l('أنثى', 'Femme', 'Female')}</option><option value="male">{l('ذكر', 'Homme', 'Male')}</option></select></Field>}
-    </div>{form.role === 'supplier' && <BusinessTypeChoices values={businessTypes} onChange={setBusinessTypes} disabled={busy}/>}<Notice error>{error}</Notice><button className="primary auth-submit" disabled={busy}>{busy ? l('جاري إنشاء الحساب…', 'Création du compte…', 'Creating account…') : l('إنشاء الحساب', 'Créer mon compte', 'Create account')}<MarketIcon name="arrow" /></button></form>
+    </div>{supplier && supplierStep===2 && <BusinessTypeChoices values={businessTypes} onChange={setBusinessTypes} disabled={busy}/>}<Notice error>{error}</Notice>{supplier&&supplierStep===2&&<button type="button" disabled={busy} onClick={()=>setSupplierStep(1)}>{l("رجوع","Retour","Back")}</button>}<button className="primary auth-submit" disabled={busy}>{busy ? l('جاري إنشاء الحساب…', 'Création du compte…', 'Creating account…') : supplier&&supplierStep===1?l('المتابعة للخطوة 2','Continuer','Continue to step 2'):l('إنشاء الحساب', 'Créer mon compte', 'Create account')}<MarketIcon name="arrow" /></button></form>
     {onGoLogin && <div className="auth-create"><span>{l('عندك حساب؟', 'Déjà inscrit ?', 'Already have an account?')}</span><button type="button" onClick={onGoLogin}>{l('دخول الحساب', 'Se connecter', 'Sign in')}</button></div>}
   </AuthScene>;
 }

@@ -12,7 +12,7 @@ export default function LoginPage({
   onBack,
   onCreateAccount,
   onForgotPassword,
-  onBecomeSupplier
+  onBecomeSupplier, supplierPortal = false
 }) {
   const l = useLabels();
   const methods=useExternalMethods();
@@ -61,31 +61,19 @@ export default function LoginPage({
       }
     }
   }
-  return <AuthScene onBack={onBack} seller={onBecomeSupplier && <>
-    <span className="auth-seller-icon"><MarketIcon name="store" /></span>
-    <p className="auth-eyebrow">{l('مساحة خاصة للمورد', 'VOTRE ESPACE FOURNISSEUR')}</p>
-    <h2>{l('منتجاتك تستحق أن تُكتشف.', 'Vos produits méritent d’être découverts.')}</h2>
-    <p>{l('عرّف بتجارتك واستقبل طلبات المشترين من مساحة تجمع أعمالك.', 'Présentez votre activité et recevez les demandes des acheteurs dans un même espace.')}</p>
-    <ul><li>{l('أنشئ متجرك وأضف منتجاتك', 'Créez votre boutique et ajoutez vos produits')}</li><li>{l('حدد الكميات وأسعار الجملة', 'Précisez les quantités et les tarifs de gros')}</li><li>{l('تابع الطلبات وعروض الأسعار', 'Suivez les demandes et vos devis')}</li></ul>
-    <button type="button" className="auth-seller-cta" onClick={onBecomeSupplier}>{l('ابدأ البيع', 'Devenir fournisseur')}<MarketIcon name="arrow" /></button>
-    <small>{l('عندك حساب مورد؟ استعمل نموذج الدخول نفسه.', 'Déjà fournisseur ? Utilisez le formulaire de connexion.')}</small>
+  return <AuthScene onBack={onBack} seller={!supplierPortal && onBecomeSupplier && <>
+    <div><strong>{l('بوابة الموردين وأصحاب المتاجر','Portail Fournisseurs & Boutiques','Supplier & Store Portal')}</strong><span>{l('لوحة مستقلة لإدارة منتجاتك ورسائلك والترويج','Espace dédié pour gérer votre boutique','Dedicated studio to manage your store')}</span></div>
+    <button type="button" className="auth-seller-cta" onClick={onBecomeSupplier}>{l('دخول المورد','Espace vendeur','Seller Portal')}</button>
   </>}>
-    <span className="auth-card-icon"><MarketIcon name="user" /></span>
-    <p className="auth-eyebrow">{l('أهلاً بك في سوق الجملة', 'BIENVENUE CHEZ JOMLA')}</p>
-    <ExternalMethodButtons methods={methods} selected={external} onSelect={setExternal} disabled={busy} includeEmail/>
+    <h1>{supplierPortal?l('دخول المورد','Connexion fournisseur','Supplier sign in'):l('تسجيل الدخول','Connexion','Sign in')}</h1>
+    <p className="auth-intro">{supplierPortal?l('لوحة مستقلة لإدارة منتجاتك ورسائلك','Espace dédié pour gérer vos produits et messages','Manage your products and messages in your dedicated office'):l('احفظ سلتك، رسائلك مع الموردين، وتوصياتك في مكان واحد','Retrouvez votre panier, vos messages et vos préférences','Keep your cart, supplier messages, and recommendations in sync')}</p>
     {external&&methods[external]?<ExternalAuthPanel key={external} method={external} googleClientId={methods.googleClientId} onLogin={onLogin}/>:<form onSubmit={submit} aria-busy={busy}>
-      <h1>{l('مرحباً بعودتك', 'Heureux de vous retrouver')}</h1>
-      <p className="auth-intro">{l('ابدأ رحلة الشراء. اكتشف المنتجات وتواصل مع الموردين.', 'Retrouvez vos produits et échangez avec vos fournisseurs.')}</p>
-      <Field label={l('البريد الإلكتروني', 'Adresse e-mail')} type="email" name="email" dir="ltr" autoComplete="username" autoCapitalize="none" spellCheck={false} required value={form.email} onChange={e => setForm({
-          ...form,
-          email: e.target.value
-        })} />
-      <div className="auth-password"><Field label={l('كلمة المرور', 'Mot de passe')} type={showPassword ? 'text' : 'password'} name="password" dir="ltr" autoComplete="current-password" autoCapitalize="none" spellCheck={false} required value={form.password} onChange={e => setForm({
-          ...form,
-          password: e.target.value
-        })} /><button type="button" aria-pressed={showPassword} aria-label={showPassword ? l('إخفاء كلمة المرور', 'Masquer le mot de passe', 'Hide password') : l('إظهار كلمة المرور', 'Afficher le mot de passe', 'Show password')} onClick={() => setShowPassword(value => !value)}>{showPassword ? l('إخفاء', 'Masquer') : l('إظهار', 'Afficher')}</button></div>
-      {onForgotPassword && <button type="button" onClick={onForgotPassword}>{l('نسيت كلمة المرور؟', 'Mot de passe oublié ?', 'Forgot password?')}</button>}
-      <Notice error>{error}</Notice><button className="primary auth-submit" disabled={busy}>{busy ? l('جاري الدخول…', 'Connexion…') : l('دخول', 'Se connecter')}<MarketIcon name="arrow" /></button>
-    </form>}{onCreateAccount && <div className="auth-create"><span>{l('أول زيارة لك؟', 'Première visite ?')}</span><button type="button" onClick={onCreateAccount}>{l('إنشاء حساب', 'Créer un compte')}</button><small>{l('حساب مشتري مهني', 'Un compte acheteur professionnel')}</small></div>}
+      <Field label={l('البريد الإلكتروني', 'Adresse e-mail','Email')} type="email" name="email" dir="ltr" placeholder="name@company.ma" autoComplete="username" autoCapitalize="none" spellCheck={false} required value={form.email} onChange={e => setForm({...form,email:e.target.value})}/>
+      <div className="auth-label-row"><label htmlFor="auth-login-password">{l('كلمة المرور','Mot de passe','Password')}</label>{onForgotPassword && <button className="auth-forgot" type="button" onClick={onForgotPassword}>{l('نسيت كلمة المرور؟','Mot de passe oublié ?','Forgot password?')}</button>}</div>
+      <div className="auth-password"><input id="auth-login-password" type={showPassword?'text':'password'} name="password" dir="ltr" placeholder="••••••••" autoComplete="current-password" autoCapitalize="none" spellCheck={false} required value={form.password} onChange={e=>setForm({...form,password:e.target.value})}/><button type="button" aria-pressed={showPassword} aria-label={showPassword?l('إخفاء كلمة المرور','Masquer le mot de passe','Hide password'):l('إظهار كلمة المرور','Afficher le mot de passe','Show password')} onClick={()=>setShowPassword(value=>!value)}><MarketIcon name="eye"/></button></div>
+      <Notice error>{error}</Notice><button className="primary auth-submit" disabled={busy}>{busy?l('جاري الدخول…','Connexion…','Signing in…'):l('دخول','Se connecter','Sign in')}</button>
+    </form>}
+    {(methods.google||methods.phone)&&<><div className="auth-method-divider">{l('أو تابع عبر','Ou continuer avec','Or continue with')}</div><ExternalMethodButtons methods={methods} selected={external} onSelect={setExternal} disabled={busy} includeEmail/></>}
+    {onCreateAccount&&<div className="auth-create"><span>{l('ليس لديك حساب بعد؟','Pas encore de compte ?','New to Jomla?')}</span><button type="button" onClick={onCreateAccount}>{l('إنشاء حساب','Créer un compte','Create account')}</button></div>}
   </AuthScene>;
 }
