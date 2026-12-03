@@ -68,3 +68,43 @@ test('leaving recovery aborts pending request and ignores its response', async (
   expect(signal.aborted).toBe(true);
   expect(clearSession).not.toHaveBeenCalled();
 });
+
+test('A06 switching recovery language preserves email and localizes late failure',async()=>{
+  localStorage.setItem('jomla_lang','en');
+  let fail;
+  apiRequest.mockImplementationOnce(()=>new Promise((_,reject)=>{fail=reject;}));
+  show();
+  const email=screen.getByRole('textbox');
+  fireEvent.change(email,{target:{value:'fixture@example.test'}});
+  fireEvent.submit(email.closest('form'));
+  fireEvent.change(screen.getByRole('combobox',{name:'Interface language'}),{target:{value:'fr'}});
+  expect(email).toHaveValue('fixture@example.test');
+  await act(async()=>fail({data:{code:'RECOVERY_UNAVAILABLE'}}));
+  expect(screen.getByRole('alert')).toHaveTextContent(/indisponible/);
+  expect(apiRequest.mock.calls[0][1].body.language).toBe('en');
+  fireEvent.change(screen.getByRole('combobox'),{target:{value:'en'}});
+  expect(screen.getByRole('alert')).toHaveTextContent('currently unavailable');
+  expect(email).toHaveValue('fixture@example.test');
+  apiRequest.mockResolvedValueOnce({});
+  fireEvent.submit(email.closest('form'));
+  await screen.findByRole('status');
+  expect(apiRequest.mock.calls[1][1].body).toEqual({email:'fixture@example.test',language:'en'});
+});
+test('A06 reset language change preserves both masked inputs and does not expose unknown server errors',async()=>{
+  localStorage.setItem('jomla_lang','en');
+  window.history.replaceState({},'','/reset-password#token='+'a'.repeat(64));
+  apiRequest.mockRejectedValueOnce(new Error('internal synthetic detail'));
+  show({reset:true});
+  const form=document.querySelector('.auth-card form');
+  fireEvent.change(form.elements.newPassword,{target:{value:'SyntheticOnly123!'}});
+  fireEvent.change(form.elements.confirmPassword,{target:{value:'SyntheticOnly123!'}});
+  fireEvent.change(screen.getByRole('combobox',{name:'Interface language'}),{target:{value:'fr'}});
+  expect(form.elements.newPassword).toHaveValue('SyntheticOnly123!');
+  expect(form.elements.confirmPassword).toHaveAttribute('type','password');
+  expect(window.location.hash).toBe('');
+  fireEvent.submit(form);
+  await screen.findByRole('alert');
+  expect(screen.queryByText('internal synthetic detail')).not.toBeInTheDocument();
+  expect(apiRequest.mock.calls[0][1].body.language).toBe('fr');
+  expect(clearSession).not.toHaveBeenCalled();
+});

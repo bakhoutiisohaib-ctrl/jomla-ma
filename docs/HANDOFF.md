@@ -1,3 +1,5 @@
+2026-12-03 - A06 approved recovery/language disposition: 15-minute one-use email link copy, localized stable error codes, generic unknown failures, preserved input on locale change; 39/39 FE tests, build PASS, 12/12 scoped Chrome. Reference verified. A01-A06 scoped dispositions implemented; integrated visual UI-LOCK.3 remains open. Actual email/external services not activated. See V49_A06_RECOVERY_LANGUAGE.md.
+
 2026-12-03 - A05 approved external presentation: preserved actual V4.9 order, truthful partial availability, 57/57 scoped frontend, build PASS, 24/24 Chrome login pairs. Real external activation deferred; A06 and full UI-LOCK.3 remain open. See V49_A05_EXTERNAL_PRESENTATION.md.
 
 2026-12-03 - A04 supplier signup: approved two-stage fields and separate verification, canonical optional business types retained, stage styling/labels/note corrected. 37/37 scoped frontend, build PASS, 12/12 Chrome two-stage checks across four widths and three locales. Original reference verified. A05-A06 and UI-LOCK.3 remain open. See V49_A04_SUPPLIER_SIGNUP.md.
