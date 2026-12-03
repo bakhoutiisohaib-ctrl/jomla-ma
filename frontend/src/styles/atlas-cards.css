@@ -217,8 +217,9 @@ html[lang=ar] .atlas-public .atlas-density-card {
 /* Reference trust presentation. Only validated public statistics and actual
    verification status may reach the badge; no prototype scores are used. */
 .atlas-public .atlas-reference-card .atlas-card-image-badges {
- z-index:1; font-family:var(--v49-card-font); color:#19372b; line-height:1.75;
+ z-index:1; font-family:var(--v49-card-font); color:#19372b; line-height:1.6;
 }
+html[lang=ar] .atlas-public .atlas-reference-card .atlas-card-image-badges { line-height:1.75; }
 .atlas-public .atlas-reference-card .atlas-card-image-badges :is(.atlas-card-rating,.atlas-card-trust) {
  padding:3px 6px; gap:3px; font-family:var(--v49-card-font); font-size:10px;
  line-height:1.25; font-weight:700; color:#30342f; direction:ltr;
