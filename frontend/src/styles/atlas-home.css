@@ -105,6 +105,7 @@
 }
 html[lang=ar] .atlas-public .atlas-home-intro { --intro-font:"Jomla V49 Plex","Jomla V49 Inter",system-ui,-apple-system,sans-serif; line-height:1.75; }
 .atlas-public .atlas-home-intro :is(h1,h2,p,small,button,a,span,em,figcaption) { font-family:var(--intro-font); }
+.atlas-public .atlas-home-intro :is(.atlas-home-story,.atlas-home-copy,.atlas-home-scene,.atlas-home-actions,.atlas-home-supplier,.atlas-home-supplier>div) { font-family:var(--intro-font); }
 .atlas-public .atlas-home-story { grid-template-columns:minmax(0,1.08fr) minmax(0,1fr); min-height:268px; border-radius:17px; background:#f4e9d9; }
 .atlas-public .atlas-home-copy { padding:22px 26px; }
 .atlas-public .atlas-home-copy .atlas-eyebrow { display:block; font-family:var(--intro-font); font-size:11px; font-weight:750; letter-spacing:.3px; margin:0; line-height:inherit; }
