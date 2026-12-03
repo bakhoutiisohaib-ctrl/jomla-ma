@@ -17,7 +17,7 @@ async function verifyRootPath(directory){
   if(p==='/')break
  }
 }
-async function readPermit(directory){
+async function readPermit(directory,domain){
  const f=await fs.open(path.join(directory,'permit'),constants.O_RDONLY|constants.O_NOFOLLOW|constants.O_NONBLOCK)
  try{
   const s=await f.stat()
@@ -25,7 +25,7 @@ async function readPermit(directory){
   const raw=await f.readFile('utf8')
   if(!raw.endsWith('\n'))throw unavailable()
   const parts=raw.slice(0,-1).split('\n')
-  if(parts.length!==5||parts[0]!=='phone-startup-v1'||!id.test(parts[1])||!uuid.test(parts[2])||!integer.test(parts[3])||!integer.test(parts[4]))throw unavailable()
+  if(parts.length!==5||parts[0]!==domain||!id.test(parts[1])||!uuid.test(parts[2])||!integer.test(parts[3])||!integer.test(parts[4]))throw unavailable()
   const [wall,uptime]=parts.slice(3).map(Number)
   if(!Number.isSafeInteger(wall)||!Number.isSafeInteger(uptime))throw unavailable()
   return {id:parts[1],boot:parts[2],wall,uptime}
@@ -39,13 +39,13 @@ async function verifyTime(p){
  if(!Number.isSafeInteger(uptime)||!Number.isSafeInteger(wall)||age<0||age>MAX_AGE||
     Math.abs(wall-p.wall-age)>MAX_DRIFT)throw unavailable()
 }
-async function consumePhoneStartupPermitReceipt({directory}={}){
+async function consumeStartupPermitReceipt({directory}={},domain){
  try{
   if(process.platform!=='linux'||process.getuid()===0||typeof directory!=='string'||!path.isAbsolute(directory)||path.resolve(directory)!==directory||directory==='/')throw unavailable()
   await verifyRootPath(directory)
   const ledger=path.join(directory,'used'),s=await fs.lstat(ledger)
   if(!s.isDirectory()||s.uid!==process.getuid()||(s.mode&0o777)!==0o700||await fs.realpath(ledger)!==ledger)throw unavailable()
-  const permit=await readPermit(directory)
+  const permit=await readPermit(directory,domain)
   await verifyTime(permit)
   // Consume before allowing any startup, even if later checks or startup fail.
   const receipt=await fs.open(path.join(ledger,'permit-'+permit.id),constants.O_WRONLY|constants.O_CREAT|constants.O_EXCL|constants.O_NOFOLLOW,0o600)
@@ -56,5 +56,7 @@ async function consumePhoneStartupPermitReceipt({directory}={}){
   return Object.freeze({clock:createPhoneClockFence(),permitId:permit.id,assertFresh:()=>verifyTime(permit)})
  }catch{throw unavailable()}
 }
+const consumePhoneStartupPermitReceipt=options=>consumeStartupPermitReceipt(options,'phone-startup-v1')
+const consumeOidcStartupPermitReceipt=options=>consumeStartupPermitReceipt(options,'oidc-startup-v1')
 async function consumePhoneStartupPermit(options){return (await consumePhoneStartupPermitReceipt(options)).clock}
-module.exports={consumePhoneStartupPermit,consumePhoneStartupPermitReceipt,verifyRootPath}
+module.exports={consumePhoneStartupPermit,consumePhoneStartupPermitReceipt,consumeOidcStartupPermitReceipt,verifyRootPath}

@@ -3,6 +3,7 @@
 const {test}=require('node:test'),a=require('node:assert/strict')
 const fs=require('node:fs/promises'),os=require('node:os'),path=require('node:path')
 const {generateKeyPairSync,randomBytes,createHash}=require('node:crypto')
+const {execFileSync}=require('node:child_process')
 if(process.platform!=='linux'||process.getuid()===0||!process.env.MONGOMS_SYSTEM_BINARY)throw Error('Requires non-root Linux and explicit local disposable Mongo binary')
 process.env.NODE_ENV='test'
 process.env.JWT_SECRET='synthetic-only-local-oidc-ipc-pilot'
@@ -16,6 +17,7 @@ const {createOidcIpcPilotRouters}=require('../services/oidcIpcPilotAuth')
 const {createOidcCredentialBrokerTransport}=require('../services/oidcCredentialBroker')
 const {createOidcIpcBroker,createOidcIpcClient}=require('../services/oidcIpc')
 const {inspectOidcReadiness}=require('../services/oidcReadiness')
+const {captureOidcReference,oidcConfigDigest}=require('../services/oidcStartupReference')
 const origin='https://jomla.example.test',host='jomla.example.test',tenant='9188040d-6c67-4c5b-b112-36a304b66dad'
 const ids={apple:'ma.synthetic.jomla.web',microsoft:'22222222-2222-2222-2222-222222222222'}
 const password='Synthetic-fixture-password!'
@@ -30,15 +32,62 @@ test('actual Linux Unix IPC and Mongo pilot assembly with synthetic providers',a
  const db=mongoose.connection.db
  a.equal(db.databaseName,'jomla_oidc_ipc_pilot_isolated')
  const configs=['apple','microsoft'].map(provider=>({provider,clientId:ids[provider],socketPath:path.join(dir,provider),ipcKey:rand(),cookieKey:rand(),handoffKey:rand()}))
- const opts={origin,abuseKey:rand(),providers:configs}
+ // Root provisioning is confined to a fresh operator-owned disposable directory.
+ const sudo=(...args)=>execFileSync('sudo',['-n',...args],{encoding:'utf8'}).trim()
+ const root=sudo('mktemp','-d','/opt/jomla-oidc-startup-lab-XXXXXXXX')
+ a.match(root,/^\/opt\/jomla-oidc-startup-lab-[A-Za-z0-9]+$/)
+ t.after(()=>{sudo('rm','-r','--',root)})
+ sudo('chmod','755',root)
+ const startupDirectory=path.join(root,'startup'),referenceDirectory=path.join(root,'reference')
+ for(const d of [startupDirectory,referenceDirectory])sudo('install','-d','-o','root','-g','root','-m','755',d)
+ sudo('install','-d','-o',String(process.getuid()),'-g',String(process.getgid()),'-m','700',path.join(startupDirectory,'used'))
+ const opts={origin,abuseKey:rand(),providers:configs,startupDirectory,referenceDirectory}
+ async function install(directory,name,bytes,mode='440'){
+  const local=path.join(dir,'provision-'+name)
+  await fs.writeFile(local,bytes,{mode:0o600})
+  try{sudo('install','-o','root','-g',String(process.getgid()),'-m',mode,local,path.join(directory,name))}finally{await fs.unlink(local)}
+ }
+ const refKey=rand(),lineage=rand().toString('hex').slice(0,32)
+ let expected
+ async function authorize({domain='oidc-startup-v1',reference=expected,configDigest=oidcConfigDigest(opts),permitBinding=true,referenceMode='440'}={}){
+  const id=rand().toString('hex').slice(0,32),boot=(await fs.readFile('/proc/sys/kernel/random/boot_id','utf8')).trim()
+  const uptime=Math.round(Number((await fs.readFile('/proc/uptime','utf8')).split(' ')[0])*1000),wall=Date.now()
+  await install(startupDirectory,'permit',[domain,id,boot,wall,uptime,''].join('\n'),'444')
+  if(reference){
+   await install(referenceDirectory,'reference.key',refKey)
+   await install(referenceDirectory,'reference.json',JSON.stringify({version:1,permitId:permitBinding?id:'0'.repeat(32),database:db.databaseName,configDigest,reference}),referenceMode)
+  }
+  return id
+ }
+ const used=()=>fs.readdir(path.join(startupDirectory,'used'))
  await t.test('readiness blocks incomplete database before assembly',async()=>{await a.rejects(createOidcIpcPilotRouters(opts),{status:503})})
- await Supplier.createCollection();await AuditLog.createCollection()
+ await Supplier.createCollection();await AuditLog.createCollection();await db.createCollection('organizations');await db.createCollection('memberships')
  for(const {key,...options} of INDEXES)await Supplier.collection.createIndex(key,options)
  for(const service of ['oidcAuthorizationFlow','oidcHandoff','oidcAbuseGuard']){
   const {COLLECTION,TTL_INDEX}=require('../services/'+service)
   const c=await db.createCollection(COLLECTION);await c.createIndex({expiresAt:1},{name:TTL_INDEX,expireAfterSeconds:0})
  }
  a.equal((await inspectOidcReadiness(db)).status,'DATABASE_CHECK_PASS')
+ expected=await captureOidcReference(db,{key:refKey,lineage,quiescent:true})
+ await t.test('wrong permit domain cannot authorize OIDC startup',async()=>{
+  await authorize({domain:'phone-startup-v1'})
+  await a.rejects(createOidcIpcPilotRouters(opts),{status:503})
+  a.equal((await used()).length,0)
+ })
+ await t.test('wrong reference binding, config and writable reference each burn only their permit',async()=>{
+  for(const change of [{permitBinding:false},{configDigest:'0'.repeat(64)},{referenceMode:'644'}]){
+   const id=await authorize(change)
+   await a.rejects(createOidcIpcPilotRouters(opts),{status:503})
+   a.ok((await used()).includes('permit-'+id))
+   await a.rejects(createOidcIpcPilotRouters(opts),{status:503})
+  }
+ })
+ await t.test('stale independent database reference blocks startup',async()=>{
+  const id=await authorize()
+  const row=await db.collection('memberships').insertOne({fixture:true})
+  try{await a.rejects(createOidcIpcPilotRouters(opts),{status:503});a.ok((await used()).includes('permit-'+id))}
+  finally{await db.collection('memberships').deleteOne({_id:row.insertedId})}
+ })
  await t.test('rejects injected transport, credentials, reused keys and duplicate provider',async()=>{
   for(const bad of [{...opts,exchange:()=>{}},{...opts,providers:[{...configs[0],microsoftSecret:'fixture'}]},{...opts,abuseKey:configs[0].ipcKey},{...opts,providers:[configs[0],configs[0]]}])await a.rejects(createOidcIpcPilotRouters(bad),{status:503})
  })
@@ -57,7 +106,12 @@ test('actual Linux Unix IPC and Mongo pilot assembly with synthetic providers',a
   const broker=createOidcIpcBroker({socketPath:p.socketPath,key:p.ipcKey,provider:p.provider,transport:{resolveKey:transport.resolveKey,exchange:async arg=>{ipcCounts[p.provider]++;a.equal(new URLSearchParams(arg.body).has('client_secret'),false);return transport.exchange(arg)}}})
   brokers.push(broker);await broker.start()
  }
+ const permit=await authorize()
  const routers=await createOidcIpcPilotRouters(opts)
+ await t.test('fresh root-authorized startup succeeds once; replay denied',async()=>{
+  a.ok((await used()).includes('permit-'+permit))
+  await a.rejects(createOidcIpcPilotRouters(opts),{status:503})
+ })
  const app=express();app.set('trust proxy',1)
  for(const p of configs)app.use(prefix(p.provider),routers[p.provider])
  app.get('/profile',authenticate,(req,res)=>res.json({id:String(req.account._id),role:req.account.role}))
