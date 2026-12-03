@@ -79,6 +79,8 @@ html[lang=ar] .atlas-auth {--auth-font:"Jomla V49 Plex","Jomla V49 Inter",system
 
 /* Login only: compact reference rhythm, real locale control and available methods.
    Keep input text at 16px on phones and retain explicit keyboard focus. */
+/* Preserve the reference content width when login fits without a scrollbar. */
+html:has(.atlas-auth-login) {scrollbar-gutter:stable}
 .atlas-auth-login .auth-stage {min-height:100vh;min-height:100svh;justify-content:center}
 .atlas-auth-login :is(.auth-header,.auth-card,.auth-seller) {flex:none}
 .atlas-auth-login .auth-header {gap:6px}

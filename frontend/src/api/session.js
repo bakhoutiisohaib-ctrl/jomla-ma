@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react';
 
 const SESSION_EVENT = 'jomla:session-change';
+export const OIDC_ATTEMPT_KEY = 'jomla:oidc-attempt-v1';
 function storedToken() {
   return localStorage.getItem('supplierToken') || localStorage.getItem('adminToken') || '';
 }
@@ -21,6 +22,7 @@ export function getSessionToken() {
 export function setSession(token) {
   localStorage.setItem('supplierToken', token);
   localStorage.removeItem('adminToken');
+  localStorage.removeItem(OIDC_ATTEMPT_KEY);
   window.dispatchEvent(new Event(SESSION_EVENT));
 }
 export function clearSession(expectedToken) {
@@ -28,6 +30,7 @@ export function clearSession(expectedToken) {
   if (expectedToken !== undefined && storedToken() !== expectedToken) return;
   localStorage.removeItem('supplierToken');
   localStorage.removeItem('adminToken');
+  localStorage.removeItem(OIDC_ATTEMPT_KEY);
   window.dispatchEvent(new Event(SESSION_EVENT));
 }
 export function subscribeSession(listener) {

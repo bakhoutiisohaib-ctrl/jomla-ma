@@ -6,8 +6,8 @@ import {OidcStartPanel,OidcCompletePage} from './OidcAuthPanel';
 import LoginPage from './LoginPage';
 import {ExternalLinkPanel} from './ExternalAuthPanel';
 import {externalRequest,externalProfile,useExternalMethods,parseExternalMethods} from './externalAuth';
-import {validateOidcAuthorization,rememberOidcPending,readOidcPending} from './oidcNavigation';
-import {getSessionToken,setSession} from '../../api/session';
+import {validateOidcAuthorization,rememberOidcPending,readOidcPending,beginOidcAttempt,clearOidcPending,currentOidcAttempt} from './oidcNavigation';
+import {getSessionToken,setSession,clearSession,OIDC_ATTEMPT_KEY} from '../../api/session';
 jest.mock('./externalAuth',()=>({...jest.requireActual('./externalAuth'),externalRequest:jest.fn(),externalProfile:jest.fn(),useExternalMethods:jest.fn()}));
 const id='a'.repeat(24),other='b'.repeat(24),token='fixture.header.signature';
 const wrap=component=>render(<LanguageProvider>{component}</LanguageProvider>);
@@ -53,7 +53,7 @@ test('wrong profile cannot replace session',async()=>{
  wrap(<OidcCompletePage/>);click('Continue Microsoft');await screen.findByText(/Cannot complete sign-in/);expect(getSessionToken()).toBe('');
 });
 test('changed session before completion refuses network',async()=>{
- await prepare();setSession(token);wrap(<OidcCompletePage/>);click('Continue Microsoft');await screen.findByText(/Cannot complete sign-in/);expect(externalRequest).not.toHaveBeenCalled();expect(getSessionToken()).toBe(token);
+ await prepare();setSession(token);wrap(<OidcCompletePage/>);await screen.findByText(/Cannot complete sign-in/);expect(screen.queryByRole('button',{name:'Continue Microsoft'})).toBeNull();expect(externalRequest).not.toHaveBeenCalled();expect(getSessionToken()).toBe(token);
 });
 test('late profile after session replacement cannot overwrite it',async()=>{
  await prepare();let resolve;externalRequest.mockResolvedValueOnce({account:{id,role:'buyer'},token});externalProfile.mockReturnValueOnce(new Promise(r=>{resolve=r}));
@@ -70,4 +70,39 @@ test('disabled capability denies completion even with valid pending metadata',as
 });
 test('staff cannot access new link options',()=>{
  wrap(<ExternalLinkPanel account={{_id:id,role:'staff'}}/>);expect(screen.queryByRole('button',{name:'Apple'})).toBeNull();
+});
+
+test('superseded async begin cannot overwrite or clear a newer pending record',async()=>{
+ let resolve;externalRequest.mockReturnValueOnce(new Promise(r=>{resolve=r}));
+ const redirect=jest.fn(),view=wrap(<OidcStartPanel method="microsoft" redirect={redirect}/>);
+ click('Continue to Microsoft');await waitFor(()=>expect(externalRequest).toHaveBeenCalledTimes(1));
+ const old=localStorage.getItem(OIDC_ATTEMPT_KEY);view.unmount();
+ const fresh=await rememberOidcPending({provider:'apple',intent:'login',expiry:Date.now()+60000,token:''});
+ await act(async()=>resolve(issued('microsoft')));
+ expect(readOidcPending()).toEqual(fresh);expect(redirect).not.toHaveBeenCalled();
+ clearOidcPending(old,{invalidate:true});expect(readOidcPending()).toEqual(fresh);
+});
+test('superseded digest cannot publish stale metadata',async()=>{
+ const old=beginOidcAttempt();
+ const work=rememberOidcPending({provider:'microsoft',intent:'login',expiry:Date.now()+60000,token:'',attempt:old});
+ const newer=beginOidcAttempt();
+ await expect(work).rejects.toThrow('OIDC_SESSION_CHANGED');
+ expect(currentOidcAttempt(newer)).toBe(true);expect(readOidcPending()).toBeNull();
+});
+test('same token restored after logout does not revive pending link',async()=>{
+ setSession(token);await prepare('link','apple');clearSession();setSession(token);
+ expect(readOidcPending()).toBeNull();wrap(<OidcCompletePage/>);
+ expect(screen.queryByRole('button',{name:'Continue Apple'})).toBeNull();
+});
+test('another tab attempt invalidates visible complete form and late response',async()=>{
+ await prepare();let resolve;externalRequest.mockReturnValueOnce(new Promise(r=>{resolve=r}));
+ const onLogin=jest.fn();wrap(<OidcCompletePage onLogin={onLogin}/>);click('Continue Microsoft');
+ await waitFor(()=>expect(externalRequest).toHaveBeenCalledTimes(1));
+ let fresh;await act(async()=>{fresh=beginOidcAttempt();window.dispatchEvent(new Event('storage'));resolve({account:{id,role:'buyer'},token})});
+ expect(currentOidcAttempt(fresh)).toBe(true);expect(onLogin).not.toHaveBeenCalled();expect(externalProfile).not.toHaveBeenCalled();
+ expect(screen.queryByRole('button',{name:'Continue Microsoft'})).toBeNull();
+});
+test('cancel invalidates only its own pending attempt without network',async()=>{
+ await prepare();const attempt=readOidcPending().attempt,onBack=jest.fn();wrap(<OidcCompletePage onBack={onBack}/>);
+ click('Cancel');expect(onBack).toHaveBeenCalledTimes(1);expect(currentOidcAttempt(attempt)).toBe(false);expect(readOidcPending()).toBeNull();expect(externalRequest).not.toHaveBeenCalled();
 });
