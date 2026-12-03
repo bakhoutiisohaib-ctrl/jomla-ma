@@ -193,3 +193,39 @@ test('dedicated team registration retains staff role and explains invitation acc
   expect(apiRequest.mock.calls[0][1].body).toMatchObject({role:'staff',email:'staff@example.test'});
   expect(apiRequest.mock.calls[0][1].body).not.toHaveProperty('permissions');
 });
+
+test.each(['buyer','supplier','staff'])('%s password visibility never unmasks confirmation or submits the form',role=>{
+  localStorage.setItem('jomla_lang','en');
+  render(<LanguageProvider><RegisterPage initialRole={role} onBack={jest.fn()}/></LanguageProvider>);
+  const form=document.querySelector('form'),password=form.elements.password,confirmation=form.elements.confirmPassword;
+  fireEvent.change(password,{target:{value:'SyntheticOnly123!'}});
+  fireEvent.change(confirmation,{target:{value:'Different123!'}});
+  expect(password).toHaveAttribute('type','password');
+  expect(confirmation).toHaveAttribute('type','password');
+  fireEvent.click(screen.getByRole('button',{name:'Show password'}));
+  expect(password).toHaveAttribute('type','text');
+  expect(confirmation).toHaveAttribute('type','password');
+  expect(screen.getByRole('button',{name:'Hide password'})).toHaveAttribute('aria-pressed','true');
+  expect(password).toHaveValue('SyntheticOnly123!');
+  expect(apiRequest).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole('button',{name:'Hide password'}));
+  expect(password).toHaveAttribute('type','password');
+  fireEvent.click(screen.getByRole('button',{name:'Show password'}));
+  fireEvent.submit(form);
+  expect(password).toHaveAttribute('type','password');
+  expect(screen.getByRole('alert')).toHaveTextContent('Passwords do not match');
+  expect(apiRequest).not.toHaveBeenCalled();
+});
+test('supplier password is hidden when returning to account stage',()=>{
+  localStorage.setItem('jomla_lang','en');
+  render(<LanguageProvider><RegisterPage initialRole="supplier" onBack={jest.fn()}/></LanguageProvider>);
+  const form=document.querySelector('form');
+  for(const [name,value] of Object.entries({name:'Fixture owner',email:'fixture@example.test',password:'SyntheticOnly123!',confirmPassword:'SyntheticOnly123!'}))fireEvent.change(form.elements[name],{target:{value}});
+  fireEvent.click(screen.getByRole('button',{name:'Show password'}));
+  fireEvent.submit(form);
+  expect(screen.getByRole('heading',{name:'Business details'})).toBeVisible();
+  fireEvent.click(screen.getByRole('button',{name:'Back',exact:true}));
+  expect(form.elements.password).toHaveAttribute('type','password');
+  expect(form.elements.password).toHaveValue('SyntheticOnly123!');
+  expect(apiRequest).not.toHaveBeenCalled();
+});

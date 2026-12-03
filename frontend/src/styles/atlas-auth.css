@@ -221,3 +221,10 @@ html:has(.auth-registration-form) {scrollbar-gutter:stable}
  .auth-registration .auth-role-option input {position:static;width:16px;height:16px;min-height:16px;opacity:1;margin:3px 0 0}
  .auth-registration .auth-role-option:focus-within {outline-color:Highlight}
 }
+
+/* A02: reference password eye with a 44px control and a separate masked confirmation. */
+.auth-registration .auth-registration-password .auth-password {display:flex;align-items:center;margin:0}
+.auth-registration .auth-registration-form .auth-registration-password #auth-register-password {padding-left:13px;padding-right:52px}
+.auth-registration .auth-registration-password .auth-password button {display:grid;place-items:center;left:auto;right:4px;top:0;bottom:auto;width:44px;height:44px;padding:0;border-radius:8px;color:#5b6e61}
+.auth-registration .auth-registration-password .auth-password button:not(:disabled):hover {background:#eef3ef;color:#19372b}
+.auth-registration .auth-registration-password .auth-eye-slash {position:absolute;inset:50% auto auto 50%;transform:translate(-50%,-50%);width:21px;height:21px;pointer-events:none}
