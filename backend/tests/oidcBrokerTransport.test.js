@@ -90,3 +90,40 @@ test('uncacheable key is not reused',async()=>{
  await expect(broker.resolveKey('test')).rejects.toThrow('OIDC_TRANSPORT_UNAVAILABLE')
  expect(fetchImpl).toHaveBeenCalledTimes(1)
 })
+test.each(['no-store','no-cache','max-age=0',''])('uncacheable concurrent requests cannot share %s',async cc=>{
+ let release
+ const {broker,fetchImpl}=setup('apple',url=>new Promise(r=>{release=()=>r(response(url,{keys:[jwk]},{headers:{'cache-control':cc}}))}))
+ const first=broker.resolveKey('test'),second=broker.resolveKey('test')
+ const both=Promise.allSettled([first,second]);release()
+ const [a,b]=await both
+ expect(a).toMatchObject({status:'fulfilled',value:jwk})
+ expect(b.status).toBe('rejected')
+ expect(b.reason.code).toBe('OIDC_TRANSPORT_UNAVAILABLE')
+ expect(fetchImpl).toHaveBeenCalledTimes(1)
+})
+test('no-store fresh lookup after unchanged throttle, changed key observed',async()=>{
+ let t=0,rotated=false
+ const {broker,fetchImpl}=setup('apple',url=>response(url,{keys:[{...jwk,kid:rotated?'new':'test'}]},{headers:{'cache-control':'no-store'}}),()=>t)
+ expect((await broker.resolveKey('test')).kid).toBe('test')
+ rotated=true;t=29999
+ await expect(broker.resolveKey('new')).rejects.toThrow('OIDC_TRANSPORT_UNAVAILABLE')
+ t=30000
+ expect((await broker.resolveKey('new')).kid).toBe('new')
+ expect(fetchImpl).toHaveBeenCalledTimes(2)
+})
+test('response expiring while in flight is not shared or retained',async()=>{
+ let t=0,release
+ const {broker,fetchImpl}=setup('apple',url=>new Promise(r=>{release=()=>r(response(url,{keys:[jwk]},{headers:{'cache-control':'max-age=1'}}))}),()=>t)
+ const first=broker.resolveKey('test'),second=broker.resolveKey('test')
+ const both=Promise.allSettled([first,second]);t=1500;release()
+ const [a,b]=await both
+ expect(a.status).toBe('fulfilled');expect(b.status).toBe('rejected')
+ await expect(broker.resolveKey('test')).rejects.toThrow('OIDC_TRANSPORT_UNAVAILABLE')
+ expect(fetchImpl).toHaveBeenCalledTimes(1)
+})
+test('unknown no-store key gives null only to initiating request',async()=>{
+ const {broker,fetchImpl}=setup('apple',url=>response(url,{keys:[jwk]},{headers:{'cache-control':'no-store'}}))
+ const [a,b]=await Promise.allSettled([broker.resolveKey('unknown'),broker.resolveKey('test')])
+ expect(a).toEqual({status:'fulfilled',value:null});expect(b.status).toBe('rejected')
+ expect(fetchImpl).toHaveBeenCalledTimes(1)
+})

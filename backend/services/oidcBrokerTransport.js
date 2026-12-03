@@ -69,10 +69,25 @@ function createOidcBrokerTransport({provider,tenant,clientId,redirectUri,fetchIm
   if(typeof kid!=='string'||!kidPattern.test(kid))return null
   const t=now()
   if(cache&&t<cache.expires&&cache.keys.has(kid))return cache.keys.get(kid)
-  if(inFlight)return (await inFlight).keys.get(kid)||null
+  // An uncacheable response belongs only to the initiating request.
+  // Concurrent waiters must not reuse it.
+  if(inFlight){
+   const fresh=await inFlight
+   if(!fresh.shareable||now()>=fresh.expires)throw unavailable()
+   return fresh.keys.get(kid)||null
+  }
   if(t<next){if(!cache||t>=cache.expires)throw unavailable();return null}
   next=t+REFRESH
-  inFlight=(async()=>{try{const {data,headers}=await json(keysUrl);const keys=parseKeys(data);now();cache={keys,expires:t+ttl(headers)};return cache}catch{cache=null;throw unavailable()}})()
+  cache=null
+  inFlight=(async()=>{
+   try{
+    const {data,headers}=await json(keysUrl)
+    const keys=parseKeys(data),expires=t+ttl(headers),shareable=now()<expires
+    const fresh={keys,expires,shareable}
+    if(shareable)cache=fresh
+    return fresh
+   }catch{cache=null;throw unavailable()}
+  })()
   try{return (await inFlight).keys.get(kid)||null}finally{inFlight=null}
  }
  return Object.freeze({exchange,resolveKey})

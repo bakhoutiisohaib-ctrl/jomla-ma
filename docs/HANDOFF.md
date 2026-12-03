@@ -1,3 +1,5 @@
+2026-12-03 - OIDC no-store correction: 198/198 Windows tests (7 new), 8/8 native Unix regression; live read-only Apple and Microsoft public-key/IPC probes both passed. Strict no-store concurrency and original 30-second throttle retained. Apple throughput, native systemd recovery and Microsoft service-level egress OPEN. No UI/production change or gate advancement. See [checkpoint](V49_OIDC_NO_STORE.md).
+
 2026-12-03 - OIDC authenticated Unix IPC checkpoint: 191/191 Windows regressions, 8/8 actual Linux socket checks; Apple and Microsoft public JWKS preflight succeeded, Apple real key read through restricted systemd broker verified in partial run. Recovery harness failed; native Microsoft acceptance and full isolation remain OPEN. No UI/production changes or gate advancement. See [checkpoint](V49_OIDC_IPC.md).
 
 2026-12-03 - Apple/Microsoft OIDC broker-side transport candidate: 191/191 targeted tests in seven suites (27 new), fixed endpoints and bounded synthetic responses, no runtime mount. Native isolated broker/IPC/egress and live provider acceptance OPEN. No UI or production changes; no gate advancement. See [checkpoint](V49_OIDC_BROKER_TRANSPORT.md).
