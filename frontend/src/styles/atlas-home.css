@@ -34,7 +34,7 @@
 .atlas-public[data-page=home] #market-main { padding-top:24px; }
 .atlas-public[data-page=home] .atlas-catalog-tools:empty { display:none; }
 .atlas-home-intro :is(a,button):focus-visible, .atlas-home-category-list button:focus-visible { outline:3px solid #a76529; outline-offset:3px; }
-@media(max-width:1000px) and (min-width:701px) {
+@media(max-width:1110px) and (min-width:701px) {
  .atlas-home-intro { grid-template-columns:minmax(0,1fr); }
  .atlas-home-supplier { display:grid; grid-template-columns:auto 1fr auto; gap:16px; padding:16px 20px; align-items:center; }
  .atlas-home-supplier button { max-width:240px; } .atlas-home-supplier small { display:none; }
@@ -137,10 +137,11 @@ html[lang=ar] .atlas-public .atlas-home-copy .atlas-eyebrow { letter-spacing:nor
 .atlas-public .atlas-home-supplier small { display:block; font-size:11px; color:#69806d; border-top:1px solid #dce6db; margin:4px 0 0; padding:9px 0 0; line-height:inherit; }
 .atlas-public .atlas-home-supplier .primary { width:100%; font-size:13px; max-width:none; }
 .atlas-public[data-page=home] #market-main { padding-top:14px; }
-@media(max-width:1000px) {
+@media(max-width:1110px) {
  .atlas-public .atlas-home-intro { grid-template-columns:minmax(0,1fr); }
- .atlas-public .atlas-home-supplier { display:grid; grid-template-columns:auto 1fr auto; align-items:center; }
+ .atlas-public .atlas-home-supplier { display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; }
  .atlas-public .atlas-home-supplier small { display:none; }
+ .atlas-public .atlas-home-supplier .primary { min-width:190px; width:auto; max-width:none; }
 }
 @media(max-width:700px) {
  .atlas-public .atlas-home-intro { width:calc(100% - 22px); padding-inline:0; margin-top:14px; gap:14px; }
