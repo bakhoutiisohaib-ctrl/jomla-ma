@@ -1,3 +1,5 @@
+2026-12-03 - Apple/Microsoft OIDC broker-side transport candidate: 191/191 targeted tests in seven suites (27 new), fixed endpoints and bounded synthetic responses, no runtime mount. Native isolated broker/IPC/egress and live provider acceptance OPEN. No UI or production changes; no gate advancement. See [checkpoint](V49_OIDC_BROKER_TRANSPORT.md).
+
 2026-12-02 - More menu corrective checkpoint: modal restored, four mobile destinations, 17/17 targeted tests, 12 browser pairs with 48 primary rows matching measured dimensions/styles. Secondary real actions still extend dialog; no visual exception or gate closure. See [report](v49-ui-lock0-menu-remediation-20261202.md). No backend/production changes.
 
 2026-12-02 - Directory refinement: final 10/10 targeted tests, successful build, exact measured directory/grid/first-row styles and geometry across 12 paired scenarios, all ten choices reachable and focus restored. 24 captures, no recorded JS exceptions. Truthful copy and accessibility target retained; overall UI-LOCK.0 remains OPEN, no global parity claim. See [report](v49-ui-lock0-directory-refinement-20261202.md). No backend/production changes.
