@@ -209,3 +209,27 @@ describe('Apple pilot provider backoff',()=>{
   expect(fetchImpl).toHaveBeenCalledTimes(1)
  })
 })
+describe('Microsoft explicit common transport',()=>{
+ const root='https://login.microsoftonline.com/common',personal='https://login.microsoftonline.com/9188040d-6c67-4c5b-b112-36a304b66dad/v2.0'
+ const build=fn=>setup('microsoft',fn,()=>0,{tenant:'common',microsoftCommon:true})
+ test('accepts fixed common endpoint and mixed provider key scopes',async()=>{
+  const {broker,fetchImpl}=build(url=>response(url,{keys:[{...jwk,issuer:'https://login.microsoftonline.com/{tenantid}/v2.0'},{...jwk,kid:'personal',issuer:personal}]}))
+  expect((await broker.resolveKey('test')).issuer).toBe('https://login.microsoftonline.com/{tenantid}/v2.0')
+  expect((await broker.resolveKey('personal')).issuer).toBe(personal)
+  expect(fetchImpl).toHaveBeenCalledTimes(1)
+  expect(fetchImpl.mock.calls[0][0]).toBe(root+'/discovery/v2.0/keys')
+ })
+ test('token exchange only through fixed common destination',async()=>{
+  const {broker,input,fetchImpl}=build()
+  await expect(broker.exchange(input)).rejects.toThrow('OIDC_TRANSPORT_UNAVAILABLE')
+  expect(fetchImpl).not.toHaveBeenCalled()
+  expect(await broker.exchange({...input,url:root+'/oauth2/v2.0/token'})).toEqual({status:200,idToken:'a.b.c'})
+ })
+ test.each(['https://example.test/'+tenant+'/v2.0',root+'/v2.0',personal+'/',personal+'?x=1'])('rejects invalid key issuer %s',async issuer=>{
+  const {broker}=build(url=>response(url,{keys:[{...jwk,issuer}]}))
+  await expect(broker.resolveKey('test')).rejects.toThrow('OIDC_TRANSPORT_UNAVAILABLE')
+ })
+ test('common mode is opt-in and cannot configure arbitrary authority',()=>{
+  for(const opts of [{tenant:'common'},{tenant,microsoftCommon:true},{tenant:'https://example.test',microsoftCommon:true},{tenant:'common',microsoftCommon:'true'}])expect(()=>setup('microsoft',undefined,()=>0,opts)).toThrow('OIDC_TRANSPORT_UNAVAILABLE')
+ })
+})

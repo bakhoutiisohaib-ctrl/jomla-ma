@@ -105,3 +105,28 @@ test('invalid config fails before exchange',()=>{
  expect(()=>build('microsoft',jest.fn(),{tenant:'common'})).toThrow('OIDC_FLOW_UNAVAILABLE')
  expect(()=>build('apple',undefined)).toThrow('OIDC_FLOW_UNAVAILABLE')
 })
+
+describe('Microsoft common authorization',()=>{
+ const common={tenant:'common',microsoftCommon:true,resolveKey:async()=>({...publicKey.export({format:'jwk'}),kid:'test',issuer:'https://login.microsoftonline.com/{tenantid}/v2.0'})}
+ test.each([tenant,'9188040d-6c67-4c5b-b112-36a304b66dad'])('fixed common endpoints and issuer-bound token for %s',async tid=>{
+  const {flow,exchange,input,params}=await setup('microsoft',common)
+  exchange.mockResolvedValueOnce({status:200,idToken:sign('microsoft',params.get('nonce'),{tid,iss:'https://login.microsoftonline.com/'+tid+'/v2.0'})})
+  expect((await collection.findOne({})).authority).toBe('common')
+  expect(await flow.complete(input)).toEqual({provider:'microsoft',issuer:'https://login.microsoftonline.com/'+tid+'/v2.0',subject:'fixture-subject'})
+  expect(exchange.mock.calls[0][0].url).toBe('https://login.microsoftonline.com/common/oauth2/v2.0/token')
+  expect(params.get('code_challenge_method')).toBe('S256')
+ })
+ test('common and fixed-tenant challenges cannot be consumed across authority modes',async()=>{
+  const {flow,exchange,input}=await setup('microsoft',common)
+  await expect(build('microsoft',exchange).complete(input)).rejects.toMatchObject({status:401})
+  expect(exchange).not.toHaveBeenCalled()
+  await flow.complete(input)
+  const fixed=await setup('microsoft')
+  await expect(build('microsoft',fixed.exchange,common).complete(fixed.input)).rejects.toMatchObject({status:401})
+  expect(fixed.exchange).not.toHaveBeenCalled()
+ })
+ test('rejects ambiguous authority configuration',()=>{
+  for(const opts of [{tenant:'common'},{tenant:'organizations',microsoftCommon:true},{tenant,microsoftCommon:true},{tenant:'common',microsoftCommon:'true'}])expect(()=>build('microsoft',jest.fn(),opts)).toThrow('OIDC_FLOW_UNAVAILABLE')
+  expect(()=>build('apple',jest.fn(),{tenant:'common',microsoftCommon:true})).toThrow('OIDC_FLOW_UNAVAILABLE')
+ })
+})

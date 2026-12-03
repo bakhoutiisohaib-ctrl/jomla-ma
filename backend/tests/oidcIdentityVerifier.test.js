@@ -92,3 +92,32 @@ test('Apple invalid burst leaves one fresh no-store lookup available to a valid 
  await expect(verify(sign('apple'),nonce)).rejects.toMatchObject({status:503})
  expect(fetchImpl).toHaveBeenCalledTimes(1)
 })
+describe('explicit Microsoft common authority',()=>{
+ const personal='9188040d-6c67-4c5b-b112-36a304b66dad'
+ const common=options=>verifier('microsoft',{allowedTenants:undefined,microsoftCommon:true,...options})
+ test.each([t1,t2,personal])('accepts correctly signed issuer-scoped identity %s',async tid=>{
+  const resolveKey=jest.fn(async()=>({...jwk,issuer:msIssuer(tid===personal?personal:'{tenantid}')}))
+  expect(await common({resolveKey})(sign('microsoft',{tid,iss:msIssuer(tid)}),nonce)).toEqual({provider:'microsoft',issuer:msIssuer(tid),subject:'opaque-subject'})
+  expect(resolveKey).toHaveBeenCalledWith('fixture')
+ })
+ test.each([{tid:'common',iss:msIssuer('common')},{tid:t2},{iss:'https://example.test/'+t1+'/v2.0'},{iss:msIssuer(t1)+'/'},{ver:'1.0'},{aud:'wrong'}])('rejects inconsistent claims before key lookup %j',async patch=>{
+  const resolveKey=jest.fn()
+  await expect(common({resolveKey})(sign('microsoft',patch),nonce)).rejects.toMatchObject({status:401})
+  expect(resolveKey).not.toHaveBeenCalled()
+ })
+ test('rejects a valid signature made using a key restricted to another tenant',async()=>{
+  await expect(common({resolveKey:async()=>({...jwk,issuer:msIssuer(personal)})})(sign('microsoft'),nonce)).rejects.toMatchObject({status:401})
+ })
+ test('requires signature even with plausible common claims',async()=>{
+  await expect(common()(sign('microsoft',{},foreign),nonce)).rejects.toMatchObject({status:401})
+ })
+ test('same subject in two issuers does not become one identity',async()=>{
+  const v=common()
+  expect(await v(sign('microsoft'),nonce)).not.toEqual(await v(sign('microsoft',{tid:t2,iss:msIssuer(t2)}),nonce))
+ })
+ test('common mode explicitly selected without conflicting allowlist',()=>{
+  expect(()=>verifier('microsoft',{microsoftCommon:true})).toThrow('OIDC_PROOF_UNAVAILABLE')
+  expect(()=>verifier('apple',{microsoftCommon:true,allowedTenants:undefined})).toThrow('OIDC_PROOF_UNAVAILABLE')
+  expect(()=>verifier('microsoft',{microsoftCommon:'true'})).toThrow('OIDC_PROOF_UNAVAILABLE')
+ })
+})

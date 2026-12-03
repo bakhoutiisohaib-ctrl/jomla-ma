@@ -13,15 +13,16 @@ const subject=/^[\x21-\x7e]{1,255}(?![\s\S])/
 const reject=()=>Object.assign(Error('OIDC_PROOF_INVALID'),{code:'OIDC_PROOF_INVALID',status:401})
 const unavailable=()=>Object.assign(Error('OIDC_PROOF_UNAVAILABLE'),{code:'OIDC_PROOF_UNAVAILABLE',status:503})
 
-function createOidcIdentityVerifier({provider,clientId,allowedTenants,resolveKey,clock=()=>Math.floor(Date.now()/1000)}={}){
+function createOidcIdentityVerifier({provider,clientId,allowedTenants,microsoftCommon=false,resolveKey,clock=()=>Math.floor(Date.now()/1000)}={}){
  const microsoft=provider==='microsoft'
+ if(typeof microsoftCommon!=='boolean'||(microsoftCommon&&(!microsoft||allowedTenants!==undefined)))throw unavailable()
  if(!['apple','microsoft'].includes(provider)||typeof resolveKey!=='function'||typeof clock!=='function'||
    typeof clientId!=='string'||(microsoft?!uuid.test(clientId):! /^[A-Za-z0-9.-]{1,255}(?![\s\S])/.test(clientId)))throw unavailable()
- // Initial scope must be explicitly configured; never accept arbitrary tenants
+ // Explicit common mode or a fixed tenant allowlist; never accept arbitrary authorities
  // or let untrusted claims choose a discovery URL.
- if(microsoft&&(!Array.isArray(allowedTenants)||!allowedTenants.length||
+ if(microsoft&&!microsoftCommon&&(!Array.isArray(allowedTenants)||!allowedTenants.length||
    allowedTenants.some(t=>typeof t!=='string'||!uuid.test(t))))throw unavailable()
- const tenants=new Set(microsoft?allowedTenants:[])
+ const tenants=new Set(microsoft&&!microsoftCommon?allowedTenants:[])
  const issuers=microsoft?[...tenants].map(t=>MS+t+'/v2.0'):[APPLE]
  function currentTime(){
    const now=clock()
@@ -31,7 +32,7 @@ function createOidcIdentityVerifier({provider,clientId,allowedTenants,resolveKey
  // Unverified claims are useful ONLY for early rejection. All checks run
  // again on the signature-verified claims before producing any proof.
  function checkClaims(c,expectedNonce,now){
-   if(!c||typeof c!=='object'||Array.isArray(c)||!issuers.includes(c.iss)||
+   if(!c||typeof c!=='object'||Array.isArray(c)||(!microsoftCommon&&!issuers.includes(c.iss))||
      c.aud!==clientId||(c.azp!==undefined&&c.azp!==clientId)||
      !Number.isSafeInteger(c.exp)||!Number.isSafeInteger(c.iat)||c.iat>now+30||c.exp<=now||
      c.exp<=c.iat||now-c.iat>300||c.exp-c.iat>7200||
@@ -39,7 +40,7 @@ function createOidcIdentityVerifier({provider,clientId,allowedTenants,resolveKey
      typeof c.sub!=='string'||!subject.test(c.sub)||
      typeof c.nonce!=='string'||!nonce.test(c.nonce)||
      !timingSafeEqual(Buffer.from(c.nonce),Buffer.from(expectedNonce)))throw reject()
-   if(microsoft&&(c.ver!=='2.0'||typeof c.tid!=='string'||!tenants.has(c.tid)||c.iss!==MS+c.tid+'/v2.0'))throw reject()
+   if(microsoft&&(c.ver!=='2.0'||typeof c.tid!=='string'||!uuid.test(c.tid)||(!microsoftCommon&&!tenants.has(c.tid))||c.iss!==MS+c.tid+'/v2.0'))throw reject()
  }
  return async function verify(token,expectedNonce){
    if(typeof token!=='string'||token.length>16384||! /^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+(?![\s\S])/.test(token)||
@@ -67,7 +68,7 @@ function createOidcIdentityVerifier({provider,clientId,allowedTenants,resolveKey
    }catch{throw unavailable()}
    const now=currentTime()
    let c
-   try{c=jwt.verify(token,key,{algorithms:['RS256'],issuer:issuers,audience:clientId,clockTimestamp:now,clockTolerance:0})}catch{throw reject()}
+   try{c=jwt.verify(token,key,{algorithms:['RS256'],issuer:microsoftCommon?decoded.payload.iss:issuers,audience:clientId,clockTimestamp:now,clockTolerance:0})}catch{throw reject()}
    checkClaims(c,expectedNonce,now)
    if(microsoft){
      if(jwk.issuer!==c.iss&&jwk.issuer!==MS+'{tenantid}/v2.0')throw reject()

@@ -7,11 +7,12 @@ const kidPattern=/^[A-Za-z0-9_-]{1,128}(?![\s\S])/
 const b64=/^[A-Za-z0-9_-]+(?![\s\S])/
 const unavailable=()=>Object.assign(Error('OIDC_TRANSPORT_UNAVAILABLE'),{code:'OIDC_TRANSPORT_UNAVAILABLE',status:503})
 const exact=(o,ks)=>o&&typeof o==='object'&&!Array.isArray(o)&&Object.keys(o).length===ks.length&&ks.every(k=>Object.hasOwn(o,k))
-function createOidcBrokerTransport({provider,tenant,clientId,redirectUri,fetchImpl,appleCapacityPilot=false,pilotGuard,clock=()=>Number(process.hrtime.bigint()/1000000n)}={}){
+function createOidcBrokerTransport({provider,tenant,microsoftCommon=false,clientId,redirectUri,fetchImpl,appleCapacityPilot=false,pilotGuard,clock=()=>Number(process.hrtime.bigint()/1000000n)}={}){
  const ms=provider==='microsoft'
+ if(typeof microsoftCommon!=='boolean'||(microsoftCommon&&(!ms||tenant!=='common')))throw unavailable()
  if(pilotGuard!==undefined&&(!appleCapacityPilot||!pilotGuard||typeof pilotGuard.begin!=='function'))throw unavailable()
  if(typeof appleCapacityPilot!=='boolean'||(appleCapacityPilot&&provider!=='apple'))throw unavailable()
- if(!['apple','microsoft'].includes(provider)||typeof fetchImpl!=='function'||typeof clock!=='function'||typeof clientId!=='string'||(ms?(!uuid.test(tenant||'')||!uuid.test(clientId)):(!/^[A-Za-z0-9.-]{1,255}(?![\s\S])/.test(clientId)||tenant!==undefined)))throw unavailable()
+ if(!['apple','microsoft'].includes(provider)||typeof fetchImpl!=='function'||typeof clock!=='function'||typeof clientId!=='string'||(ms?((!microsoftCommon&&(typeof tenant!=='string'||!uuid.test(tenant)))||!uuid.test(clientId)):(!/^[A-Za-z0-9.-]{1,255}(?![\s\S])/.test(clientId)||tenant!==undefined)))throw unavailable()
  let redirect
  try{redirect=new URL(redirectUri)}catch{throw unavailable()}
  if(redirect.protocol!=='https:'||redirect.href!==redirectUri||redirect.username||redirect.password||redirect.search||redirect.hash)throw unavailable()
@@ -85,7 +86,10 @@ function createOidcBrokerTransport({provider,tenant,clientId,redirectUri,fetchIm
   const keys=new Map()
   for(const k of data.keys){
    if(!k||typeof k.kid!=='string'||!kidPattern.test(k.kid)||keys.has(k.kid)||k.kty!=='RSA'||(k.alg!==undefined&&k.alg!=='RS256')||(k.use!==undefined&&k.use!=='sig')||(k.key_ops!==undefined&&(!Array.isArray(k.key_ops)||!k.key_ops.includes('verify')))||typeof k.n!=='string'||k.n.length>1024||!b64.test(k.n)||typeof k.e!=='string'||k.e.length>16||!b64.test(k.e)||['d','p','q','dp','dq','qi','oth'].some(f=>Object.hasOwn(k,f)))throw unavailable()
-   if(ms&&k.issuer!==root+'/v2.0'&&k.issuer!=='https://login.microsoftonline.com/{tenantid}/v2.0')throw unavailable()
+   if(ms&&k.issuer!=='https://login.microsoftonline.com/{tenantid}/v2.0'){
+    const prefix='https://login.microsoftonline.com/',suffix='/v2.0'
+    if(typeof k.issuer!=='string'||!k.issuer.startsWith(prefix)||!k.issuer.endsWith(suffix)||!uuid.test(k.issuer.slice(prefix.length,-suffix.length))||(!microsoftCommon&&k.issuer!==root+suffix))throw unavailable()
+   }
    const key=createPublicKey({key:{kty:'RSA',n:k.n,e:k.e},format:'jwk'})
    if(key.asymmetricKeyDetails.modulusLength<2048)throw unavailable()
    keys.set(k.kid,Object.freeze({kid:k.kid,kty:'RSA',alg:'RS256',use:'sig',n:k.n,e:k.e,...(ms?{issuer:k.issuer}:{})}))

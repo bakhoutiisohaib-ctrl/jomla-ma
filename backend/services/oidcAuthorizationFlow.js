@@ -5,7 +5,7 @@ const {randomBytes,createHash,createPrivateKey}=require('node:crypto')
 const jwt=require('jsonwebtoken')
 const {createOidcIdentityVerifier}=require('./oidcIdentityVerifier')
 const COLLECTION='oidc_auth_challenges_v1',TTL_INDEX='oidc_challenge_expiry_v1',TTL_MS=300000
-const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
+const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(?![\s\S])/
 const random=()=>randomBytes(32).toString('base64url')
 const valid=s=>typeof s==='string'&&/^[A-Za-z0-9_-]{43}(?![\s\S])/.test(s)
 const digest=s=>createHash('sha256').update(s).digest('hex')
@@ -19,21 +19,22 @@ function scope(c){
  if(c.intent==='link'&&own(c,['intent','browserSecret','accountId','tokenVersion'])&&typeof c.accountId==='string'&&/^[a-f0-9]{24}(?![\s\S])/.test(c.accountId)&&Number.isSafeInteger(c.tokenVersion)&&c.tokenVersion>=0)return {intent:'link',browserHash:digest(c.browserSecret),accountId:c.accountId,tokenVersion:c.tokenVersion}
  throw invalid()
 }
-function createOidcAuthorizationFlow({provider,clientId,tenant,redirectUri,appleTeamId,appleKeyId,applePrivateKey,microsoftSecret,collection,resolveKey,exchange,clock=Date.now}={}){
+function createOidcAuthorizationFlow({provider,clientId,tenant,microsoftCommon=false,redirectUri,appleTeamId,appleKeyId,applePrivateKey,microsoftSecret,collection,resolveKey,exchange,clock=Date.now}={}){
  const ms=provider==='microsoft'
+ if(typeof microsoftCommon!=='boolean'||(microsoftCommon&&(!ms||tenant!=='common')))throw unavailable()
  if(!['apple','microsoft'].includes(provider)||!collection||typeof exchange!=='function'||typeof clock!=='function')throw unavailable()
  let redirect
  try{redirect=new URL(redirectUri)}catch{throw unavailable()}
  if(redirect.protocol!=='https:'||redirect.username||redirect.password||redirect.search||redirect.hash||redirect.href!==redirectUri||
    !redirect.hostname.includes('.')||redirect.hostname==='localhost'||/^[0-9.]+$/.test(redirect.hostname))throw unavailable()
- if(ms&&(!uuid.test(tenant||'')||typeof microsoftSecret!=='string'||!microsoftSecret||microsoftSecret.length>4096))throw unavailable()
+ if(ms&&((!microsoftCommon&&(typeof tenant!=='string'||!uuid.test(tenant)))||typeof microsoftSecret!=='string'||!microsoftSecret||microsoftSecret.length>4096))throw unavailable()
  let appleKey
  if(!ms){
    if(!/^[A-Z0-9]{10}$/.test(appleTeamId||'')||! /^[A-Z0-9]{10}$/.test(appleKeyId||''))throw unavailable()
    try{appleKey=createPrivateKey(applePrivateKey);if(appleKey.asymmetricKeyType!=='ec'||appleKey.asymmetricKeyDetails.namedCurve!=='prime256v1')throw unavailable()}catch{throw unavailable()}
  }
  const issuer=ms?'https://login.microsoftonline.com/'+tenant+'/oauth2/v2.0':'https://appleid.apple.com/auth'
- const verify=createOidcIdentityVerifier({provider,clientId,allowedTenants:ms?[tenant]:undefined,resolveKey,clock:()=>Math.floor(clock()/1000)})
+ const verify=createOidcIdentityVerifier({provider,clientId,allowedTenants:ms&&!microsoftCommon?[tenant]:undefined,microsoftCommon,resolveKey,clock:()=>Math.floor(clock()/1000)})
  function now(){const t=clock();if(!Number.isSafeInteger(t)||t<=0||t>8640000000000000-TTL_MS)throw unavailable();return new Date(t)}
  async function ready(){
    let indexes;try{indexes=await collection.indexes({maxTimeMS:5000})}catch{throw unavailable()}
@@ -42,7 +43,7 @@ function createOidcAuthorizationFlow({provider,clientId,tenant,redirectUri,apple
  async function begin(context){
    const bound=scope(context);await ready()
    const state=random(),nonce=random(),pkce=ms?random():null,issuedAt=now(),expiresAt=new Date(issuedAt.getTime()+TTL_MS)
-   try{const r=await collection.insertOne({_id:digest(state),provider,clientId,redirectUri,...bound,nonce,pkce,issuedAt,expiresAt},write);if(!r.acknowledged)throw unavailable()}catch{throw unavailable()}
+   try{const r=await collection.insertOne({_id:digest(state),provider,clientId,redirectUri,...(ms?{authority:tenant}:{}),...bound,nonce,pkce,issuedAt,expiresAt},write);if(!r.acknowledged)throw unavailable()}catch{throw unavailable()}
    const url=new URL(issuer+'/authorize')
    // No profile/email scope or refresh token requested. Identity-only pilot.
    const params={client_id:clientId,redirect_uri:redirectUri,response_type:'code',response_mode:ms?'query':'form_post',state,nonce,...(ms?{scope:'openid',code_challenge_method:'S256',code_challenge:createHash('sha256').update(pkce).digest('base64url')}:{})}
@@ -52,7 +53,7 @@ function createOidcAuthorizationFlow({provider,clientId,tenant,redirectUri,apple
  async function complete(input){
    if(!own(input,['state','code','context'])||!valid(input.state)||typeof input.code!=='string'||! /^[\x21-\x7e]{1,4096}(?![\s\S])/.test(input.code))throw invalid()
    const bound=scope(input.context);await ready()
-   const selector={_id:digest(input.state),provider,clientId,redirectUri,...bound}
+   const selector={_id:digest(input.state),provider,clientId,redirectUri,...(ms?{authority:tenant}:{}),...bound}
    let row
    try{row=await collection.findOne({...selector,expiresAt:{$gt:now()}},{readPreference:'primary',maxTimeMS:5000,collation:{locale:'simple'}})}catch{throw unavailable()}
    if(!row||!valid(row.nonce)||(ms?!valid(row.pkce):row.pkce!==null)||

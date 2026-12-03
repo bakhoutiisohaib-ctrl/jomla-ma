@@ -110,3 +110,29 @@ test('identical subjects from different providers can belong to different accoun
  expect((await (await attempt('apple')).complete()).account.id).toBe(String(a._id))
  expect((await (await attempt('microsoft')).complete()).account.id).toBe(String(b._id))
 })
+
+test('common Microsoft issuer separation through explicit buyer/supplier linking and session issuance',async()=>{
+ const personal='9188040d-6c67-4c5b-b112-36a304b66dad'
+ const options={tenant:'common',microsoftCommon:true,resolveKey:async()=>({...rsa.publicKey.export({format:'jwk'}),kid:'test',issuer:'https://login.microsoftonline.com/{tenantid}/v2.0'})}
+ const shared='same-subject-across-issuers'
+ async function perform(user,tid){
+  let nonce
+  const exchange=jest.fn(async()=>({status:200,idToken:jwt.sign({iss:'https://login.microsoftonline.com/'+tid+'/v2.0',aud:client,sub:shared,nonce,iat:Math.floor(now/1000),exp:Math.floor(now/1000)+600,ver:'2.0',tid},rsa.privateKey,{algorithm:'RS256',keyid:'test'})}))
+  const flow=make('microsoft',exchange,options)
+  const params=new URL((user?await flow.beginLink(browser,session(user)):await flow.beginLogin(browser)).authorizationUrl).searchParams
+  nonce=params.get('nonce')
+  const input={state:params.get('state'),code:'synthetic-code',browserSecret:browser,...(user?{session:session(user),password}:{})}
+  return user?flow.completeLink(input):flow.completeLogin(input)
+ }
+ const buyer=await account({role:'buyer'}),supplier=await account({role:'supplier'})
+ await perform(buyer,personal);await perform(supplier,tenant)
+ const one=await perform(null,personal),two=await perform(null,tenant)
+ expect(one.account.id).toBe(String(buyer._id));expect(two.account.id).toBe(String(supplier._id))
+ expect(one.account.role).toBe('buyer');expect(two.account.role).toBe('supplier')
+ for(const result of [one,two]){
+  const p=await request(app).get('/api/suppliers/me/profile').set('Authorization','Bearer '+result.token)
+  expect(p.status).toBe(200);expect(p.body.role).toBe(result.account.role)
+ }
+ await expect(perform(null,'33333333-3333-3333-3333-333333333333')).rejects.toMatchObject({status:401})
+ expect(await Supplier.countDocuments()).toBe(2)
+})
