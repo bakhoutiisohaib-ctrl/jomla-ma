@@ -108,3 +108,21 @@ test('catalog pending, failure, retry and confirmed empty results remain distinc
  expect(document.querySelector('.atlas-catalog-empty')).toBeNull();
  expect(document.querySelector('.atlas-catalog-error')).toBeNull();
 });
+
+test('optional catalog density preserves the default layout, products and search request', async()=>{
+ render(<App/>);
+ await screen.findByRole('heading',{name:item.name});
+ const toggle=document.querySelector('.atlas-catalog-density');
+ const grid=document.querySelector('.atlas-dense-product-grid');
+ expect(toggle).toHaveAttribute('aria-pressed','false');
+ expect(grid).not.toHaveClass('atlas-catalog-compact');
+ const calls=fetch.mock.calls.filter(([url])=>String(url).includes('/products/search')).length;
+ fireEvent.click(toggle);
+ expect(toggle).toHaveAttribute('aria-pressed','true');
+ expect(grid).toHaveClass('atlas-catalog-compact');
+ expect(screen.getByRole('heading',{name:item.name})).toBeInTheDocument();
+ expect(fetch.mock.calls.filter(([url])=>String(url).includes('/products/search')).length).toBe(calls);
+ fireEvent.click(toggle);
+ expect(toggle).toHaveAttribute('aria-pressed','false');
+ expect(grid).not.toHaveClass('atlas-catalog-compact');
+});

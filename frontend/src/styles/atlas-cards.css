@@ -236,3 +236,26 @@ html[lang=ar] .atlas-public .atlas-reference-card .atlas-card-image-badges { lin
  .atlas-public .atlas-reference-card .atlas-card-rating>span { font-size:10px; }
  .atlas-public .atlas-reference-card .atlas-card-trust svg { width:10px; height:10px; }
 }
+
+/* V4.9 chooses columns by the catalog's available inline size. The grid extends
+   4px beyond main's content box on desktop and 10px on mobile, as measured above. */
+.atlas-public[data-page=home] #market-main { container:atlas-market-grid / inline-size; }
+.atlas-public[data-page=home] #market-main > .atlas-dense-product-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+@container atlas-market-grid (min-width:556px) {
+ .atlas-public[data-page=home] #market-main > .atlas-dense-product-grid { grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
+ .atlas-public[data-page=home] #market-main > .atlas-dense-product-grid.atlas-catalog-compact { grid-template-columns:repeat(4,minmax(0,1fr)); }
+}
+@media(max-width:700px) {
+ @container atlas-market-grid (min-width:550px) {
+  .atlas-public[data-page=home] #market-main > .atlas-dense-product-grid { grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
+  .atlas-public[data-page=home] #market-main > .atlas-dense-product-grid.atlas-catalog-compact { grid-template-columns:repeat(4,minmax(0,1fr)); }
+ }
+}
+@container atlas-market-grid (min-width:796px) {
+ .atlas-public[data-page=home] #market-main > .atlas-dense-product-grid { grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; }
+ .atlas-public[data-page=home] #market-main > .atlas-dense-product-grid.atlas-catalog-compact { grid-template-columns:repeat(5,minmax(0,1fr)); }
+}
+@container atlas-market-grid (min-width:1076px) {
+ .atlas-public[data-page=home] #market-main > .atlas-dense-product-grid { grid-template-columns:repeat(5,minmax(0,1fr)); gap:12px; }
+ .atlas-public[data-page=home] #market-main > .atlas-dense-product-grid.atlas-catalog-compact { grid-template-columns:repeat(6,minmax(0,1fr)); }
+}
