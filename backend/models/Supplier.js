@@ -24,6 +24,11 @@ const SupplierSchema = new mongoose.Schema({
   authGoogleLinkAuditId: { type: String, select: false, match: /^[a-f0-9]{24}(?![\s\S])/ },
   authPhoneLinkAuditId: { type: String, select: false, match: /^[a-f0-9]{24}(?![\s\S])/ },
   authPhoneE164:      { type: String, select: false, match: /^\+212[67][0-9]{8}(?![\s\S])/ },
+  // Private deferred OIDC identities; explicit index migration required.
+  authAppleIdentityHash: { type: String, select: false, match: /^[a-f0-9]{64}(?![\s\S])/ },
+  authAppleLinkAuditId: { type: String, select: false, match: /^[a-f0-9]{24}(?![\s\S])/ },
+  authMicrosoftIdentityHash: { type: String, select: false, match: /^[a-f0-9]{64}(?![\s\S])/ },
+  authMicrosoftLinkAuditId: { type: String, select: false, match: /^[a-f0-9]{24}(?![\s\S])/ },
   passwordResetHash: { type: String, select: false },
   passwordResetExpiresAt: { type: Date, select: false },
   passwordResetVersion: { type: Number, select: false },

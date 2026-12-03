@@ -1,0 +1,112 @@
+require('./helpers/pilotIsolation')
+const mongoose=require('mongoose'),bcrypt=require('bcryptjs'),jwt=require('jsonwebtoken'),request=require('supertest')
+const {MongoMemoryServer}=require('mongodb-memory-server')
+const {randomBytes,generateKeyPairSync}=require('node:crypto')
+const app=require('../server'),Supplier=require('../models/Supplier'),AuditLog=require('../models/AuditLog')
+const {INDEXES,ACTION,UNKNOWN,createOidcAccountFlow}=require('../services/oidcAccountFlow')
+const {COLLECTION,TTL_INDEX}=require('../services/oidcAuthorizationFlow')
+const rsa=generateKeyPairSync('rsa',{modulusLength:2048}),ec=generateKeyPairSync('ec',{namedCurve:'prime256v1'})
+const tenant='11111111-1111-1111-1111-111111111111',client='22222222-2222-2222-2222-222222222222'
+const msIssuer='https://login.microsoftonline.com/'+tenant+'/v2.0',password='Synthetic-only-password!'
+const random=()=>randomBytes(32).toString('base64url')
+let mongo,collection,now,browser,hash,seq=0
+const session=u=>({id:String(u._id),tokenVersion:0})
+const field=p=>p==='apple'?'authAppleIdentityHash':'authMicrosoftIdentityHash'
+const receipt=p=>p==='apple'?'authAppleLinkAuditId':'authMicrosoftLinkAuditId'
+const make=(provider,exchange,options={})=>createOidcAccountFlow({provider,clientId:provider==='apple'?'ma.synthetic.jomla.web':client,tenant,redirectUri:'https://jomla.example.test/auth/callback',appleTeamId:'TEAM123456',appleKeyId:'KEY1234567',applePrivateKey:ec.privateKey.export({format:'pem',type:'pkcs8'}),microsoftSecret:'synthetic-only',collection,resolveKey:async()=>({...rsa.publicKey.export({format:'jwk'}),kid:'test',issuer:msIssuer}),exchange,clock:()=>now,...options})
+const account=extra=>Supplier.create({name:'Synthetic',email:'oidc-'+ ++seq+'@example.test',password:hash,role:'buyer',...extra})
+async function attempt(provider,user,subject='same-subject',extra={}){
+ let nonce
+ const exchange=jest.fn(async()=>({status:200,idToken:jwt.sign({iss:provider==='apple'?'https://appleid.apple.com':msIssuer,aud:provider==='apple'?'ma.synthetic.jomla.web':client,sub:subject,nonce,iat:Math.floor(now/1000),exp:Math.floor(now/1000)+600,...(provider==='microsoft'?{ver:'2.0',tid:tenant}:{}),...extra},rsa.privateKey,{algorithm:'RS256',keyid:'test'})}))
+ const flow=make(provider,exchange)
+ const start=user?await flow.beginLink(browser,session(user)):await flow.beginLogin(browser)
+ const params=new URL(start.authorizationUrl).searchParams;nonce=params.get('nonce')
+ const input={state:params.get('state'),code:'synthetic-code',browserSecret:browser,...(user?{session:session(user),password}:{})}
+ return {flow,input,exchange,complete:()=>user?flow.completeLink(input):flow.completeLogin(input)}
+}
+beforeAll(async()=>{
+ mongo=await MongoMemoryServer.create({instance:{dbName:'jomla_oidc_account_isolated',storageEngine:'wiredTiger',args:['--wiredTigerCacheSizeGB','0.25']}})
+ await mongoose.connect(mongo.getUri(),{autoIndex:false})
+ await Supplier.createCollection();await Supplier.collection.createIndex({email:1},{unique:true})
+ for(const {key,...opts} of INDEXES)await Supplier.collection.createIndex(key,opts)
+ collection=await mongoose.connection.db.createCollection(COLLECTION);await collection.createIndex({expiresAt:1},{name:TTL_INDEX,expireAfterSeconds:0})
+ hash=await bcrypt.hash(password,4)
+})
+afterAll(async()=>{await mongoose.disconnect();if(mongo)await mongo.stop()})
+beforeEach(async()=>{jest.restoreAllMocks();now=Date.now();browser=random();await Supplier.deleteMany({});await AuditLog.deleteMany({});await collection.deleteMany({})})
+describe.each(['apple','microsoft'])('%s account pilot',provider=>{
+ test.each(['buyer','supplier'])('links explicitly and logs in as actual %s with real protected API and logout',async role=>{
+   const u=await account({role,profilePending:role==='buyer'})
+   expect(await (await attempt(provider,u)).complete()).toEqual({id:String(u._id),provider,linked:true})
+   const result=await (await attempt(provider,null,'same-subject',{role:'admin',email:'other@example.test'})).complete()
+   expect(result.account).toEqual({id:String(u._id),role,profilePending:role==='buyer'})
+   const auth='Bearer '+result.token
+   const profile=await request(app).get('/api/suppliers/me/profile').set('Authorization',auth)
+   expect(profile.status).toBe(200);expect(profile.body.role).toBe(role)
+   for(const f of [field(provider),receipt(provider),'password'])expect(profile.body).not.toHaveProperty(f)
+   const event=await AuditLog.findOne({action:ACTION}).lean()
+   expect(event.details).toEqual({provider});expect(event.phase).toBe('completed')
+   expect(JSON.stringify(event)).not.toContain('same-subject');expect(JSON.stringify(event)).not.toContain(password)
+   expect((await request(app).post('/api/suppliers/logout').set('Authorization',auth)).status).toBe(200)
+   expect((await request(app).get('/api/suppliers/me/profile').set('Authorization',auth)).status).toBe(401)
+ })
+ test('matching email never links or creates an account',async()=>{
+   const u=await account()
+   await expect((await attempt(provider,null,'unlinked',{email:u.email,email_verified:true})).complete()).rejects.toMatchObject({status:401})
+   expect(await Supplier.countDocuments()).toBe(1)
+ })
+ test('wrong password burns challenge without binding',async()=>{
+   const u=await account(),a=await attempt(provider,u)
+   await expect(a.flow.completeLink({...a.input,password:'wrong'})).rejects.toMatchObject({status:403})
+   await expect(a.complete()).rejects.toMatchObject({status:401})
+   expect((await Supplier.findById(u._id).select('+'+field(provider)))[field(provider)]).toBeUndefined()
+ })
+ test('two accounts cannot claim the same identity concurrently',async()=>{
+   const a=await attempt(provider,await account()),b=await attempt(provider,await account())
+   const results=await Promise.allSettled([a.complete(),b.complete()])
+   expect(results.filter(r=>r.status==='fulfilled')).toHaveLength(1)
+   expect(await Supplier.countDocuments({[field(provider)]:{$exists:true}})).toBe(1)
+ })
+ test('binding cannot be silently replaced',async()=>{
+   const u=await account();await (await attempt(provider,u)).complete()
+   await expect(attempt(provider,u,'new-subject')).rejects.toMatchObject({status:409})
+ })
+ test.each(['admin','staff'])('privileged %s cannot link',async role=>{
+   await expect(attempt(provider,await account({role}))).rejects.toMatchObject({status:403})
+ })
+ test('revoked link session denied before exchange',async()=>{
+   const u=await account(),a=await attempt(provider,u)
+   await Supplier.updateOne({_id:u._id},{$inc:{tokenVersion:1}})
+   await expect(a.complete()).rejects.toMatchObject({status:403});expect(a.exchange).not.toHaveBeenCalled()
+ })
+ test('disabled account and missing audit receipt cannot sign in',async()=>{
+   const u=await account();await (await attempt(provider,u)).complete()
+   await Supplier.updateOne({_id:u._id},{$set:{isActive:false}})
+   await expect((await attempt(provider)).complete()).rejects.toMatchObject({status:401})
+   await Supplier.updateOne({_id:u._id},{$set:{isActive:true},$unset:{[receipt(provider)]:''}})
+   await expect((await attempt(provider)).complete()).rejects.toMatchObject({status:401})
+ })
+ test('unresolved audit blocks login',async()=>{
+   const u=await account();await (await attempt(provider,u)).complete()
+   await AuditLog.updateOne({targetId:u._id},{$set:{phase:'failed',failure:UNKNOWN}})
+   await expect((await attempt(provider)).complete()).rejects.toMatchObject({status:503})
+ })
+ test('ambiguous write cannot produce usable session',async()=>{
+   const u=await account(),a=await attempt(provider,u),original=Supplier.updateOne.bind(Supplier)
+   jest.spyOn(Supplier,'updateOne').mockImplementationOnce(async(...args)=>{await original(...args);throw Error('private db details')})
+   await expect(a.complete()).rejects.toMatchObject({status:503,message:UNKNOWN})
+   expect((await AuditLog.findOne({targetId:u._id})).failure).toBe(UNKNOWN)
+   await expect((await attempt(provider)).complete()).rejects.toMatchObject({status:503})
+ })
+ test('missing unique index prevents flow',async()=>{
+   const spec=INDEXES.find(i=>i.name.includes(provider));await Supplier.collection.dropIndex(spec.name)
+   try{await expect(attempt(provider)).rejects.toMatchObject({status:503})}
+   finally{const {key,...opts}=spec;await Supplier.collection.createIndex(key,opts)}
+ })
+})
+test('identical subjects from different providers can belong to different accounts',async()=>{
+ const a=await account(),b=await account()
+ await (await attempt('apple',a)).complete();await (await attempt('microsoft',b)).complete()
+ expect((await (await attempt('apple')).complete()).account.id).toBe(String(a._id))
+ expect((await (await attempt('microsoft')).complete()).account.id).toBe(String(b._id))
+})
