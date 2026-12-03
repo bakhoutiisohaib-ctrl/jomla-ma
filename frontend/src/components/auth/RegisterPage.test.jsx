@@ -142,3 +142,19 @@ test('supplier stages retain account and business data on back without submittin
   expect(apiRequest).not.toHaveBeenCalled();
   expect(done).not.toHaveBeenCalled();
 });
+
+test.each(['buyer','supplier'])('registration shows reference provider buttons without creating accounts via %s SSO',role=>{
+  localStorage.setItem('jomla_lang','en');
+  const seller=jest.fn();
+  render(<LanguageProvider><RegisterPage initialRole={role} onBack={jest.fn()} onBecomeSupplier={seller}/></LanguageProvider>);
+  for(const name of ['Google','Apple','Microsoft']){
+    const button=screen.getByRole('button',{name});
+    expect(button).toBeDisabled();
+    fireEvent.click(button);
+  }
+  expect(screen.getByText('External sign-up unavailable. Use your email.')).toBeVisible();
+  expect(apiRequest).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole('button',{name:'Seller Portal'}));
+  expect(seller).toHaveBeenCalledTimes(1);
+  expect(apiRequest).not.toHaveBeenCalled();
+});

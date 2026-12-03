@@ -7,8 +7,9 @@ import { Field, Notice } from '../common/WorkspaceUI';
 import { MarketIcon } from '../common/MarketLayout';
 import { BuyerContactForm } from './BuyerContactGate';
 import AuthScene from './AuthScene';
+import ReferenceSignInMethods from './ReferenceSignInMethods';
 import { BusinessTypeChoices } from '../common/BusinessTypes';
-export default function RegisterPage({ onBack, onRegister, onGoLogin, initialRole = 'buyer' }) {
+export default function RegisterPage({ onBack, onRegister, onGoLogin, onBecomeSupplier, initialRole = 'buyer' }) {
   const l = useLabels();
   const [form, setForm] = useState({ name: '', email: '', password: '', confirmPassword: '', phone: '', city: '', organization: '', gender: 'undisclosed', role: ['buyer', 'supplier', 'staff'].includes(initialRole) ? initialRole : 'buyer' });
   const [error, setError] = useState(''), [busy, setBusy] = useState(false), [created, setCreated] = useState(null), [details, setDetails] = useState(false);
@@ -39,7 +40,7 @@ export default function RegisterPage({ onBack, onRegister, onGoLogin, initialRol
       if (buyer) setCreated({ account, token: data.token }); else proceed(account, data.token);
     } catch (e) { if (active.current() && e.name !== 'AbortError') setError(e.message); } finally { if (active.finish()) setBusy(false); }
   }
-  if (created && created.token !== sessionToken) return <AuthScene onBack={onBack} registration>
+  if (created && created.token !== sessionToken) return <AuthScene onBack={onBack} registration onSeller={onBecomeSupplier}>
     <h1>{l('تغيرت الجلسة', 'La session a changé', 'Session changed')}</h1>
     <p role="status">{l('تابع من حسابك الحالي أو سجّل الدخول مجدداً.', 'Continuez avec votre compte actuel ou reconnectez-vous.', 'Continue with your current account or sign in again.')}</p>
     {onGoLogin && <button type="button" onClick={onGoLogin}>{l('دخول الحساب', 'Se connecter', 'Sign in')}</button>}
@@ -54,7 +55,7 @@ export default function RegisterPage({ onBack, onRegister, onGoLogin, initialRol
   if (!buyer) fields.unshift(['name', l('الاسم', 'Nom', 'Name'), 'text', 'name'], ['organization', l('اسم الشركة', 'Entreprise', 'Company'), 'text', 'organization']);
   if (!buyer) fields.push(['phone', l('الهاتف', 'Téléphone', 'Phone'), 'tel', 'tel'], ['city', l('المدينة', 'Ville', 'City'), 'text', 'address-level2']);
   if(supplier&&supplierStep===2) fields.push(fields.splice(fields.findIndex(([key])=>key==='phone'),1)[0]);
-  return <AuthScene onBack={onBack} registration>
+  return <AuthScene onBack={onBack} registration onSeller={onBecomeSupplier}>
     <form className="auth-registration-form" onSubmit={submit} aria-busy={busy}><h1 ref={heading} tabIndex={-1}>{supplier?(supplierStep===1?l('فتح متجر مورّد','Ouvrir une boutique','Open a supplier store'):l('تفاصيل نشاطك التجاري','Détails de votre activité','Business details')):l('إنشاء حساب جديد','Créer un compte','Create account')}</h1>
     <p className="auth-intro">{buyer ? l('سجّل ببريدك وابدأ التصفح. يمكنك إضافة معلوماتك لاحقاً.', 'Inscrivez-vous avec votre e-mail et commencez à explorer. Ajoutez vos coordonnées plus tard.', 'Sign up with your email and start browsing. Add your details later.') : supplier&&supplierStep===2 ? l('\u0623\u0643\u0645\u0644 \u0628\u064a\u0627\u0646\u0627\u062a \u0627\u0644\u0627\u062a\u0635\u0627\u0644 \u0648\u0646\u0634\u0627\u0637\u0643 \u0627\u0644\u062a\u062c\u0627\u0631\u064a.','Compl\u00e9tez vos coordonn\u00e9es et votre activit\u00e9.','Complete your contact and business details.') : l('أنشئ حسابك، ثم جهز شركتك ومتجرك من مساحة المورد.', 'Créez votre compte, puis préparez votre entreprise et votre boutique dans votre espace.', 'Create your account, then set up your company and store.')}</p>
     <div className="form-grid">
@@ -65,10 +66,12 @@ export default function RegisterPage({ onBack, onRegister, onGoLogin, initialRol
           ['staff',l('موظف مورد (يتطلب دعوة)','Collaborateur (invitation requise)','Staff (invitation required)'),'']
         ].map(([role,title,hint])=><label key={role} className={'auth-role-option'+(form.role===role?' selected':'')}><input type="radio" aria-label={title} name="accountRole" value={role} checked={form.role===role} disabled={busy} onChange={()=>{setSupplierStep(1);setError('');setForm(previous=>({...previous,role}));}}/><span><strong>{title}</strong>{hint&&<small>{hint}</small>}</span></label>)}
       </fieldset>}
+      {buyer&&<div className="auth-registration-providers"><ReferenceSignInMethods registration methods={{}}/></div>}
     {supplier&&<div className="auth-registration-steps" aria-label={l('مراحل التسجيل','Étapes','Registration steps')}><span aria-current={supplierStep===1?"step":undefined}>1 · {l("بيانات المتجر","Compte","Account")}</span><span aria-current={supplierStep===2?"step":undefined}>2 · {l("تفاصيل النشاط","Activité","Business")}</span></div>}
-      {fields.filter(([key])=>!supplier||(supplierStep===1?!['phone','city'].includes(key):['phone','city'].includes(key))).map(([key, label, type, autoComplete]) => <Field key={key} label={label} name={key} disabled={busy} type={type} dir={['email', 'password', 'tel'].includes(type) ? 'ltr' : undefined} autoCapitalize="none" required={key !== 'organization'} minLength={type === 'password' ? 8 : undefined} autoComplete={autoComplete} value={form[key]} onChange={e => setForm({ ...form, [key]: e.target.value })} />)}
+      {fields.filter(([key])=>!supplier||(supplierStep===1?!['phone','city'].includes(key):['phone','city'].includes(key))).map(([key, label, type, autoComplete]) => <Field key={key} label={label} name={key} disabled={busy} type={type} dir={['email', 'password', 'tel'].includes(type) ? 'ltr' : undefined} list={supplier&&key==="city"?"auth-registration-cities":undefined} autoCapitalize="none" required={key !== 'organization'} minLength={type === 'password' ? 8 : undefined} autoComplete={autoComplete} value={form[key]} onChange={e => setForm({ ...form, [key]: e.target.value })} />)}
+      {supplier&&supplierStep===2&&<datalist id="auth-registration-cities">{['الدار البيضاء','طنجة','الرباط','فاس','مراكش','أكادير','مكناس','وجدة'].map(city=><option key={city} value={city}/>)}</datalist>}
       {buyer && <Field label={l('الجنس (اختياري)', 'Genre (facultatif)', 'Gender (optional)')}><select disabled={busy} value={form.gender} onChange={e => setForm({ ...form, gender: e.target.value })}><option value="undisclosed">{l('أفضل عدم الإفصاح', 'Je préfère ne pas préciser', 'Prefer not to say')}</option><option value="female">{l('أنثى', 'Femme', 'Female')}</option><option value="male">{l('ذكر', 'Homme', 'Male')}</option></select></Field>}
-    </div>{supplier && supplierStep===2 && <BusinessTypeChoices values={businessTypes} onChange={setBusinessTypes} disabled={busy}/>}<Notice error>{error}</Notice><div className={supplier&&supplierStep===2?"auth-registration-actions":"auth-registration-action"}>{supplier&&supplierStep===2&&<button className="auth-registration-back" type="button" disabled={busy} onClick={()=>{setError("");setSupplierStep(1)}}>{l("رجوع","Retour","Back")}</button>}<button type="submit" className="primary auth-submit" disabled={busy}>{busy ? l('جاري إنشاء الحساب…', 'Création du compte…', 'Creating account…') : supplier&&supplierStep===1?l('المتابعة للخطوة 2','Continuer','Continue to step 2'):l('إنشاء الحساب', 'Créer mon compte', 'Create account')}</button></div></form>
+    </div>{supplier && supplierStep===2 && <BusinessTypeChoices values={businessTypes} onChange={setBusinessTypes} disabled={busy}/>}<Notice error>{error}</Notice><div className={supplier&&supplierStep===2?"auth-registration-actions":"auth-registration-action"}>{supplier&&supplierStep===2&&<button className="auth-registration-back" type="button" disabled={busy} onClick={()=>{setError("");setSupplierStep(1)}}>{l("رجوع","Retour","Back")}</button>}<button type="submit" className="primary auth-submit" disabled={busy}>{busy ? l('جاري إنشاء الحساب…', 'Création du compte…', 'Creating account…') : supplier&&supplierStep===1?l('المتابعة للخطوة 2','Continuer','Continue to step 2'):l('إنشاء الحساب', 'Créer mon compte', 'Create account')}</button></div>{supplier&&supplierStep===1&&<div className="auth-registration-providers"><ReferenceSignInMethods registration methods={{}}/></div>}</form>
     {onGoLogin && <div className="auth-create"><span>{l('عندك حساب؟', 'Déjà inscrit ?', 'Already have an account?')}</span><button type="button" onClick={onGoLogin}>{l('دخول الحساب', 'Se connecter', 'Sign in')}</button></div>}
   </AuthScene>;
 }

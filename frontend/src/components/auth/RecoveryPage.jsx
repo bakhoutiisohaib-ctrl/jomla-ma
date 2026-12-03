@@ -6,7 +6,7 @@ import { useTranslation } from '../../i18n/LanguageContext';
 import { Field, Notice } from '../common/WorkspaceUI';
 import AuthScene from './AuthScene';
 
-export default function RecoveryPage({ reset = false, onBack, onLogin, onRequest }) {
+export default function RecoveryPage({ reset = false, onBack, onLogin, onRequest, onBecomeSupplier }) {
   const l = useLabels(), { lang } = useTranslation();
   const [token] = useState(() => reset ? new URLSearchParams(window.location.hash.slice(1)).get('token') || '' : '');
   const [email, setEmail] = useState(''), [password, setPassword] = useState(''), [confirmation, setConfirmation] = useState('');
@@ -36,7 +36,7 @@ export default function RecoveryPage({ reset = false, onBack, onLogin, onRequest
     } catch (e) { if (active.current() && e.name !== 'AbortError') setError(messages[e.data?.code] || (e.status === 429 ? messages.RECOVERY_RATE_LIMITED : e.message)); }
     finally { if (active.finish()) setBusy(false); }
   }
-  return <AuthScene recovery onBack={onBack}>
+  return <AuthScene recovery onBack={onBack} onSeller={onBecomeSupplier}>
     <h1>{reset ? l('كلمة مرور جديدة', 'Nouveau mot de passe', 'New password') : l('\u0627\u0633\u062a\u0639\u0627\u062f\u0629 \u0643\u0644\u0645\u0629 \u0627\u0644\u0645\u0631\u0648\u0631', 'Mot de passe oubli\u00e9', 'Reset password')}</h1>
     {done ? <Notice>{reset
       ? l('تم تغيير كلمة المرور وإلغاء الجلسات السابقة. سجّل الدخول من جديد.', 'Mot de passe modifié et anciennes sessions révoquées. Reconnectez-vous.', 'Your password was changed and previous sessions were revoked. Sign in again.')

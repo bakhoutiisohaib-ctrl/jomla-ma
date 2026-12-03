@@ -196,3 +196,15 @@ test('landing supplier CTA replaces browse link and is not repeated in the suppl
   expect(screen.getByRole('radio',{name:'صاحب متجر / مورّد'})).toBeChecked();
   await waitFor(()=>expect(fetch).toHaveBeenCalled());
 });
+
+test.each(['/register','/forgot-password'])('seller entry on %s routes to supplier sign-in without creating a session',async route=>{
+  localStorage.setItem('jomla_lang','en');
+  window.history.replaceState({},'',route);
+  render(<App/>);
+  fireEvent.click(screen.getByRole('button',{name:'Seller Portal'}));
+  await screen.findByRole('heading',{name:'Sign in'});
+  expect(window.location.pathname).toBe('/login');
+  expect(new URLSearchParams(window.location.search).get('returnTo')).toBe('/supplier');
+  expect(localStorage.getItem('supplierToken')).toBeNull();
+  expect(fetch.mock.calls.some(([url,opts])=>opts?.method==='POST')).toBe(false);
+});
