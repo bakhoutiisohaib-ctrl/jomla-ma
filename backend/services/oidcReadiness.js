@@ -5,6 +5,7 @@ const {INDEXES,ACTION,UNKNOWN}=require('./oidcAccountFlow')
 const {indexMatches}=require('./externalIdentity')
 const {COLLECTION:CHALLENGES,TTL_INDEX:CT}=require('./oidcAuthorizationFlow')
 const {COLLECTION:HANDOFFS,TTL_INDEX:HT}=require('./oidcHandoff')
+const {COLLECTION:ABUSE,TTL_INDEX:AT}=require('./oidcAbuseGuard')
 const MAX_ROWS=10000,hash=/^[a-f0-9]{64}(?![\s\S])/,id=/^[a-f0-9]{24}(?![\s\S])/
 const fields={apple:['authAppleIdentityHash','authAppleLinkAuditId'],microsoft:['authMicrosoftIdentityHash','authMicrosoftLinkAuditId']}
 const read={maxTimeMS:5000,readPreference:'primary',collation:{locale:'simple'}}
@@ -13,14 +14,14 @@ async function inspectOidcReadiness(db){
  const blockers=new Set(),missing=[],counts={identityRows:0,unresolvedAudits:0,challengeRows:0,handoffRows:0}
  const result=()=>({status:blockers.size?'BLOCKED':missing.length?'SETUP_REQUIRED':'DATABASE_CHECK_PASS',blockers:[...blockers],missing,counts})
  try{
-  const names=['suppliers','auditlogs',CHALLENGES,HANDOFFS],meta=await db.listCollections({name:{$in:names}},{nameOnly:false,maxTimeMS:5000}).toArray(),exists=new Map(meta.map(x=>[x.name,x]))
+  const names=['suppliers','auditlogs',CHALLENGES,HANDOFFS,ABUSE],meta=await db.listCollections({name:{$in:names}},{nameOnly:false,maxTimeMS:5000}).toArray(),exists=new Map(meta.map(x=>[x.name,x]))
   for(const name of names){
    const m=exists.get(name)
    if(!m){if(['suppliers','auditlogs'].includes(name))blockers.add('BASE_COLLECTION_MISSING');else missing.push(name);continue}
-   if(m.type!=='collection'||m.options?.timeseries||m.options?.capped||(m.options?.collation&&m.options.collation.locale!=='simple')||([CHALLENGES,HANDOFFS].includes(name)&&m.options?.validator&&Object.keys(m.options.validator).length))blockers.add('COLLECTION_OPTIONS_REVIEW')
+   if(m.type!=='collection'||m.options?.timeseries||m.options?.capped||(m.options?.collation&&m.options.collation.locale!=='simple')||([CHALLENGES,HANDOFFS,ABUSE].includes(name)&&m.options?.validator&&Object.keys(m.options.validator).length))blockers.add('COLLECTION_OPTIONS_REVIEW')
   }
   if(blockers.size)return result()
-  const specs=[...INDEXES.map(s=>['suppliers',s,(i,s)=>!i.hidden&&indexMatches(i,s)]),[CHALLENGES,{name:CT,key:{expiresAt:1}},ttl],[HANDOFFS,{name:HT,key:{expiresAt:1}},ttl]]
+  const specs=[...INDEXES.map(s=>['suppliers',s,(i,s)=>!i.hidden&&indexMatches(i,s)]),[CHALLENGES,{name:CT,key:{expiresAt:1}},ttl],[HANDOFFS,{name:HT,key:{expiresAt:1}},ttl],[ABUSE,{name:AT,key:{expiresAt:1}},ttl]]
   for(const name of names){
    const ix=exists.has(name)?await db.collection(name).indexes({maxTimeMS:5000,readPreference:'primary'}):[]
    if(exists.has(name)&&!ix.some(i=>i.name==='_id_'&&JSON.stringify(i.key)==='{"_id":1}'))blockers.add('ID_INDEX_REVIEW')

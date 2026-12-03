@@ -4,6 +4,7 @@ const express=require('express'),rateLimit=require('express-rate-limit')
 const {randomBytes,createHmac,timingSafeEqual}=require('node:crypto')
 const {authenticate}=require('../middleware/auth')
 const {createOidcHandoff,TTL_MS}=require('../services/oidcHandoff')
+const {createOidcAbuseGuard}=require('../services/oidcAbuseGuard')
 const part=/^[A-Za-z0-9_-]{43}(?![\s\S])/
 const exact=(o,ks)=>o&&typeof o==='object'&&!Array.isArray(o)&&Object.keys(o).length===ks.length&&ks.every(k=>Object.hasOwn(o,k))
 const reply=(res,status,code)=>res.status(status).json({code})
@@ -21,13 +22,15 @@ function parseForm(raw){
  }
  return out
 }
-function createOidcAuthRouter({enabled=false,provider,origin,flow,collection,cookieKey,handoffKey,clock=Date.now}={}){
+function createOidcAuthRouter({enabled=false,provider,origin,flow,collection,cookieKey,handoffKey,abuseCollection,abuseKey,clock=Date.now}={}){
  const router=express.Router()
  router.use((_req,res,next)=>{res.set({'Cache-Control':'private, no-store','Pragma':'no-cache','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','Content-Security-Policy':"default-src 'none'; frame-ancestors 'none'",'X-Frame-Options':'DENY'});next()})
  if(enabled!==true){router.use((_req,res)=>reply(res,404,'OIDC_AUTH_DISABLED'));return router}
  let url
  try{url=new URL(origin)}catch{throw fail(503)}
  if(url.protocol!=='https:'||url.origin!==origin||!['apple','microsoft'].includes(provider)||!Buffer.isBuffer(cookieKey)||cookieKey.length!==32||!Buffer.isBuffer(handoffKey)||handoffKey.length!==32||timingSafeEqual(cookieKey,handoffKey)||!flow||!['beginLogin','beginLink','completeLogin','completeLink'].every(k=>typeof flow[k]==='function'))throw fail(503)
+ if(!Buffer.isBuffer(abuseKey)||abuseKey.length!==32||timingSafeEqual(abuseKey,cookieKey)||timingSafeEqual(abuseKey,handoffKey))throw fail(503)
+ const guard=createOidcAbuseGuard({collection:abuseCollection,key:abuseKey,clock})
  const key=Buffer.from(cookieKey),store=createOidcHandoff({provider,collection,key:handoffKey,clock})
  const prefix='__Host-jomla-'+provider+'-',first=prefix+'browser',returned=prefix+'return',handoff=prefix+'handoff'
  const callbackPath='/api/auth/oidc/'+provider+'/callback',finishPath='/auth/oidc/complete'
@@ -52,7 +55,12 @@ function createOidcAuthRouter({enabled=false,provider,origin,flow,collection,coo
  const limiter=rateLimit({windowMs:15*60*1000,max:30,standardHeaders:true,legacyHeaders:false,handler:(_req,res)=>reply(res,429,'OIDC_RATE_LIMITED')})
  router.use(limiter)
  router.use((req,res,next)=>{if(!req.secure||req.get('host')!==url.host)return reply(res,403,'OIDC_REQUEST_FORBIDDEN');next()})
- const wrap=fn=>async(req,res,next)=>{try{await fn(req,res)}catch(e){next(e instanceof Error?e:fail(503))}}
+ const wrap=fn=>async(req,res,next)=>{try{await fn(req,res,next)}catch(e){next(e instanceof Error?e:fail(503))}}
+ const budget=action=>wrap(async(req,_res,next)=>{
+  if(action==='begin'&&!exact(req.body,[]))throw fail(400)
+  if(action==='complete'){readCookie(req,first);readCookie(req,handoff)}
+  await guard({action,ip:req.ip});next()
+ })
  // Callback accepts only the provider's configured response mode. Never trust
  // account/session context or issue a login token here.
  router.all('/callback',(req,res,next)=>{
@@ -68,6 +76,7 @@ function createOidcAuthRouter({enabled=false,provider,origin,flow,collection,coo
   const allowed=cancel?['state','error',...(provider==='microsoft'?['error_description','error_codes','timestamp','trace_id','correlation_id','error_uri','suberror']:[])]:['state','code',...(provider==='microsoft'?['session_state']:[])]
   if(keys.some(k=>!allowed.includes(k))||(cancel?!fields.error:!fields.code))throw fail(400)
   const browser=readCookie(req,returned)
+  await guard({action:'callback',ip:req.ip})
   await store.receive({state:fields.state,browser,code:fields.code,cancel})
   clear(res,returned,returnSite)
   if(cancel)clear(res,handoff,'strict')
@@ -83,7 +92,7 @@ function createOidcAuthRouter({enabled=false,provider,origin,flow,collection,coo
  router.use(express.json({limit:'2kb',inflate:false,strict:true}))
  for(const intent of ['login','link']){
   const middleware=intent==='link'?[authenticate]:[]
-  router.post('/'+intent+'/begin',...middleware,wrap(async(req,res)=>{
+  router.post('/'+intent+'/begin',budget('begin'),...middleware,wrap(async(req,res)=>{
    if(!exact(req.body,[]))throw fail(400)
    const browser=randomBytes(32).toString('base64url')
    const result=await (intent==='link'?flow.beginLink(browser,session(req)):flow.beginLogin(browser))
@@ -95,7 +104,7 @@ function createOidcAuthRouter({enabled=false,provider,origin,flow,collection,coo
    set(res,first,browser,'strict');set(res,returned,browser,returnSite);clear(res,handoff,'strict')
    res.json(result)
   }))
-  router.post('/'+intent+'/complete',...middleware,wrap(async(req,res)=>{
+  router.post('/'+intent+'/complete',budget('complete'),...middleware,wrap(async(req,res)=>{
    if(!exact(req.body,intent==='link'?['password']:[]))throw fail(400)
    if(intent==='link'&&(typeof req.body.password!=='string'||!req.body.password||Buffer.byteLength(req.body.password)>72))throw fail(400)
    const browser=readCookie(req,first),state=readCookie(req,handoff)
@@ -109,8 +118,8 @@ function createOidcAuthRouter({enabled=false,provider,origin,flow,collection,coo
  router.use((_req,res)=>reply(res,404,'OIDC_ROUTE_NOT_FOUND'))
  router.use((e,_req,res,next)=>{
   if(res.headersSent)return next(fail(503))
-  const status=e.type==='entity.too.large'?413:['encoding.unsupported','charset.unsupported'].includes(e.type)?415:['entity.parse.failed','request.aborted','request.size.invalid'].includes(e.type)?400:[400,401,403,409,503].includes(e.status)?e.status:503
-  reply(res,status,status===503?'OIDC_AUTH_UNAVAILABLE':'OIDC_AUTH_REJECTED')
+  const status=e.type==='entity.too.large'?413:['encoding.unsupported','charset.unsupported'].includes(e.type)?415:['entity.parse.failed','request.aborted','request.size.invalid'].includes(e.type)?400:[400,401,403,409,429,503].includes(e.status)?e.status:503
+  reply(res,status,status===503?'OIDC_AUTH_UNAVAILABLE':status===429?'OIDC_RATE_LIMITED':'OIDC_AUTH_REJECTED')
  })
  return router
 }

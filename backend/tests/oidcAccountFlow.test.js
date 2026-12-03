@@ -140,6 +140,7 @@ test('common Microsoft issuer separation through explicit buyer/supplier linking
 const {inspectOidcReadiness}=require('../services/oidcReadiness')
 const {inspectOidcLinkRecovery,reconcileOidcLinkRecovery}=require('../services/oidcLinkRecovery')
 const {COLLECTION:HANDOFF,TTL_INDEX:HANDOFF_TTL}=require('../services/oidcHandoff')
+const {COLLECTION:ABUSE,TTL_INDEX:ABUSE_TTL}=require('../services/oidcAbuseGuard')
 describe('OIDC maintenance receipt recovery',()=>{
  test.each(['apple','microsoft'])('%s ambiguous committed binding reconciles only with exact receipt',async provider=>{
   const u=await account(),a=await attempt(provider,u),original=Supplier.updateOne.bind(Supplier)
@@ -175,10 +176,11 @@ describe('read-only OIDC database preflight',()=>{
   for(const {key,...opts} of INDEXES)await db.collection('suppliers').createIndex(key,opts)
   await db.collection(COLLECTION).createIndex({expiresAt:1},{name:TTL_INDEX,expireAfterSeconds:0})
   await db.collection(HANDOFF).createIndex({expiresAt:1},{name:HANDOFF_TTL,expireAfterSeconds:0})
+  await db.collection(ABUSE).createIndex({expiresAt:1},{name:ABUSE_TTL,expireAfterSeconds:0})
  }
  test('reports missing setup without mutating schema, then passes additive fixture setup',async()=>{
   const before=await db.listCollections().toArray(),r=await inspectOidcReadiness(db)
-  expect(r.status).toBe('SETUP_REQUIRED');expect(r.missing).toHaveLength(6);expect(await db.listCollections().toArray()).toEqual(before)
+  expect(r.status).toBe('SETUP_REQUIRED');expect(r.missing).toHaveLength(8);expect(await db.listCollections().toArray()).toEqual(before)
   await setup(db);expect((await inspectOidcReadiness(db)).status).toBe('DATABASE_CHECK_PASS')
  })
  test('linked identity requires completed correct provider audit and role',async()=>{
