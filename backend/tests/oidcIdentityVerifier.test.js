@@ -45,3 +45,50 @@ test('Microsoft identities with identical subjects remain scoped to different te
 test('Microsoft requires explicit allowed tenant configuration',()=>{expect(()=>verifier('microsoft',{allowedTenants:[]})).toThrow('OIDC_PROOF_UNAVAILABLE')})
 test('Microsoft rejects v1 tokens',async()=>{await expect(verifier('microsoft')(sign('microsoft',{ver:'1.0'}),nonce)).rejects.toMatchObject({status:401})})
 test('Apple and Microsoft cannot share account identity proof',async()=>{await expect(verifier('apple')(sign('microsoft'),nonce)).rejects.toMatchObject({status:401})})
+
+describe.each(['apple','microsoft'])('%s reject-only preflight',provider=>{
+ test.each([
+  {aud:'wrong'},{aud:[provider]},{iss:'https://untrusted.example'},{nonce:'b'.repeat(43)},
+  {exp:now},{iat:now+100},{iat:now-301},{nbf:now+10},{sub:''},{azp:'wrong'}
+ ])('rejects %j without consuming upstream key budget',async patch=>{
+  const resolveKey=jest.fn()
+  await expect(verifier(provider,{resolveKey})(sign(provider,patch),nonce)).rejects.toMatchObject({status:401})
+  expect(resolveKey).not.toHaveBeenCalled()
+ })
+ test('plausible foreign signature still reaches resolver and is refused',async()=>{
+  const resolveKey=jest.fn(async()=>({...jwk,...(provider==='microsoft'?{issuer:msIssuer(t1)}:{})}))
+  await expect(verifier(provider,{resolveKey})(sign(provider,{},foreign),nonce)).rejects.toMatchObject({status:401})
+  expect(resolveKey).toHaveBeenCalledTimes(1)
+ })
+ test('valid before lookup but expired afterward still fails',async()=>{
+  let t=now
+  const resolveKey=jest.fn(async()=>{t=now+20;return {...jwk,...(provider==='microsoft'?{issuer:msIssuer(t1)}:{})}})
+  await expect(verifier(provider,{resolveKey,clock:()=>t})(sign(provider,{exp:now+10}),nonce)).rejects.toMatchObject({status:401})
+  expect(resolveKey).toHaveBeenCalledTimes(1)
+ })
+})
+test('Microsoft invalid tenant or version does not spend key budget',async()=>{
+ const resolveKey=jest.fn(),verify=verifier('microsoft',{resolveKey})
+ for(const patch of [{tid:'44444444-4444-4444-4444-444444444444'},{tid:t2},{ver:'1.0'}]){
+  await expect(verify(sign('microsoft',patch),nonce)).rejects.toMatchObject({status:401})
+ }
+ expect(resolveKey).not.toHaveBeenCalled()
+})
+test('Apple invalid burst leaves one fresh no-store lookup available to a valid proof',async()=>{
+ const {createOidcBrokerTransport}=require('../services/oidcBrokerTransport')
+ const fetchImpl=jest.fn(async url=>{
+  const r=new Response(JSON.stringify({keys:[jwk]}),{headers:{'content-type':'application/json','cache-control':'no-store'}})
+  Object.defineProperty(r,'url',{value:url})
+  return r
+ })
+ const transport=createOidcBrokerTransport({provider:'apple',clientId:appleClient,redirectUri:'https://example.test/callback',fetchImpl,clock:()=>0})
+ const verify=verifier('apple',{resolveKey:transport.resolveKey})
+ const bad=sign('apple',{nonce:'b'.repeat(43)})
+ const results=await Promise.allSettled(Array.from({length:100},()=>verify(bad,nonce)))
+ expect(results.every(r=>r.status==='rejected'&&r.reason.status===401)).toBe(true)
+ expect(fetchImpl).not.toHaveBeenCalled()
+ expect(await verify(sign('apple'),nonce)).toEqual({provider:'apple',issuer:appleIssuer,subject:'opaque-subject'})
+ expect(fetchImpl).toHaveBeenCalledTimes(1)
+ await expect(verify(sign('apple'),nonce)).rejects.toMatchObject({status:503})
+ expect(fetchImpl).toHaveBeenCalledTimes(1)
+})

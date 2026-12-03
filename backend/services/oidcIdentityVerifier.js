@@ -22,6 +22,25 @@ function createOidcIdentityVerifier({provider,clientId,allowedTenants,resolveKey
  if(microsoft&&(!Array.isArray(allowedTenants)||!allowedTenants.length||
    allowedTenants.some(t=>typeof t!=='string'||!uuid.test(t))))throw unavailable()
  const tenants=new Set(microsoft?allowedTenants:[])
+ const issuers=microsoft?[...tenants].map(t=>MS+t+'/v2.0'):[APPLE]
+ function currentTime(){
+   const now=clock()
+   if(!Number.isSafeInteger(now)||now<=0)throw unavailable()
+   return now
+ }
+ // Unverified claims are useful ONLY for early rejection. All checks run
+ // again on the signature-verified claims before producing any proof.
+ function checkClaims(c,expectedNonce,now){
+   if(!c||typeof c!=='object'||Array.isArray(c)||!issuers.includes(c.iss)||
+     c.aud!==clientId||(c.azp!==undefined&&c.azp!==clientId)||
+     !Number.isSafeInteger(c.exp)||!Number.isSafeInteger(c.iat)||c.iat>now+30||c.exp<=now||
+     c.exp<=c.iat||now-c.iat>300||c.exp-c.iat>7200||
+     (c.nbf!==undefined&&(typeof c.nbf!=='number'||!Number.isFinite(c.nbf)||c.nbf>now))||
+     typeof c.sub!=='string'||!subject.test(c.sub)||
+     typeof c.nonce!=='string'||!nonce.test(c.nonce)||
+     !timingSafeEqual(Buffer.from(c.nonce),Buffer.from(expectedNonce)))throw reject()
+   if(microsoft&&(c.ver!=='2.0'||typeof c.tid!=='string'||!tenants.has(c.tid)||c.iss!==MS+c.tid+'/v2.0'))throw reject()
+ }
  return async function verify(token,expectedNonce){
    if(typeof token!=='string'||token.length>16384||! /^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+(?![\s\S])/.test(token)||
      typeof expectedNonce!=='string'||!nonce.test(expectedNonce))throw reject()
@@ -33,6 +52,7 @@ function createOidcIdentityVerifier({provider,clientId,allowedTenants,resolveKey
      Object.keys(h).some(k=>!['alg','kid','typ',...(microsoft?['x5t']:[])].includes(k))||
      (h.typ!==undefined&&h.typ!=='JWT')||
      (h.x5t!==undefined&&(typeof h.x5t!=='string'||!kid.test(h.x5t))))throw reject()
+   checkClaims(decoded.payload,expectedNonce,currentTime())
    let jwk
    try{jwk=await resolveKey(h.kid)}catch{throw unavailable()}
    if(!jwk)throw reject()
@@ -45,21 +65,11 @@ function createOidcIdentityVerifier({provider,clientId,allowedTenants,resolveKey
      key=createPublicKey({key:{kty:'RSA',n:jwk.n,e:jwk.e},format:'jwk'})
      if(key.asymmetricKeyType!=='rsa'||key.asymmetricKeyDetails.modulusLength<2048)throw unavailable()
    }catch{throw unavailable()}
-   const now=clock()
-   if(!Number.isSafeInteger(now)||now<=0)throw unavailable()
-   // The only allowed Microsoft issuers derive from server configuration,
-   // not the unverified token. The signed tid must then match that issuer.
-   const issuers=microsoft?[...tenants].map(t=>MS+t+'/v2.0'):[APPLE]
+   const now=currentTime()
    let c
    try{c=jwt.verify(token,key,{algorithms:['RS256'],issuer:issuers,audience:clientId,clockTimestamp:now,clockTolerance:0})}catch{throw reject()}
-   if(!c||typeof c!=='object'||c.aud!==clientId||(c.azp!==undefined&&c.azp!==clientId)||
-     !Number.isSafeInteger(c.exp)||!Number.isSafeInteger(c.iat)||c.iat>now+30||c.exp<=now||
-     c.exp<=c.iat||now-c.iat>300||c.exp-c.iat>7200||
-     typeof c.sub!=='string'||!subject.test(c.sub)||
-     typeof c.nonce!=='string'||!nonce.test(c.nonce)||
-     !timingSafeEqual(Buffer.from(c.nonce),Buffer.from(expectedNonce)))throw reject()
+   checkClaims(c,expectedNonce,now)
    if(microsoft){
-     if(c.ver!=='2.0'||typeof c.tid!=='string'||!tenants.has(c.tid)||c.iss!==MS+c.tid+'/v2.0')throw reject()
      if(jwk.issuer!==c.iss&&jwk.issuer!==MS+'{tenantid}/v2.0')throw reject()
    }
    // Deliberately incompatible with existing Google/phone account binding.
