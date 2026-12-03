@@ -1,3 +1,4 @@
+import { categoryLabel } from './i18n/categoryLabel';
 import { labelFor } from './i18n/useLabels';
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import StructuredSearchSummary, { confirmStructuredSearch } from './components/common/StructuredSearchSummary';
@@ -293,7 +294,7 @@ function AppContent() {
   const catalogTitle=selectedTitle||l('اكتشف ما يناسب تجارتك','Trouvez ce qui vous convient','Find products for your business');
   const catalogChips=[
     ['taxonomyPath',filters.taxonomyPath&&(selectedTaxonomy?taxonomyLabel(taxonomy.sectors,filters.taxonomyPath,lang):l('القطاع المختار','Secteur sélectionné','Selected sector'))],
-    ['category',filters.category],
+    ['category',categoryLabel(filters.category,lang)],
     ['businessType',activity&&l(...activity.slice(2,5))],
     ['supplierTrust',trustChipLabels[filters.supplierTrust]],
     ['city',filters.city],

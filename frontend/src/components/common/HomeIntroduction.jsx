@@ -1,4 +1,6 @@
+import { categoryLabel } from '../../i18n/categoryLabel';
 import { useLabels } from '../../i18n/useLabels';
+import { useTranslation } from '../../i18n/LanguageContext';
 import { MarketIcon } from './MarketLayout';
 import AtlasDialog from './AtlasDialog';
 import { useEffect, useState } from 'react';
@@ -73,7 +75,7 @@ function parseDirectory(response, page) {
 // The parent keys this component by activity, so previous activity state is
 // never displayed during a transition. Page navigation is independent of products.
 export function HomeCategories({ businessType = '', taxonomyPath = '', supplierTrust = '', selected, exact, onSelect }) {
-  const l = useLabels();
+  const l = useLabels(), {lang}=useTranslation();
   const [page, setPage] = useState(1), [retry, setRetry] = useState(0);
   const [result, setResult] = useState(null), [failed, setFailed] = useState(false);
   const loading = !result && !failed;
@@ -104,10 +106,10 @@ export function HomeCategories({ businessType = '', taxonomyPath = '', supplierT
         <span className="atlas-home-category-art atlas-home-category-all"><MarketIcon name="grid" /></span>
         <span>{l('الكل', 'Tout', 'All')}</span>
       </button>
-      {categories.map(({category, count}) => <button type="button" key={category} aria-label={category} title={count + ' ' + l('منتج في الكتالوج', 'produit(s) au catalogue', 'catalog product(s)')} aria-pressed={Boolean(exact && selected === category)} onClick={() => onSelect(category)}>
+      {categories.map(({category, count}) => <button type="button" key={category} aria-label={categoryLabel(category,lang)} title={count + ' ' + l('منتج في الكتالوج', 'produit(s) au catalogue', 'catalog product(s)')} aria-pressed={Boolean(exact && selected === category)} onClick={() => onSelect(category)}>
         <span className="atlas-home-category-art"><MarketIcon name="package" />{Object.prototype.hasOwnProperty.call(categoryIllustrations, category)
           && <img src={categoryIllustrations[category]} alt="" width="70" height="64" />}</span>
-        <span>{category}</span><small className="atlas-category-count">{count}</small>
+        <span>{categoryLabel(category,lang)}</span><small className="atlas-category-count">{count}</small>
       </button>)}
     </div>
     <div className="atlas-category-feedback" aria-live="polite">
@@ -115,7 +117,7 @@ export function HomeCategories({ businessType = '', taxonomyPath = '', supplierT
       {failed && <><span>{l('تعذر تحميل دليل الفئات.', 'Impossible de charger les catégories.', 'Unable to load categories.')}</span><button type="button" onClick={() => { setFailed(false); setRetry(n => n + 1); }}>{l('إعادة تحميل الفئات', 'Recharger les catégories', 'Reload categories')}</button></>}
       {result && !categories.length && <span>{l('لا توجد فئات منشورة لهذا الاختيار حالياً.', 'Aucune catégorie publiée pour ce choix actuellement.', 'No published categories for this selection currently.')}</span>}
       {result && categories.length > 0 && <span>{l('الأعداد من الكتالوج، وليس نتائج البحث الحالي.', 'Les nombres concernent le catalogue, pas la recherche en cours.', 'Counts are from the catalog, not current search results.')}</span>}
-      {selected && !hasSelected && <span>{l('الفئة المفلترة', 'Catégorie filtrée', 'Filtered category')}: {selected}</span>}
+      {selected && !hasSelected && <span>{l('الفئة المفلترة', 'Catégorie filtrée', 'Filtered category')}: {categoryLabel(selected,lang)}</span>}
     </div>
     {(page > 1 || result?.pagination.hasNextPage) && <nav className="atlas-category-pager" aria-label={l('صفحات الفئات', 'Pages de catégories', 'Category pages')}>
       <button type="button" disabled={loading || page <= 1} onClick={() => changePage(page - 1)}>{l('الفئات السابقة', 'Catégories précédentes', 'Previous categories')}</button>

@@ -1,0 +1,393 @@
+{
+  "version": "v49-1",
+  "sectors": [
+    {
+      "key": "home",
+      "labels": [
+        "المنزل والديكور",
+        "Maison et décoration",
+        "Home & decor"
+      ],
+      "children": [
+        {
+          "path": "home/decor",
+          "labels": [
+            "الديكور والمستلزمات المنزلية",
+            "Décoration et maison",
+            "Home decor"
+          ]
+        },
+        {
+          "path": "home/fixtures",
+          "labels": [
+            "الأبواب والنوافذ",
+            "Portes et fenêtres",
+            "Doors & windows"
+          ]
+        },
+        {
+          "path": "home/kitchen",
+          "labels": [
+            "أدوات المطبخ",
+            "Cuisine et ustensiles",
+            "Kitchenware"
+          ]
+        },
+        {
+          "path": "home/garden",
+          "labels": [
+            "الحديقة والمنزل",
+            "Jardin et maison",
+            "Garden & home"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "textile",
+      "labels": [
+        "النسيج والملابس",
+        "Textile et mode",
+        "Textiles & apparel"
+      ],
+      "children": [
+        {
+          "path": "textile/fabric",
+          "labels": [
+            "الأقمشة والمفارش",
+            "Tissus et couvertures",
+            "Fabric & blankets"
+          ]
+        },
+        {
+          "path": "textile/ready",
+          "labels": [
+            "الملابس الجاهزة",
+            "Prêt-à-porter",
+            "Ready-to-wear"
+          ]
+        },
+        {
+          "path": "textile/sports",
+          "labels": [
+            "الملابس الرياضية",
+            "Vêtements de sport",
+            "Sportswear"
+          ]
+        },
+        {
+          "path": "textile/kids",
+          "labels": [
+            "ملابس الأطفال",
+            "Vêtements enfants",
+            "Kids’ clothes"
+          ]
+        },
+        {
+          "path": "textile/shoes",
+          "labels": [
+            "الأحذية والحقائب",
+            "Chaussures et sacs",
+            "Shoes & bags"
+          ]
+        },
+        {
+          "path": "textile/beauty",
+          "labels": [
+            "إكسسوارات الموضة",
+            "Accessoires de mode",
+            "Fashion accessories"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "electronic",
+      "labels": [
+        "الإلكترونيات",
+        "Électronique",
+        "Electronics"
+      ],
+      "children": [
+        {
+          "path": "electronic/computing",
+          "labels": [
+            "الحواسيب والشاشات",
+            "Ordinateurs et écrans",
+            "Computers & screens"
+          ]
+        },
+        {
+          "path": "electronic/mobile",
+          "labels": [
+            "الهواتف والإكسسوارات",
+            "Téléphones et accessoires",
+            "Phones & accessories"
+          ]
+        },
+        {
+          "path": "electronic/lights",
+          "labels": [
+            "الإنارة والكهرباء",
+            "Éclairage et électrique",
+            "Lighting & electrical"
+          ]
+        },
+        {
+          "path": "electronic/security",
+          "labels": [
+            "الكاميرات والمراقبة",
+            "Caméras et sécurité",
+            "Cameras & security"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "industry",
+      "labels": [
+        "الصناعة والآلات",
+        "Industrie et machines",
+        "Industry & machinery"
+      ],
+      "children": [
+        {
+          "path": "industry/machines",
+          "labels": [
+            "الآلات الصناعية",
+            "Machines industrielles",
+            "Industrial machines"
+          ]
+        },
+        {
+          "path": "industry/workshop",
+          "labels": [
+            "معدات الورش",
+            "Équipement d’atelier",
+            "Workshop equipment"
+          ]
+        },
+        {
+          "path": "industry/parts",
+          "labels": [
+            "قطع وآليات",
+            "Pièces mécaniques",
+            "Machinery parts"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "agri",
+      "labels": [
+        "الفلاحة والمواد الغذائية",
+        "Agriculture et alimentation",
+        "Farming & food"
+      ],
+      "children": [
+        {
+          "path": "agri/produce",
+          "labels": [
+            "الخضر والفواكه",
+            "Fruits et légumes",
+            "Fruit & vegetables"
+          ]
+        },
+        {
+          "path": "agri/oil",
+          "labels": [
+            "زيت الزيتون والمنتجات المحلية",
+            "Huile d’olive et terroir",
+            "Olive oil & local produce"
+          ]
+        },
+        {
+          "path": "agri/crops",
+          "labels": [
+            "البذور والأعلاف",
+            "Semences et aliments",
+            "Seeds & feed"
+          ]
+        },
+        {
+          "path": "agri/tools",
+          "labels": [
+            "معدات فلاحية",
+            "Matériel agricole",
+            "Farm equipment"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "craft",
+      "labels": [
+        "الحرف والصناعة التقليدية",
+        "Artisanat",
+        "Crafts & handmade"
+      ],
+      "children": [
+        {
+          "path": "craft/basket",
+          "labels": [
+            "السلال ومنتجات القش",
+            "Paniers et fibres naturelles",
+            "Baskets & fibers"
+          ]
+        },
+        {
+          "path": "craft/gifts",
+          "labels": [
+            "الهدايا والمنتجات التقليدية",
+            "Cadeaux artisanaux",
+            "Artisan gifts"
+          ]
+        },
+        {
+          "path": "craft/pottery",
+          "labels": [
+            "الفخار والخزف",
+            "Poterie et céramique",
+            "Pottery & ceramics"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "packaging",
+      "labels": [
+        "التغليف والتجارة",
+        "Emballages et commerce",
+        "Packaging & trade"
+      ],
+      "children": [
+        {
+          "path": "packaging/boxes",
+          "labels": [
+            "الصناديق والتغليف",
+            "Boîtes et emballages",
+            "Boxes & packaging"
+          ]
+        },
+        {
+          "path": "packaging/labels",
+          "labels": [
+            "الأكياس والملصقات",
+            "Sacs et étiquettes",
+            "Bags & labels"
+          ]
+        },
+        {
+          "path": "packaging/logistics",
+          "labels": [
+            "مستلزمات الشحن",
+            "Matériel d’expédition",
+            "Shipping supplies"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "auto",
+      "labels": [
+        "السيارات وقطع الغيار",
+        "Auto et pièces",
+        "Automotive & parts"
+      ],
+      "children": [
+        {
+          "path": "auto/spares",
+          "labels": [
+            "قطع غيار السيارات",
+            "Pièces automobiles",
+            "Auto parts"
+          ]
+        },
+        {
+          "path": "auto/moto",
+          "labels": [
+            "الدراجات ومستلزماتها",
+            "Motos et accessoires",
+            "Motorcycles & accessories"
+          ]
+        },
+        {
+          "path": "auto/tools",
+          "labels": [
+            "معدات الصيانة",
+            "Matériel d’entretien",
+            "Maintenance tools"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "building",
+      "labels": [
+        "البناء والتجهيز",
+        "Bâtiment et équipements",
+        "Construction & tools"
+      ],
+      "children": [
+        {
+          "path": "building/fixtures",
+          "labels": [
+            "الأبواب والنوافذ",
+            "Portes et fenêtres",
+            "Doors & windows"
+          ]
+        },
+        {
+          "path": "building/materials",
+          "labels": [
+            "مواد البناء",
+            "Matériaux de construction",
+            "Building materials"
+          ]
+        },
+        {
+          "path": "building/tools",
+          "labels": [
+            "الأدوات والتجهيزات",
+            "Outils et équipements",
+            "Tools & equipment"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "beauty",
+      "labels": [
+        "الجمال والعناية",
+        "Beauté et soins",
+        "Beauty & care"
+      ],
+      "children": [
+        {
+          "path": "beauty/care",
+          "labels": [
+            "العناية بالبشرة",
+            "Soins de la peau",
+            "Skincare"
+          ]
+        },
+        {
+          "path": "beauty/hair",
+          "labels": [
+            "منتجات الشعر",
+            "Soins capillaires",
+            "Hair products"
+          ]
+        },
+        {
+          "path": "beauty/perfume",
+          "labels": [
+            "العطور والجمال",
+            "Parfums et beauté",
+            "Fragrance & beauty"
+          ]
+        }
+      ]
+    }
+  ]
+}

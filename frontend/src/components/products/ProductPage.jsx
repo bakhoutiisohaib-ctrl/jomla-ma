@@ -1,7 +1,9 @@
+import { categoryLabel } from '../../i18n/categoryLabel';
 import { useEffect, useState } from 'react';
 import { useSessionToken } from '../../api/session';
 import { DirectProductDialog } from '../common/DirectConversation';
 import { useLabels } from '../../i18n/useLabels';
+import { useTranslation } from '../../i18n/LanguageContext';
 import { Link, productPath, storePath, supplierPath, navigate } from '../../navigation';
 import { Notice } from '../common/WorkspaceUI';
 import { usePublicMeta, usePublicResource } from '../common/usePublicPage';
@@ -23,6 +25,7 @@ import AddToQuoteCart from '../cart/AddToQuoteCart';
 import '../../styles/atlas-product-detail.css';
 
 export default function ProductPage({ id, search, user, sessionLoading, onBack, onRequireLogin, onRfqCreated }) {
+  const {lang}=useTranslation();
   const l = useLabels(),chatToken=useSessionToken();
   const [chat,setChat]=useState(null);
   const { data, error, loading } = usePublicResource('/products/' + id);
@@ -58,15 +61,15 @@ export default function ProductPage({ id, search, user, sessionLoading, onBack, 
       {product && <>
         <div className="atlas-detail-sticky">
           <nav className="atlas-detail-top" aria-label={l('التنقل في المنتج', 'Navigation du produit', 'Product navigation')}>
-            <Link to="/" className="atlas-detail-back">{l('رجوع', 'Retour', 'Back')}</Link>
-            <span>{product.category}</span>
-            <a href="#product-share">{l('مشاركة', 'Partager', 'Share')}</a>
+            <Link to="/" className="atlas-detail-back"><span aria-hidden="true">{lang==='ar'?'\u203a':'\u2039'}</span>{' '}{l('رجوع', 'Retour', 'Back')}</Link>
+            <span>{categoryLabel(product.category,lang)}</span>
+            <a href="#product-share"><span aria-hidden="true">{'\u2197'}</span>{' '}{l('مشاركة', 'Partager', 'Share')}</a>
           </nav>
           <ProductSectionNav />
         </div>
         <div className="atlas-detail-layout" id="product-overview" tabIndex="-1">
           <ProductGallery key={id} product={product} user={user} sessionLoading={sessionLoading} onCompare={()=>setComparison({id,quantity:parseQuantity(rawQuantity)})} onShare={()=>{window.location.hash="product-share";requestAnimationFrame(()=>document.querySelector("#product-share input")?.focus({preventScroll:true}));}}/>
-          <section className="atlas-detail-summary"><span className="atlas-eyebrow">{product.category}</span><h1>{product.name}</h1>
+          <section className="atlas-detail-summary"><span className="atlas-eyebrow">{categoryLabel(product.category,lang)}</span><h1>{product.name}</h1>
             <div className="atlas-detail-stock"><span className={'badge ' + (available ? 'green' : 'amber')}>{available ? l('متوفر بحسب المورد', 'Disponible selon le fournisseur') : l('غير متوفر', 'Indisponible')}</span><span>{product.city || supplier?.city}</span></div>
             <ProductQuantityPricing product={product} quantity={rawQuantity} onQuantityChange={setEnteredQuantity} />
             <div className="atlas-detail-request" role="region" aria-label={l('إجراءات المنتج', 'Actions du produit', 'Product actions')}>
@@ -92,7 +95,7 @@ export default function ProductPage({ id, search, user, sessionLoading, onBack, 
         <div id="product-details" className="atlas-detail-content" tabIndex="-1">
         <section className="atlas-detail-section" id="product-description">
           <h2>{l('المواصفات والتفاصيل', 'Caractéristiques et détails', 'Specifications and details')}</h2>
-          <dl className="atlas-detail-specs"><dt>{l('اسم المنتج', 'Nom du produit', 'Product name')}</dt><dd>{product.name}</dd><dt>{l('الفئة', 'Catégorie')}</dt><dd>{product.category}</dd><dt>{l('وحدة البيع', 'Unité de vente')}</dt><dd>{product.unit}</dd><dt>{l('الحد الأدنى للطلب', 'Commande minimum')}</dt><dd>{product.moq} {product.unit}</dd><dt>{l('العملة', 'Devise')}</dt><dd>{product.currency}</dd><dt>{l('موقع العرض', 'Localisation de l’offre')}</dt><dd>{product.city}{product.country ? ' · ' + product.country : ''}</dd><dt>{l('المورد', 'Fournisseur', 'Supplier')}</dt><dd>{supplier?.name || l('غير متاح', 'Indisponible', 'Unavailable')}</dd></dl>
+          <dl className="atlas-detail-specs"><dt>{l('اسم المنتج', 'Nom du produit', 'Product name')}</dt><dd>{product.name}</dd><dt>{l('الفئة', 'Catégorie')}</dt><dd>{categoryLabel(product.category,lang)}</dd><dt>{l('وحدة البيع', 'Unité de vente')}</dt><dd>{product.unit}</dd><dt>{l('الحد الأدنى للطلب', 'Commande minimum')}</dt><dd>{product.moq} {product.unit}</dd><dt>{l('العملة', 'Devise')}</dt><dd>{product.currency}</dd><dt>{l('موقع العرض', 'Localisation de l’offre')}</dt><dd>{product.city}{product.country ? ' · ' + product.country : ''}</dd><dt>{l('المورد', 'Fournisseur', 'Supplier')}</dt><dd>{supplier?.name || l('غير متاح', 'Indisponible', 'Unavailable')}</dd></dl>
           <h3>{l('وصف المنتج والصور', 'Description et photos', 'Description and photos')}</h3><p className="atlas-detail-description">{product.description || l('لم يضف المورد وصفاً بعد.', 'Le fournisseur n’a pas encore ajouté de description.')}</p>
           {mediaUrl(product.imageUrl) && <ProtectedImage className="atlas-detail-description-photo" value={product.imageUrl} alt={product.name + " · " + l('صورة الوصف', 'Photo descriptive', 'Description photo')} loading="lazy" />}
           <div id="product-share"><ShareLink path={productPath(id)} /></div>

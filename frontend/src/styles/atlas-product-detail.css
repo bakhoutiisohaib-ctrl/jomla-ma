@@ -267,7 +267,7 @@ html[lang=ar] .atlas-product-gallery-dialog {font-family:"Jomla V49 Plex","Jomla
 
 /* Keep the tier cards compact; the selected price and estimate live together
    below them, without repeating a separate large price above the tiers. */
-.atlas-public .atlas-detail-top>a {min-width:44px;min-height:0;position:relative;justify-content:center;color:#647367;line-height:inherit;padding-block:7px}
+.atlas-public .atlas-detail-top>a {min-width:44px;min-height:0;position:relative;justify-content:center;gap:3px;color:#647367;line-height:inherit;padding-block:7px}
 .atlas-public .atlas-detail-top>.atlas-detail-back {font-weight:700}
 .atlas-public .atlas-detail-top>a::after {content:"";position:absolute;inset-block:-6px;inset-inline:0}
 .atlas-public .atlas-detail-pricing {background:transparent;border:0;padding:0;margin-block:13px 12px}

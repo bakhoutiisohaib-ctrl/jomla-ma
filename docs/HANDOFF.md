@@ -1,3 +1,5 @@
+2026-12-04 - Canonical category labels and detail arrows: 46 taxonomy keys in AR/FR/EN, 139/139 targeted FE and 37/37 overlapping final checks, build PASS, 12/12 scoped Chrome; other visual and release gates remain open. See V49_CATEGORY_LABEL_CORRECTION.md.
+
 2026-12-04 - Mobile public header: restored account and cart icons across public routes; 55/55 targeted FE, build PASS, 24/24 scoped Chrome checks, mobile icon dimensions match reference; other UI-LOCK and release HOLD remain. See V49_MOBILE_HEADER_CORRECTION.md.
 
 2026-12-03 - Integrated local checkpoint: full FE 708/714 initially; corrected obsolete test navigation/title assertions only, three affected suites 46/46. All 714 have passing evidence across runs; no fresh single full pass claimed. Runtime 0085b5b unchanged. Identity owner decision and full UI-LOCK/operational/provider gates remain OPEN; release HOLD. See V49_INTEGRATED_LOCAL_READINESS_20261203.md.

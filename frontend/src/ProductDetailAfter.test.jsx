@@ -1,3 +1,4 @@
+import directory from './i18n/categoryDirectory.json';
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import App from './App';
 import { navigate } from './navigation';
@@ -449,4 +450,20 @@ test('description displays actual supplier and only the authorized published pho
   const img=await within(section).findByRole('img',{name:source.name+' · صورة الوصف'});
   expect(img.getAttribute('src')).toMatch(/^blob:/);
   expect(fetch.mock.calls.some(([url])=>String(url).includes('untrusted.example'))).toBe(false);
+});
+
+test.each(['ar','fr','en'])('canonical category and decorative navigation arrows in %s',async lang=>{
+  localStorage.setItem('jomla_lang',lang);
+  product={...product,category:'textile'};
+  await open();
+  const expected=directory.sectors.find(s=>s.key==='textile').labels[['ar','fr','en'].indexOf(lang)];
+  const nav=document.querySelector('.atlas-detail-top');
+  expect(nav.querySelector(':scope > span')).toHaveTextContent(expected);
+  expect(document.querySelector('.atlas-detail-summary .atlas-eyebrow')).toHaveTextContent(expected);
+  expect(document.querySelector('.atlas-detail-specs dd:nth-of-type(2)')).toHaveTextContent(expected);
+  const back=nav.querySelector('.atlas-detail-back'), share=nav.querySelector('a[href="#product-share"]');
+  expect(back).toHaveAttribute('href','/');
+  expect(back.querySelector('[aria-hidden=true]')).toHaveTextContent(lang==='ar'?'\u203a':'\u2039');
+  expect(share.querySelector('[aria-hidden=true]')).toHaveTextContent('\u2197');
+  expect(product.category).toBe('textile');
 });

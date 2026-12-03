@@ -1,3 +1,4 @@
+import { categoryLabel } from '../../i18n/categoryLabel';
 import {useLabels,statusLabel} from '../../i18n/useLabels';
 import {useTranslation} from '../../i18n/LanguageContext';
 import {MarketIcon} from '../common/MarketLayout';
@@ -23,7 +24,7 @@ export default function SupplierOfficeOverview({advanced,profile,can,metric,tota
         {can('manage_store')&&tile('stores','store',l('المتاجر','Boutiques','Stores'),l('إدارة المتاجر','Manage stores','Manage stores'),metric('stores',storeTotal))}
         {productAccess&&tile('jobs','camera',l('مهام الصور الفاشلة','Images en échec','Failed image jobs'),l('تحتاج مراجعة','À vérifier','Need review'),metric('jobs',failedJobs))}
       </div>
-      {productAccess&&<section className="panel office-analysis"><h2>{l('إحصاءات الكتالوج حسب الفئة','Statistiques du catalogue par catégorie','Catalogue by category')}</h2>{Array.isArray(analytics?.categoryStats)?analytics.categoryStats.length?analytics.categoryStats.map((row,index)=><div className="office-analysis-row" key={row._id||index}><strong>{row._id||l('بدون فئة','Sans catégorie','Uncategorized')}</strong><span>{row.count}</span><span>{l('متوسط السعر','Prix moyen','Average price')}: {row.avgPrice==null?'—':Number(row.avgPrice).toFixed(2)}</span></div>):<p>{l('لا توجد إحصاءات بعد','Aucune statistique','No statistics yet')}</p>:<p role="status">{l('الإحصاءات غير مؤكدة','Statistiques non confirmées','Statistics unconfirmed')}</p>}</section>}
+      {productAccess&&<section className="panel office-analysis"><h2>{l('إحصاءات الكتالوج حسب الفئة','Statistiques du catalogue par catégorie','Catalogue by category')}</h2>{Array.isArray(analytics?.categoryStats)?analytics.categoryStats.length?analytics.categoryStats.map((row,index)=><div className="office-analysis-row" key={row._id||index}><strong>{categoryLabel(row._id,lang)||l('بدون فئة','Sans catégorie','Uncategorized')}</strong><span>{row.count}</span><span>{l('متوسط السعر','Prix moyen','Average price')}: {row.avgPrice==null?'—':Number(row.avgPrice).toFixed(2)}</span></div>):<p>{l('لا توجد إحصاءات بعد','Aucune statistique','No statistics yet')}</p>:<p role="status">{l('الإحصاءات غير مؤكدة','Statistiques non confirmées','Statistics unconfirmed')}</p>}</section>}
     </section>:<div className="office-daily">
       <section className="office-tasks"><h2>{l('شنو خاصك تدير اليوم؟','Que faire aujourd’hui ?','What needs your attention today?')}</h2>
         <div className="office-priority">

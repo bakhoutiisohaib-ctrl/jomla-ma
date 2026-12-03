@@ -1,3 +1,4 @@
+import { categoryLabel } from '../../i18n/categoryLabel';
 import { useId, useState } from 'react';
 import { Link, productPath, storePath, supplierPath } from '../../navigation';
 import AddToQuoteCart from '../cart/AddToQuoteCart';
@@ -54,7 +55,7 @@ export default function ProductPreview({ id, priceContext, onClose, user, onComp
         </div>
         <div id={moreId} className="atlas-preview-more" hidden={!more}>
         <SupplierRating supplierId={supplierId} />
-        <dl><div><dt>{l('الفئة', 'Catégorie', 'Category')}</dt><dd>{product.category}</dd></div><div><dt>{l('المدينة', 'Ville')}</dt><dd>{product.city || product.supplierId?.city || '—'}</dd></div><div><dt>{l('المورد', 'Fournisseur')}</dt><dd>{product.supplierId?.name || '—'}</dd></div></dl>
+        <dl><div><dt>{l('الفئة', 'Catégorie', 'Category')}</dt><dd>{categoryLabel(product.category,lang)}</dd></div><div><dt>{l('المدينة', 'Ville')}</dt><dd>{product.city || product.supplierId?.city || '—'}</dd></div><div><dt>{l('المورد', 'Fournisseur')}</dt><dd>{product.supplierId?.name || '—'}</dd></div></dl>
         <p>{product.description}</p>
         {!!tiers.length && <div className="atlas-preview-tiers"><h4>{l('أسعار حسب الكمية', 'Tarifs par quantité')}</h4>{tiers.map(tier => <div key={tier.minQty}><span>{tier.maxQty == null ? <>{l('ابتداءً من ', 'À partir de ', 'From ')}<bdi dir="ltr">{tier.minQty}</bdi></> : <bdi dir="ltr">{tier.minQty}–{tier.maxQty}</bdi>} {product.unit}</span><strong>{money(tier.price)}</strong></div>)}</div>}
         <p className="atlas-preview-availability">{product.availability === 'in_stock' || product.inStock === true ? l('متوفر بحسب المورد', 'Disponible selon le fournisseur') : l('غير متوفر حالياً', 'Indisponible actuellement')}</p>
