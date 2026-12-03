@@ -54,8 +54,14 @@ export default function ProductPage({ id, search, user, sessionLoading, onBack, 
       {loading && <p role="status">{l('جاري تحميل المنتج…', 'Chargement du produit…')}</p>}
       {error && <section className="panel"><h1>{l('المنتج غير متاح', 'Produit indisponible')}</h1><Notice error>{error.status === 404 ? l('هذا المنتج غير موجود أو غير متاح للعرض العام.', 'Ce produit n’existe pas ou n’est pas disponible publiquement.') : error.message}</Notice><Link to="/">{l('العودة للسوق', 'Retour au catalogue')}</Link></section>}
       {product && <>
-        <nav className="actions atlas-breadcrumbs" aria-label={l('مسار الصفحة', 'Fil d’Ariane')}><Link to="/">{l('السوق', 'Catalogue')}</Link>{store?._id && <><span aria-hidden="true">/</span><Link to={storePath(store._id)}>{store.name}</Link></>}<span aria-hidden="true">/</span><span>{product.category}</span></nav>
-        <ProductSectionNav />
+        <div className="atlas-detail-sticky">
+          <nav className="atlas-detail-top" aria-label={l('التنقل في المنتج', 'Navigation du produit', 'Product navigation')}>
+            <Link to="/" className="atlas-detail-back">{l('رجوع', 'Retour', 'Back')}</Link>
+            <span>{product.category}</span>
+            <a href="#product-share">{l('مشاركة', 'Partager', 'Share')}</a>
+          </nav>
+          <ProductSectionNav />
+        </div>
         <div className="atlas-detail-layout" id="product-overview" tabIndex="-1">
           <ProductGallery key={id} product={product} onCompare={()=>setComparison({id,quantity:parseQuantity(rawQuantity)})}/>
           <section className="atlas-detail-summary"><span className="atlas-eyebrow">{product.category}</span><h1>{product.name}</h1>
@@ -71,14 +77,14 @@ export default function ProductPage({ id, search, user, sessionLoading, onBack, 
             {supplierId && <aside className="atlas-detail-supplier" aria-label={l('معلومات المورد', 'Informations du fournisseur')}><span className="atlas-detail-muted">{l('مقدم هذا المنتج', 'Proposé par')}</span><h2><Link to={supplierPath(supplierId)}>{supplier?.name || l('المورد', 'Fournisseur')}</Link></h2><p>{supplier?.city || product.city}{product.country ? ' · ' + product.country : ''}</p>
               {supplier?.isVerified && supplier.verificationStatus === 'verified' && <p className="badge green">{l('راجعته إدارة المنصة', 'Vérifié par la plateforme')}</p>}
               <SupplierRating supplierId={supplierId} />
-              {store?._id && <Link className="button-link" to={storePath(store._id)}>{l('زيارة المتجر', 'Voir la boutique')} · {store.name}</Link>}
+              {store?._id && <Link className="button-link" to={storePath(store._id)}>{store.name}</Link>}
             </aside>}
           </section>
         </div>
         <div id="product-details" className="atlas-detail-content" tabIndex="-1">
         <section className="atlas-detail-section" id="product-description"><div className="atlas-detail-info-grid"><div><h2>{l('عن هذا المنتج', 'À propos de ce produit')}</h2><p className="atlas-detail-description">{product.description || l('لم يضف المورد وصفاً بعد.', 'Le fournisseur n’a pas encore ajouté de description.')}</p></div>
           <div><h2>{l('المواصفات المتاحة', 'Caractéristiques disponibles')}</h2><dl className="atlas-detail-specs"><dt>{l('الفئة', 'Catégorie')}</dt><dd>{product.category}</dd><dt>{l('وحدة البيع', 'Unité de vente')}</dt><dd>{product.unit}</dd><dt>{l('الحد الأدنى للطلب', 'Commande minimum')}</dt><dd>{product.moq} {product.unit}</dd><dt>{l('العملة', 'Devise')}</dt><dd>{product.currency}</dd><dt>{l('موقع العرض', 'Localisation de l’offre')}</dt><dd>{product.city}{product.country ? ' · ' + product.country : ''}</dd></dl></div>
-        </div><ShareLink path={productPath(id)} />
+        </div><div id="product-share"><ShareLink path={productPath(id)} /></div>
           <button type="button" className="atlas-detail-mobile-preview" onClick={()=>setPreviewId(id)}>{l('معاينة سريعة','Aperçu rapide','Quick preview')}</button>
         </section>
         {supplierId && <ProductSupplierReviews key={supplierId + ':' + (user?._id || 'guest')} supplierId={supplierId} user={user} />}

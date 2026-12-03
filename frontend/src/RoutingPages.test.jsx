@@ -43,7 +43,10 @@ test('direct anonymous product route survives a remount and displays real public
   expect(screen.getByRole('button', { name: 'عرض الصورة 1' })).toHaveAttribute('aria-pressed', 'true');
   fireEvent.click(screen.getByRole('button', { name: 'عرض الصورة 2' }));
   expect(await screen.findByRole('img', { name: product.name + ' · الصورة 2' })).toBeInTheDocument();
-  expect(screen.getByRole('table')).toHaveTextContent('110');
+  const tiers = screen.getByRole('group', { name: 'شرائح السعر حسب الكمية' });
+  expect(tiers).toHaveTextContent('110');
+  expect(tiers.querySelectorAll('button').length).toBe(product.priceTiers.length);
+  expect(tiers.querySelector('button').getAttribute('aria-describedby')).toBeTruthy();
   expect(screen.getByText('MAD')).toBeInTheDocument();
   expect(screen.queryByText('راجعته إدارة المنصة')).not.toBeInTheDocument();
   expect(screen.getByRole('link', { name: 'Public supplier' })).toHaveAttribute('href', '/suppliers/' + uid);

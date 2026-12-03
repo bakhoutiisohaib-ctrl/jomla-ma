@@ -62,22 +62,21 @@ export default function ProductGallery({ product, onCompare }) {
       <button type="button" className="atlas-gallery-main" aria-label={l('تكبير صورة المنتج', 'Agrandir l’image du produit')} onClick={openImage}
         onKeyDown={keyImage} onTouchStart={touchStart} onTouchMove={touchMove} onTouchEnd={touchEnd} onTouchCancel={() => { touchOrigin.current = null; }}>
         <ProtectedImage value={current} alt={imageLabel} />
-        <span className="atlas-gallery-expand">＋ {l('تكبير الصورة', 'Agrandir')}</span>
       </button>
       <FavoriteButton product={product} />
       </div>
       <div className="atlas-gallery-controls">
         {photos.length > 1 && <button type="button" aria-label={l('الصورة السابقة', 'Image précédente')} onClick={() => move(-1)}>{l('السابق', 'Précédente')}</button>}
-        <span role="status" dir="ltr" className="atlas-gallery-counter">{index + 1} / {photos.length}</span>
+        <span className="atlas-gallery-photo-pill">{l('صور', 'Photos', 'Photos')} <span role="status" dir="ltr" className="atlas-gallery-counter">{index + 1} / {photos.length}</span></span>
         {photos.length > 1 && <button type="button" aria-label={l('الصورة التالية', 'Image suivante')} onClick={() => move(1)}>{l('التالي', 'Suivante')}</button>}
       </div>
-      {photos.length > 1 && <div className="atlas-gallery-thumbnails" aria-label={l('اختيار الصورة', 'Choisir une image')}>
+      {photos.length > 0 && <div className="atlas-gallery-thumbnails" aria-label={l('اختيار الصورة', 'Choisir une image')}>
         {photos.map((value, number) => <button type="button" key={value} aria-pressed={value === current} aria-label={l('عرض الصورة ', 'Afficher l’image ') + (number + 1)} onClick={() => { setSelected(value); setZoom(1); }}>
           <ProtectedImage value={value} alt="" loading="lazy" /><span>{number + 1}</span>
         </button>)}
       </div>}
     </> : <p className="atlas-gallery-empty">{l('لا توجد صورة متاحة.', 'Aucune image disponible.')}</p>}
-    {expanded && current && <AtlasDialog title={l('صور المنتج', 'Images du produit')} subtitle={product.name} onClose={() => setExpanded(false)}>
+    {expanded && current && <AtlasDialog variant="product-gallery" closeIcon title={l('صور المنتج', 'Images du produit')} subtitle={product.name} onClose={() => setExpanded(false)}>
       <div className="atlas-zoom-toolbar">{onCompare&&<button type="button" onClick={()=>{setExpanded(false);onCompare();}}>{l('مقارنة منتجات من النوع نفسه','Comparer le même type','Compare same product type')}</button>}
         <button type="button" disabled={zoom >= 3} onClick={() => setZoom(value => Math.min(3, value + 0.5))}>{l('تكبير', 'Zoom avant')} ＋</button>
         <button type="button" disabled={zoom <= 1} onClick={() => setZoom(value => Math.max(1, value - 0.5))}>{l('تصغير', 'Zoom arrière')} −</button>
@@ -85,7 +84,7 @@ export default function ProductGallery({ product, onCompare }) {
         <output aria-live="polite">{zoom * 100}%</output>
       </div>
       <div className="atlas-zoom-viewport" tabIndex="0" aria-label={l('الصورة المكبرة؛ مرّر لاستكشافها', 'Image agrandie ; faites défiler pour l’explorer')}>
-        <div className="atlas-zoom-surface" style={{ width: zoom * 100 + '%', height: zoom * 100 + '%' }}><ProtectedImage value={current} alt={imageLabel} /></div>
+        <div className="atlas-zoom-surface" data-zoomed={zoom > 1} style={{ width: zoom * 100 + '%', height: zoom * 100 + '%' }}><ProtectedImage value={current} alt={imageLabel} /></div>
       </div>
       <div className="atlas-gallery-controls">
         {photos.length > 1 && <button type="button" aria-label={l('الصورة السابقة', 'Image précédente')} onClick={() => move(-1)}>{l('السابق', 'Précédente')}</button>}

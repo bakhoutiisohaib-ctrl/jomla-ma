@@ -26,7 +26,7 @@ export default function ProductPreview({ id, priceContext, onClose, user, onComp
   const tiers = product && !['unknown','request'].includes(general.kind)
     ? [...(product.priceTiers || [])].sort((a,b) => a.minQty - b.minQty) : [];
   const money = value => formatMoney(value, product?.currency, lang);
-  return <AtlasDialog title={l('معاينة سريعة', 'Aperçu rapide')} subtitle={l('نظرة أقرب قبل الاختيار', 'Un regard de plus près')} onClose={onClose}>
+  return <AtlasDialog variant="product-preview" closeIcon title={l('معاينة سريعة', 'Aperçu rapide')} subtitle={l('نظرة أقرب قبل الاختيار', 'Un regard de plus près')} onClose={onClose}>
     {loading && <p role="status">{l('جاري تحميل المنتج…', 'Chargement du produit…')}</p>}
     {error && <Notice error>{error.status === 404 ? l('هذا المنتج لم يعد متاحاً للعرض.', 'Ce produit n’est plus disponible.') : error.message}</Notice>}
     {product && <div className="atlas-preview">
