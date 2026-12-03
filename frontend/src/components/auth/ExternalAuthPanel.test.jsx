@@ -14,6 +14,7 @@ test('disabled methods preserve original email form',()=>{
  expect(screen.queryByRole('button',{name:'Phone'})).not.toBeInTheDocument();
  expect(screen.queryByRole('button',{name:'Google'})).not.toBeInTheDocument();
  expect(screen.getByRole('textbox')).toHaveAttribute('type','email');
+ expect(screen.getByText(/Google and phone sign-in are currently unavailable/)).toBeVisible();
  expect(loadGoogleIdentity).not.toHaveBeenCalled();
 });
 test('three methods share the existing login screen without initiating requests',()=>{
@@ -71,4 +72,14 @@ test('malformed server challenge never advances to code form',async()=>{
  click('Send verification code');
  await screen.findByRole('alert');
  expect(screen.queryByLabelText('Verification code')).not.toBeInTheDocument();
+});
+
+
+test('login password control toggles visibility without changing the entered value',()=>{
+ renderLang(<LoginPage onLogin={jest.fn()} onBack={jest.fn()}/>);
+ const password=screen.getByLabelText('Password',{selector:'input'});
+ fireEvent.change(password,{target:{value:'SyntheticOnly123!'}});
+ click('Show password');expect(password).toHaveAttribute('type','text');expect(password).toHaveValue('SyntheticOnly123!');
+ click('Hide password');expect(password).toHaveAttribute('type','password');expect(password).toHaveValue('SyntheticOnly123!');
+ expect(externalRequest).not.toHaveBeenCalled();
 });
