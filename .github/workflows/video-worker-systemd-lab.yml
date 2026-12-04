@@ -1,0 +1,61 @@
+name: Video worker systemd and cgroup-v2 lab
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - feat/v49-ui-integration
+    paths:
+      - '.github/workflows/video-worker-systemd-lab.yml'
+      - 'backend/scripts/**'
+      - 'backend/services/videoWorkerLab.js'
+      - 'backend/services/videoContainer.js'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: video-worker-systemd-lab-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  systemd-cgroup-v2:
+    name: Ubuntu 24.04 isolated worker acceptance
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Checkout reviewed branch
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+
+      - name: Install native test prerequisites
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg libseccomp2
+
+      - name: Validate Python probes and cgroup policy
+        run: |
+          python3 -m py_compile \
+            backend/scripts/video-cgroup-preflight.py \
+            backend/scripts/systemd-resource-probe.py \
+            backend/scripts/verify-video-systemd-lab.py
+          python3 backend/scripts/video-cgroup-preflight.py --self-test
+          python3 -B backend/scripts/test-video-systemd-harness.py
+          sudo mkdir -p /opt/jomla-video-lab/scripts
+          systemd-analyze verify backend/scripts/jomla-video-lab.service
+          sudo rmdir /opt/jomla-video-lab/scripts /opt/jomla-video-lab
+
+      - name: Run disposable systemd and cgroup-v2 acceptance
+        run: |
+          sudo python3 backend/scripts/verify-video-systemd-lab.py \
+            /tmp/jomla-video-systemd-evidence.json
+
+      - name: Preserve sanitized test evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: jomla-video-systemd-cgroup-v2-evidence
+          path: /tmp/jomla-video-systemd-evidence.json
+          if-no-files-found: warn
+          retention-days: 7

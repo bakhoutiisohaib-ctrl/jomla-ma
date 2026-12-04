@@ -1,0 +1,42 @@
+{
+  "status": "PASS_SCOPED_LOCAL_PROCESS_IDENTITIES",
+  "source": "de2c4da713db9a6760194b5d8bfd66c92982d3ae",
+  "ipcBlob": "05f6ff434fc4bf5299e29b42132f08b48077e7a2",
+  "harnessBlob": "9a28632cfcae2e06820390f6a6a2f4bb6fa2fb9d",
+  "runtime": {
+    "node": "22.16.0",
+    "kernel": "6.18.57",
+    "pid1": "supervisord"
+  },
+  "nativeProtocol": {
+    "passed": 11,
+    "failed": 0,
+    "durationMs": 7155.207537
+  },
+  "identityChecks": {
+    "passed": 8,
+    "failed": 0
+  },
+  "brokerUid": 61051,
+  "clientUid": 61052,
+  "sharedGid": 61053,
+  "outsiderUid": 61054,
+  "socketMode": "0660",
+  "directoryMode": "2750",
+  "sharedKeyMode": "0440",
+  "clientCapEff": "0000000000000000",
+  "clientNoNewPrivs": 1,
+  "realSyntheticRsaSignatureVerified": true,
+  "outsiderDenied": true,
+  "wrongKeyDenied": true,
+  "hardKillStaleSocket": true,
+  "restartRefusedStaleSocket": true,
+  "manualOwnedCleanupAndRecovery": true,
+  "allTestProcessesAbsent": true,
+  "tempDirectoriesAbsent": true,
+  "systemd": false,
+  "realGoogleNetwork": false,
+  "realLogin": false,
+  "labSshExit": 1,
+  "productionChanged": false
+}

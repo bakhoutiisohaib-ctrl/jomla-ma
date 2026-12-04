@@ -1,0 +1,135 @@
+{
+  "status": "OPEN_PROVIDER_STYLE_DRIFT",
+  "baseline": "669bd2ffb47ac421b6e9a57618c7b89d25f75d1f",
+  "node": "25.9.0",
+  "platform": "Windows Chrome headless loopback HTTPS",
+  "build": {
+    "mainJs": "main.9fcf4fe4.js",
+    "mainCss": "main.8ac26b65.css",
+    "filesMatched": 16,
+    "frontendTrackedDiffFromPriorRenderBaseline": false
+  },
+  "reviewedSnapshotChecks": {
+    "passed": 11,
+    "failed": 0,
+    "rerunPassed": 11,
+    "initialFailure": "test regex incorrectly escaped wildcard; corrected test only"
+  },
+  "browserRuns": [
+    {
+      "exit": 1,
+      "positivePassed": 5,
+      "positiveFailed": 1,
+      "negativeControlsPassed": 36,
+      "attempts": 6,
+      "completions": 0,
+      "profilesRemoved": true,
+      "durationSec": 35.95
+    },
+    {
+      "exit": 1,
+      "positivePassed": 5,
+      "positiveFailed": 1,
+      "negativeControlsPassed": 36,
+      "attempts": 6,
+      "completions": 0,
+      "profilesRemoved": true,
+      "durationSec": 40.51
+    }
+  ],
+  "cases": [
+    {
+      "lang": "en",
+      "width": 1280,
+      "height": 800,
+      "targetWidth": 358,
+      "iframeWidth": 340,
+      "pass": true,
+      "googleClientStyleButtonHttp200": true,
+      "negativeControls": 6,
+      "providerStyleAttrEvents": 0
+    },
+    {
+      "lang": "ar",
+      "width": 390,
+      "height": 844,
+      "targetWidth": 304,
+      "iframeWidth": 324,
+      "pass": true,
+      "googleClientStyleButtonHttp200": true,
+      "negativeControls": 6,
+      "providerStyleAttrEvents": 0
+    },
+    {
+      "lang": "fr",
+      "width": 390,
+      "height": 844,
+      "targetWidth": 304,
+      "iframeWidth": 324,
+      "pass": true,
+      "googleClientStyleButtonHttp200": true,
+      "negativeControls": 6,
+      "providerStyleAttrEvents": 0
+    },
+    {
+      "lang": "ar",
+      "width": 360,
+      "height": 800,
+      "targetWidth": 274,
+      "iframeWidth": 294,
+      "pass": false,
+      "googleClientStyleButtonHttp200": true,
+      "negativeControls": 6,
+      "providerStyleAttrEvents": 2
+    },
+    {
+      "lang": "fr",
+      "width": 414,
+      "height": 896,
+      "targetWidth": 328,
+      "iframeWidth": 340,
+      "pass": true,
+      "googleClientStyleButtonHttp200": true,
+      "negativeControls": 6,
+      "providerStyleAttrEvents": 0
+    },
+    {
+      "lang": "en",
+      "width": 768,
+      "height": 1024,
+      "targetWidth": 358,
+      "iframeWidth": 340,
+      "pass": true,
+      "googleClientStyleButtonHttp200": true,
+      "negativeControls": 6,
+      "providerStyleAttrEvents": 0
+    }
+  ],
+  "drift": {
+    "directive": "style-src-attr",
+    "source": "https://accounts.google.com",
+    "sample": "width:274px; max-width:400px; min-width:",
+    "reproduced": true,
+    "buttonVisible": true
+  },
+  "negativeDirectives": [
+    "connect-src",
+    "frame-src",
+    "script-src-attr",
+    "script-src-elem",
+    "style-src-attr",
+    "style-src-elem"
+  ],
+  "cleanup": {
+    "runtimeDirs": 0,
+    "portListeners": 0,
+    "ownedChromeProcesses": 0
+  },
+  "limits": [
+    "evidence-only offline snapshot check, not runtime enforcement",
+    "synthetic auth challenges, no real account or login",
+    "no new hash approved, no relaxed CSP",
+    "no application, Caddy, production or UI changes",
+    "full CSP compatibility, future GIS releases and full real account acceptance remain open"
+  ]
+}

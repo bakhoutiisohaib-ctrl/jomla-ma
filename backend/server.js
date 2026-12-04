@@ -14,6 +14,14 @@ const { initRedis } = require('./middleware/cache')
 
 // إنشاء السيرفر
 const app = express()
+// Explicitly disabled until the complete Google acceptance gate is approved.
+app.use('/api/auth/google', require('./routes/googleAuth').createGoogleAuthRouter())
+// Phone auth remains unavailable until the provider and account flow are accepted.
+app.use('/api/auth/phone', require('./routes/phoneAuth').createPhoneAuthRouter())
+// Disabled handlers precede loggers and parsers; no OIDC capability advertised.
+app.use('/api/auth/oidc/apple', require('./routes/oidcAuth').createOidcAuthRouter())
+app.use('/api/auth/oidc/microsoft', require('./routes/oidcAuth').createOidcAuthRouter())
+app.get('/api/auth/methods', (_req,res)=>res.set('Cache-Control','private, no-store').json({google:false,phone:false}))
 const mediaRoutes = require('./routes/media')
 // Apply cache policy before parsing, rate limiting and authorization, including
 // failures which return before the media router itself runs.
@@ -117,6 +125,7 @@ app.get('/', (req, res) => {
 // ربط Routes
 const productRoutes = require('./routes/products')
 app.use('/api/products', productRoutes)
+app.use('/api/favorites', require('./routes/favorites'))
 app.use('/api/wholesale-opportunities', require('./routes/wholesaleOpportunities'))
 
 const supplierRoutes = require('./routes/suppliers')
@@ -134,6 +143,8 @@ app.use('/api/tracking', trackingRoutes)
 
 const reviewRoutes = require('./routes/reviews')
 app.use('/api/reviews', reviewRoutes)
+app.use('/api/trade-confirmations', require('./routes/tradeConfirmations'))
+app.use('/api/direct-conversations', require('./routes/directConversations'))
 
 const productAIRoutes = require('./routes/productAI')
 app.use('/api/product-ai', productAIRoutes)

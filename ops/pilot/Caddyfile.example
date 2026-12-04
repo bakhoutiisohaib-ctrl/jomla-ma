@@ -4,6 +4,22 @@
 {
     admin 127.0.0.1:2019
     auto_https off
+    # Runtime/error logs can contain callback query strings and headers even
+    # when site access logging is disabled. Keep diagnostic status/timing,
+    # but omit request objects and other structured credential-bearing fields.
+    # Do not enable debug, trace, log_credentials or unfiltered site loggers.
+    log {
+        level INFO
+        format filter {
+            wrap json
+            request delete
+            resp_headers delete
+            headers delete
+            uri delete
+            url delete
+            error delete
+        }
+    }
     servers {
         protocols h1 h2
     }

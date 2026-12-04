@@ -83,3 +83,283 @@
   .atlas-detail-specs { font-size: 13px; }
   .atlas-zoom-toolbar button { flex: 1 1 auto; font-size: 12px; }
 }
+
+/* V4.9 section navigation: one continuous document, not hidden tab panels. */
+.atlas-public .atlas-detail-section-nav-top {
+  position: sticky; top: 0; z-index: 20; display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr)); gap: 5px;
+  margin: 0 0 18px; padding: 6px 0; background: #f7f7f2;
+}
+.atlas-public .atlas-detail-section-nav-top a {
+  justify-content: center; text-align: center; min-width: 0;
+  min-height: 44px; padding: 6px 4px; font-size: 14px;
+  background: transparent; border: 1px solid transparent;
+}
+.atlas-public .atlas-detail-section-nav-top a[aria-current=location] {
+  background: #edf1e5; border-color: #c8d4bd; color: #244e37; font-weight: 700;
+}
+.atlas-detail-page :is(#product-overview,#product-details,#product-description,#product-reviews,#product-discover) {
+  scroll-margin-block-start: 76px;
+}
+@media(max-width: 800px) {
+  .atlas-public .atlas-detail-section-nav-top a { font-size: 12px; }
+}
+
+/* Managed gallery: keep real image navigation independent from commercial actions. */
+.atlas-gallery-frame { position: relative; min-width: 0; }
+.atlas-public .atlas-gallery-frame .atlas-gallery-main { touch-action: pan-y pinch-zoom; }
+.atlas-public .atlas-gallery-frame .atlas-favorite-heart {
+  position: absolute; inset-block-start: 12px; inset-inline-end: 12px; z-index: 2;
+  display: grid; place-items: center; width: 44px; height: 44px; min-width: 44px;
+  padding: 0; border: 1px solid #dce3d3; border-radius: 50%;
+  background: white; color: #355640;
+}
+.atlas-gallery-counter { unicode-bidi: isolate; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.atlas-zoom-toolbar output { direction: ltr; unicode-bidi: isolate; }
+
+/* Detail pricing uses declared tiers, not a binding checkout price. */
+.atlas-detail-page .atlas-detail-price small { white-space: normal; overflow-wrap: anywhere; }
+.atlas-detail-page .atlas-detail-moq, .atlas-detail-page .atlas-detail-tiers td { overflow-wrap: anywhere; }
+.atlas-public .atlas-tier-choice { min-height: 44px; width: 100%; text-align: start; border: 0; background: transparent; white-space: normal; overflow-wrap: anywhere; }
+.atlas-detail-tiers tr[data-selected-tier=true] { background: #dce8d4; }
+.atlas-quantity-panel { margin-block-start: 16px; min-width: 0; }
+.atlas-quantity-panel label { font-weight: 650; display: block; margin-block-end: 8px; }
+.atlas-quantity-stepper { display: grid; grid-template-columns: 44px minmax(0,1fr) 44px; gap: 6px; }
+.atlas-public .atlas-quantity-stepper button, .atlas-public .atlas-quantity-stepper input { min-height: 44px; min-width: 0; width: 100%; box-sizing: border-box; text-align: center; padding: 6px; margin: 0; }
+.atlas-quantity-stepper input[aria-invalid=true] { border-color: #a44731; }
+.atlas-quantity-total { overflow-wrap: anywhere; font-size: 16px; }
+.atlas-quantity-error { color: #a44731; font-size: 13px; }
+
+/* Original V4.9 three-action dock. Cart and comparison stay in the document
+   next to the quantity/estimate; the same validated handlers remain in use. */
+.atlas-public .atlas-detail-request {display:block;min-width:0}
+.atlas-public .atlas-detail-action-dock {
+  display:flex;align-items:center;justify-content:center;gap:9px;
+  background:#fff;border-top:1px solid #dfe6dc;border-radius:12px 12px 0 0;
+  padding:10px 15px max(10px,env(safe-area-inset-bottom,0px));
+  box-sizing:border-box;font:400 14px/1.6 var(--detail-font);color:#27372c;
+}
+html[lang=ar] .atlas-public .atlas-detail-action-dock {line-height:1.75}
+.atlas-public .atlas-detail-action-dock > :is(button,a) {
+  box-sizing:border-box;position:relative;min-width:0;margin:0;
+  font-family:inherit;line-height:inherit;text-align:center;text-decoration:none;
+}
+.atlas-public .atlas-detail-action-dock > button {
+  flex:1;max-width:330px;min-height:43px;border:1px solid #41634b;
+  border-radius:99px;font-weight:700;font-size:13px;padding:8px 10px;
+  min-width:auto;white-space:nowrap;overflow-wrap:normal;cursor:pointer;
+}
+.atlas-public .atlas-detail-action-dock > .atlas-detail-chat {background:#41634b;color:#fff}
+.atlas-public .atlas-detail-action-dock > .atlas-detail-quote {background:#fff;color:#41634b}
+.atlas-public .atlas-detail-action-dock > .atlas-detail-store-action {
+  display:grid;place-items:center;min-width:41px;min-height:43px;
+  flex:0 0 auto;border:0;border-radius:0;padding:0;
+  background:transparent;color:#41634b;font-size:11px;font-weight:400;line-height:1.15;
+}
+.atlas-public .atlas-detail-action-dock > .atlas-detail-store-action span {font:inherit;letter-spacing:normal}
+.atlas-detail-store-action svg {width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.6}
+.atlas-public .atlas-detail-action-dock > :is(button,a)::after {content:"";position:absolute;inset:-2px 0}
+.atlas-public .atlas-detail-action-dock > .atlas-detail-store-action::after {inset:-2px -2px}
+.atlas-public .atlas-detail-extra-actions {display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;margin-block:8px}
+.atlas-public .atlas-detail-extra-actions > button {flex:1 1 120px;min-width:0;min-height:44px;width:auto;font-size:12px}
+.atlas-public .atlas-detail-extra-actions .atlas-cart-add-status {flex-basis:100%;margin:0;font-size:12px;overflow-wrap:anywhere}
+@media(min-height:421px) {
+  .atlas-public .atlas-detail-action-dock {position:fixed;z-index:41;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,1180px);box-shadow:0 -4px 20px #1d382515}
+  .atlas-public[data-page=product]:has(.atlas-detail-action-dock) {padding-bottom:calc(80px + env(safe-area-inset-bottom,0px))}
+  .atlas-public[data-page=product]:has(.atlas-detail-action-dock) .atlas-mobile-nav {display:none}
+  html:has(.atlas-public[data-page=product] .atlas-detail-action-dock) {scroll-padding-block-end:calc(85px + env(safe-area-inset-bottom,0px))}
+  .atlas-detail-page :is(button,a,input,textarea,select,[tabindex]) {scroll-margin-block-end:12px}
+}
+@media(max-width:800px) {
+  .atlas-public .atlas-detail-action-dock {padding:8px 10px max(8px,env(safe-area-inset-bottom,0px));gap:7px}
+  .atlas-public .atlas-detail-action-dock > button {font-size:12px;padding:8px 6px}
+}
+@media(max-width:319px) { .atlas-public .atlas-detail-action-dock > button {min-width:0;white-space:normal;overflow-wrap:anywhere} }
+@media(max-width:600px) and (min-height:421px) {
+  .atlas-public:has(input:focus,textarea:focus) .atlas-detail-action-dock {position:static;transform:none;width:auto;box-shadow:none}
+}
+
+.atlas-discover-more { display: flex; justify-content: center; margin: 20px 0; }
+.atlas-public .atlas-discover-more > :is(a,button) {
+  display: inline-flex; justify-content: center; align-items: center;
+  min-height: 44px; padding: 8px 18px; border: 1px solid #c8d4bd;
+  border-radius: 10px; background: #edf1e5; color: #355640; text-align: center;
+}
+
+/* Ordinary V4.9 cards link to details on every device. Keep the live
+   preview available there; its final detail placement is reviewed separately. */
+.atlas-public .atlas-detail-mobile-preview { display:inline-flex; align-items:center; min-height:44px; margin-block-start:12px; }
+
+/* V4.9 original detail surface: scoped to product pages, not the market grid. */
+.atlas-public .container.atlas-detail-page {
+  --detail-font:"Jomla V49 Inter","Jomla V49 Plex",system-ui,sans-serif;
+  box-sizing:border-box;max-width:1180px;padding:14px 18px 102px;color:#27372c;
+  font:400 14px/1.6 var(--detail-font);overflow-anchor:none;
+}
+html[lang=ar] .atlas-public .container.atlas-detail-page {--detail-font:"Jomla V49 Plex","Jomla V49 Inter",system-ui,sans-serif;line-height:1.75}
+.atlas-public .atlas-detail-page :is(button,input,a,h1,h2,h3) {font-family:var(--detail-font);letter-spacing:normal}
+.atlas-public .atlas-detail-sticky {position:sticky;top:0;z-index:25;background:white;border-radius:10px 10px 0 0;box-shadow:0 3px 8px #203a2710}
+.atlas-detail-top {display:flex;align-items:center;justify-content:space-between;gap:10px;padding:5px 10px 0;min-height:31px;font-size:12px;color:#647367}
+.atlas-detail-top>a {display:inline-flex;align-items:center;min-height:31px;text-decoration:none}
+.atlas-detail-top>span {min-width:0;text-align:center;overflow-wrap:anywhere}
+.atlas-public .atlas-detail-sticky .atlas-detail-section-nav-top {position:static;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));direction:ltr;gap:0;margin:0;padding:0;background:white;border:0;border-bottom:1px solid #e1e8df;border-radius:10px 10px 0 0}
+.atlas-public .atlas-detail-sticky .atlas-detail-section-nav-top a {font:650 14px/1.6 var(--detail-font);padding:13px 3px;min-height:44px;border:0;border-bottom:3px solid transparent;border-radius:0;color:#737d74;background:transparent}
+html[lang=ar] .atlas-public .atlas-detail-sticky .atlas-detail-section-nav-top a {line-height:1.75}
+.atlas-public .atlas-detail-sticky .atlas-detail-section-nav-top a[aria-current=location] {border-bottom-color:#41634b;color:#264c35}
+.atlas-public .atlas-detail-layout {grid-template-columns:repeat(2,minmax(0,1fr));gap:25px;padding:17px;background:#fff;border-radius:0 0 14px 14px}
+.atlas-public .atlas-detail-page .atlas-gallery-main {height:auto;aspect-ratio:1/1;max-height:none;background:#f2f3ee;border:0;border-radius:12px}
+.atlas-public .atlas-gallery-frame .atlas-favorite-heart {left:9px;right:auto;top:9px;box-shadow:0 1px 5px #0002}
+.atlas-public .atlas-detail-summary h1 {font-size:clamp(19px,2vw,28px);line-height:1.45;margin:5px 0 8px}
+.atlas-public .atlas-detail-summary .atlas-eyebrow {font-size:11px;color:#587560}
+.atlas-public .atlas-detail-pricing {background:#f2f5ef;border:1px solid #e5ebe1;border-radius:10px;padding:12px 10px;margin-block:13px 12px}
+.atlas-public .atlas-detail-pricing .atlas-detail-price {font-size:21px;line-height:1.25;margin:4px 0 9px}
+.atlas-public .atlas-detail-pricing .atlas-detail-moq {font-size:12px;margin:9px 0 0}
+.atlas-public .atlas-detail-tiers {margin:0;background:transparent;border-radius:0}
+.atlas-tier-heading {font-size:13px;display:flex;justify-content:space-between;gap:6px;margin-bottom:9px}
+.atlas-tier-heading small {font-size:11px;color:#68766a;font-weight:400}
+.atlas-tier-list {display:flex;overflow-x:auto;gap:6px;scroll-snap-type:x mandatory}
+.atlas-public .atlas-tier-list .atlas-tier-choice {box-sizing:border-box;display:grid;gap:4px;width:auto;min-width:96px;flex:1 0 auto;border:1px solid transparent;background:white;border-radius:7px;padding:10px 8px;text-align:start;color:#263c2b;scroll-snap-align:start;cursor:pointer}
+.atlas-public .atlas-tier-list .atlas-tier-choice[aria-pressed=true] {border-color:#63856a;background:#e4eee0}
+.atlas-tier-choice strong {font-size:21px;line-height:1.25;white-space:nowrap}
+.atlas-tier-choice span {font-size:11px;color:#526354;white-space:nowrap;font-weight:400}
+.atlas-public .atlas-quantity-panel {margin-block-start:12px;font-size:12px}
+.atlas-public .atlas-quantity-stepper {max-width:220px}
+.atlas-public .atlas-quantity-total {font-size:15px;color:#41634b;margin:8px 0}
+.atlas-public .atlas-detail-section {border-radius:12px;margin-block:10px;padding:17px}
+.atlas-detail-page :is(#product-overview,#product-details,#product-description,#product-reviews,#product-discover,#product-share) {scroll-margin-block-start:100px}
+@media(max-width:800px) {
+ .atlas-public .container.atlas-detail-page {padding:14px 9px 92px}
+ .atlas-public .atlas-detail-layout {grid-template-columns:1fr;padding:8px;gap:10px}
+ .atlas-public .atlas-detail-sticky .atlas-detail-section-nav-top a {font-size:12px}
+ .atlas-public .atlas-detail-summary h1 {font-size:19px}
+ .atlas-public .atlas-tier-list .atlas-tier-choice {min-width:91px}
+ .atlas-tier-choice strong {font-size:19px}
+ .atlas-public .atlas-detail-section {padding:12px}
+}
+@media(max-width:340px) {
+ .atlas-public .atlas-tier-list .atlas-tier-choice {min-width:83px;padding:8px 5px}
+ .atlas-tier-choice strong {font-size:17px}
+}
+/* The original fullscreen black surface, with actual protected media and
+   explicit zoom, reset, comparison and keyboard controls retained. */
+.atlas-product-gallery-backdrop {padding:0;background:#000;align-items:stretch}
+.atlas-trade-dialog.atlas-product-gallery-dialog {
+  box-sizing:border-box;width:100%;height:100dvh;max-height:100dvh;border-radius:0;background:#000;color:#fff;
+  box-shadow:none;display:flex;flex-direction:column;overflow:auto;
+  padding:max(14px,env(safe-area-inset-top,14px)) 16px max(20px,env(safe-area-inset-bottom,20px));
+  font:400 14px/1.6 "Jomla V49 Inter","Jomla V49 Plex",system-ui,sans-serif;
+}
+html[lang=ar] .atlas-product-gallery-dialog {font-family:"Jomla V49 Plex","Jomla V49 Inter",system-ui,sans-serif}
+.atlas-product-gallery-dialog .trade-dialog-header {position:static;flex:none;padding:0;min-height:48px;border:0;background:#000;color:#fff;align-items:center;gap:12px}
+.atlas-product-gallery-dialog .trade-dialog-header h2 {font-size:14px;line-height:1.6;margin:0;color:white}
+.atlas-product-gallery-dialog .trade-dialog-header small {color:#ddd;overflow-wrap:anywhere}
+.atlas-product-gallery-dialog .trade-dialog-header>button {width:44px;height:44px;border-radius:50%;font-size:24px}
+.atlas-product-gallery-dialog .trade-dialog-body {padding:0;flex:1 1 auto;min-height:0;display:flex;flex-direction:column;justify-content:space-between;gap:8px}
+.atlas-product-gallery-dialog button {background:#000;color:#fff;border:1px solid #ffffff80;border-radius:999px;font-family:inherit;font-size:13px;font-weight:600;line-height:1.5;min-height:44px}
+.atlas-product-gallery-dialog .atlas-zoom-toolbar {margin:0;justify-content:center;flex:none}
+.atlas-product-gallery-dialog .atlas-zoom-toolbar button {font-family:inherit}
+.atlas-product-gallery-dialog .atlas-zoom-viewport {flex:1 1 auto;min-height:120px;height:auto;width:100%;background:#000;border:0;border-radius:0}
+.atlas-product-gallery-dialog .atlas-zoom-surface {min-height:100%;box-sizing:border-box}
+.atlas-product-gallery-dialog .atlas-zoom-surface img {max-height:68vh;object-fit:contain}
+.atlas-product-gallery-dialog .atlas-zoom-surface[data-zoomed=true] img {max-height:none}
+.atlas-product-gallery-dialog .atlas-gallery-controls {flex:none;color:#fff;margin:0;min-height:44px}
+.atlas-product-gallery-dialog button:disabled {opacity:.5}
+
+/* Keep the tier cards compact; the selected price and estimate live together
+   below them, without repeating a separate large price above the tiers. */
+.atlas-public .atlas-detail-top>a {min-width:44px;min-height:0;position:relative;justify-content:center;gap:3px;color:#647367;line-height:inherit;padding-block:7px}
+.atlas-public .atlas-detail-top>.atlas-detail-back {font-weight:700}
+.atlas-public .atlas-detail-top>a::after {content:"";position:absolute;inset-block:-6px;inset-inline:0}
+.atlas-public .atlas-detail-pricing {background:transparent;border:0;padding:0;margin-block:13px 12px}
+.atlas-public .atlas-tier-box {background:#f2f5ef;border:1px solid #e5ebe1;border-radius:10px;padding:12px 10px}
+.atlas-public .atlas-tier-list .atlas-tier-choice {flex:1 0 96px}
+.atlas-tier-choice strong {white-space:normal;overflow-wrap:anywhere}
+.atlas-tier-choice strong small {font-size:11px}
+.atlas-tier-choice span {white-space:normal;overflow-wrap:anywhere}
+.atlas-public .atlas-quantity-panel {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;gap:6px 10px}
+.atlas-public .atlas-quantity-panel label {grid-column:1;margin:0}
+.atlas-public .atlas-quantity-stepper {grid-column:1;max-width:none}
+.atlas-public #atlas-detail-estimate {grid-column:2;grid-row:1 / span 2;min-width:0}
+.atlas-public .atlas-quantity-panel .atlas-detail-muted {font-size:11px;margin:0 0 4px}
+.atlas-public .atlas-quantity-panel .atlas-detail-muted:empty {display:none}
+.atlas-public .atlas-quantity-panel .atlas-detail-price {font-size:15px;margin:0 0 4px}
+.atlas-public .atlas-quantity-total {margin:2px 0 6px}
+.atlas-public .atlas-detail-gallery>.atlas-gallery-controls {gap:6px;margin:10px auto 6px}
+.atlas-gallery-photo-pill {display:inline-flex;align-items:center;gap:5px;background:#41634b;color:white;border-radius:99px;padding:5px 15px;font-size:12px}
+.atlas-public .atlas-detail-gallery .atlas-gallery-thumbnails {justify-content:center;gap:7px;padding:0;align-items:center}
+.atlas-public .atlas-detail-gallery .atlas-gallery-thumbnails button {flex:0 0 44px;height:44px;padding:0;border-radius:6px}
+.atlas-public .atlas-detail-gallery .atlas-gallery-thumbnails img {object-fit:cover}
+.atlas-public .atlas-detail-gallery .atlas-gallery-thumbnails button[aria-pressed=true] {border:2px solid #41634b}
+.atlas-public .atlas-detail-gallery .atlas-gallery-thumbnails button>span {display:none}
+.atlas-product-gallery-dialog .trade-dialog-header {flex-direction:row-reverse}
+.atlas-product-gallery-dialog .atlas-zoom-viewport {margin-inline:-16px;width:calc(100% + 32px)}
+.atlas-product-gallery-dialog .atlas-zoom-surface img {height:auto;max-height:68vh}
+.atlas-product-gallery-dialog .atlas-zoom-surface[data-zoomed=true] img {height:100%;max-height:none}
+@media(max-width:800px) {
+ .atlas-public .atlas-tier-list .atlas-tier-choice {flex-basis:91px}
+}
+@media(max-width:420px) {
+ .atlas-public .atlas-quantity-panel {grid-template-columns:1fr}
+ .atlas-public #atlas-detail-estimate {grid-column:1;grid-row:auto}
+ .atlas-public .atlas-quantity-stepper {max-width:220px}
+}
+@media(max-width:340px) {
+ .atlas-public .atlas-tier-list .atlas-tier-choice {flex-basis:83px}
+}
+
+/* Fullscreen reference: close, comparison and share above the photo;
+   true photo count and accessible zoom controls below it. */
+.atlas-product-gallery-dialog .trade-dialog-header {flex-direction:row;justify-content:space-between;gap:8px}
+.atlas-product-gallery-dialog .trade-dialog-header>div {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.atlas-product-gallery-dialog .trade-dialog-header>button {flex:none;width:44px;height:44px;display:grid;place-items:center;padding:0;border:0;background:transparent;color:white}
+.atlas-product-gallery-dialog .trade-dialog-header>.atlas-gallery-compare {width:auto;min-width:0;max-width:calc(100% - 104px);padding:5px 10px;border:1px solid #ffffffc7;font-size:12px;white-space:normal;line-height:1.35}
+.atlas-product-gallery-dialog .trade-dialog-body {gap:0}
+.atlas-product-gallery-dialog .atlas-zoom-viewport {margin-block:8px;min-height:100px}
+.atlas-product-gallery-dialog .atlas-gallery-bottom {flex:none;width:100%;max-width:520px;margin:auto auto 0;display:flex;flex-direction:column;gap:8px}
+.atlas-product-gallery-dialog .atlas-gallery-bottom .atlas-gallery-controls {min-height:22px;gap:8px;font-size:13px}
+.atlas-product-gallery-dialog .atlas-zoom-toolbar {display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:nowrap}
+.atlas-product-gallery-dialog .atlas-zoom-toolbar button {flex:0 0 auto;min-width:44px;padding:6px 10px;font-size:13px}
+.atlas-product-gallery-dialog .atlas-zoom-toolbar output {min-width:44px;font-size:12px}
+.atlas-public .atlas-detail-supplier {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px 10px;border-radius:10px;padding:10px 12px;margin-top:12px;background:#f5f7f1}
+.atlas-public .atlas-detail-supplier-identity {min-width:0}
+.atlas-public .atlas-detail-supplier h2 {font-size:14px;margin:0}
+.atlas-public .atlas-detail-supplier p {font-size:12px;margin:3px 0}
+.atlas-public .atlas-detail-supplier>.button-link {grid-column:2;grid-row:1;margin:0;max-width:145px;align-items:center;text-align:center;padding:6px 8px;font-size:12px}
+.atlas-public .atlas-detail-supplier>.atlas-supplier-rating,.atlas-public .atlas-detail-supplier>.badge {grid-column:1/-1}
+@media(max-width:420px) {
+ .atlas-public .atlas-quantity-panel {grid-template-columns:minmax(144px,1fr) minmax(0,1fr);gap:6px 8px}
+ .atlas-public #atlas-detail-estimate {grid-column:2;grid-row:1/span 2}
+ .atlas-public .atlas-quantity-stepper {max-width:none;gap:3px}
+ .atlas-public .atlas-detail-supplier>.button-link {max-width:110px}
+}
+
+/* Reference specifications are full-width rows, followed by the description.
+   Currency and the other actual public fields remain present. */
+.atlas-public .atlas-detail-section#product-description {padding:16px;margin-top:12px;border:0}
+.atlas-public #product-description>h2 {font-size:19px;margin:0 0 12px}
+.atlas-public #product-description>h3 {font-size:15px;margin:18px 0 9px}
+.atlas-public #product-description .atlas-detail-description {font-size:13px;line-height:1.6}
+.atlas-public #product-description .atlas-detail-specs {grid-template-columns:1fr 1.4fr;border:1px solid #e3e9e1;border-radius:8px;overflow:hidden;font-size:12px;margin:0}
+.atlas-public #product-description .atlas-detail-specs :is(dt,dd) {padding:10px;border-bottom:1px solid #e3e9e1}
+.atlas-public #product-description .atlas-detail-specs dt {background:#f1f4ee;color:#5b6a5d}
+.atlas-public #product-description .atlas-detail-specs dd {font-weight:500}
+.atlas-public #product-description .atlas-detail-specs :nth-last-child(-n+2) {border-bottom:0}
+@media(max-width:800px) {
+ .atlas-public .atlas-detail-section#product-description {padding:12px}
+}
+/* Keep the real quote-cart CTA at the original fullscreen location.
+   Zoom controls remain explicit, layered on the image rather than
+   consuming the bottom action area. */
+.atlas-product-gallery-dialog .trade-dialog-body {position:relative}
+html[lang=ar] .atlas-product-gallery-dialog {line-height:1.75}
+.atlas-product-gallery-dialog .atlas-gallery-bottom {gap:12px}
+.atlas-product-gallery-dialog .atlas-gallery-bottom .atlas-gallery-controls {min-height:0;line-height:inherit;font-weight:600}
+.atlas-product-gallery-dialog .atlas-gallery-bottom>.atlas-add-cart {width:100%;height:46px;min-height:46px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:6px;border:1px solid #ffffffd9;background:#ffffff0a;color:white;border-radius:999px;font-family:inherit;font-size:14.5px;font-weight:700;line-height:1.5}
+.atlas-product-gallery-dialog .atlas-gallery-bottom>.atlas-add-cart .atlas-icon {width:16px;height:16px}
+.atlas-product-gallery-dialog .atlas-zoom-toolbar {position:absolute;inset-block-start:14px;inset-inline:0;z-index:1;width:max-content;max-width:100%;margin:auto;border-radius:999px;background:#000b;padding:0 4px;box-sizing:border-box}
+.atlas-product-gallery-dialog .atlas-zoom-toolbar button {background:transparent}
+
+.atlas-public #product-description .atlas-detail-description-photo {
+ display:block;width:100%;aspect-ratio:1.5/1;max-height:340px;object-fit:contain;
+ border-radius:10px;background:#f5f6f2;
+}

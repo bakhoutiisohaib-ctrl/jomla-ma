@@ -1,0 +1,53 @@
+{
+  "status": "PASS_SCOPED_PROVIDER_SANDBOX_ADAPTER_PREFLIGHT",
+  "baseline": "a9367e91a4943c348cdae299a7eb37cea53fcbfe",
+  "candidate": "EnvoiSMS.ma",
+  "sourceBlobs": {
+    "backend/services/envoiSmsSandbox.js": "35ef9e3454331effcecc83c2fafcf38240e3c3f3",
+    "backend/tests/envoiSmsSandbox.native.cjs": "7d1455914f1b555bfe0ffbded4233e5bbe2e1e53",
+    "docs/evidence/v49-e4c3c-20261201/verify-provider-tls.cjs": "f04943762605989860cf8eb973f93f8d5a786a96"
+  },
+  "tests": {
+    "windows": {
+      "initial": 31,
+      "final": 31,
+      "failed": 0
+    },
+    "linux": {
+      "initial": 31,
+      "final": 31,
+      "failed": 0,
+      "node": "24.22.1"
+    },
+    "nativeTls": {
+      "first": 7,
+      "final": 7,
+      "failed": 0,
+      "actualProviderHandshake": true,
+      "wrongHostnameDenied": true,
+      "unrelatedAddressDenied": true,
+      "httpRequests": 0,
+      "credentialsSent": 0
+    }
+  },
+  "scope": {
+    "mockedProviderHttp": true,
+    "realProviderAccount": false,
+    "liveKeySupported": false,
+    "actualSandboxApiRequests": 0,
+    "realSms": 0,
+    "payment": 0,
+    "productionMounted": false
+  },
+  "cleanup": {
+    "ownedTlsDirectories": 0,
+    "ownedNodeMongoProcesses": 0
+  },
+  "remaining": [
+    "owner approves candidate and creates sandbox key with send permission only",
+    "secure credential provisioning without chat or Git",
+    "actual sandbox API response and isolated broker integration",
+    "provider terms and billing/segment limits, retry and sender policy",
+    "reviewed live adapter and approved real delivery"
+  ]
+}

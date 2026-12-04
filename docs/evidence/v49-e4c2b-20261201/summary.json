@@ -1,0 +1,65 @@
+{
+  "status": "PASS_SCOPED_PHONE_DATABASE_READINESS_AND_ISOLATED_REHEARSAL",
+  "baseline": "af1cb91c0316a0f35a0c0aed3ab39d0cfac29dbf",
+  "sourceBlobs": {
+    "backend/services/phoneReadiness.js": "d3e097931a9cedbbdfab5b91e09f6322a40a522b",
+    "backend/scripts/phoneReadiness.js": "cd38af6cd631f373d52f0d2eddf7d337fd2f6ca7",
+    "backend/tests/phoneReadiness.test.js": "5f20a77727174eb8c2903c6246947d4867b23ca9"
+  },
+  "tests": {
+    "initialWindows": {
+      "passed": 21,
+      "failed": 25,
+      "cause": "listIndexes rejected collation option"
+    },
+    "diagnostic": {
+      "initialHookTimeout": true,
+      "ownedProcessStopped": true,
+      "causeConfirmed": "BSON field listIndexes.collation is an unknown field"
+    },
+    "correctedWindows": {
+      "passed": 46,
+      "failed": 0
+    },
+    "finalWindows": {
+      "passed": 128,
+      "failed": 0,
+      "suites": 6,
+      "exit": 0,
+      "independentReadback": true,
+      "newReadiness": 30
+    },
+    "linux": {
+      "passed": 199,
+      "failed": 0,
+      "suites": 9,
+      "exit": 0,
+      "independentReadback": true,
+      "node": "24.22.1",
+      "mongo": "8.0.38"
+    }
+  },
+  "scope": {
+    "readOnlyInspector": true,
+    "explicitDatabaseAndCap": true,
+    "additiveRehearsalOnlyOnDisposableMongo": true,
+    "disabledBudgetPreserved": true,
+    "productionReadinessNotExecuted": true,
+    "realSms": 0
+  },
+  "cleanup": {
+    "ownedWindowsNode": 0,
+    "preexistingWindowsMongoPreserved": true,
+    "linuxNodeMongo": 0,
+    "preexistingLinuxMongoTempDirsPreserved": 2,
+    "localEvidenceRetained": true
+  },
+  "remaining": [
+    "approved provider and isolated outbound transport",
+    "production database inspection with separately authorized read-only credentials and independently confirmed quiescence",
+    "reviewed additive migration procedure and rollback fencing before any real write",
+    "proxy trust, clock synchronization, quota key lifecycle",
+    "provider delivery and billing acceptance",
+    "owner E5 full flow"
+  ]
+}

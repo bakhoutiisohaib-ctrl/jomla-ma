@@ -1,0 +1,17 @@
+{
+  "sourceCommit": "e1e5ce2ef231e05c2832d036eda88ae9dce54ea8",
+  "backupServiceGitBlob": "28eaf8f34519199dd3db36974b61826583de61ca",
+  "sha256": {
+    "decrypt-drill.py": "beb26a0781b822becc69af36fe6c9d5c6af1d97365c6faca270d0f09823978a5",
+    "resume/resume.cjs": "b3e5a751d57ac499edf6ccdf4d1827b5d778efe234a1387e8c385d7b0eaf17d7",
+    "resume-verified/resume.cjs": "46ab2566fd4e099c6721f03ef274dbfb93eef105174a122832b1bdb9d8ee668c",
+    "backend/package-lock.json": "394ca5d216347a8ff50721cfdc121080991a50d03bc111e74b55b29e29c020fa",
+    "backend/services/backup.js": "02842c796e3f902ab6872b6fbdc0793a17a1aa474fc960ba4aac2a3114a633d3",
+    "ops/pilot/backup-retention-plan.py": "61b0a0b4f0846e2d8c785cab8e06518c7cba4ae36eb3d5c789960fdd7964dfd8",
+    "ops/pilot/test-backup-retention-plan.py": "d027b2089ac065af1aa89fc5c971030c4ab8039c6f8b5dba740c128533b39a31"
+  },
+  "node": "24.22.1",
+  "mongodb": "8.0.38",
+  "gnupg": "gpg (GnuPG) 2.4.4",
+  "runtimeDownload": false
+}

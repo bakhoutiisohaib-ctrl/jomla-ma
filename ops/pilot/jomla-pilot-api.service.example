@@ -28,7 +28,7 @@ CapabilityBoundingSet=
 RestrictSUIDSGID=true
 RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
 LockPersonality=true
-# This filters traffic, not the bind address. start.js still listens wildcard.
+# Defense in depth: pinned pilot API also binds 127.0.0.1.
 # Host/cloud firewall restrictions remain mandatory even if BPF is unavailable.
 IPAccounting=true
 IPAddressDeny=any

@@ -1,0 +1,41 @@
+{
+  "status": "PASS_SCOPED_ISOLATED_IPC_AUTH",
+  "source": "3fd7f181f0eaa512cac6dd0dc434309746babf8e",
+  "environment": {
+    "node": "24.22.1",
+    "mongo": "8.0.38",
+    "kernel": "6.12.119"
+  },
+  "initial": {
+    "passed": 9,
+    "failed": 0,
+    "suites": 1,
+    "exit": 0,
+    "durationSeconds": 2.875
+  },
+  "regression": {
+    "passed": 140,
+    "failed": 0,
+    "suites": 7,
+    "exit": 0,
+    "durationSeconds": 10.215
+  },
+  "ipc": {
+    "passed": 11,
+    "failed": 0,
+    "exit": 0,
+    "durationMs": 7072.56902
+  },
+  "factoryBlob": "cd8d8be67539272cdda8bc194d3619c0c1532313",
+  "testBlob": "7375af33948bebaacdab6646edefd0bcc3c47f09",
+  "ownerReviewedCommand": true,
+  "syntheticKeys": true,
+  "directFetchCalls": 0,
+  "realUnixSocket": true,
+  "realMongo": true,
+  "actualBrowser": false,
+  "realGoogleLogin": false,
+  "defaultRoutesDisabled": true,
+  "cleanupVerified": true,
+  "productionChanged": false
+}

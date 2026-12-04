@@ -1,0 +1,85 @@
+{
+  "status": "PASS_SCOPED_DISTRIBUTED_ABUSE_GUARD",
+  "baseline": "c4232ede4757faa681b2c867e0a17e57c630697c",
+  "sourceBlobs": {
+    "services/phoneAbuseGuard.js": "f3f3d05e5454d810fa4c81042f7b3341e0d1641e",
+    "services/phonePilotAuth.js": "c64d3a159f725837a00316fe25fb2902990685bf",
+    "routes/phoneAuth.js": "1c7719ebb625af3c4abea2f891d30468b248f249",
+    "tests/phoneAbuseGuard.test.js": "bf6e165f1d3c840c95206531fb320b40e3fc6209",
+    "tests/smsBudget.test.js": "5838b508a4325f85d1034de78ac939718b0f98cc",
+    "tests/phoneAuthHttp.test.js": "6c46c8d86958197bf8c2a9c79c45a751332c97e0"
+  },
+  "limits": {
+    "phone": {
+      "window": "UTC day",
+      "issue": 4,
+      "complete": 10
+    },
+    "browser": {
+      "window": "UTC day",
+      "issue": 6,
+      "complete": 20
+    },
+    "linkAccount": {
+      "window": "UTC day",
+      "issue": 4,
+      "complete": 10
+    },
+    "ip": {
+      "windowMinutes": 15,
+      "issue": 8,
+      "complete": 20
+    },
+    "global": {
+      "windowMinutes": 15,
+      "issue": 60,
+      "complete": 120
+    }
+  },
+  "tests": {
+    "initialWindows": {
+      "passed": 74,
+      "failed": 0,
+      "suites": 4
+    },
+    "finalWindows": {
+      "passed": 78,
+      "failed": 0,
+      "suites": 4,
+      "exit": 0,
+      "independentReadback": true
+    },
+    "linux": {
+      "passed": 169,
+      "failed": 0,
+      "suites": 8,
+      "exit": 0,
+      "independentReadback": true,
+      "node": "24.22.1",
+      "mongo": "8.0.38"
+    }
+  },
+  "newCases": 24,
+  "scope": {
+    "realMongo": true,
+    "realExpress": true,
+    "syntheticTransport": true,
+    "realSms": 0,
+    "productionMounted": false,
+    "concurrentGuardInstances": true,
+    "sharedHttpPilotInstances": true
+  },
+  "cleanup": {
+    "ownedWindowsNode": 0,
+    "preexistingWindowsMongoPreserved": true,
+    "linuxNodeMongo": 0,
+    "preexistingLinuxMongoTempDirsPreserved": 2
+  },
+  "remaining": [
+    "read-only phone database readiness and isolated migration rehearsal E4C.2B",
+    "trusted proxy/header acceptance and synchronized clocks",
+    "fixed windows permit boundary bursts; not a consecutive failure lockout",
+    "quota HMAC key rotation and database rollback fencing",
+    "provider selection, isolated outbound broker, real delivery, production approval"
+  ]
+}

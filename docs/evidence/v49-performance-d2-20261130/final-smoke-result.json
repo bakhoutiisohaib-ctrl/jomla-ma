@@ -1,0 +1,179 @@
+{
+  "status": "PASS",
+  "mode": "--smoke",
+  "products": 100,
+  "tradeJourneys": 2,
+  "offers": 4,
+  "threads": 2,
+  "notifications": 10,
+  "requests": 32,
+  "rows": [
+    {
+      "tradeLanes": 2,
+      "browseLanes": 2,
+      "requests": 32,
+      "maxObservedInflight": 4,
+      "elapsedMs": 520,
+      "p95Ms": 43.4,
+      "byRoute": [
+        {
+          "name": "catalog",
+          "n": 4,
+          "p50Ms": 19.8,
+          "p95Ms": 32.4,
+          "maxMs": 32.4
+        },
+        {
+          "name": "create",
+          "n": 2,
+          "p50Ms": 43.4,
+          "p95Ms": 48.8,
+          "maxMs": 48.8
+        },
+        {
+          "name": "create_replay",
+          "n": 2,
+          "p50Ms": 5.4,
+          "p95Ms": 6.6,
+          "maxMs": 6.6
+        },
+        {
+          "name": "offer",
+          "n": 2,
+          "p50Ms": 28.3,
+          "p95Ms": 29.9,
+          "maxMs": 29.9
+        },
+        {
+          "name": "message",
+          "n": 2,
+          "p50Ms": 11.2,
+          "p95Ms": 11.6,
+          "maxMs": 11.6
+        },
+        {
+          "name": "message_replay",
+          "n": 2,
+          "p50Ms": 4.7,
+          "p95Ms": 5.2,
+          "maxMs": 5.2
+        },
+        {
+          "name": "detail",
+          "n": 4,
+          "p50Ms": 8.5,
+          "p95Ms": 13.7,
+          "maxMs": 13.7
+        },
+        {
+          "name": "revision",
+          "n": 2,
+          "p50Ms": 26.6,
+          "p95Ms": 29.3,
+          "maxMs": 29.3
+        },
+        {
+          "name": "revision_replay",
+          "n": 2,
+          "p50Ms": 5.5,
+          "p95Ms": 6,
+          "maxMs": 6
+        },
+        {
+          "name": "accept",
+          "n": 2,
+          "p50Ms": 13.3,
+          "p95Ms": 14.1,
+          "maxMs": 14.1
+        },
+        {
+          "name": "accept_replay",
+          "n": 2,
+          "p50Ms": 3.5,
+          "p95Ms": 3.8,
+          "maxMs": 3.8
+        },
+        {
+          "name": "privacy",
+          "n": 2,
+          "p50Ms": 4.7,
+          "p95Ms": 4.8,
+          "maxMs": 4.8
+        },
+        {
+          "name": "image",
+          "n": 4,
+          "p50Ms": 19.7,
+          "p95Ms": 21.4,
+          "maxMs": 21.4
+        }
+      ]
+    }
+  ],
+  "hostSamples": [
+    {
+      "phase": "setup",
+      "cpuBusyPercent": 33,
+      "freeMiB": 9025,
+      "diskFreeMiB": 71698
+    },
+    {
+      "phase": "lanes-2",
+      "cpuBusyPercent": 19,
+      "freeMiB": 8997,
+      "diskFreeMiB": 71698
+    },
+    {
+      "phase": "verify",
+      "cpuBusyPercent": 24,
+      "freeMiB": 9049,
+      "diskFreeMiB": 71698
+    }
+  ],
+  "apiSamples": [
+    {
+      "phase": "lanes-2",
+      "rssMiB": 229,
+      "heapMiB": 91,
+      "cpuMicros": 840428
+    }
+  ],
+  "dbSamples": [
+    {
+      "label": "before",
+      "residentMiB": 200,
+      "connections": 35,
+      "cacheBytes": 607221,
+      "opcounters": {
+        "insert": 120,
+        "query": 12,
+        "update": 4,
+        "delete": 0,
+        "getmore": 0,
+        "command": 146
+      }
+    },
+    {
+      "label": "after",
+      "residentMiB": 202,
+      "connections": 35,
+      "cacheBytes": 714195,
+      "opcounters": {
+        "insert": 122,
+        "query": 224,
+        "update": 66,
+        "delete": 0,
+        "getmore": 0,
+        "command": 165
+      }
+    }
+  ],
+  "imageBytes": [
+    391036,
+    500634
+  ],
+  "minSampledFreeMiB": 8992,
+  "guardMiB": 700,
+  "originalDatabaseUsed": false,
+  "ownerPreviewTouched": false
+}

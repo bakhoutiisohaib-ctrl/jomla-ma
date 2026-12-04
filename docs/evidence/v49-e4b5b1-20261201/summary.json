@@ -1,0 +1,83 @@
+{
+  "status": "PASS_SCOPED_REACT_GIS_RENDER_PREFLIGHT",
+  "source": "be6d02e269b735558697926a0d63220c7f4921d5",
+  "harnessBlob": "c8a36c90197c799242fb9811f5ebf3cf9745cecf",
+  "build": {
+    "mainJs": "main.9fcf4fe4.js",
+    "mainCss": "main.8ac26b65.css"
+  },
+  "origin": "https://localhost:5138",
+  "cases": [
+    {
+      "lang": "en",
+      "viewport": [
+        1280,
+        800
+      ],
+      "mobile": false,
+      "targetWidth": 358,
+      "iframeWidth": 340,
+      "iframeHeight": 44
+    },
+    {
+      "lang": "ar",
+      "viewport": [
+        390,
+        844
+      ],
+      "mobile": true,
+      "targetWidth": 304,
+      "iframeWidth": 324,
+      "iframeHeight": 44
+    },
+    {
+      "lang": "fr",
+      "viewport": [
+        390,
+        844
+      ],
+      "mobile": true,
+      "targetWidth": 304,
+      "iframeWidth": 324,
+      "iframeHeight": 44
+    }
+  ],
+  "finalRuns": [
+    {
+      "exit": 0,
+      "casesPassed": 3,
+      "cspViolations": 0,
+      "runtimeErrors": 0
+    },
+    {
+      "exit": 0,
+      "casesPassed": 3,
+      "cspViolations": 0,
+      "runtimeErrors": 0
+    }
+  ],
+  "eachCase": {
+    "realGisSdk": true,
+    "googleButtonHttp200": true,
+    "originalReactLogin": true,
+    "googleIframeInsideCard": true,
+    "noDocumentOverflow": true,
+    "cancelRestoresPanel": true,
+    "emailFallback": true
+  },
+  "totalSyntheticChallenges": 6,
+  "completionRequests": 0,
+  "realAccount": false,
+  "productionChanged": false,
+  "cleanup": {
+    "runtimeDirs": 0,
+    "portListeners": 0
+  },
+  "initialFailures": [
+    "existing V4.9 HTML inline style, existing Google font stylesheet and manifest not allowed by minimal previous test CSP; added exact hash and specific sources",
+    "GIS width-dependent inline style hashes differed from technical pilot",
+    "temporary Chrome DevToolsActivePort EBUSY; retry read only",
+    "intermittent Google-generated SVG clip-path CSP violation at mobile Arabic; source https://accounts.google.com, target SVG g, report-sample confirmed clip-path, allowed exact observed hash in test only"
+  ],
+  "policyScope": "test-only observed hashes; no broad unsafe-inline; no production policy decision"
+}

@@ -1,0 +1,95 @@
+{
+  "status": "PASS_SCOPED_SECURITY_REVIEW",
+  "baseline": "f5afb9d6a88d9aa5419ad676049f16965d183ae4",
+  "sourceBlobs": {
+    "accountFlow": "dfa141aa6783125558fabee30104619c7bd75e8d",
+    "transportRequiredTest": "4d1cd453a7691063abb7f6493d307d1a7b4aa863",
+    "spaHarness": "fbfcae72cbd2c8dc2d763747ce83d7ab63102905"
+  },
+  "spa": {
+    "build": "main.d49efe85.js",
+    "css": "main.8ac26b65.css",
+    "pinnedFiles": 16,
+    "exit": 0,
+    "durationSec": 137.1,
+    "routes": [
+      "/",
+      "/stores",
+      "/opportunities",
+      "/cart",
+      "/favorites",
+      "/login",
+      "/register",
+      "/forgot-password",
+      "/buyer",
+      "/supplier",
+      "/admin"
+    ],
+    "languages": [
+      "en",
+      "ar",
+      "fr"
+    ],
+    "passed": 33,
+    "failed": 0,
+    "unexpectedCspEvents": 0,
+    "uncaughtRuntimeErrors": 0,
+    "writeAttempts": 0,
+    "readOnlyFixture": true,
+    "syntheticSessions": true,
+    "realProviderLogin": false,
+    "cleanup": {
+      "profilesRemoved": true,
+      "runtimeDirs": 0,
+      "portListeners": 0,
+      "ownedChrome": 0
+    }
+  },
+  "backend": {
+    "windows": {
+      "node": "25.9.0",
+      "mongo": "5.0.19",
+      "suites": 7,
+      "passed": 137,
+      "failed": 0,
+      "exit": 0
+    },
+    "linux": {
+      "node": "24.22.1",
+      "mongo": "8.0.38",
+      "kernel": "6.12.119",
+      "suites": 8,
+      "passed": 146,
+      "failed": 0,
+      "independentJsonReadback": true,
+      "nativeIpcPassed": 11,
+      "nativeIpcFailed": 0,
+      "noNodeOrMongoTestProcesses": true,
+      "noIpcOrPilotTempDirs": true,
+      "noProjectEnv": true
+    },
+    "newTestCount": 6,
+    "correction": "remove default direct Google resolver; explicit resolver function required; existing IPC pilot factory remains explicit",
+    "limitations": [
+      "initial candidate replacement failed on CRLF, corrected before tests",
+      "archive transfer initially blocked by CRLF hash difference; LF-normalized package lock matched existing pinned dependency tree",
+      "native regression and native IPC succeeded; summary-only shell quoting error corrected with independent jq readback",
+      "Windows original mongod left intact",
+      "Linux native IPC test is actual local Unix socket with synthetic keys; no new live Google sign-in in this phase"
+    ]
+  },
+  "release": {
+    "productionAuthDisabled": true,
+    "productionSmsDisabled": true,
+    "cspNotInstalled": true,
+    "existingPilotFactoryUnwired": true,
+    "open": [
+      "deployable least-privilege native controller and service wiring",
+      "strict DNS TTL lease and reboot qualification",
+      "production CSP promotion/rollback and full populated SPA journeys",
+      "owner real V4.9 React Google link/login E5",
+      "SMS provider qualification",
+      "production database readiness, activation and release"
+    ]
+  }
+}

@@ -1,3 +1,4 @@
+import { categoryLabel } from '../../i18n/categoryLabel';
 import { useTranslation } from '../../i18n/LanguageContext';
 import { useLabels, formatMoney } from '../../i18n/useLabels';
 import { WholesaleRfqContext } from '../wholesale/OpportunityTerms';
@@ -18,7 +19,7 @@ export default function CommercialAgreement({ rfq, onRetry, busy = false }) {
     {pending && onRetry && <button type="button" disabled={busy} onClick={onRetry}>{l('إعادة استكمال القرار', 'Réessayer la finalisation')}</button>}
     {!agreement && rfq?.status === 'accepted' && <p>{l('سجل قديم دون نسخة تاريخية مثبتة. لم نُعد بناء بيانات الاتفاق تخميناً؛ قد تختلف بيانات المنتج الحالية.', 'Ancien accord sans copie historique figée. Aucune reconstitution supposée ; les données actuelles du produit peuvent différer.')}</p>}
     {agreement && <>
-      <p><strong>{agreement.product.name}</strong> · {agreement.product.category}</p>
+      <p><strong>{agreement.product.name}</strong> · {categoryLabel(agreement.product.category,lang)}</p>
       <p>{agreement.product.description}</p>
       <p>{l('المورد', 'Fournisseur')}: {agreement.supplier.name} · {l('المشتري', 'Acheteur')}: {agreement.buyer.name}</p>
       <p>{l('الكمية', 'Quantité')}: {agreement.quantity} {agreement.unit}</p>

@@ -47,7 +47,7 @@ Caddy binds only WireGuard 10.77.0.1:443, accepts the configured invited peer /3
 
 All API responses receive deferred `Cache-Control: private, no-store`, Pragma and Expires, including private media, failures and pending 202 responses. There is no image cache or filesystem alias. `/uploads`, AI enhancement, API docs, audit paths and `/api/suppliers/me/verify` remain blocked, including case variants. Verification intake stays unavailable until private document storage is separately approved; optional commercial verification is not a prerequisite for stores/products. Static .env/.git/backend/ops/node_modules/manifest paths are denied. Only frontend/build is the document root, with SPA fallback for direct product/store URLs.
 
-The API currently calls app.listen(port) without a host and can listen on a wildcard. The units' IPAddressDeny/Allow settings require functioning systemd/cgroup/BPF support. Host and cloud firewall denial of API5000, Mongo27017 and Caddy admin2019, including IPv6, is mandatory; localhost upstream configuration alone does not isolate them. Outside-VPN denial must work even while Caddy is stopped. API/Mongo must never be publicly reachable.
+The pinned pilot launcher sets PILOT_PROCESS_ROLE=api, and the API explicitly binds 127.0.0.1 even if systemd IP filtering is unavailable. Non-pilot direct startup retains its previous bind behavior; unmanaged processes are not qualified by this rule. The units' IPAddressDeny/Allow settings still require functioning systemd/cgroup/BPF support. Host and cloud firewall denial of API5000, Mongo27017 and Caddy admin2019, including IPv6, is mandatory; localhost upstream configuration alone does not isolate them. Outside-VPN denial must work even while Caddy is stopped. API/Mongo must never be publicly reachable.
 
 Caddy's 12MiB whole-body limit complements the application's image limit; it is not a concurrency quota. AI credentials and GOOGLE_APPLICATION_CREDENTIALS remain empty, external discovery/terms flags false, Redis disabled and service egress localhost-only. The launcher refuses provider credentials or unapproved proxy/process settings. The existing AI button may remain visible but cannot call a real provider under this policy; no business UI change is included here.
 
@@ -81,3 +81,56 @@ Adopt and test the ACTUAL operational backup tool, encryption, independent desti
 Uncompleted gates: Linux/native dependency and service qualification; firewall/VPN/IPv6 and process-exclusion tests; real DNS/TLS issuance and renewal; private secret management; approved consistent backup/restore; fresh database collections/index review and separate approval; storage/memory capacity; physical participant devices and operator monitoring/escalation ownership. No original index, service, DNS, firewall or deployment is changed by this package. The next step is isolated Linux operational qualification and backup drill under separate approval, before provisioning any original environment.
 
 OPS4-A certificate-path correction: keep the certificate directory directly below /etc so Caddy can traverse its parents without access to the private application configuration directory. Directory root:caddy 0750; private key root:caddy 0640. API and worker explicitly deny this directory. Verify actual service identities on Linux before participant admission.
+
+## Local operator monitor (inactive)
+
+The independent, one-shot Node tool uses only built-in modules. It does not read dotenv, Mongo credentials, customer records or application logs. Run it as an operator on the approved host, using the approved loopback API port and an existing local filesystem path on the volume being monitored:
+
+~~~sh
+node /srv/jomla-pilot/releases/REVIEWED_ID/ops/pilot/monitor.cjs 5000 /var/lib/jomla-pilot 3000
+~~~
+
+Use only local disk paths, not network mounts. The monitor checks both health contracts, without following redirects, with a whole-HTTP-probe deadline (default 3000 ms) and a 1 KiB response limit. It reports structured JSON and exit 0 (healthy), 1 (warning) or 2 (critical/unknown). Missing or malformed samples fail visibly; no raw response, path, error, or secret is printed. Disk unavailable-to-unprivileged-users fraction: warning at 70%, critical at 85%. Host non-free memory fraction: warning at 80% in a single sample; cache and platform semantics mean this is not a sustained pressure or application RSS measurement. The volume and host must be reviewed separately from service cgroup limits. A real low-space alert is not permission to delete files.
+
+This is a local signal generator, not an installed scheduler or notification service. Do not interpret a healthy readiness response as worker health. Queue lag, worker supervision, CPU/cgroup pressure, TLS expiry, backup freshness, external availability, persistent alert deduplication, escalation and independently tested delivery remain open. No automated remediation, cleanup, external connection or service configuration is activated. The service/host operator must approve monitoring cadence, retention and recipient before deployment.
+
+## Queue and alert continuity monitor (inactive, phase B)
+
+Use a separately provisioned read-only MongoDB identity for the approved pilot database, with find on backgroundjobs, quoterequests, messagethreads, sourcingrequests and suppliers and listCollections on that database. Do not use the API, backup, restore or index operator credentials. The operator supplies MONITOR_MONGODB_URI through a private environment; the tool never loads dotenv. It accepts only an authenticated explicit IPv4 loopback URI with matching database/authSource and no other options. URI syntax cannot prove the account's privileges; qualify the restricted account separately.
+
+~~~sh
+node /srv/jomla-pilot/releases/REVIEWED_ID/ops/pilot/monitor-queue.cjs 5000 /var/lib/jomla-pilot APPROVED_DB /var/lib/jomla-monitor/alerts.json
+~~~
+
+Use a fresh dedicated state path in a private operator-owned, non-symlink directory outside the release, application storage and served files. The command combines phase A health/resource checks with ten queue/recovery checks. Each sub-count is capped at 100 (100 means at least 100) and queries use a server-side deadline, with bounded client pool/timeouts. This is not a transactional snapshot. Failed jobs and expired/malformed running leases are critical; pending/retry jobs overdue by 60 seconds and recovery journals overdue by five minutes are warnings; missing/malformed active deadlines are also flagged. Explicit dead/paused or exhausted creation, message, sourcing and verification operations are critical. Message counts refer to affected thread documents, not individual messages. Future retries and completed operations are excluded. Missing collections or query failure produce unknown (overall critical), never a healthy sample. A healthy empty queue does not demonstrate worker liveness.
+
+One state file belongs to one scope (API port, disk path, database and Mongo port). An exclusive lock rejects concurrent state updates; a new temporary file is synced and renamed. Invalid or cross-scope state is refused rather than overwritten. A stale lock after process interruption requires operator inspection and explicit recovery. Events are opened, changed and recovered; unchanged state/code emits no repeat event. Unknown is an observability failure, not proof of recovery. The last sample's events are persisted in state and printed, not an append-only delivery queue; a crash between persistence and stdout or a subsequent sample can lose an undelivered event. Do not treat this as guaranteed notification delivery. No scheduling, external recipient, worker heartbeat, CPU/cgroup sampling, backup/TLS monitoring, acknowledgement or delivery retries are configured. Keep all native qualification and operational approval gates open.
+
+## Host monitoring sample C (inactive)
+
+This separate one-shot command uses built-in Node modules, a fixed read-only systemctl show query, local host CPU counters, a public certificate file and metadata from an explicitly selected completed backup archive. It does not read the TLS private key, use the API environment, connect to MongoDB or contact any external service.
+
+~~~sh
+node /srv/jomla-pilot/releases/REVIEWED_ID/ops/pilot/monitor-host.cjs /etc/jomla-pilot-tls/fullchain.pem /var/backups/jomla-pilot/exports/REVIEWED_ARCHIVE APPROVED_DB
+~~~
+
+Worker: loaded/active/running service with positive MainPID is a supervisor-level signal only; it does not prove the worker is making progress. Non-Linux, unavailable systemd or malformed response is unknown (critical overall). CPU: one-second aggregate host sample, warning at 80%; not sustained or cgroup utilization. Certificate: public leaf date window only, warning at 21 days remaining, critical outside validity; no hostname, chain, trust, renewal or served-certificate verification. Backup: outcome and manifest consistency, source DB, media-included marker, manifest hash and completion age; warning at 24h, critical at 26h. This is not full archive verification, restore proof, or off-host copy freshness. Select the latest successfully verified archive explicitly; no automatic discovery or destructive action.
+
+Inactive systemd service/timer examples use a separate unprivileged operator identity, a pinned reviewed release, fixed public certificate and backup archive paths, no network, no capabilities and read-only filesystem. Five minutes after completion, with a first boot-relative delay, is proposed cadence for C only. Exit 1/2 are diagnostic classifications logged to journal; execution failure is distinct. Do not install/enable until native review; provision only narrowly scoped read access to public certificate and backup metadata, not private keys, application credentials or full backup contents. No permission change is performed here. Keep A/B independently qualified; this template does not schedule A/B. Worker heartbeat, integrated durable alert delivery, CPU/cgroup pressure, external endpoint/TLS, actual native timers and off-host backup remain open.
+
+## Integrated local alert outbox D (inactive)
+
+Use a new private operator-owned ledger file outside the application, release, served files and backup archive. Do not reuse a phase B state file. With the same approved read-only MONITOR_MONGODB_URI environment as B:
+
+~~~sh
+node /srv/jomla-pilot/releases/REVIEWED_ID/ops/pilot/monitor-outbox.cjs init PORT ABS_DISK APPROVED_DB ABS_PUBLIC_CERT ABS_BACKUP_ARCHIVE ABS_LEDGER
+node /srv/jomla-pilot/releases/REVIEWED_ID/ops/pilot/monitor-outbox.cjs sample PORT ABS_DISK APPROVED_DB ABS_PUBLIC_CERT ABS_BACKUP_ARCHIVE ABS_LEDGER
+node /srv/jomla-pilot/releases/REVIEWED_ID/ops/pilot/monitor-outbox.cjs list PORT ABS_DISK APPROVED_DB ABS_PUBLIC_CERT ABS_BACKUP_ARCHIVE ABS_LEDGER
+node /srv/jomla-pilot/releases/REVIEWED_ID/ops/pilot/monitor-outbox.cjs ack PORT ABS_DISK APPROVED_DB ABS_PUBLIC_CERT ABS_BACKUP_ARCHIVE ABS_LEDGER OLDEST_EVENT_ID
+~~~
+
+These are operator command shapes with placeholders, not installed services. Explicit init is required once and refuses an existing ledger. Sampling combines the 18 A/B/C indicators. State and pending transitions are committed together to one bounded file with an exclusive lock, synced temporary file, atomic rename and parent-directory sync on Linux. Older or equal sample timestamps are rejected, including out-of-order overlapping samples. Store only fixed signal names, codes, states, event IDs and timestamps; no business data, credentials or metrics in the ledger. Archive path can rotate without changing the monitoring scope. Scope changes require separate reviewed ledger handling, not silent replacement.
+
+Pending events remain ordered and stable across invocations and are not discarded on recovery. Confirm only the oldest event after actual operator receipt. Repeating the last confirmed event is harmless; older or out-of-order confirmations refuse. Acknowledged events are removed from the pending queue, not retained as an audit archive. Maximum 512 pending events and 256 KiB; full storage refuses new transitions without discarding pending events or advancing the observation. Exit 3 signals configuration, storage, capacity or acknowledgement error; sample exits 0/1/2 retain the health severity contract. Inspect stale locks and corrupt or missing ledgers explicitly; never delete or reinitialize automatically. A hard interruption during a commit can require inspection; Linux directory-sync and power-loss semantics are unqualified. A local sample can miss an outage between observations, and a full queue or disk can prevent recording new incidents.
+
+No transport, external recipient, continuous scheduler, durable delivery retry, worker heartbeat or operator acknowledgement channel is installed. This local outbox implements persistent pending transitions and manual confirmation only; future delivery must use stable IDs and tolerate repeated transmission. The C-only timer is not an integrated D scheduler. Do not activate any timer or alter permissions until native qualification and owner review.

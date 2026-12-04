@@ -1,0 +1,46 @@
+{
+  "status": "PASS_SCOPED_LINUX_LAB",
+  "ffmpeg": "ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers",
+  "launcherSha256": "ca358d86c17353b91a84b99d49602fb54e979fac20c9814bcda5b322ce8588dc",
+  "runtimeLibraries": 214,
+  "probe": {
+    "uid": 61001,
+    "networkDenied": true,
+    "outsideReadDenied": true,
+    "writeDenied": true,
+    "procDenied": true,
+    "forkDenied": true,
+    "memoryDenied": true,
+    "threadAllowed": true,
+    "threadsCreated": 15,
+    "privilegeDenied": true,
+    "inheritedFdClosed": true,
+    "limitRaiseDenied": true,
+    "limitsVerified": true
+  },
+  "cpuLimit": {
+    "exit": -9,
+    "elapsedSeconds": 8.0
+  },
+  "unsafeJailRejected": true,
+  "invalidParentRefusals": 2,
+  "video": [
+    {
+      "source": "mp4",
+      "output": "h264 MP4",
+      "frames": 48,
+      "durationUs": 2000000,
+      "bytes": 35477,
+      "invalidRejected": true
+    },
+    {
+      "source": "webm",
+      "output": "h264 MP4",
+      "frames": 48,
+      "durationUs": 2000000,
+      "bytes": 36881,
+      "invalidRejected": true
+    }
+  ],
+  "scope": "disposable Linux lab only; no production worker, no upload route, no Windows sandbox"
+}

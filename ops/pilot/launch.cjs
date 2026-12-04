@@ -44,7 +44,7 @@ function inspectRelease(specFile, role, env = process.env, version = process.ver
     listed.push(row.path);
   }
   if (new Set(listed).size !== listed.length || JSON.stringify(listed.sort()) !== JSON.stringify(releaseFiles(root))) fail('PILOT_UNLISTED_SOURCE');
-  for (const file of [...Object.values(ENTRIES), 'backend/server.js', 'backend/routes/media.js', 'backend/package-lock.json', 'frontend/build/index.html', 'ops/pilot/preload.cjs']) if (!listed.includes(file)) fail('PILOT_RELEASE_INCOMPLETE');
+  for (const file of [...Object.values(ENTRIES), 'backend/server.js', 'backend/utils/apiListener.js', 'backend/routes/media.js', 'backend/package-lock.json', 'frontend/build/index.html', 'ops/pilot/preload.cjs']) if (!listed.includes(file)) fail('PILOT_RELEASE_INCOMPLETE');
   if (env.NODE_ENV !== 'production' || env.JOB_WORKER_MODE !== 'external' || env.DISABLE_REDIS !== '1' || env.TRUST_PROXY !== '1' || env.NODE_OPTIONS !== '--max-old-space-size=512' || !Number.isInteger(spec.port) || spec.port < 1024 || spec.port > 65535 || Number(env.PORT) !== spec.port) fail('PILOT_RUNTIME_POLICY');
   if (!/^https:\/\/[^/?#]+$/.test(spec.origin) || env.CORS_ORIGIN !== spec.origin || !/^[a-zA-Z0-9_-]+$/.test(spec.database)) fail('PILOT_ORIGIN_OR_DATABASE');
   let uri; try { uri = new URL(env.MONGODB_URI); } catch { fail('PILOT_DATABASE_CONFIGURATION'); }

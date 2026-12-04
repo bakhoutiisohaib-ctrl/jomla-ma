@@ -1,0 +1,477 @@
+{
+    "source":  "3c513ead7d069d2c36f0c2f2ad437f1298121e9d",
+    "publicBrowser":  {
+                          "status":  "PASS",
+                          "records":  [
+                                          {
+                                              "page":  "market",
+                                              "lang":  "ar",
+                                              "width":  320,
+                                              "overflow":  false
+                                          },
+                                          {
+                                              "page":  "directory",
+                                              "lang":  "ar",
+                                              "width":  320,
+                                              "overflow":  false
+                                          },
+                                          {
+                                              "page":  "store",
+                                              "lang":  "ar",
+                                              "width":  320,
+                                              "overflow":  false
+                                          },
+                                          {
+                                              "page":  "supplier",
+                                              "lang":  "ar",
+                                              "width":  320,
+                                              "overflow":  false
+                                          },
+                                          {
+                                              "page":  "cart",
+                                              "lang":  "ar",
+                                              "width":  320,
+                                              "overflow":  false
+                                          },
+                                          {
+                                              "page":  "favorites",
+                                              "lang":  "ar",
+                                              "width":  320,
+                                              "overflow":  false
+                                          },
+                                          {
+                                              "page":  "opportunities",
+                                              "lang":  "ar",
+                                              "width":  320,
+                                              "overflow":  false
+                                          },
+                                          {
+                                              "page":  "login",
+                                              "lang":  "ar",
+                                              "width":  320,
+                                              "overflow":  false
+                                          },
+                                          {
+                                              "page":  "register-buyer",
+                                              "lang":  "ar",
+                                              "width":  320,
+                                              "overflow":  false
+                                          },
+                                          {
+                                              "page":  "register-supplier",
+                                              "lang":  "ar",
+                                              "width":  320,
+                                              "overflow":  false
+                                          },
+                                          {
+                                              "page":  "recovery",
+                                              "lang":  "ar",
+                                              "width":  320,
+                                              "overflow":  false
+                                          },
+                                          {
+                                              "page":  "invalid-reset",
+                                              "lang":  "ar",
+                                              "width":  320,
+                                              "overflow":  false
+                                          },
+                                          {
+                                              "page":  "unknown",
+                                              "lang":  "ar",
+                                              "width":  320,
+                                              "overflow":  false
+                                          },
+                                          {
+                                              "page":  "market",
+                                              "lang":  "ar",
+                                              "width":  390,
+                                              "overflow":  false
+                                          },
+                                          {
+                                              "page":  "directory",
+                                              "lang":  "ar",
+                                              "width":  390,
+                                              "overflow":  false
+                                          },
+                                          {
+                                              "page":  "store",
+                                              "lang":  "ar",
+                                              "width":  390,
+                                              "overflow":  false
+                                          },
+                                          {
+                                              "page":  "supplier",
+                                              "lang":  "ar",
+                                              "width":  390,
+                                              "overflow":  false
+                                          },
+                                          {
+                                              "page":  "cart",
+                                              "lang":  "ar",
+                                              "width":  390,
+                                              "overflow":  false
+                                          },
+                                          {
+                                              "page":  "favorites",
+                                              "lang":  "ar",
+                                              "width":  390,
+                                              "overflow":  false
+                                          },
+                                          {
+                                              "page":  "opportunities",
+                                              "lang":  "ar",
+                                              "width":  390,
+                                              "overflow":  false
+                                          },
+                                          {
+                                              "page":  "login",
+                                              "lang":  "ar",
+                                              "width":  390,
+                                              "overflow":  false
+                                          },
+                                          {
+                                              "page":  "register-buyer",
+                                              "lang":  "ar",
+                                              "width":  390,
+                                              "overflow":  false
+                                          },
+                                          {
+                                              "page":  "register-supplier",
+                                              "lang":  "ar",
+                                              "width":  390,
+                                              "overflow":  false
+                                          },
+                                          {
+                                              "page":  "recovery",
+                                              "lang":  "ar",
+                                              "width":  390,
+                                              "overflow":  false
+                                          },
+                                          {
+                                              "page":  "invalid-reset",
+                                              "lang":  "ar",
+                                              "width":  390,
+                                              "overflow":  false
+                                          },
+                                          {
+                                              "page":  "unknown",
+                                              "lang":  "ar",
+                                              "width":  390,
+                                              "overflow":  false
+                                          },
+                                          {
+                                              "page":  "market",
+                                              "lang":  "fr",
+                                              "width":  390,
+                                              "overflow":  false
+                                          },
+                                          {
+                                              "page":  "directory",
+                                              "lang":  "fr",
+                                              "width":  390,
+                                              "overflow":  false
+                                          },
+                                          {
+                                              "page":  "store",
+                                              "lang":  "fr",
+                                              "width":  390,
+                                              "overflow":  false
+                                          },
+                                          {
+                                              "page":  "supplier",
+                                              "lang":  "fr",
+                                              "width":  390,
+                                              "overflow":  false
+                                          },
+                                          {
+                                              "page":  "cart",
+                                              "lang":  "fr",
+                                              "width":  390,
+                                              "overflow":  false
+                                          },
+                                          {
+                                              "page":  "favorites",
+                                              "lang":  "fr",
+                                              "width":  390,
+                                              "overflow":  false
+                                          },
+                                          {
+                                              "page":  "opportunities",
+                                              "lang":  "fr",
+                                              "width":  390,
+                                              "overflow":  false
+                                          },
+                                          {
+                                              "page":  "login",
+                                              "lang":  "fr",
+                                              "width":  390,
+                                              "overflow":  false
+                                          },
+                                          {
+                                              "page":  "register-buyer",
+                                              "lang":  "fr",
+                                              "width":  390,
+                                              "overflow":  false
+                                          },
+                                          {
+                                              "page":  "register-supplier",
+                                              "lang":  "fr",
+                                              "width":  390,
+                                              "overflow":  false
+                                          },
+                                          {
+                                              "page":  "recovery",
+                                              "lang":  "fr",
+                                              "width":  390,
+                                              "overflow":  false
+                                          },
+                                          {
+                                              "page":  "invalid-reset",
+                                              "lang":  "fr",
+                                              "width":  390,
+                                              "overflow":  false
+                                          },
+                                          {
+                                              "page":  "unknown",
+                                              "lang":  "fr",
+                                              "width":  390,
+                                              "overflow":  false
+                                          },
+                                          {
+                                              "page":  "market",
+                                              "lang":  "en",
+                                              "width":  1280,
+                                              "overflow":  false
+                                          },
+                                          {
+                                              "page":  "directory",
+                                              "lang":  "en",
+                                              "width":  1280,
+                                              "overflow":  false
+                                          },
+                                          {
+                                              "page":  "store",
+                                              "lang":  "en",
+                                              "width":  1280,
+                                              "overflow":  false
+                                          },
+                                          {
+                                              "page":  "supplier",
+                                              "lang":  "en",
+                                              "width":  1280,
+                                              "overflow":  false
+                                          },
+                                          {
+                                              "page":  "cart",
+                                              "lang":  "en",
+                                              "width":  1280,
+                                              "overflow":  false
+                                          },
+                                          {
+                                              "page":  "favorites",
+                                              "lang":  "en",
+                                              "width":  1280,
+                                              "overflow":  false
+                                          },
+                                          {
+                                              "page":  "opportunities",
+                                              "lang":  "en",
+                                              "width":  1280,
+                                              "overflow":  false
+                                          },
+                                          {
+                                              "page":  "login",
+                                              "lang":  "en",
+                                              "width":  1280,
+                                              "overflow":  false
+                                          },
+                                          {
+                                              "page":  "register-buyer",
+                                              "lang":  "en",
+                                              "width":  1280,
+                                              "overflow":  false
+                                          },
+                                          {
+                                              "page":  "register-supplier",
+                                              "lang":  "en",
+                                              "width":  1280,
+                                              "overflow":  false
+                                          },
+                                          {
+                                              "page":  "recovery",
+                                              "lang":  "en",
+                                              "width":  1280,
+                                              "overflow":  false
+                                          },
+                                          {
+                                              "page":  "invalid-reset",
+                                              "lang":  "en",
+                                              "width":  1280,
+                                              "overflow":  false
+                                          },
+                                          {
+                                              "page":  "unknown",
+                                              "lang":  "en",
+                                              "width":  1280,
+                                              "overflow":  false
+                                          },
+                                          {
+                                              "journey":  "store search URL, product link, back and forward"
+                                          },
+                                          {
+                                              "journey":  "recovery return-to intent preserved"
+                                          },
+                                          {
+                                              "journey":  "unavailable product no commercial actions"
+                                          }
+                                      ],
+                          "runtimeErrors":  0
+                      },
+    "publicHttp":  {
+                       "probes":  [
+                                      {
+                                          "route":  "/api/not-found",
+                                          "status":  404
+                                      },
+                                      {
+                                          "route":  "/static/missing.js",
+                                          "status":  404
+                                      },
+                                      {
+                                          "route":  "/uploads/missing.png",
+                                          "status":  404
+                                      },
+                                      {
+                                          "route":  "/api/products/ffffffffffffffffffffffff",
+                                          "status":  404
+                                      }
+                                  ],
+                       "commercialWrites":  0
+                   },
+    "trustBrowser":  {
+                         "value":  [
+                                       {
+                                           "journey":  "/ verified independent selection"
+                                       },
+                                       {
+                                           "journey":  "/ rated independent selection"
+                                       },
+                                       {
+                                           "journey":  "/ fast_response independent selection"
+                                       },
+                                       {
+                                           "journey":  "/ declared_ma independent selection"
+                                       },
+                                       {
+                                           "journey":  "/ clear restores both"
+                                       },
+                                       {
+                                           "journey":  "/stores verified independent selection"
+                                       },
+                                       {
+                                           "journey":  "/stores rated independent selection"
+                                       },
+                                       {
+                                           "journey":  "/stores fast_response independent selection"
+                                       },
+                                       {
+                                           "journey":  "/stores declared_ma independent selection"
+                                       },
+                                       {
+                                           "journey":  "/stores clear restores both"
+                                       }
+                                   ],
+                         "Count":  10
+                     },
+    "trustHttp":  {
+                      "results":  [
+                                      {
+                                          "filter":  "verified",
+                                          "catalog":  true,
+                                          "category":  true,
+                                          "pagination":  true,
+                                          "directory":  true,
+                                          "text":  true,
+                                          "image":  true
+                                      },
+                                      {
+                                          "filter":  "declared_ma",
+                                          "catalog":  true,
+                                          "category":  true,
+                                          "pagination":  true,
+                                          "directory":  true,
+                                          "text":  true,
+                                          "image":  true
+                                      },
+                                      {
+                                          "filter":  "rated",
+                                          "catalog":  true,
+                                          "category":  true,
+                                          "pagination":  true,
+                                          "directory":  true,
+                                          "text":  true,
+                                          "image":  true
+                                      },
+                                      {
+                                          "filter":  "fast_response",
+                                          "catalog":  true,
+                                          "category":  true,
+                                          "pagination":  true,
+                                          "directory":  true,
+                                          "text":  true,
+                                          "image":  true
+                                      }
+                                  ],
+                      "withdrawalIndependent":  true,
+                      "suspensionExcluded":  true,
+                      "db":  "PASS"
+                  },
+    "voiceBrowser":  {
+                         "status":  "PASS",
+                         "steps":  [
+                                       "explicit consent and 44px trigger",
+                                       "final text remains local and microphone session aborted",
+                                       "reviewed text uses actual catalog API after explicit submit",
+                                       "permission denial fallback",
+                                       "desktop dialog and no horizontal overflow"
+                                   ],
+                         "apiQueries":  [
+                                            "Synthetic product"
+                                        ],
+                         "apiStatuses":  [
+                                             200
+                                         ],
+                         "runtimeErrors":  0,
+                         "recognition":  "injected synthetic Web Speech API; no real microphone",
+                         "viewport":  [
+                                          "390x844",
+                                          "1280x800"
+                                      ]
+                     },
+    "offlineCandidate":  {
+                             "status":  "PASS",
+                             "source":  "3c513ead7d069d2c36f0c2f2ad437f1298121e9d",
+                             "files":  152,
+                             "manifestSha256":  "60cbbadfce6e39099b329632ebba66b52fcb9cc41108cb11ae703aa274341fdc",
+                             "targetVersion":  "v24.22.1",
+                             "targetVersionIsExample":  true,
+                             "activated":  false,
+                             "dependenciesIncluded":  false,
+                             "allSourceHashesMatch":  true
+                         },
+    "videoPortable":  {
+                          "harness":  19,
+                          "policy":  23,
+                          "liveLinux":  "OPEN"
+                      },
+    "prior":  {
+                  "backend":  1054,
+                  "externalAuthBrowser":  7,
+                  "supplierWorkflows":  59,
+                  "catalog":  10,
+                  "frontend":  611,
+                  "note":  "separate earlier scoped evidence, not newly rerun",
+                  "detailBuyerOffice":  59
+              },
+    "referenceSha256":  "927901518b55674939608CA9B08802EFF0A1F169DA3012BA716D1C33F21CF903"
+}

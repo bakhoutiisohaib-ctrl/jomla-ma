@@ -1,0 +1,16 @@
+# Local operational rehearsal — backup, restoration and restored application (2026-11-29)
+
+Status: **PASS within isolated Windows logical backup/restore scope only**.
+Exact application/source baseline 64c8c06499aa8f26cac60463a6ff512df86b237f; no runtime, dependencies, UI or original data changed. Actual owner preview remained reachable at 127.0.0.1:5055/health/ready, separate process and database.
+
+## Fresh verification
+
+- Existing backup.test.js and pilotOperations.test.js: 24/24 tests, 2/2 suites, process exit 0, machine-readable Jest results retained. These test the logical BSON tool's refusal/cleanup, checksums, types, indexes and offline release guards, not native production services.
+- Fresh independent drill used actual Express via Supertest, MongoMemoryServer with WiredTiger and 0.25 GiB cache, actual owned synthetic image, dedicated uploads/logs/mail, no dotenv/external discovery, no worker or other writer during the backup. A buyer created a 50-unit RFQ, supplier submitted two offers, buyer sent a message and accepted the revised 90 MAD/unit offer (4500 MAD). A different buyer created a pending 20-unit RFQ. Direct database checks confirmed accepted/superseded offers, closed conversation and notifications.
+- Actual backupDatabase, validateBackup and restoreDatabase functions ran. Restored into a different empty database and new media directory. 22 collections, 22 documents, 68 indexes and one image. Sorted per-document raw BSON hashes and full index definitions matched source for all collections; image hashes matched archive and source; source snapshot unchanged. Decision agreement hash and completed creation/offer journals retained, pending RFQ retained. Seven grouped checks passed, exit 0.
+- Independent second process restored the same archive into a fresh disposable Mongo instance and newly allocated media directory. Connected actual Express; public product and image HTTP 200 with exact restored image bytes. Both buyers could access only their own RFQ (200/403 cross-check). Supplier submitted 95 MAD/unit offer for the 20-unit pending RFQ; buyer accepted (1900 MAD), exactly one offer and decision notification, closed thread. Prior 4500 MAD agreement document unchanged, exactly two RFQs. Five grouped checks passed, exit 0. Test-only tokens generated from restored synthetic accounts; no login/session recovery or real customer credentials claimed.
+- Both isolated Mongo processes shut down; private evidence retained outside Git. Nonfatal Node localstorage-file warning observed.
+
+## Explicit limits and next gates
+
+This is an independent repeatable logical restoration rehearsal at the current source, not approval of the production backup mechanism. Actual CLI wrappers, encrypted/off-host storage, secret/user/role backup, replica-set snapshot/consistency, live writer quiescence orchestration, failure under production load, recovery time/point objectives, Linux host, real services, and large dataset timing remain unqualified. Backup is non-atomic and requires writers paused. No owner-preview data was backed up, no original environment read, no new provider, VPS, DNS, port or deployment change. Gate 6 remains OPEN; live Linux video blocker and owner/physical device review still pending.

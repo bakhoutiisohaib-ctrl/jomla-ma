@@ -1,0 +1,49 @@
+{
+  "status": "PASS_SCOPED_E4B5A_SECURITY_REGRESSION",
+  "source": "5f1e792bbffbe44ce579c400b7fd8a338585f087",
+  "frontend": {
+    "existingSuites": 54,
+    "existingPassed": 611,
+    "existingFailed": 0,
+    "newSuites": 1,
+    "newPassed": 8,
+    "newFailed": 0,
+    "separateRuns": true,
+    "newTestBlob": "d8c8c5a995e62c0642709b4f989bf49beb30b064"
+  },
+  "backend": {
+    "suites": 15,
+    "passed": 271,
+    "failed": 0,
+    "initialFailed": 12,
+    "initialPassed": 259,
+    "initialCause": "MongoDB 8 removed ephemeralForTest; pilot_security fixture explicitly selects wiredTiger",
+    "correctedTestBlob": "ed2a98af91e09d979b9f662c2ee0b22ab15ef9af",
+    "node": "24.22.1",
+    "mongodb": "8.0.38",
+    "independentReadback": true
+  },
+  "build": {
+    "exit": 0,
+    "ci": true,
+    "relativeApi": "/api",
+    "sourceMaps": false,
+    "inlineRuntimeChunk": false,
+    "mainJs": "main.9fcf4fe4.js",
+    "mainCss": "main.8ac26b65.css",
+    "bytes": 1148202
+  },
+  "independentPreviousWindowsCleanup": {
+    "browserProfileDirs": 0,
+    "port5138Listeners": 0,
+    "savedForwards": 0
+  },
+  "runtimeSourceChanged": false,
+  "designChanged": false,
+  "productionChanged": false,
+  "remaining": [
+    "real GIS within original V4.9 React frontend",
+    "maintainable CSP and browser variation",
+    "Google key IP rotation and final security review"
+  ]
+}

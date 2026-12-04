@@ -34,7 +34,7 @@
 .atlas-public[data-page=home] #market-main { padding-top:24px; }
 .atlas-public[data-page=home] .atlas-catalog-tools:empty { display:none; }
 .atlas-home-intro :is(a,button):focus-visible, .atlas-home-category-list button:focus-visible { outline:3px solid #a76529; outline-offset:3px; }
-@media(max-width:1000px) and (min-width:701px) {
+@media(max-width:1110px) and (min-width:701px) {
  .atlas-home-intro { grid-template-columns:minmax(0,1fr); }
  .atlas-home-supplier { display:grid; grid-template-columns:auto 1fr auto; gap:16px; padding:16px 20px; align-items:center; }
  .atlas-home-supplier button { max-width:240px; } .atlas-home-supplier small { display:none; }
@@ -67,3 +67,231 @@
  .atlas-public[data-page=home] .atlas-filter-disclosure[open] { grid-column:1/-1; }
 }
 @media(max-width:359px) { .atlas-home-copy { padding:12px; } .atlas-home-copy h1 { font-size:21px; } .atlas-home-supplier button { max-width:155px; } }
+
+/* Keep the illustrated introduction; let the catalog, not the banner, lead. */
+.atlas-home-category-list button { flex: 0 0 124px; max-width: 124px; flex-direction: column; gap: 6px; padding: 8px; text-align: center; min-width: 0; overflow-wrap: anywhere; }
+.atlas-home-category-art { flex: 0 0 54px; width: 62px; height: 54px; max-width: 100%; }
+.atlas-public[data-page=home] .atlas-home-category-list { gap: 10px; }
+.atlas-public[data-page=home] .atlas-filters { margin-bottom: 4px; }
+.atlas-public[data-page=home] .atlas-filters + .atlas-catalog-tools { margin-block: 0; }
+@media(max-width:600px) {
+ .atlas-home-intro { padding-inline: 12px; margin-top: 10px; gap: 8px; }
+ .atlas-home-story { grid-template-columns: minmax(0,1fr) 39%; }
+ .atlas-home-copy { padding: 12px; }
+ .atlas-home-copy h1 { font-size: 20px; line-height: 1.35; margin-bottom: 6px; }
+ .atlas-home-copy p { margin-bottom: 7px; }
+ .atlas-home-supplier { padding: 8px 11px; }
+ .atlas-public[data-page=home] #market-main { padding-top: 12px; }
+ .atlas-home-category-list button { flex: 0 0 78px; max-width: 78px; padding: 5px; gap: 4px; }
+ .atlas-home-category-art { flex: 0 0 45px; height: 45px; width: 54px; }
+ .atlas-public[data-page=home] .atlas-filters { padding-block: 7px; }
+ .atlas-public[data-page=home] .atlas-filters + .atlas-catalog-tools + .muted { margin-block: 7px 9px; }
+}
+
+/* Gate 1D-4B: independent directory, keep the established compact rail. */
+.atlas-home-category-list button { min-height: 44px; }
+.atlas-category-count { font-size: 11px; color: #58664f; line-height: 1.2; }
+.atlas-category-feedback { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; font-size: 12px; color: #58664f; margin: 3px 0; overflow-wrap: anywhere; }
+.atlas-category-pager { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 8px; font-size: 12px; }
+.atlas-public .atlas-category-pager button, .atlas-public .atlas-category-feedback button { min-height: 44px; font-size: 12px; padding: 6px 10px; }
+
+/* Approved V4.9 introduction. Original hero asset, native localized text,
+   honest optional verification and real registration/sourcing actions. */
+.atlas-public .atlas-home-intro {
+ --intro-font:"Jomla V49 Inter","Jomla V49 Plex",system-ui,-apple-system,sans-serif;
+ box-sizing:border-box; width:calc(100% - 36px); max-width:1244px; margin:14px auto 0; padding-inline:0;
+ display:grid; grid-template-columns:minmax(0,1fr) 255px; gap:14px;
+ font-family:var(--intro-font); font-size:14px; line-height:1.6; color:#19372b;
+}
+html[lang=ar] .atlas-public .atlas-home-intro { --intro-font:"Jomla V49 Plex","Jomla V49 Inter",system-ui,-apple-system,sans-serif; line-height:1.75; }
+.atlas-public .atlas-home-intro :is(h1,h2,p,small,button,a,span,em,figcaption) { font-family:var(--intro-font); }
+.atlas-public .atlas-home-intro :is(.atlas-home-story,.atlas-home-copy,.atlas-home-scene,.atlas-home-actions,.atlas-home-supplier,.atlas-home-supplier>div) { font-family:var(--intro-font); }
+.atlas-public .atlas-home-story { grid-template-columns:minmax(0,1.08fr) minmax(0,1fr); min-height:268px; border-radius:17px; background:#f4e9d9; }
+.atlas-public .atlas-home-copy { padding:22px 26px; }
+.atlas-public .atlas-home-copy .atlas-eyebrow { display:block; font-family:var(--intro-font); font-size:11px; font-weight:750; letter-spacing:.3px; margin:0; line-height:inherit; }
+html[lang=ar] .atlas-public .atlas-home-copy .atlas-eyebrow { letter-spacing:normal; }
+.atlas-public .atlas-home-copy h1 { font-size:clamp(27px,2.65vw,38px); line-height:1.38; font-weight:700; margin:8px 0 7px; letter-spacing:normal; }
+.atlas-public .atlas-home-copy p { color:#556451; max-width:340px; font-size:14px; line-height:1.65; margin:0 0 14px; }
+.atlas-public .atlas-home-actions { align-items:stretch; gap:8px; }
+.atlas-public .atlas-home-actions .button-link, .atlas-public .atlas-home-supplier .primary {
+ display:inline-flex; justify-content:center; align-items:center; box-sizing:border-box; margin:0; min-height:44px;
+ padding:11px 17px; border:1px solid #2f5a43; border-radius:8px; font-size:14px; font-weight:750; line-height:inherit; gap:7px; text-decoration:none;
+}
+.atlas-public .atlas-home-actions .primary,.atlas-public .atlas-home-supplier .primary { color:white; background:#2f5a43; }
+.atlas-public .atlas-home-actions .atlas-home-app {
+ display:inline-flex; align-items:center; box-sizing:border-box; gap:8px; min-height:44px; padding:8px 12px;
+ border:1px solid #a4b5a1; background:#fffaf0; color:#234b38; border-radius:10px;
+ box-shadow:0 2px 9px #173e3010; font-size:12px; font-weight:750; line-height:inherit;
+}
+.atlas-public .atlas-home-platforms { display:inline-flex; gap:2px; align-items:center; color:#38674d; flex:none; }
+.atlas-public .atlas-home-platforms svg { width:17px; height:17px; }
+.atlas-public .atlas-home-download { width:16px; height:16px; flex:none; }
+.atlas-public .atlas-home-note { display:inline-flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:12px; font-size:12px; font-weight:500; color:#3f5847; line-height:inherit; }
+.atlas-public .atlas-home-scene { min-height:240px; }
+.atlas-public .atlas-home-scene img { object-position:center; }
+.atlas-public .atlas-home-scene figcaption { bottom:10px; inset-inline-start:auto; inset-inline-end:8px; padding:3px 8px; font-size:10px; line-height:inherit; background:#fff9f1e9; color:#19372b; }
+.atlas-public .atlas-home-supplier { display:flex; flex-direction:column; justify-content:center; align-items:stretch; gap:8px; border-radius:16px; padding:18px 20px; background:linear-gradient(150deg,#fffefa,#f0f3ea); }
+.atlas-public .atlas-home-promo-icon { display:grid; place-items:center; width:40px; height:40px; font-size:22px; border-radius:50%; color:#315740; background:#dce7d6; }
+.atlas-public .atlas-home-supplier h2 { font-size:19px; font-weight:700; margin:0; line-height:inherit; letter-spacing:normal; }
+.atlas-public .atlas-home-supplier p { font-size:13px; line-height:1.75; margin:0; color:#607260; }
+.atlas-public .atlas-home-supplier small { display:block; font-size:11px; color:#69806d; border-top:1px solid #dce6db; margin:4px 0 0; padding:9px 0 0; line-height:inherit; }
+.atlas-public .atlas-home-supplier .primary { width:100%; font-size:13px; max-width:none; }
+.atlas-public[data-page=home] #market-main { padding-top:14px; }
+@media(max-width:1110px) {
+ .atlas-public .atlas-home-intro { grid-template-columns:minmax(0,1fr); }
+ .atlas-public .atlas-home-supplier { display:grid; grid-template-columns:auto minmax(0,1fr); align-items:center; }
+ .atlas-public .atlas-home-supplier small { display:none; }
+ .atlas-public .atlas-home-supplier .primary { min-width:190px; width:auto; max-width:none; }
+}
+@media(max-width:700px) {
+ .atlas-public .atlas-home-intro { width:calc(100% - 22px); padding-inline:0; margin-top:14px; gap:14px; }
+ .atlas-public .atlas-home-story { grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr); border-radius:13px; }
+ .atlas-public .atlas-home-copy .atlas-eyebrow { display:none; }
+ .atlas-public .atlas-home-copy h1 { font-size:21px; margin:5px 0 6px; }
+ .atlas-public .atlas-home-copy p { font-size:11px; line-height:1.55; margin-bottom:9px; }
+ .atlas-public .atlas-home-actions .button-link { font-size:11px; min-height:37px; padding:7px 8px; }
+ .atlas-public .atlas-home-actions .atlas-home-supplier-cta { max-width:100%; min-width:0; white-space:normal; overflow-wrap:anywhere; text-align:center; }
+ .atlas-public .atlas-home-actions .atlas-home-app { min-height:39px; padding:7px 9px; font-size:11px; gap:5px; }
+ .atlas-public .atlas-home-platforms svg { width:14px; height:14px; }
+ .atlas-public .atlas-home-scene figcaption { font-size:9px; text-align:start; }
+ .atlas-public .atlas-home-supplier { grid-template-columns:minmax(0,1fr); border-radius:11px; }
+ .atlas-public .atlas-home-promo-icon,.atlas-public .atlas-home-supplier small { display:none; }
+ .atlas-public .atlas-home-supplier p { display:block; font-size:11px; }
+ .atlas-public .atlas-home-supplier h2 { font-size:14px; }
+ .atlas-public .atlas-home-supplier .primary { font-size:11px; min-width:0; min-height:38px; width:auto; padding:7px 10px; }
+}
+@media(max-width:340px) {
+ .atlas-public .atlas-home-copy h1 { font-size:19px; }
+ .atlas-public .atlas-home-copy p,.atlas-public .atlas-home-actions .button-link { font-size:10px; }
+ .atlas-public .atlas-home-actions .button-link { min-height:36px; }
+ .atlas-public .atlas-home-actions .atlas-home-app { font-size:10px; padding:6px; }
+ .atlas-public .atlas-home-platforms svg { width:13px; height:13px; }
+}
+
+/* V4.9 collapsed catalog controls; preserve the live legacy category directory,
+   actual trust filters and all existing search fields inside the disclosure. */
+.atlas-public[data-page=home] #market-main>.atlas-reference-catalog-head,
+.atlas-public[data-page=home] #market-main>.atlas-reference-filters,
+.atlas-public[data-page=home] #market-main>.atlas-catalog-evidence-note {
+ --catalog-font:"Jomla V49 Inter","Jomla V49 Plex",system-ui,-apple-system,sans-serif;
+ margin-inline:-2px; font:400 14px/1.6 var(--catalog-font); color:#19372b;
+}
+html[lang=ar] .atlas-public[data-page=home] #market-main>:is(.atlas-reference-catalog-head,.atlas-reference-filters,.atlas-catalog-evidence-note) { --catalog-font:"Jomla V49 Plex","Jomla V49 Inter",system-ui,-apple-system,sans-serif; line-height:1.75; }
+.atlas-public[data-page=home] #market-main>.atlas-reference-catalog-head { display:flex; align-items:center; justify-content:space-between; gap:14px; margin-block:22px 8px; }
+.atlas-public .atlas-reference-catalog-head h2 { margin:0; font-family:var(--catalog-font); font-size:clamp(17px,1.8vw,22px); font-weight:700; line-height:1.5; letter-spacing:normal; }
+.atlas-public .atlas-reference-catalog-head small { font-family:var(--catalog-font); font-size:smaller; line-height:inherit; color:#56675b; }
+.atlas-public[data-page=home] #market-main>.atlas-reference-filters { display:block; padding:11px 13px; border:1px solid #dfe6dc; border-radius:12px; background:white; box-shadow:none; margin-block:0 10px; }
+.atlas-public .atlas-reference-filter-row { display:flex; align-items:center; flex-wrap:wrap; gap:10px; }
+.atlas-public .atlas-reference-filters .atlas-filter-toggle { display:flex; align-items:center; gap:7px; padding:1px 6px; background:none; border:0; min-height:35px; font:800 14px/1.6 var(--catalog-font); color:#244a35; }
+html[lang=ar] .atlas-public .atlas-reference-filters .atlas-filter-toggle { line-height:1.75; }
+.atlas-public .atlas-reference-catalog-count { margin-inline-start:auto; font-family:var(--catalog-font); font-size:12px; color:#627563; }
+/* Optional desktop density control from V4.9; the existing standard grid remains the default. */
+.atlas-public .atlas-reference-filters .atlas-catalog-density { position:relative; flex:none; box-sizing:border-box; min-height:30px; padding:3px 9px; border:1px solid #dae4d9; border-radius:999px; background:#fff; color:#3f5946; font:400 11px/1.6 var(--catalog-font); white-space:nowrap; cursor:pointer; }
+html[lang=ar] .atlas-public .atlas-reference-filters .atlas-catalog-density { line-height:1.75; }
+.atlas-public .atlas-reference-filters .atlas-catalog-density[aria-pressed="true"] { background:#e4f1e5; color:#214f38; border-color:#5d9571; }
+.atlas-public .atlas-reference-filters .atlas-catalog-density::after { content:""; position:absolute; inset:-7px 0; }
+@media(max-width:700px) { .atlas-public .atlas-reference-filters .atlas-catalog-density { display:none; } }
+.atlas-public .atlas-filter-body[hidden] { display:none!important; }
+.atlas-public .atlas-filter-body { border-top:1px solid #edf0ea; padding-top:10px; margin-top:10px; min-width:0; }
+.atlas-public .atlas-filter-body>.filters { margin-bottom:14px; }
+.atlas-public .atlas-filter-body .atlas-home-categories { margin:10px 0 0; }
+.atlas-public[data-page=home] #market-main>.atlas-catalog-evidence-note, html[lang=ar] .atlas-public[data-page=home] #market-main>.atlas-catalog-evidence-note { color:#71816f; font-size:11px; line-height:1.5; margin-block:0 8px; }
+.atlas-public[data-page=home] #market-main>.atlas-dense-product-grid { margin-top:7px; }
+@media(max-width:700px){
+ .atlas-public[data-page=home] #market-main>:is(.atlas-reference-catalog-head,.atlas-reference-filters,.atlas-catalog-evidence-note) { margin-inline:-5px; }
+ .atlas-public[data-page=home] #market-main>.atlas-reference-filters { padding:8px 10px; }
+ .atlas-public .atlas-reference-filter-row { gap:6px; }
+ .atlas-public .atlas-reference-catalog-count { font-size:11px; }
+}
+
+/* Reference open filter row. Keep free-text city and additional live fields
+   rather than restricting real suppliers to the reference demo city list. */
+.atlas-public .atlas-reference-filters .atlas-filter-body { margin-top:10px; padding-top:10px; }
+.atlas-public .atlas-reference-filters :is(.atlas-primary-filter-fields,.atlas-additional-filter-fields) { display:flex; flex-wrap:wrap; align-items:flex-end; gap:9px; min-width:0; }
+.atlas-public .atlas-reference-filters .atlas-primary-filter-fields>.field { flex:0 0 116px; width:116px; min-width:0; }
+.atlas-public .atlas-reference-filters .atlas-primary-filter-fields>.field:nth-child(2) { flex-basis:144px; width:144px; }
+.atlas-public .atlas-reference-filters .atlas-additional-filter-fields { margin-top:12px; padding-top:10px; border-top:1px solid #edf0ea; }
+.atlas-public .atlas-reference-filters .atlas-additional-filter-fields>.field { flex:1 1 120px; min-width:0; max-width:240px; }
+.atlas-public .atlas-reference-filters :is(.atlas-primary-filter-fields,.atlas-additional-filter-fields)>.field {
+ display:flex; flex-direction:column; gap:3px; margin:0; padding:0; color:#576b5a; font:400 11px/1.6 var(--catalog-font);
+}
+html[lang=ar] .atlas-public .atlas-reference-filters :is(.atlas-primary-filter-fields,.atlas-additional-filter-fields)>.field { line-height:1.75; }
+.atlas-public .atlas-reference-filters :is(.atlas-primary-filter-fields,.atlas-additional-filter-fields)>.field>span { font:inherit; color:inherit; }
+.atlas-public .atlas-reference-filters :is(.atlas-primary-filter-fields,.atlas-additional-filter-fields)>.field :is(input,select) {
+ box-sizing:border-box; width:100%; min-width:0; max-width:none; height:40px; min-height:40px;
+ padding:0 9px; border:1px solid #ccd9cf; border-radius:9px; color:#000; background:#fff; font:inherit;
+}
+.atlas-public .atlas-reference-filters .atlas-primary-filter-fields select { line-height:normal; }
+.atlas-public .atlas-reference-filters .atlas-primary-filter-reset { min-height:38px; box-sizing:border-box; padding:7px 11px; border:1px solid #d5e0d1; border-radius:8px; background:#fff; color:#2f5a43; font:750 12px/1.6 var(--catalog-font); white-space:nowrap; }
+html[lang=ar] .atlas-public .atlas-reference-filters .atlas-primary-filter-reset { line-height:1.75; }
+.atlas-public .atlas-reference-filters .atlas-active-catalog-chips { display:flex; flex-wrap:wrap; align-items:center; gap:5px; min-width:0; max-width:100%; }
+.atlas-public .atlas-reference-filters .atlas-catalog-chip { display:inline-block; box-sizing:border-box; min-height:30px; max-width:100%; padding:3px 9px; border:1px solid #cfded0; border-radius:999px; background:#eef4e9; color:#30523d; font:400 11px/1.6 var(--catalog-font); overflow-wrap:anywhere; }
+html[lang=ar] .atlas-public .atlas-reference-filters .atlas-catalog-chip { line-height:1.75; }
+/* Keep the live reset-all action without changing the reference chip row's wrapping. */
+.atlas-public .atlas-reference-filters .atlas-catalog-reset-row { display:flex; justify-content:flex-end; margin-top:4px; }
+.atlas-public .atlas-reference-filters .atlas-catalog-reset-row .atlas-clear-filters { min-height:44px; max-width:100%; }
+.atlas-public .atlas-reference-filters .atlas-catalog-chip bdi { font:inherit; min-width:0; overflow-wrap:anywhere; }
+.atlas-public .atlas-reference-filters .atlas-catalog-chip span { flex:none; font:inherit; }
+.atlas-public .atlas-reference-filters :is(button,input,select):focus-visible { outline:3px solid #b59a56; outline-offset:2px; }
+@media(max-width:700px){
+ .atlas-public .atlas-reference-filters .atlas-filter-body { margin-top:6px; }
+ .atlas-public .atlas-reference-filters :is(.atlas-primary-filter-fields,.atlas-additional-filter-fields) { gap:7px; }
+ .atlas-public .atlas-reference-filters .atlas-primary-filter-fields>.field { flex:1 1 120px; width:auto; }
+ .atlas-public .atlas-reference-filters .atlas-primary-filter-fields>.field:nth-child(2) { flex:1 1 120px; width:auto; }
+ .atlas-public .atlas-reference-filters .atlas-additional-filter-fields>.field { flex:1 1 calc((100% - 7px)/2); max-width:none; }
+
+}
+
+.atlas-public[data-page=home] #market-main>.atlas-trust-strip {
+ --trust-strip-font:"Jomla V49 Inter","Jomla V49 Plex",system-ui,-apple-system,sans-serif;
+ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin:26px -2px 0;
+ color:#19372b; font:400 14px/1.6 var(--trust-strip-font);
+}
+html[lang=ar] .atlas-public[data-page=home] #market-main>.atlas-trust-strip { --trust-strip-font:"Jomla V49 Plex","Jomla V49 Inter",system-ui,-apple-system,sans-serif; line-height:1.75; }
+.atlas-public .atlas-trust-strip>div { border:1px solid #e2e8dc; border-radius:11px; padding:14px; background:white; }
+.atlas-public .atlas-trust-strip strong { display:block; font:700 13px/1.6 var(--trust-strip-font); color:#19372b; }
+html[lang=ar] .atlas-public .atlas-trust-strip strong { line-height:1.75; }
+.atlas-public .atlas-trust-strip p { margin:3px 0 0; font:400 11px/1.6 var(--trust-strip-font); color:#6c7c6f; }
+@media(max-width:700px){
+ .atlas-public[data-page=home] #market-main>.atlas-trust-strip { grid-template-columns:minmax(0,1fr); gap:7px; margin:18px -5px; }
+ .atlas-public .atlas-trust-strip>div { padding:10px; }
+ .atlas-public .atlas-trust-strip p { margin:2px 0; }
+}
+
+/* V4.9 empty results surface; reuse the surface (not invented reference
+   behavior) for pending and failed real catalog requests. */
+.atlas-public[data-page=home] #market-main>.atlas-catalog-state {
+ --state-font:"Jomla V49 Inter","Jomla V49 Plex",system-ui,-apple-system,sans-serif;
+ box-sizing:border-box; display:block; margin:7px -2px 0; padding:32px;
+ border:1px dashed #dfe6dc; border-radius:14px; background:#fff; box-shadow:none;
+ color:#56675b; text-align:center; font:400 14px/1.6 var(--state-font);
+ overflow-wrap:anywhere;
+}
+html[lang=ar] .atlas-public[data-page=home] #market-main>.atlas-catalog-state { --state-font:"Jomla V49 Plex","Jomla V49 Inter",system-ui,-apple-system,sans-serif; line-height:1.75; }
+.atlas-public[data-page=home] #market-main>.atlas-catalog-empty { margin-top:0; }
+.atlas-public .atlas-catalog-state strong { font:700 14px/1.6 var(--state-font); color:inherit; }
+html[lang=ar] .atlas-public .atlas-catalog-state strong { line-height:1.75; }
+.atlas-public .atlas-catalog-state .atlas-catalog-state-actions { display:block; margin:0 0 14px; padding:0; color:inherit; font:inherit; }
+.atlas-public .atlas-catalog-state .atlas-catalog-state-primary { display:inline-flex; align-items:center; justify-content:center; box-sizing:border-box; min-height:44px; max-width:100%; margin:0; padding:11px 17px; border:1px solid #2f5a43; border-radius:8px; color:#fff; background:#2f5a43; font:750 14px/1.6 var(--state-font); }
+html[lang=ar] .atlas-public .atlas-catalog-state .atlas-catalog-state-primary { line-height:1.75; }
+.atlas-public .atlas-catalog-state .atlas-catalog-state-sourcing { display:inline-flex; align-items:center; justify-content:center; box-sizing:border-box; max-width:100%; min-height:44px; padding:7px 11px; border:1px solid #dfe6dc; border-radius:8px; background:#fff; color:#2f5a43; font:600 12px/1.5 var(--state-font); overflow-wrap:anywhere; }
+.atlas-public .atlas-catalog-state button:focus-visible { outline:3px solid #b59a56; outline-offset:2px; }
+@media(max-width:700px){.atlas-public[data-page=home] #market-main>.atlas-catalog-state { margin-inline:-5px; }}
+
+/* V4.9 planned-app modal only: keep the shared trade dialog's focus lifecycle. */
+.atlas-trade-backdrop.atlas-app-coming-backdrop{padding:16px;place-items:center;background:#07180fc9}
+.atlas-trade-dialog.atlas-app-coming-dialog{box-sizing:border-box;width:100%;max-width:500px;height:auto;max-height:91vh;padding:24px;border-radius:17px;background:#fff;color:#19372b;box-shadow:0 30px 80px #0007;font:400 14px/1.6 "Jomla V49 Inter","Jomla V49 Plex",system-ui,-apple-system,sans-serif}
+html[lang=ar] .atlas-app-coming-dialog{font-family:"Jomla V49 Plex","Jomla V49 Inter",system-ui,-apple-system,sans-serif;line-height:1.75}
+.atlas-app-coming-dialog .trade-dialog-header{position:static;display:flex;align-items:start;justify-content:space-between;gap:0;padding:0;border:0;background:transparent}
+.atlas-app-coming-dialog .trade-dialog-header small:empty{display:none}
+.atlas-app-coming-dialog .trade-dialog-header h2{margin:0 0 17.43px;font-size:21px;font-weight:700;line-height:inherit;color:inherit}
+.atlas-app-coming-dialog .trade-dialog-header button{position:relative;box-sizing:border-box;flex:none;width:42px;height:42px;min-height:42px;padding:1px 6px;border:0;border-radius:50%;background:#edf2eb;color:#000;font:inherit;font-size:21px}
+.atlas-app-coming-dialog .trade-dialog-body{padding:0}
+.atlas-app-coming-dialog .trade-dialog-body p{margin:0 0 14px;font:inherit;color:inherit}
+.atlas-app-coming-dialog .app-coming-badges{display:flex;gap:8px;flex-wrap:wrap;margin:13px 0}
+.atlas-app-coming-dialog .app-coming-badges span{padding:8px 13px;background:#eff4eb;border:1px solid #d7e4d5;border-radius:100px;font-size:13px;font-weight:750;color:#27523d}
+.atlas-app-coming-dialog .trade-dialog-body button.primary{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:11px 17px;margin:0;border:1px solid #2f5a43;border-radius:8px;background:#2f5a43;color:white;font:inherit;font-weight:750}
+
+.atlas-app-coming-dialog *{font-family:inherit}
+
+.atlas-app-coming-dialog .trade-dialog-header button::before{content:'';position:absolute;inset:-1px}

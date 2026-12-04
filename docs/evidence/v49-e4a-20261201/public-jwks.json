@@ -1,0 +1,19 @@
+{
+  "status": "PASS_PUBLIC_GOOGLE_JWKS",
+  "source": "a516983f2f520a4626ac381e3d04c69b72f0bbf6",
+  "resolverBlob": "a7381b71301c3feb914a24d98128dc18948481fa",
+  "environment": "Windows development computer",
+  "node": "25.9.0",
+  "keys": 2,
+  "requests": 1,
+  "algorithm": "RS256",
+  "credentialsSent": false,
+  "invalidKidNoRequest": true,
+  "realGoogleLogin": false,
+  "realSms": false,
+  "labSsh": {
+    "exit": 1,
+    "error": "authentication required"
+  },
+  "productionChanged": false
+}

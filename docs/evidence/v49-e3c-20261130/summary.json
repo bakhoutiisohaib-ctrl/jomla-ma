@@ -1,0 +1,52 @@
+{
+  "status": "PASS_SCOPED_NATIVE_RESILIENCE",
+  "source": "8a57d59386ca37c07fa5d9eba8d491eea44b4917",
+  "runtime": {
+    "node": "24.22.1",
+    "mongo": "8.0.38",
+    "kernel": "6.12.119"
+  },
+  "apiCrash": {
+    "status": "PASS",
+    "groups": 7,
+    "hardKills": 2,
+    "apiStarts": 4,
+    "acknowledgedCuts": [
+      "creation",
+      "decision"
+    ],
+    "rfqs": 1,
+    "offers": 1,
+    "agreementTotal": 1900,
+    "creationNotices": 1,
+    "decisionNotices": 1,
+    "concurrentReplays": 4
+  },
+  "dbOutage": {
+    "status": "PASS",
+    "groups": 6,
+    "dbRestarts": 1,
+    "apiRestarted": false,
+    "readinessDuringOutage": 503,
+    "livenessDuringOutage": 200,
+    "rfqs": 2,
+    "stopType": "controlled"
+  },
+  "regression": {
+    "initial": {
+      "exit": 1,
+      "failed": 123,
+      "suitesFailed": 5
+    },
+    "corrected": {
+      "exit": 0,
+      "passed": 123,
+      "failed": 0,
+      "suites": 5
+    },
+    "testBlob": "38c881f2a67e3d63056da1ec6017cfdff386bcd8"
+  },
+  "cleanupVerified": true,
+  "originalDatabaseUsed": false,
+  "ownerPreviewTouched": false
+}

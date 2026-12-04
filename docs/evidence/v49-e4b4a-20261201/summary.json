@@ -1,0 +1,27 @@
+{
+  "status": "PASS_PUBLIC_GIS_BROWSER_SDK",
+  "source": "3cd05dcaf2e6d2213ce5b68910bc6995a5f5b287",
+  "environment": {
+    "node": "25.9.0",
+    "platform": "Windows",
+    "browser": "installed Chrome isolated headless profile"
+  },
+  "sourceBlob": "d7b50d9f762e64ef02b558b24dd31770bf11cf44",
+  "harnessBlob": "0e3353b861784ec71d10caa29295b19ebc041547",
+  "origin": "https://localhost:5138",
+  "sdkHttp": 200,
+  "mime": "application/javascript",
+  "secureContext": true,
+  "protocol": "https:",
+  "sdkFunctionsPresent": true,
+  "cspViolations": 0,
+  "exit": 0,
+  "tempRuntimeRemoved": true,
+  "remainingRuntimeDirectories": 0,
+  "remainingPortListeners": 0,
+  "googleAuthPlatformConfiguredInDisplayedProject": false,
+  "clientIdConfigured": false,
+  "realAccountLogin": false,
+  "labSshExit": 0,
+  "productionChanged": false
+}

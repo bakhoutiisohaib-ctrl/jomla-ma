@@ -1,0 +1,179 @@
+{
+  "status": "PASS",
+  "node": "v24.22.1",
+  "kernel": "6.12.119",
+  "checks": [
+    {
+      "name": "native controller schedules first reconciliation using real monotonic clock; broker bound to controller",
+      "pass": true
+    },
+    {
+      "name": "second process cannot acquire controller lock",
+      "pass": true
+    },
+    {
+      "name": "real-time periodic reconciliation retains healthy broker without restart",
+      "pass": true
+    },
+    {
+      "name": "scheduled DNS subset change rotates actual TLS broker and retains API isolation",
+      "pass": true
+    },
+    {
+      "name": "scheduled simulated DNS outage shuts down actual broker and refuses IPC",
+      "pass": true
+    },
+    {
+      "name": "scheduled recovery restores real Google keys without manual reconciliation",
+      "pass": true
+    },
+    {
+      "name": "actual controller SIGKILL closes broker and IPC before automatic recovery",
+      "pass": true
+    },
+    {
+      "name": "actual controller hang triggers systemd watchdog, broker shutdown and fresh recovery",
+      "pass": true
+    },
+    {
+      "name": "all observed broker lifetimes use exact Google TLS and single-address egress",
+      "pass": true
+    },
+    {
+      "name": "controller stop propagates to broker and removes socket",
+      "pass": true
+    }
+  ],
+  "observations": {
+    "alternateHostPositive": true,
+    "hostPositiveControls": {
+      "googleIp443": true,
+      "unrelatedIp443": true
+    },
+    "controller": {
+      "realClock": true,
+      "syntheticDnsSubsetAndOutage": true,
+      "watchdogSec": 15,
+      "lockExclusive": true,
+      "ticks": [
+        {
+          "event": "tick",
+          "state": "started",
+          "address": "172.217.112.4",
+          "pid": 10912,
+          "at": 59507701
+        },
+        {
+          "event": "tick",
+          "state": "retained",
+          "address": "172.217.112.4",
+          "pid": 10912,
+          "at": 59520894
+        },
+        {
+          "event": "tick",
+          "state": "rotated",
+          "address": "172.217.113.4",
+          "pid": 10912,
+          "at": 59538376
+        },
+        {
+          "event": "tick",
+          "state": "dns_unavailable",
+          "address": null,
+          "pid": 10912,
+          "at": 59548531
+        },
+        {
+          "event": "tick",
+          "state": "started",
+          "address": "172.217.112.4",
+          "pid": 10912,
+          "at": 59558902
+        },
+        {
+          "event": "tick",
+          "state": "started",
+          "address": "172.217.112.4",
+          "pid": 11651,
+          "at": 59575491
+        },
+        {
+          "event": "tick",
+          "state": "started",
+          "address": "172.217.112.4",
+          "pid": 11997,
+          "at": 59606904
+        }
+      ],
+      "upstream": [
+        {
+          "event": "upstream",
+          "requests": 1,
+          "status": 200,
+          "exactUrl": true,
+          "redirected": false
+        },
+        {
+          "event": "upstream",
+          "requests": 1,
+          "status": 200,
+          "exactUrl": true,
+          "redirected": false
+        },
+        {
+          "event": "upstream",
+          "requests": 1,
+          "status": 200,
+          "exactUrl": true,
+          "redirected": false
+        },
+        {
+          "event": "upstream",
+          "requests": 1,
+          "status": 200,
+          "exactUrl": true,
+          "redirected": false
+        },
+        {
+          "event": "upstream",
+          "requests": 1,
+          "status": 200,
+          "exactUrl": true,
+          "redirected": false
+        }
+      ],
+      "securityLifetimes": 5,
+      "controllerRestarts": 2
+    },
+    "sourceDigests": {
+      "googleKeyIpc": "82f19c7b0628f8c02ef2307dc34438ed61744a08b9843bdb4f1e3bf8b66eafed",
+      "googleKeyResolver": "1a86459677e13963f23f795b90de11624ce6aeae079645f7c313198cdd5709c0"
+    }
+  },
+  "cleanup": {
+    "temporaryAccountsRemoved": true,
+    "testProcesses": 0,
+    "runtimeRemoved": true,
+    "codeAndSecretRemoved": true
+  },
+  "limits": [
+    "unwired prototype; no OAuth login or ID token",
+    "API-equivalent systemd sandbox client, not production API service",
+    "real-time scheduled lab controller; DNS subset/outage synthetic, root-owned orchestration; no production installation or strict TTL lease proof",
+    "no production or UI changes"
+  ],
+  "source": "201c8cb9269c4d14da23bf7c4bafb94a520023f1",
+  "harnessBlob": "cd74aeac769e8f0cc274ebb53dd4596c8ec047b7",
+  "unitTests": {
+    "passed": 19,
+    "failed": 0
+  },
+  "nativeDurationSec": 110.72,
+  "firstAttempt": {
+    "status": "FAIL",
+    "cause": "EACCES on read-only public fixture replacements under controller umask",
+    "cleanup": true
+  },
+  "independentCleanup": true
+}

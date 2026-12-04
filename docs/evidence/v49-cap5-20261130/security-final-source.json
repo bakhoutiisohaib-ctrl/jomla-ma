@@ -1,0 +1,107 @@
+{
+  "status": "PASS_SYSTEMD_CGROUP_V2_LAB",
+  "runner": "disposable Linux lab",
+  "pid1": "systemd",
+  "systemdVersion": "systemd 255 (255.4-1ubuntu8.18)",
+  "kernel": "6.12.119",
+  "cgroupControllers": [
+    "cpuset",
+    "cpu",
+    "io",
+    "memory",
+    "hugetlb",
+    "pids",
+    "misc"
+  ],
+  "results": [
+    {
+      "case": "effective cgroup limits",
+      "values": {
+        "memory.high": "805306368",
+        "memory.max": "1073741824",
+        "memory.swap.max": "0",
+        "memory.oom.group": "1",
+        "pids.max": "24",
+        "cpu.max": "100000 100000"
+      }
+    },
+    {
+      "case": "sample.mp4",
+      "result": "success",
+      "uid": 61002,
+      "mime": "video/mp4",
+      "frames": 48,
+      "durationUs": 2000000,
+      "bytes": 35477,
+      "codec": "h264",
+      "state": {
+        "active": false,
+        "poisoned": false
+      }
+    },
+    {
+      "case": "sample.webm",
+      "result": "success",
+      "uid": 61002,
+      "mime": "video/webm",
+      "frames": 48,
+      "durationUs": 2000000,
+      "bytes": 36881,
+      "codec": "h264",
+      "state": {
+        "active": false,
+        "poisoned": false
+      }
+    },
+    {
+      "case": "fake.mp4",
+      "result": "exit-code",
+      "rejected": true,
+      "state": {
+        "active": false,
+        "poisoned": false
+      }
+    },
+    {
+      "case": "long.mp4",
+      "result": "exit-code",
+      "rejected": true,
+      "state": {
+        "active": false,
+        "poisoned": false
+      }
+    },
+    {
+      "case": "pids.max enforced",
+      "result": "PASS",
+      "log": "LAB_CGROUP_LIMITS_CONFIGURED\n{\"probe\": \"pids\", \"childrenAdmitted\": 23, \"pidsCurrentAtLimit\": 24, \"pidsMaxEventsDelta\": 1}\n"
+    },
+    {
+      "case": "CPUQuota enforced",
+      "result": "PASS",
+      "log": "LAB_CGROUP_LIMITS_CONFIGURED\n{\"probe\": \"cpu\", \"workers\": 4, \"elapsedSeconds\": 4.063, \"usageSeconds\": 4.112, \"throttledPeriods\": 41, \"cpuMax\": \"100000 100000\"}\n"
+    },
+    {
+      "case": "MemoryMax and OOMPolicy=kill at stricter 512MiB probe limit",
+      "result": "PASS",
+      "childKilled": true,
+      "probeMemoryHigh": 536870912,
+      "probeMemoryMax": 536870912
+    },
+    {
+      "case": "KillMode=control-group on main crash",
+      "result": "PASS",
+      "orphanKilled": true
+    }
+  ],
+  "supervisorSecurity": {
+    "Uid": "0\t0\t0\t0",
+    "CapEff": "00000000000400e1",
+    "CapPrm": "00000000000400e1",
+    "CapBnd": "00000000000400e1",
+    "NoNewPrivs": "1",
+    "Seccomp": "2"
+  },
+  "scope": "temporary systemd unit, synthetic media, no app route, no customer data",
+  "cleanupVerified": true
+}

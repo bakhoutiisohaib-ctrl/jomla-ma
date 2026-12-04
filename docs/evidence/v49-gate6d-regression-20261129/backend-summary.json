@@ -1,0 +1,291 @@
+{
+    "source":  "07ae6a360feeafd10acf7e58e4c344215c4eb578",
+    "mode":  "eight isolated sequential Jest processes, resumed after memory/connection and shell logging interruptions",
+    "suites":  58,
+    "tests":  1054,
+    "failed":  0,
+    "batches":  [
+                    {
+                        "batch":  1,
+                        "suites":  12,
+                        "tests":  157,
+                        "failed":  0
+                    },
+                    {
+                        "batch":  2,
+                        "suites":  12,
+                        "tests":  179,
+                        "failed":  0
+                    },
+                    {
+                        "batch":  3,
+                        "suites":  6,
+                        "tests":  75,
+                        "failed":  0
+                    },
+                    {
+                        "batch":  4,
+                        "suites":  6,
+                        "tests":  140,
+                        "failed":  0
+                    },
+                    {
+                        "batch":  5,
+                        "suites":  6,
+                        "tests":  127,
+                        "failed":  0
+                    },
+                    {
+                        "batch":  6,
+                        "suites":  6,
+                        "tests":  108,
+                        "failed":  0
+                    },
+                    {
+                        "batch":  7,
+                        "suites":  6,
+                        "tests":  154,
+                        "failed":  0
+                    },
+                    {
+                        "batch":  8,
+                        "suites":  4,
+                        "tests":  114,
+                        "failed":  0
+                    }
+                ],
+    "inventory":  [
+                      {
+                          "suite":  "tests/accountRecovery.test.js",
+                          "tests":  8
+                      },
+                      {
+                          "suite":  "tests/admin.test.js",
+                          "tests":  7
+                      },
+                      {
+                          "suite":  "tests/backup.test.js",
+                          "tests":  11
+                      },
+                      {
+                          "suite":  "tests/businessTypes.test.js",
+                          "tests":  14
+                      },
+                      {
+                          "suite":  "tests/buyerOnboarding.test.js",
+                          "tests":  3
+                      },
+                      {
+                          "suite":  "tests/directConversation.test.js",
+                          "tests":  12
+                      },
+                      {
+                          "suite":  "tests/externalDiscovery.test.js",
+                          "tests":  6
+                      },
+                      {
+                          "suite":  "tests/externalIdentity.test.js",
+                          "tests":  24
+                      },
+                      {
+                          "suite":  "tests/favorites.test.js",
+                          "tests":  9
+                      },
+                      {
+                          "suite":  "tests/googleAccountFlow.test.js",
+                          "tests":  27
+                      },
+                      {
+                          "suite":  "tests/googleAuthHttp.test.js",
+                          "tests":  20
+                      },
+                      {
+                          "suite":  "tests/googleChallenges.test.js",
+                          "tests":  16
+                      },
+                      {
+                          "suite":  "tests/googleIdentityVerifier.test.js",
+                          "tests":  24
+                      },
+                      {
+                          "suite":  "tests/googleKeyResolver.test.js",
+                          "tests":  24
+                      },
+                      {
+                          "suite":  "tests/googleReadiness.test.js",
+                          "tests":  20
+                      },
+                      {
+                          "suite":  "tests/jobs.test.js",
+                          "tests":  15
+                      },
+                      {
+                          "suite":  "tests/journey.test.js",
+                          "tests":  1
+                      },
+                      {
+                          "suite":  "tests/launchBlockers.test.js",
+                          "tests":  9
+                      },
+                      {
+                          "suite":  "tests/mediaCancellation.test.js",
+                          "tests":  5
+                      },
+                      {
+                          "suite":  "tests/mediaPrivacy.test.js",
+                          "tests":  39
+                      },
+                      {
+                          "suite":  "tests/mediaRateLimits.test.js",
+                          "tests":  9
+                      },
+                      {
+                          "suite":  "tests/mongoLifecycle.test.js",
+                          "tests":  4
+                      },
+                      {
+                          "suite":  "tests/phoneAuthHttp.test.js",
+                          "tests":  8
+                      },
+                      {
+                          "suite":  "tests/phoneChallenges.test.js",
+                          "tests":  21
+                      },
+                      {
+                          "suite":  "tests/pilot_journey.test.js",
+                          "tests":  3
+                      },
+                      {
+                          "suite":  "tests/pilot_security.test.js",
+                          "tests":  12
+                      },
+                      {
+                          "suite":  "tests/pilotOperations.test.js",
+                          "tests":  13
+                      },
+                      {
+                          "suite":  "tests/preflight.test.js",
+                          "tests":  19
+                      },
+                      {
+                          "suite":  "tests/productAI.test.js",
+                          "tests":  11
+                      },
+                      {
+                          "suite":  "tests/productCreationIdempotency.test.js",
+                          "tests":  17
+                      },
+                      {
+                          "suite":  "tests/products.test.js",
+                          "tests":  39
+                      },
+                      {
+                          "suite":  "tests/productUpdateReliability.test.js",
+                          "tests":  10
+                      },
+                      {
+                          "suite":  "tests/publicMedia.test.js",
+                          "tests":  30
+                      },
+                      {
+                          "suite":  "tests/publicPages.test.js",
+                          "tests":  23
+                      },
+                      {
+                          "suite":  "tests/reportPrivacy.test.js",
+                          "tests":  35
+                      },
+                      {
+                          "suite":  "tests/reports_and_roles.test.js",
+                          "tests":  3
+                      },
+                      {
+                          "suite":  "tests/reportTransactions.test.js",
+                          "tests":  1
+                      },
+                      {
+                          "suite":  "tests/requestParserSecurity.test.js",
+                          "tests":  39
+                      },
+                      {
+                          "suite":  "tests/reviews_trust.test.js",
+                          "tests":  19
+                      },
+                      {
+                          "suite":  "tests/rfq.test.js",
+                          "tests":  9
+                      },
+                      {
+                          "suite":  "tests/rfq_consistency.test.js",
+                          "tests":  40
+                      },
+                      {
+                          "suite":  "tests/rfq_creation.test.js",
+                          "tests":  19
+                      },
+                      {
+                          "suite":  "tests/rfq_message_delivery.test.js",
+                          "tests":  12
+                      },
+                      {
+                          "suite":  "tests/rfq_offer_submission.test.js",
+                          "tests":  30
+                      },
+                      {
+                          "suite":  "tests/rfq_supplier_rejection.test.js",
+                          "tests":  43
+                      },
+                      {
+                          "suite":  "tests/runtime.test.js",
+                          "tests":  2
+                      },
+                      {
+                          "suite":  "tests/security.test.js",
+                          "tests":  16
+                      },
+                      {
+                          "suite":  "tests/sourcing.test.js",
+                          "tests":  5
+                      },
+                      {
+                          "suite":  "tests/sourcingCreation.test.js",
+                          "tests":  35
+                      },
+                      {
+                          "suite":  "tests/sourcingDecision.test.js",
+                          "tests":  48
+                      },
+                      {
+                          "suite":  "tests/sourcingOfferSubmission.test.js",
+                          "tests":  48
+                      },
+                      {
+                          "suite":  "tests/stores_and_threads.test.js",
+                          "tests":  4
+                      },
+                      {
+                          "suite":  "tests/supplier_response_filter.test.js",
+                          "tests":  6
+                      },
+                      {
+                          "suite":  "tests/supplierVerificationRecovery.test.js",
+                          "tests":  13
+                      },
+                      {
+                          "suite":  "tests/videoContainer.test.js",
+                          "tests":  35
+                      },
+                      {
+                          "suite":  "tests/videoWorkerLab.test.js",
+                          "tests":  22
+                      },
+                      {
+                          "suite":  "tests/visualIndex.test.js",
+                          "tests":  14
+                      },
+                      {
+                          "suite":  "tests/wholesaleOpportunities.test.js",
+                          "tests":  43
+                      }
+                  ]
+}
