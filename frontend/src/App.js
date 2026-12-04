@@ -24,7 +24,8 @@ import { LanguageProvider, useTranslation } from './i18n/LanguageContext';
 import { useLabels } from './i18n/useLabels';
 import { apiRequest, clearSession } from './api/config';
 import { getSessionToken, useSessionToken } from './api/session';
-import MarketLayout from './components/common/MarketLayout';
+import MarketLayout, { MarketIcon } from './components/common/MarketLayout';
+import ProtectedImage from './components/common/ProtectedImage';
 import { QuoteCartProvider } from './components/cart/QuoteCartContext';
 import QuoteCartPage from './components/cart/QuoteCartPage';
 import { FavoritesProvider } from './components/favorites/FavoritesContext';
@@ -341,7 +342,7 @@ function AppContent() {
       {page === 'stores' && <SupplierTrustFilter value={filters.supplierTrust} onChange={selectSupplierTrust}/>}
       {page === 'stores' ? <section className="panel" aria-busy={storeLoading}><h2 id="store-directory-heading" tabIndex={-1}>{l('المتاجر المعتمدة', 'Boutiques approuvées','Approved stores')}</h2>
       {storeLoading ? <p role="status">{l('جاري تحميل المتاجر…', 'Chargement des boutiques…', 'Loading stores…')}</p> : storeError ? <button onClick={() => setRefresh(n => n + 1)}>{l('إعادة المحاولة', 'Réessayer', 'Retry')}</button> :
-      <>{storePagination && <p className="muted" aria-live="polite">{storePagination.total} {l('متجر','boutique(s)','store(s)')}</p>}<div className="product-grid">{stores.map(s => <article className="panel" key={s._id}><h3>{s.name}</h3><p>{s.city}</p><p>{s.description}</p><DeclaredBusinessTypes values={s.supplierId?.businessTypes}/>{s.supplierId?.isVerified === true && s.supplierId?.verificationStatus === 'verified' && <p className="badge green">{l('مورد موثق','Fournisseur vérifié','Verified supplier')}</p>}<Link to={storePath(s._id)}>{l('فتح المتجر', 'Voir la boutique')}</Link></article>)}</div>
+      <>{storePagination && <p className="muted" aria-live="polite">{storePagination.total} {l('متجر','boutique(s)','store(s)')}</p>}<div className="product-grid">{stores.map(s => <article className="panel" key={s._id}><h3 className="atlas-directory-store-title"><span className="atlas-directory-store-mark" aria-hidden="true"><MarketIcon name="store"/><ProtectedImage value={s.logoUrl} alt="" onError={e=>{e.currentTarget.style.visibility="hidden";}} onLoad={e=>{e.currentTarget.style.visibility="visible";}} /></span>{s.name}</h3><p>{s.city}</p><p>{s.description}</p><DeclaredBusinessTypes values={s.supplierId?.businessTypes}/>{s.supplierId?.isVerified === true && s.supplierId?.verificationStatus === 'verified' && <p className="badge green">{l('مورد موثق','Fournisseur vérifié','Verified supplier')}</p>}<Link to={storePath(s._id)}>{l('فتح المتجر', 'Voir la boutique')}</Link></article>)}</div>
       {storePagination && storePagination.pages > 1 && <nav className="pager atlas-store-directory-pager" aria-label={l('صفحات دليل المتاجر','Pages de l’annuaire des boutiques','Store directory pages')}>
         <button type="button" disabled={storeNumber<=1} onClick={()=>browseStores(storeNumber-1)}>{l('السابق','Précédent','Previous')}</button>
         <span aria-live="polite">{storeNumber} / {storePagination.pages}</span>

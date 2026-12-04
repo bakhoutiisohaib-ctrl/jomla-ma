@@ -74,3 +74,24 @@ test('shrinking directory corrects an out-of-range page; malformed metadata is n
  malformed=true;choose('المصنعون');await screen.findByRole('alert');
  expect(screen.queryByText('لا توجد متاجر مطابقة لهذا النشاط حالياً.')).toBeNull();
 });
+
+test('directory logos use managed media only and preserve store headings and links',async()=>{
+ source=[{...all[0],logoUrl:'/uploads/directory-logo.png'},{...all[1],logoUrl:'https://external.invalid/logo.png'},{...all[2]}];
+ const base=fetch.getMockImplementation();
+ URL.createObjectURL=jest.fn(()=> 'blob:directory-logo');
+ URL.revokeObjectURL=jest.fn();
+ fetch.mockImplementation((url,opt={})=>String(url)==='/api/media/directory-logo.png'
+  ?Promise.resolve({ok:true,status:200,blob:async()=>new Blob(['synthetic'],{type:'image/png'})}):base(url,opt));
+ render(<App/>);
+ const headings=await Promise.all(source.map(s=>screen.findByRole('heading',{name:s.name,level:3})));
+ const marks=headings.map(h=>h.querySelector('.atlas-directory-store-mark'));
+ marks.forEach(m=>{expect(m).toHaveAttribute('aria-hidden','true');expect(m.querySelector('svg')).not.toBeNull();});
+ await waitFor(()=>expect(marks[0].querySelector('img')).toHaveAttribute('src','blob:directory-logo'));
+ expect(marks[0].querySelector('img')).toHaveAttribute('alt','');
+ expect(marks[1].querySelector('img')).toBeNull();expect(marks[2].querySelector('img')).toBeNull();
+ expect(fetch.mock.calls.some(([u])=>String(u).includes('external.invalid'))).toBe(false);
+ expect(fetch).toHaveBeenCalledWith('/api/media/directory-logo.png',expect.objectContaining({cache:'no-store',credentials:'omit',redirect:'error'}));
+ fireEvent.error(marks[0].querySelector('img'));expect(marks[0].querySelector('img').style.visibility).toBe('hidden');
+ fireEvent.load(marks[0].querySelector('img'));expect(marks[0].querySelector('img').style.visibility).toBe('visible');
+ headings.forEach((h,i)=>expect(h.closest('article').querySelector('a')).toHaveAttribute('href','/stores/'+source[i]._id));
+});

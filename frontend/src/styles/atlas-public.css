@@ -121,3 +121,18 @@ html[lang=ar] .atlas-public .container.atlas-store-page {--store-font:"Jomla V49
  .atlas-public .atlas-store-cover .store-logo {width:44px;height:44px}
  .atlas-public .atlas-store-products .product-grid {grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
 }
+
+/* Owner-approved compact store identity: no new row or card/grid dimensions. */
+.atlas-public[data-page=stores] .atlas-directory-store-title {position:relative}
+.atlas-public[data-page=stores] .atlas-directory-store-mark {position:relative;display:inline-grid;place-items:center;vertical-align:middle;inline-size:20px;block-size:20px;margin-inline-start:-8px;margin-inline-end:4px;border-radius:5px;background:#edf1e9;color:#355640;overflow:hidden}
+.atlas-public[data-page=stores] .atlas-directory-store-mark .atlas-icon {inline-size:15px;block-size:15px}
+.atlas-public[data-page=stores] .atlas-directory-store-mark img {position:absolute;inset:0;inline-size:100%;block-size:100%;object-fit:contain;background:#fff}
+@media(max-width:700px) {
+ .atlas-public[data-page=stores] .atlas-directory-store-mark {inline-size:18px;block-size:18px;margin-inline-start:-10px;margin-inline-end:4px;border-radius:4px}
+ .atlas-public[data-page=stores] .atlas-directory-store-mark .atlas-icon {inline-size:13px;block-size:13px}
+}
+
+@media(max-width:340px) {
+ .atlas-public[data-page=stores] .atlas-directory-store-mark {inline-size:12px;block-size:12px;margin-inline-start:-14px;margin-inline-end:2px;border-radius:3px}
+ .atlas-public[data-page=stores] .atlas-directory-store-mark .atlas-icon {inline-size:10px;block-size:10px}
+}

@@ -1,3 +1,5 @@
+2026-12-04 - Owner-approved directory retention and compact store mark: 63/63 targeted tests, 36/36 exact scoped card geometry, managed/denied/unsafe logo browser checks, optimized build PASS. See V49_STORE_DIRECTORY_LOGO.md.
+
 2026-12-04 - Canonical category labels and detail arrows: 46 taxonomy keys in AR/FR/EN, 139/139 targeted FE and 37/37 overlapping final checks, build PASS, 12/12 scoped Chrome; other visual and release gates remain open. See V49_CATEGORY_LABEL_CORRECTION.md.
 
 2026-12-04 - Mobile public header: restored account and cart icons across public routes; 55/55 targeted FE, build PASS, 24/24 scoped Chrome checks, mobile icon dimensions match reference; other UI-LOCK and release HOLD remain. See V49_MOBILE_HEADER_CORRECTION.md.
