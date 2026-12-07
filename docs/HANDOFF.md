@@ -1,3 +1,5 @@
+2026-12-07 - Inventory I0 pure quantity domain: 31/31 isolated backend tests PASS including small exhaustive invariant check; no database, API, UI or stock publication integration. I1 persistence/ownership/idempotency/recovery open. See INVENTORY_I0_QUANTITY_DOMAIN.md.
+
 2026-12-07 - Grouped supplier navigation checkpoint: six owner sections, shared direct/RFQ navigation, header-only notifications, 121/121 targeted FE, optimized build PASS, 12/12 final Chrome. Commerce engines, dark theme, complete V2 and release remain OPEN/HOLD. See V49_GROUPED_SUPPLIER_OFFICE_CHECKPOINT.md.
 
 2026-12-07 - Unified supplier office initial integration: owner-approved single-mode shell, camera-first home, header shortcuts, scoped mobile layout corrections; 103 distinct FE tests with passing evidence across runs, corrected build PASS, 12/12 geometry Chrome and real navigation. Full V2 parity, grouped navigation/message center, commerce engines and release remain OPEN/HOLD. See V49_UNIFIED_SUPPLIER_OFFICE_CHECKPOINT.md.
