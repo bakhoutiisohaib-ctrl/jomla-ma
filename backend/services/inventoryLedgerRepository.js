@@ -5,6 +5,7 @@
 // journaled before any later CAS can replace it. Helpers may race safely.
 const {createHash,randomUUID}=require('node:crypto')
 const {parseQuantity,stockBalance,transitionStock}=require('../utils/inventoryQuantities')
+const {createInventoryRegistry}=require('./inventoryRegistry')
 const WC={w:1,j:true,wtimeout:10000}
 const TYPES=['receive','issue','reserve','release','fulfill','reconcile']
 const SCOPED=['reserve','release','fulfill']
@@ -54,6 +55,8 @@ async function createInventoryLedgerRepository({connection,Supplier,Organization
  if(!connection?.db||Supplier?.db!==connection||Organization?.db!==connection)fail('INVALID_CONNECTION')
  const heads=connection.db.collection('inventory_heads_i1b')
  const events=connection.db.collection('inventory_events_i1b')
+ const registry=createInventoryRegistry(connection)
+ await registry.init()
  // _id is the permanent idempotency identity. Unique revision prevents forks.
  await events.createIndex({positionId:1,revision:1},{unique:true,name:'position_revision_unique',writeConcern:WC})
  await events.createIndex({positionId:1,'command.reservationId':1,revision:-1},{name:'position_reservation_history',writeConcern:WC})
@@ -86,6 +89,9 @@ async function createInventoryLedgerRepository({connection,Supplier,Organization
  async function load(s,p){
   const h=await heads.findOne(filter(s,p))
   if(!h)fail('NOT_FOUND')
+  verifyHead(h)
+  const item=await registry.resolve(s,h.itemCode,h.locationCode)
+  check(h.unit===item.unit&&h.scale===item.scale)
   await archive(h)
   return h
  }
@@ -93,7 +99,9 @@ async function createInventoryLedgerRepository({connection,Supplier,Organization
   const s=await scope(actorId)
   shape(input,['itemCode','locationCode','unit','scale','quantity','key'])
   const itemCode=code(input.itemCode),locationCode=code(input.locationCode),u=unit(input.unit),scale=input.scale,k=key(input.key)
-  const q=parseQuantity(input.quantity,scale),p=hash([s.ownerId,s.organizationId,itemCode,locationCode])
+  const item=await registry.resolve(s,itemCode,locationCode)
+  if(u!==item.unit||scale!==item.scale)fail('ITEM_MEASUREMENT_MISMATCH')
+  const q=parseQuantity(input.quantity,item.scale),p=hash([s.ownerId,s.organizationId,itemCode,locationCode])
   const command={type:'opening',quantity:q},after=stockBalance(q,0)
   const last=makeEvent(s,p,0,k,command,stockBalance(0,0),after,null,null)
   const h={_id:p,...s,version:2,itemCode,locationCode,unit:u,scale,revision:0,onHand:q,reserved:0,last}
@@ -181,6 +189,10 @@ async function createInventoryLedgerRepository({connection,Supplier,Organization
   const page=rows.slice(0,limit)
   return {snapshotRevision:h.revision,rows:page.map(({revision,actorId,at,command,before,after})=>({revision,actorId,at,command,before,after})),next:rows.length>limit?page.at(-1).revision:null}
  }
- return {open,get,move,audit,history}
+ return {open,get,move,audit,history,
+  registerItem:async(actorId,input)=>registry.register(await scope(actorId),'item',input),
+  registerWarehouse:async(actorId,input)=>registry.register(await scope(actorId),'warehouse',input),
+  listItems:async(actorId,after,limit)=>registry.list(await scope(actorId),'item',after,limit),
+  listWarehouses:async(actorId,after,limit)=>registry.list(await scope(actorId),'warehouse',after,limit)}
 }
 module.exports={createInventoryLedgerRepository}

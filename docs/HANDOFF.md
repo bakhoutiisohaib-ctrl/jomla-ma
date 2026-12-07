@@ -1,3 +1,5 @@
+2026-12-07 - Inventory I1B.2 private item/warehouse registry and enforced measurement/scope: 63/63 isolated tests in 3 suites including 9 new cases. Internal only; staff, verified reservation source, lifecycle/linking/transfers, operational recovery and canonical activation remain open. See INVENTORY_I1B2_PRIVATE_REGISTRY.md.
+
 2026-12-07 - Inventory I1B.1 separate event history and bounded head: 54/54 isolated tests, 274 genuine persisted events, recovery and permanent receipts. Not mounted; registry, canonical cutover, verified reservation identity, staff, real crash/backup/performance acceptance still open. See INVENTORY_I1B1_SEGMENTED_LEDGER.md.
 
 2026-12-07 - Inventory I1A bounded atomic position storage: 45/45 isolated backend tests PASS, owner isolation, concurrency, post-write response loss and reconnect. Internal only; 256-event capacity, registry, scalable ledger, staff permissions and operational recovery remain blockers before API/UI. See INVENTORY_I1A_ATOMIC_POSITION.md.

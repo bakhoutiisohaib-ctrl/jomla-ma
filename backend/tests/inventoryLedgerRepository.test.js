@@ -6,7 +6,11 @@ const {createInventoryLedgerRepository}=require('../services/inventoryLedgerRepo
 let mongo,repo,owner,other,staff,heads,events,seq=0
 const aid=u=>String(u._id),k=()=> 'ledger-operation-'+String(++seq).padStart(10,'0')
 const initial=(extra={})=>({itemCode:'SKU-'+(++seq),locationCode:'WH-1',unit:'piece',scale:0,quantity:'100',key:k(),...extra})
-const open=(input=initial(),u=owner)=>repo.open(aid(u),input)
+const register=async(input,u=owner)=>{
+ await repo.registerItem(aid(u),{code:input.itemCode,name:'Fixture '+input.itemCode,unit:input.unit,scale:input.scale})
+ await repo.registerWarehouse(aid(u),{code:input.locationCode,name:'Fixture '+input.locationCode,city:'',address:''})
+}
+const open=async(input=initial(),u=owner)=>{await register(input,u);return repo.open(aid(u),input)}
 const move=(p,type,quantity,extra={})=>repo.move(aid(owner),p,{type,quantity,key:k(),...extra})
 const init=async()=>{
  repo=await createInventoryLedgerRepository({connection:mongoose.connection,Supplier,Organization})
@@ -60,8 +64,9 @@ test('concurrent retries and competing issues cannot fork or oversell',async()=>
 })
 test('opening response loss before archive is recovered on retry',async()=>{
  const input=initial(),proto=Object.getPrototypeOf(heads),original=proto.insertOne
+ await register(input)
  jest.spyOn(proto,'insertOne').mockImplementationOnce(async function(...args){await original.apply(this,args);throw Object.assign(Error('lost'),{code:'LOST'})})
- await expect(open(input)).rejects.toMatchObject({code:'LOST'})
+ await expect(repo.open(aid(owner),input)).rejects.toMatchObject({code:'LOST'})
  jest.restoreAllMocks()
  const a=await open(input)
  expect(a).toMatchObject({revision:0,replayed:true})
@@ -114,4 +119,95 @@ test('journaled head and archive writes and unique index observed',async()=>{
  expect(writes.length).toBeGreaterThanOrEqual(4)
  expect(writes.every(w=>w?.w===1&&w.j===true)).toBe(true)
  expect((await events.indexes()).find(i=>i.name==='position_revision_unique').unique).toBe(true)
+})
+
+test('private item and warehouse registration do not create stock or marketplace products',async()=>{
+ const input=initial(),actor=aid(owner)
+ const before=await mongoose.connection.db.collection('products').countDocuments()
+ const item={code:input.itemCode,name:'Private textile',unit:'piece',scale:0}
+ const wh={code:'WH-PRIVATE-'+(++seq),name:'Private warehouse',city:'Tangier',address:''}
+ await expect(repo.registerItem(actor,item)).resolves.toEqual({...item,replayed:false})
+ await expect(repo.registerWarehouse(actor,wh)).resolves.toEqual({...wh,replayed:false})
+ expect(await heads.countDocuments({itemCode:item.code,ownerId:actor})).toBe(0)
+ expect(await mongoose.connection.db.collection('products').countDocuments()).toBe(before)
+ await expect(repo.open(actor,{...input,locationCode:wh.code,quantity:'0'})).resolves.toMatchObject({revision:0,balance:{onHand:0,reserved:0,available:0}})
+})
+test('unknown and foreign-only item or warehouse cannot create a position',async()=>{
+ const actor=aid(owner),foreign=aid(other),input=initial({locationCode:'FOREIGN-WH-'+(++seq)})
+ await repo.registerItem(foreign,{code:input.itemCode,name:'Foreign item',unit:'piece',scale:0})
+ await repo.registerWarehouse(foreign,{code:input.locationCode,name:'Foreign warehouse',city:'',address:''})
+ await expect(repo.open(actor,input)).rejects.toMatchObject({code:expect.stringMatching(/^(ITEM|WAREHOUSE)_NOT_REGISTERED$/)})
+ await repo.registerItem(actor,{code:input.itemCode,name:'Own item',unit:'piece',scale:0})
+ await expect(repo.open(actor,input)).rejects.toMatchObject({code:'WAREHOUSE_NOT_REGISTERED'})
+ expect(await heads.countDocuments({ownerId:actor,itemCode:input.itemCode})).toBe(0)
+ await repo.registerWarehouse(actor,{code:input.locationCode,name:'Own warehouse',city:'',address:''})
+ await expect(repo.open(actor,input)).resolves.toMatchObject({revision:0})
+})
+test('one immutable item measurement definition applies across multiple warehouses, with independent balances',async()=>{
+ const actor=aid(owner),a=initial({unit:'kg',scale:3,quantity:'10.500'}),b={...a,locationCode:'WH-MEASURE-'+(++seq),key:k(),quantity:'2.250'}
+ await register(a);await repo.registerWarehouse(actor,{code:b.locationCode,name:'Second warehouse',city:'',address:''})
+ const pa=await repo.open(actor,a)
+ await expect(repo.open(actor,{...b,unit:'piece',scale:0,quantity:'2'})).rejects.toMatchObject({code:'ITEM_MEASUREMENT_MISMATCH'})
+ await expect(repo.registerItem(actor,{code:a.itemCode,name:'Fixture '+a.itemCode,unit:'kg',scale:2})).rejects.toMatchObject({code:'REGISTRY_CONFLICT'})
+ const pb=await repo.open(actor,b)
+ expect(pa.positionId).not.toBe(pb.positionId)
+ await move(pa.positionId,'issue','0.125')
+ expect(await repo.get(actor,pa.positionId)).toMatchObject({unit:'kg',scale:3,onHand:10375})
+ expect(await repo.get(actor,pb.positionId)).toMatchObject({unit:'kg',scale:3,onHand:2250})
+})
+test('twelve concurrent identical registry requests persist exactly one definition',async()=>{
+ const actor=aid(owner),item={code:'REG-RACE-'+(++seq),name:'Concurrent private item',unit:'piece',scale:0}
+ const results=await Promise.all(Array.from({length:12},()=>repo.registerItem(actor,item)))
+ expect(results.filter(r=>!r.replayed)).toHaveLength(1)
+ expect(results.every(r=>r.name===item.name)).toBe(true)
+ expect(await mongoose.connection.db.collection('inventory_items_i1b').countDocuments({ownerId:actor,code:item.code})).toBe(1)
+})
+test('conflicting registration races elect one immutable definition',async()=>{
+ const actor=aid(owner),wh={code:'WH-RACE-'+(++seq),name:'First',city:'',address:''}
+ const r=await Promise.allSettled([repo.registerWarehouse(actor,wh),repo.registerWarehouse(actor,{...wh,name:'Second'})])
+ expect(r.filter(x=>x.status==='fulfilled')).toHaveLength(1)
+ expect(r.find(x=>x.status==='rejected').reason.code).toBe('REGISTRY_CONFLICT')
+})
+test('journaled registry creation survives lost acknowledgment and returns the same definition',async()=>{
+ const actor=aid(owner),item={code:'REG-LOST-'+(++seq),name:'Lost acknowledgment',unit:'piece',scale:0}
+ const coll=mongoose.connection.db.collection('inventory_items_i1b'),proto=Object.getPrototypeOf(coll),original=proto.insertOne
+ jest.spyOn(proto,'insertOne').mockImplementationOnce(async function(...args){
+  await original.apply(this,args)
+  throw Object.assign(Error('lost response'),{code:'LOST'})
+ })
+ await expect(repo.registerItem(actor,item)).rejects.toMatchObject({code:'LOST'})
+ jest.restoreAllMocks()
+ await expect(repo.registerItem(actor,item)).resolves.toEqual({...item,replayed:true})
+ expect(await coll.countDocuments({ownerId:actor,code:item.code})).toBe(1)
+})
+test('registry pagination is scoped and validates input, without exposing storage identities',async()=>{
+ const actor=aid(owner),foreign=aid(other),prefix='ZZZ-PAGE-'+(++seq)+'-'
+ const item={name:'Private',unit:'piece',scale:0}
+ for(const suffix of ['A','C','D'])await repo.registerItem(actor,{...item,code:prefix+suffix})
+ await repo.registerItem(foreign,{...item,code:prefix+'B'})
+ const page=await repo.listItems(actor,prefix.slice(0,-1),2)
+ expect(page.rows).toEqual(['A','C'].map(suffix=>({...item,code:prefix+suffix})))
+ expect(page.next).toBe(prefix+'C')
+ const second=await repo.listItems(actor,page.next,2)
+ expect(second.rows).toEqual([{...item,code:prefix+'D'}]);expect(second.next).toBeNull()
+ await expect(repo.listItems(actor,'',101)).rejects.toMatchObject({code:'INVALID_PAGE'})
+ await expect(repo.listWarehouses(aid(staff))).rejects.toMatchObject({code:'FORBIDDEN'})
+ await expect(repo.registerItem(aid(staff),{...item,code:'STAFF-X'})).rejects.toMatchObject({code:'FORBIDDEN'})
+})
+test('malformed codes, ambiguous text, unsupported scale and scope injection are rejected',async()=>{
+ const actor=aid(owner),item={code:'REG-VALID-'+(++seq),name:'Valid',unit:'piece',scale:0}
+ for(const bad of [{code:'lowercase'},{code:'A.B'},{name:'bad\u202e'},{name:' '},{unit:''}])await expect(repo.registerItem(actor,{...item,...bad})).rejects.toThrow()
+ await expect(repo.registerItem(actor,{...item,scale:7})).rejects.toMatchObject({code:'INVALID_SCALE'})
+ await expect(repo.registerItem(actor,{...item,ownerId:aid(other)})).rejects.toMatchObject({code:'INVALID_INPUT'})
+})
+test('missing or changed measurement definition fails closed before new movement',async()=>{
+ const input=initial(),{positionId:p}=await open(input)
+ const coll=mongoose.connection.db.collection('inventory_items_i1b')
+ await coll.updateOne({ownerId:aid(owner),code:input.itemCode},{$set:{'definition.unit':'box'}})
+ await expect(move(p,'receive','1')).rejects.toMatchObject({code:'CORRUPT_LEDGER'})
+ expect((await heads.findOne({_id:p})).revision).toBe(0)
+ await coll.updateOne({ownerId:aid(owner),code:input.itemCode},{$set:{'definition.unit':input.unit}})
+ await mongoose.connection.db.collection('inventory_warehouses_i1b').deleteOne({ownerId:aid(owner),code:input.locationCode})
+ await expect(repo.get(aid(owner),p)).rejects.toMatchObject({code:'WAREHOUSE_NOT_REGISTERED'})
+ expect((await heads.findOne({_id:p})).revision).toBe(0)
 })
