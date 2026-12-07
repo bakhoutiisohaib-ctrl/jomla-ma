@@ -6,6 +6,7 @@
 const {createHash,randomUUID}=require('node:crypto')
 const {parseQuantity,stockBalance,transitionStock}=require('../utils/inventoryQuantities')
 const {createInventoryRegistry}=require('./inventoryRegistry')
+const {createInventoryAccess}=require('./inventoryAccess')
 const WC={w:1,j:true,wtimeout:10000}
 const TYPES=['receive','issue','reserve','release','fulfill','reconcile']
 const SCOPED=['reserve','release','fulfill']
@@ -22,13 +23,13 @@ function shape(v,fields){if(!v||Object.getPrototypeOf(v)!==Object.prototype||Obj
 function unit(v){if(typeof v!=='string'||v.length<1||v.length>32||v!==v.trim()||/[\x00-\x1f\x7f]/.test(v))fail('INVALID_UNIT');return v}
 const receiptId=(p,k)=>hash([p,k])
 const eventPayload=e=>[e.positionId,e.ownerId,e.organizationId,e.revision,e.key,e.actorId,e.at,e.command,e.before,e.after,e.remaining,e.previousHash]
-function makeEvent(s,p,revision,k,command,before,after,remaining,previousHash){
- const e={_id:receiptId(p,k),positionId:p,...s,revision,key:k,actorId:s.ownerId,at:new Date().toISOString(),command,before,after,remaining,previousHash}
+function makeEvent(s,actorId,p,revision,k,command,before,after,remaining,previousHash){
+ const e={_id:receiptId(p,k),positionId:p,...s,revision,key:k,actorId,at:new Date().toISOString(),command,before,after,remaining,previousHash}
  return {...e,eventHash:hash(eventPayload(e))}
 }
 function verifyEvent(e,h){
  try{
-  check(e&&e.positionId===h._id&&e.ownerId===h.ownerId&&e.organizationId===h.organizationId&&e.actorId===h.ownerId)
+  check(e&&e.positionId===h._id&&e.ownerId===h.ownerId&&e.organizationId===h.organizationId&&id(e.actorId)===e.actorId)
   check(e._id===receiptId(h._id,key(e.key))&&Number.isSafeInteger(e.revision)&&e.revision>=0&&Number.isFinite(Date.parse(e.at)))
   check(digest(e.eventHash)===hash(eventPayload(e)))
   check(same(e.before,stockBalance(e.before.onHand,e.before.reserved))&&same(e.after,stockBalance(e.after.onHand,e.after.reserved)))
@@ -51,8 +52,9 @@ function verifyHead(h){
  }catch(err){if(err.code==='CORRUPT_LEDGER')throw err;fail('CORRUPT_LEDGER')}
 }
 const result=(h,e,replayed)=>({positionId:h._id,revision:e.revision,balance:e.after,replayed})
-async function createInventoryLedgerRepository({connection,Supplier,Organization}){
- if(!connection?.db||Supplier?.db!==connection||Organization?.db!==connection)fail('INVALID_CONNECTION')
+async function createInventoryLedgerRepository({connection,Supplier,Organization,Membership}){
+ const access=createInventoryAccess({connection,Supplier,Organization,Membership})
+ const {scope}=access
  const heads=connection.db.collection('inventory_heads_i1b')
  const events=connection.db.collection('inventory_events_i1b')
  const registry=createInventoryRegistry(connection)
@@ -60,14 +62,6 @@ async function createInventoryLedgerRepository({connection,Supplier,Organization
  // _id is the permanent idempotency identity. Unique revision prevents forks.
  await events.createIndex({positionId:1,revision:1},{unique:true,name:'position_revision_unique',writeConcern:WC})
  await events.createIndex({positionId:1,'command.reservationId':1,revision:-1},{name:'position_reservation_history',writeConcern:WC})
- async function scope(actorId){
-  actorId=id(actorId)
-  const account=await Supplier.findOne({_id:actorId,role:'supplier',isActive:{$ne:false}}).select('_id').lean()
-  if(!account)fail('FORBIDDEN')
-  const org=await Organization.findOne({ownerSupplierId:actorId}).select('_id').lean()
-  if(!org)fail('ORGANIZATION_REQUIRED')
-  return {ownerId:actorId,organizationId:String(org._id)}
- }
  const filter=(s,p)=>({...s,_id:digest(p)})
  const eventFilter=h=>({positionId:h._id,ownerId:h.ownerId,organizationId:h.organizationId})
  async function fence(h){
@@ -103,8 +97,9 @@ async function createInventoryLedgerRepository({connection,Supplier,Organization
   if(u!==item.unit||scale!==item.scale)fail('ITEM_MEASUREMENT_MISMATCH')
   const q=parseQuantity(input.quantity,item.scale),p=hash([s.ownerId,s.organizationId,itemCode,locationCode])
   const command={type:'opening',quantity:q},after=stockBalance(q,0)
-  const last=makeEvent(s,p,0,k,command,stockBalance(0,0),after,null,null)
+  const last=makeEvent(s,actorId,p,0,k,command,stockBalance(0,0),after,null,null)
   const h={_id:p,...s,version:2,itemCode,locationCode,unit:u,scale,revision:0,onHand:q,reserved:0,last}
+  await access.check(actorId,'owner',s)
   try{await heads.insertOne(h,{writeConcern:WC})}
   catch(err){
    if(err.code!==11000)throw err
@@ -120,12 +115,14 @@ async function createInventoryLedgerRepository({connection,Supplier,Organization
   return result(h,last,false)
  }
  async function get(actorId,p){
-  const h=await load(await scope(actorId),p)
+  const s=await scope(actorId,'view'),h=await load(s,p)
+  await access.check(actorId,'view',s)
   return {positionId:p,itemCode:h.itemCode,locationCode:h.locationCode,unit:h.unit,scale:h.scale,revision:h.revision,...stockBalance(h.onHand,h.reserved)}
  }
  async function move(actorId,p,input){
-  const s=await scope(actorId)
   if(!input||!TYPES.includes(input.type))fail('INVALID_COMMAND')
+  const right=SCOPED.includes(input.type)?'owner':input.type
+  const s=await scope(actorId,right)
   const scoped=SCOPED.includes(input.type)
   shape(input,scoped?['type','quantity','key','reservationId']:['type','quantity','key'])
   const k=key(input.key)
@@ -137,7 +134,8 @@ async function createInventoryLedgerRepository({connection,Supplier,Organization
    if(prior){
     verifyEvent(prior,h)
     if(prior.revision>h.revision)continue
-    if(!same(prior.command,command))fail('IDEMPOTENCY_CONFLICT')
+    if(prior.actorId!==actorId||!same(prior.command,command))fail('IDEMPOTENCY_CONFLICT')
+    await access.check(actorId,right,s)
     await fence(h)
     return result(h,prior,true)
    }
@@ -148,7 +146,8 @@ async function createInventoryLedgerRepository({connection,Supplier,Organization
    }
    const t=transitionStock(h,{type:command.type,quantity,...(scoped?{reservationRemaining:remaining}:{})})
    if(!Number.isSafeInteger(h.revision+1))fail('REVISION_OVERFLOW')
-   const last=makeEvent(s,p,h.revision+1,k,command,t.before,t.after,scoped?t.reservationRemaining:null,h.last.eventHash)
+   const last=makeEvent(s,actorId,p,h.revision+1,k,command,t.before,t.after,scoped?t.reservationRemaining:null,h.last.eventHash)
+   await access.check(actorId,right,s)
    const ack=await heads.updateOne({...filter(s,p),revision:h.revision,'last.eventHash':h.last.eventHash},{$set:{last,onHand:t.after.onHand,reserved:t.after.reserved},$inc:{revision:1}},{writeConcern:WC})
    if(ack.matchedCount!==1)continue
    const updated={...h,last,revision:last.revision,onHand:t.after.onHand,reserved:t.after.reserved}
@@ -183,16 +182,18 @@ async function createInventoryLedgerRepository({connection,Supplier,Organization
  }
  async function history(actorId,p,after=-1,limit=50){
   if(!Number.isSafeInteger(after)||after< -1||!Number.isInteger(limit)||limit<1||limit>100)fail('INVALID_PAGE')
-  const h=await load(await scope(actorId),p)
+  const s=await scope(actorId,'view'),h=await load(s,p)
   const rows=await events.find({...eventFilter(h),revision:{$gt:after,$lte:h.revision}}).sort({revision:1}).limit(limit+1).toArray()
   rows.forEach(e=>verifyEvent(e,h))
   const page=rows.slice(0,limit)
+  await access.check(actorId,'view',s)
   return {snapshotRevision:h.revision,rows:page.map(({revision,actorId,at,command,before,after})=>({revision,actorId,at,command,before,after})),next:rows.length>limit?page.at(-1).revision:null}
  }
  return {open,get,move,audit,history,
-  registerItem:async(actorId,input)=>registry.register(await scope(actorId),'item',input),
+  setStaffGrant:access.setGrant,
+  registerItem:async(actorId,input)=>registry.register(await scope(actorId,'register'),'item',input),
   registerWarehouse:async(actorId,input)=>registry.register(await scope(actorId),'warehouse',input),
-  listItems:async(actorId,after,limit)=>registry.list(await scope(actorId),'item',after,limit),
-  listWarehouses:async(actorId,after,limit)=>registry.list(await scope(actorId),'warehouse',after,limit)}
+  listItems:async(actorId,after,limit)=>registry.list(await scope(actorId,'view'),'item',after,limit),
+  listWarehouses:async(actorId,after,limit)=>registry.list(await scope(actorId,'view'),'warehouse',after,limit)}
 }
 module.exports={createInventoryLedgerRepository}
