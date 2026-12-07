@@ -1,3 +1,5 @@
+2026-12-07 - Inventory I1B.1 separate event history and bounded head: 54/54 isolated tests, 274 genuine persisted events, recovery and permanent receipts. Not mounted; registry, canonical cutover, verified reservation identity, staff, real crash/backup/performance acceptance still open. See INVENTORY_I1B1_SEGMENTED_LEDGER.md.
+
 2026-12-07 - Inventory I1A bounded atomic position storage: 45/45 isolated backend tests PASS, owner isolation, concurrency, post-write response loss and reconnect. Internal only; 256-event capacity, registry, scalable ledger, staff permissions and operational recovery remain blockers before API/UI. See INVENTORY_I1A_ATOMIC_POSITION.md.
 
 2026-12-07 - Inventory I0 pure quantity domain: 31/31 isolated backend tests PASS including small exhaustive invariant check; no database, API, UI or stock publication integration. I1 persistence/ownership/idempotency/recovery open. See INVENTORY_I0_QUANTITY_DOMAIN.md.

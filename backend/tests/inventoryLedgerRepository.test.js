@@ -1,0 +1,117 @@
+const mongoose=require('mongoose')
+const {MongoMemoryServer}=require('mongodb-memory-server')
+const Supplier=require('../models/Supplier')
+const Organization=require('../models/Organization')
+const {createInventoryLedgerRepository}=require('../services/inventoryLedgerRepository')
+let mongo,repo,owner,other,staff,heads,events,seq=0
+const aid=u=>String(u._id),k=()=> 'ledger-operation-'+String(++seq).padStart(10,'0')
+const initial=(extra={})=>({itemCode:'SKU-'+(++seq),locationCode:'WH-1',unit:'piece',scale:0,quantity:'100',key:k(),...extra})
+const open=(input=initial(),u=owner)=>repo.open(aid(u),input)
+const move=(p,type,quantity,extra={})=>repo.move(aid(owner),p,{type,quantity,key:k(),...extra})
+const init=async()=>{
+ repo=await createInventoryLedgerRepository({connection:mongoose.connection,Supplier,Organization})
+ heads=mongoose.connection.db.collection('inventory_heads_i1b')
+ events=mongoose.connection.db.collection('inventory_events_i1b')
+}
+beforeAll(async()=>{
+ mongo=await MongoMemoryServer.create({instance:{storageEngine:'wiredTiger',dbName:'inventory_i1b_disposable'}})
+ await mongoose.connect(mongo.getUri('inventory_i1b_disposable'),{monitorCommands:true})
+ ;[owner,other,staff]=await Supplier.create(['supplier','supplier','staff'].map((role,i)=>({role,name:'Fixture '+i,email:'i1b-'+i+'@example.test',password:'fixture'})))
+ await Organization.create([owner,other].map(u=>({ownerSupplierId:u._id,name:'Org '+aid(u)})))
+ await init()
+},120000)
+afterEach(()=>jest.restoreAllMocks())
+afterAll(async()=>{await mongoose.disconnect();if(mongo)await mongo.stop()},120000)
+test('crosses old 256-event limit through real writes; old receipt and reservation survive',async()=>{
+ const input=initial(),opening=await open(input),p=opening.positionId
+ const original={type:'reserve',quantity:'20',reservationId:'ORDER-1',key:k()}
+ const reserved=await repo.move(aid(owner),p,original)
+ const start=await heads.findOne({_id:p})
+ for(let i=0;i<270;i++)await move(p,'receive','1')
+ await move(p,'fulfill','12',{reservationId:'ORDER-1'})
+ await move(p,'release','8',{reservationId:'ORDER-1'})
+ expect(await repo.get(aid(owner),p)).toMatchObject({onHand:358,reserved:0,available:358,revision:273})
+ expect(await repo.move(aid(owner),p,original)).toEqual({...reserved,replayed:true})
+ expect(await open(input)).toEqual({...opening,replayed:true})
+ const end=await heads.findOne({_id:p})
+ expect(JSON.stringify(end).length-JSON.stringify(start).length).toBeLessThan(200)
+ expect(await events.countDocuments({positionId:p})).toBe(274)
+ expect(await repo.audit(aid(owner),p)).toMatchObject({eventCount:274,balance:{onHand:358,reserved:0,available:358}})
+ let after=-1,seen=[]
+ do{const page=await repo.history(aid(owner),p,after,50);seen.push(...page.rows.map(e=>e.revision));after=page.next}while(after!==null)
+ expect(seen).toEqual(Array.from({length:274},(_,i)=>i))
+},120000)
+test('owner isolation and roles; private identities never accepted as scope input',async()=>{
+ const {positionId:p}=await open()
+ for(const action of [()=>repo.get(aid(other),p),()=>repo.history(aid(other),p),()=>repo.audit(aid(other),p),()=>repo.move(aid(other),p,{type:'receive',quantity:'1',key:k()})])await expect(action()).rejects.toMatchObject({code:'NOT_FOUND'})
+ await expect(repo.get(aid(staff),p)).rejects.toMatchObject({code:'FORBIDDEN'})
+ await expect(move(p,'receive','1',{ownerId:aid(other)})).rejects.toMatchObject({code:'INVALID_INPUT'})
+})
+test('concurrent retries and competing issues cannot fork or oversell',async()=>{
+ const {positionId:p}=await open(),input={type:'issue',quantity:'10',key:k()}
+ const r=await Promise.all(Array.from({length:12},()=>repo.move(aid(owner),p,input)))
+ expect(r.filter(x=>!x.replayed)).toHaveLength(1)
+ const competing=await Promise.allSettled([move(p,'issue','70'),move(p,'issue','70')])
+ expect(competing.filter(x=>x.status==='fulfilled')).toHaveLength(1)
+ expect(competing.find(x=>x.status==='rejected').reason.code).toBe('INSUFFICIENT_AVAILABLE')
+ await Promise.all(Array.from({length:10},()=>move(p,'receive','2')))
+ expect(await repo.audit(aid(owner),p)).toMatchObject({eventCount:13,balance:{onHand:40,reserved:0,available:40}})
+ await expect(repo.move(aid(owner),p,{...input,quantity:'11'})).rejects.toMatchObject({code:'IDEMPOTENCY_CONFLICT'})
+})
+test('opening response loss before archive is recovered on retry',async()=>{
+ const input=initial(),proto=Object.getPrototypeOf(heads),original=proto.insertOne
+ jest.spyOn(proto,'insertOne').mockImplementationOnce(async function(...args){await original.apply(this,args);throw Object.assign(Error('lost'),{code:'LOST'})})
+ await expect(open(input)).rejects.toMatchObject({code:'LOST'})
+ jest.restoreAllMocks()
+ const a=await open(input)
+ expect(a).toMatchObject({revision:0,replayed:true})
+ expect(await repo.audit(aid(owner),a.positionId)).toMatchObject({eventCount:1})
+})
+test('head written but archive missing: later movement recovers prior receipt first',async()=>{
+ const {positionId:p}=await open(),input={type:'issue',quantity:'13',key:k()},proto=Object.getPrototypeOf(heads),original=proto.updateOne
+ jest.spyOn(proto,'updateOne').mockImplementation(async function(...args){
+  const r=await original.apply(this,args)
+  if(this.collectionName==='inventory_heads_i1b'&&args[1].$inc?.revision===1){jest.restoreAllMocks();throw Object.assign(Error('lost'),{code:'LOST'})}
+  return r
+ })
+ await expect(repo.move(aid(owner),p,input)).rejects.toMatchObject({code:'LOST'})
+ expect(await events.countDocuments({positionId:p})).toBe(1)
+ await mongoose.disconnect();await mongoose.connect(mongo.getUri('inventory_i1b_disposable'),{monitorCommands:true});await init()
+ await move(p,'receive','5')
+ expect(await repo.move(aid(owner),p,input)).toMatchObject({revision:1,replayed:true,balance:{onHand:87,reserved:0,available:87}})
+ expect(await repo.audit(aid(owner),p)).toMatchObject({eventCount:3,balance:{onHand:92,reserved:0,available:92}})
+})
+test('archive response loss after insert returns original receipt without second debit',async()=>{
+ const {positionId:p}=await open(),input={type:'issue',quantity:'7',key:k()},proto=Object.getPrototypeOf(events),original=proto.insertOne
+ jest.spyOn(proto,'insertOne').mockImplementation(async function(...args){
+  const r=await original.apply(this,args)
+  if(this.collectionName==='inventory_events_i1b'&&args[0].revision===1){jest.restoreAllMocks();throw Object.assign(Error('lost'),{code:'LOST'})}
+  return r
+ })
+ await expect(repo.move(aid(owner),p,input)).rejects.toMatchObject({code:'LOST'})
+ expect(await repo.move(aid(owner),p,input)).toMatchObject({revision:1,replayed:true})
+ expect(await repo.audit(aid(owner),p)).toMatchObject({eventCount:2,balance:{onHand:93,reserved:0,available:93}})
+})
+test('full audit detects missing historical event; current projection corruption rejects writes',async()=>{
+ const {positionId:p}=await open()
+ await move(p,'receive','1');await move(p,'receive','1')
+ await events.deleteOne({positionId:p,revision:1})
+ await expect(repo.audit(aid(owner),p)).rejects.toMatchObject({code:'CORRUPT_LEDGER'})
+ await heads.updateOne({_id:p},{$set:{onHand:999}})
+ await expect(move(p,'receive','1')).rejects.toMatchObject({code:'CORRUPT_LEDGER'})
+})
+test('archive revision collision fails closed instead of acknowledging a different receipt',async()=>{
+ const {positionId:p}=await open()
+ const e=await events.findOne({positionId:p,revision:0})
+ await events.updateOne({_id:e._id},{$set:{eventHash:'0'.repeat(64)}})
+ await expect(move(p,'receive','1')).rejects.toMatchObject({code:'CORRUPT_LEDGER'})
+ expect((await heads.findOne({_id:p})).revision).toBe(0)
+})
+test('journaled head and archive writes and unique index observed',async()=>{
+ const writes=[],client=mongoose.connection.getClient(),fn=e=>{if(['insert','update'].includes(e.commandName)&&String(e.command[e.commandName]).startsWith('inventory_'))writes.push(e.command.writeConcern)}
+ client.on('commandStarted',fn)
+ try{const {positionId:p}=await open();await move(p,'receive','1')}finally{client.off('commandStarted',fn)}
+ expect(writes.length).toBeGreaterThanOrEqual(4)
+ expect(writes.every(w=>w?.w===1&&w.j===true)).toBe(true)
+ expect((await events.indexes()).find(i=>i.name==='position_revision_unique').unique).toBe(true)
+})
