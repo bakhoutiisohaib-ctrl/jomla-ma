@@ -1,0 +1,12 @@
+# REVIEW TEMPLATE ONLY. Do not install or enable automatically.
+[Unit]
+Description=JOMLA pilot host monitoring sample C timer
+
+[Timer]
+OnBootSec=2min
+OnUnitInactiveSec=5min
+AccuracySec=10s
+Unit=jomla-pilot-monitor-host.service
+
+[Install]
+WantedBy=timers.target

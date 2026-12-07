@@ -221,6 +221,22 @@ async function validateBackup(input) {
   for (const file of manifest.media.files) await validateEntry(file, 'media/')
   const actualFiles = await walkFiles(root)
   if (actualFiles.some(file => !expected.has(file))) throw safety('Unexpected file in archive')
+  // The outcome is written last. A complete manifest alone does not prove the
+  // backup operation reached its completion marker.
+  let outcome
+  try {
+    const filename = await archiveFile(root, 'outcome.json')
+    if ((await fsp.stat(filename)).size > 65536) throw safety('Backup outcome is too large')
+    outcome = JSON.parse(await fsp.readFile(filename, 'utf8'))
+  } catch { throw safety('Invalid or missing backup outcome') }
+  const documents = manifest.collections.reduce((sum, collection) => sum + collection.documents, 0)
+  const started = Date.parse(manifest.startedAt), completed = Date.parse(manifest.completedAt)
+  if (!outcome || outcome.operation !== 'backup' || outcome.status !== 'complete' ||
+      outcome.sourceDatabase !== manifest.sourceDatabase || outcome.startedAt !== manifest.startedAt ||
+      outcome.completedAt !== manifest.completedAt || !Number.isFinite(started) ||
+      !Number.isFinite(completed) || completed < started || !Number.isSafeInteger(documents) ||
+      outcome.collections !== manifest.collections.length || outcome.documents !== documents ||
+      outcome.mediaFiles !== manifest.media.files.length) throw safety('Backup outcome does not match complete manifest')
   return { root, manifest, metadata }
 }
 

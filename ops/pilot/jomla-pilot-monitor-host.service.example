@@ -1,0 +1,24 @@
+# REVIEW TEMPLATE ONLY. Replace release and archive paths; do not install automatically.
+[Unit]
+Description=JOMLA pilot host monitoring sample C
+
+[Service]
+Type=oneshot
+User=jomla-monitor
+Group=jomla-monitor
+ExecStart=/usr/bin/node /srv/jomla-pilot/releases/REPLACE_WITH_REVIEWED_RELEASE_ID/ops/pilot/monitor-host.cjs /etc/jomla-pilot-tls/fullchain.pem /var/backups/jomla-pilot/exports/REPLACE_WITH_REVIEWED_ARCHIVE REPLACE_WITH_APPROVED_DB
+TimeoutStartSec=20
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateNetwork=yes
+CapabilityBoundingSet=
+RestrictSUIDSGID=yes
+RestrictAddressFamilies=AF_UNIX
+InaccessiblePaths=-/etc/jomla-pilot-tls/privkey.pem -/etc/jomla-pilot/runtime.env
+UMask=0077
+StandardOutput=journal
+StandardError=journal
+# Exit 1/2 are diagnostic warning/critical; journal is not external delivery.
+SuccessExitStatus=1 2

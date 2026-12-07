@@ -1,0 +1,82 @@
+{
+    "status":  "PASS",
+    "steps":  [
+                  "three sign-in methods on real HTTPS Chrome mobile",
+                  "existing email login to buyer dashboard",
+                  "phone link with current account and password",
+                  "Google link with synthetic signed proof",
+                  "OTP login to same buyer after cooldown",
+                  "Google login to same buyer",
+                  "desktop layout without horizontal overflow"
+              ],
+    "apiStatuses":  [
+                        {
+                            "path":  "/api/auth/methods",
+                            "status":  200
+                        },
+                        {
+                            "path":  "/api/auth/methods",
+                            "status":  200
+                        },
+                        {
+                            "path":  "/api/auth/phone/link/challenge",
+                            "status":  200
+                        },
+                        {
+                            "path":  "/api/auth/phone/link/complete",
+                            "status":  200
+                        },
+                        {
+                            "path":  "/api/auth/google/link/challenge",
+                            "status":  200
+                        },
+                        {
+                            "path":  "/api/auth/google/link/complete",
+                            "status":  200
+                        },
+                        {
+                            "path":  "/api/auth/methods",
+                            "status":  200
+                        },
+                        {
+                            "path":  "/api/auth/phone/login/challenge",
+                            "status":  200
+                        },
+                        {
+                            "path":  "/api/auth/phone/login/complete",
+                            "status":  200
+                        },
+                        {
+                            "path":  "/api/auth/methods",
+                            "status":  200
+                        },
+                        {
+                            "path":  "/api/auth/methods",
+                            "status":  200
+                        },
+                        {
+                            "path":  "/api/auth/google/login/challenge",
+                            "status":  200
+                        },
+                        {
+                            "path":  "/api/auth/google/login/complete",
+                            "status":  200
+                        },
+                        {
+                            "path":  "/api/auth/methods",
+                            "status":  200
+                        },
+                        {
+                            "path":  "/api/auth/methods",
+                            "status":  200
+                        }
+                    ],
+    "runtimeErrors":  0,
+    "viewport":  [
+                     "390x844",
+                     "1280x800"
+                 ],
+    "providers":  "synthetic SMS delivery and GIS callback with genuine test RSA signatures; no real accounts or provider network",
+    "transport":  "local HTTPS with disposable certificate pin",
+    "accountInvariant":  "one canonical buyer, two completed link audits"
+}

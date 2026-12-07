@@ -1,0 +1,136 @@
+{
+  "status": "PASS_SCOPED_REAL_GOOGLE_INTERACTIVE_ACCEPTANCE",
+  "source": "5ef640045f0adadb420bbdbc12dc6ea14c07fc69",
+  "harnessBlob": "90701c679ca3b51b83c61e0c8d845454f6258869",
+  "loaderBlob": "d7b50d9f762e64ef02b558b24dd31770bf11cf44",
+  "localControllerBlob": "4deeb884305ed1d5d80d32bc0c1aee7a21b22668",
+  "environment": {
+    "kernel": "6.12.119",
+    "node": "24.22.1",
+    "mongodb": "8.0.38",
+    "systemd": "255.4",
+    "origin": "https://localhost:5138"
+  },
+  "checks": [
+    {
+      "label": "native broker starts with separate restricted identity"
+    },
+    {
+      "label": "native API starts with authenticated isolated Mongo and real key via IPC"
+    },
+    {
+      "label": "random pilot access guard refuses unapproved local request"
+    },
+    {
+      "label": "actual API is isolated, no direct fetch, one synthetic buyer"
+    },
+    {
+      "label": "test-only method discovery, phone remains unavailable"
+    },
+    {
+      "label": "authenticated disposable Mongo sustained 15-second readiness under unchanged API seccomp"
+    },
+    {
+      "label": "actual Google link, replay denial, same buyer login, second replay denial and both logout revocations"
+    },
+    {
+      "label": "broker uses only fixed Google HTTPS key endpoint"
+    }
+  ],
+  "browserEvents": [
+    {
+      "path": "/api/suppliers/login",
+      "status": 200
+    },
+    {
+      "path": "/api/auth/google/link/challenge",
+      "status": 200
+    },
+    {
+      "path": "/api/auth/google/link/complete",
+      "status": 200
+    },
+    {
+      "path": "/api/auth/google/link/complete",
+      "status": 401
+    },
+    {
+      "path": "/api/suppliers/logout",
+      "status": 200
+    },
+    {
+      "path": "/api/suppliers/me/profile",
+      "status": 401
+    },
+    {
+      "path": "/api/auth/google/login/challenge",
+      "status": 200
+    },
+    {
+      "path": "/api/auth/google/login/complete",
+      "status": 200
+    },
+    {
+      "path": "/api/suppliers/me/profile",
+      "status": 200
+    },
+    {
+      "path": "/api/auth/google/login/complete",
+      "status": 401
+    },
+    {
+      "path": "/api/suppliers/logout",
+      "status": 200
+    },
+    {
+      "path": "/api/suppliers/me/profile",
+      "status": 401
+    }
+  ],
+  "invariants": {
+    "accounts": 1,
+    "linked": 1,
+    "completedLinkAudits": 1,
+    "challenges": 0,
+    "noDirectFetch": true
+  },
+  "security": {
+    "Uid": "61162\t61162\t61162\t61162",
+    "Gid": "61162\t61162\t61162\t61162",
+    "CapEff": "0000000000000000",
+    "CapBnd": "0000000000000000",
+    "NoNewPrivs": "1",
+    "Seccomp": "2"
+  },
+  "googleUpstream": [
+    {
+      "event": "jwks",
+      "status": 200,
+      "exact": true,
+      "redirected": false,
+      "count": 1
+    }
+  ],
+  "realGoogleAccount": true,
+  "ownerConsent": true,
+  "cspViolations": 0,
+  "nativeExit": 0,
+  "localControllerExit": 0,
+  "elapsedSeconds": {
+    "native": 324.98,
+    "local": 300.09
+  },
+  "cleanup": {
+    "native": true,
+    "independentNative": true,
+    "localControllerReportedProfileRemoved": true,
+    "localControllerReportedSavedForwardRemoved": true,
+    "independentWindowsReadback": "tool result unavailable; controller exit and cleanup output verified"
+  },
+  "productionChanged": false,
+  "initialFailures": [
+    "FTDC triggered seccomp syscall 27 (mincore) SIGSYS in disposable Mongo; disabled FTDC only for disposable database while preserving syscall filter",
+    "initial local forwarding controller expected list message on stdout; captured stdout and stderr",
+    "earlier bounded owner session expired without complete browser evidence; fully cleaned, restarted on user request"
+  ]
+}

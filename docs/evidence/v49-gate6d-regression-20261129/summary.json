@@ -1,0 +1,86 @@
+{
+    "source":  "07ae6a360feeafd10acf7e58e4c344215c4eb578",
+    "frontend":  {
+                     "failed":  0,
+                     "tests":  611,
+                     "suites":  54,
+                     "exit":  0,
+                     "mode":  "full single Jest console result",
+                     "seconds":  107.645
+                 },
+    "build":  {
+                  "js":  "main.7043c9d5.js",
+                  "css":  "main.599f009b.css",
+                  "exit":  0
+              },
+    "browser":  {
+                    "journeys":  [
+                                     "real_image_text_taxonomy_activity_verification_quantity",
+                                     "preview_escape_focus",
+                                     "guest_cart_migrates_once_to_A",
+                                     "A_B_favorites_and_cart_isolation",
+                                     "real_rfq_submission_cart_consumption"
+                                 ],
+                    "database":  "PASS",
+                    "referenceGeometry":  [
+                                              {
+                                                  "viewport":  320,
+                                                  "referenceCardHeight":  236.734375
+                                              },
+                                              {
+                                                  "viewport":  390,
+                                                  "referenceCardHeight":  271.734375
+                                              },
+                                              {
+                                                  "viewport":  1280,
+                                                  "referenceCardHeight":  328.921875
+                                              }
+                                          ],
+                    "geometry":  [
+                                     {
+                                         "language":  "ar",
+                                         "viewport":  320,
+                                         "columns":  2,
+                                         "cardHeight":  261.140625,
+                                         "horizontalOverflow":  false,
+                                         "targetsPassed":  4
+                                     },
+                                     {
+                                         "language":  "ar",
+                                         "viewport":  390,
+                                         "columns":  2,
+                                         "cardHeight":  298.640625,
+                                         "horizontalOverflow":  false,
+                                         "targetsPassed":  4
+                                     },
+                                     {
+                                         "language":  "fr",
+                                         "viewport":  390,
+                                         "columns":  2,
+                                         "cardHeight":  298.640625,
+                                         "horizontalOverflow":  false,
+                                         "targetsPassed":  4
+                                     },
+                                     {
+                                         "language":  "ar",
+                                         "viewport":  1280,
+                                         "columns":  5,
+                                         "cardHeight":  359.53125,
+                                         "horizontalOverflow":  false,
+                                         "targetsPassed":  4
+                                     },
+                                     {
+                                         "language":  "en",
+                                         "viewport":  1280,
+                                         "columns":  5,
+                                         "cardHeight":  359.53125,
+                                         "horizontalOverflow":  false,
+                                         "targetsPassed":  4
+                                     }
+                                 ],
+                    "runtimeExceptions":  0,
+                    "exit":  0,
+                    "records":  10
+                },
+    "referenceSha256":  "927901518b55674939608ca9b08802eff0a1f169da3012ba716d1c33f21cf903"
+}

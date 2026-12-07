@@ -1,84 +1,257 @@
+/* Final V4.9 light auth shell; real input and provider requirements remain. */
 .atlas-auth {
-  --auth-ink: #173f34; --auth-muted: #57665d; --auth-paper: #fcfbf4;
-  position: relative; isolation: isolate; min-height: 100vh; color: var(--auth-paper);
-  background: radial-gradient(ellipse at 50% 40%, #345444 0, #1c372e 50%, #112820 100%);
-  font-family: 'Segoe UI', Tahoma, Arial, sans-serif; overflow: clip;
+ --auth-ink:#173f34;--auth-muted:#57665d;--auth-paper:#fff;
+ --auth-font:"Jomla V49 Inter","Jomla V49 Plex",system-ui,sans-serif;
+ min-height:100vh;box-sizing:border-box;
+ background:linear-gradient(180deg,#f5f2e9 0%,#f4f7f4 55%,#eef3ee 100%);
+ color:var(--auth-ink);font:400 14px/1.6 var(--auth-font);
 }
-.atlas-auth::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: .18; background-image: repeating-linear-gradient(23deg, transparent 0 3px, #d6e3bd15 4px 5px), radial-gradient(#d4e6c5 0.5px, transparent .9px); background-size: auto, 7px 9px; }
-.atlas-auth button { min-height: 44px; }
-.atlas-auth .atlas-icon { width: 21px; height: 21px; flex: none; }
-.atlas-auth :is(button, a, input, select):focus-visible { outline: 3px solid #cf8a35; outline-offset: 4px; }
-.auth-header { position: relative; display: flex; align-items: center; justify-content: space-between; max-width: 1400px; margin: auto; padding: 26px 40px; gap: 20px; }
-.auth-header button { background: transparent; color: #fcfbf4; border-color: #d9e7c94d; }
-.auth-header .auth-brand { display: flex; align-items: center; gap: 12px; text-align: start; border: 0; padding: 0; }
-.auth-brand strong { display: block; font-size: 28px; line-height: 1.1; letter-spacing: -1px; }
-.auth-brand small { display: block; margin-top: 6px; font-size: 11px; color: #c1cfbd; }
-.auth-brand-mark { display: grid; place-items: center; background: #f1ead5; color: #234738; border-radius: 13px 4px; width: 45px; height: 45px; font-size: 29px; font-weight: 700; }
-.auth-header nav { display: flex; align-items: center; gap: 10px; }
-.auth-header nav button { display: inline-flex; align-items: center; gap: 9px; font-size: 13px; }
-.auth-stage { position: relative; width: min(1240px, 100%); margin: auto; padding: 35px 30px 65px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(360px, 430px) minmax(0, 1fr); gap: 32px; align-items: center; min-height: calc(100vh - 190px); }
-.auth-card { position: relative; grid-column: 2; grid-row: 1; background: var(--auth-paper); color: var(--auth-ink); border: 1px solid #e8e7d4; padding: 38px 35px 28px; border-radius: 22px; box-shadow: 0 20px 65px #061a2259; }
-.auth-card-icon { display: grid; place-items: center; width: 58px; height: 58px; background: #e9eddf; border: 1px solid #d8dfcf; border-radius: 18px; margin: -67px auto 20px; box-shadow: 0 6px 18px #173f3412; }
-.auth-card-icon .atlas-icon { width: 28px; height: 28px; }
-.auth-eyebrow { font-size: 11px; font-weight: 700; letter-spacing: .1em; text-align: center; margin: 0 0 10px; color: #6a775d; }
-.auth-card h1 { font-size: 29px; text-align: center; line-height: 1.5; margin-bottom: 12px; letter-spacing: -.7px; }
-.auth-intro { color: var(--auth-muted); font-size: 14px; line-height: 1.8; text-align: center; margin-bottom: 28px; }
-.auth-card .field { font-size: 13px; gap: 8px; margin-bottom: 18px; }
-.auth-card input, .auth-card select { min-height: 48px; background: #fffefa; border-color: #bcc8b8; color: #173f34; border-radius: 8px; }
-.auth-card input[type=email], .auth-card input[type=password], .auth-card input[type=tel] { direction: ltr; text-align: start; }
-.auth-password { position: relative; }
-.auth-password input { padding-inline-end: 78px; }
-.auth-password button { position: absolute; inset-inline-end: 5px; bottom: 3px; background: none; border: 0; color: #385e4d; font-size: 12px; padding-inline: 10px; }
-.auth-password:dir(rtl) input { padding-right: 12px; padding-left: 78px; }
-.auth-card .auth-submit { display: flex; width: 100%; align-items: center; justify-content: center; gap: 12px; min-height: 49px; background: #27523e; border-color: #27523e; color: white; margin-top: 24px; border-radius: 9px; font-weight: 600; }
-.auth-create { text-align: center; font-size: 13px; margin-top: 22px; border-top: 1px solid #dce0d2; padding-top: 15px; }
-.auth-create button { background: none; border: 0; color: #28553d; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
-.auth-create small { display: block; color: #687361; font-size: 11px; }
-.auth-seller { grid-column: 1; grid-row: 1; padding: 27px 23px; background: #203e30e6; border: 1px solid #c5d4b34d; border-radius: 17px; box-shadow: 0 12px 40px #071f182b; }
-.auth-seller-icon { display: grid; place-items: center; width: 49px; height: 49px; background: #d7dfb818; border: 1px solid #d7dfb844; border-radius: 14px; margin-bottom: 20px; color: #eed4a2; }
-.auth-seller-icon .atlas-icon { width: 27px; height: 27px; }
-.auth-seller .auth-eyebrow { color: #d6d7b7; text-align: start; letter-spacing: .03em; font-size: 10px; }
-.auth-seller h2 { font-size: 23px; line-height: 1.55; margin-bottom: 14px; }
-.auth-seller p:not(.auth-eyebrow) { font-size: 13px; color: #d0d9c9; line-height: 1.9; }
-.auth-seller ul { padding: 0; margin: 22px 0; list-style: none; font-size: 12px; color: #dce4d3; }
-.auth-seller li { position: relative; padding-inline-start: 22px; margin-block: 13px; }
-.auth-seller li::before { content: '✓'; position: absolute; inset-inline-start: 0; color: #dfbe80; }
-.auth-seller .auth-seller-cta { display: flex; align-items: center; justify-content: space-between; width: 100%; background: #e9ba79; color: #273a28; border-color: #e9ba79; font-weight: 700; }
-.auth-seller small { display: block; font-size: 11px; color: #c6d2bd; margin-top: 14px; line-height: 1.8; }
-.auth-footer { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 20px; max-width: 1320px; padding: 15px 40px 22px; margin: auto; color: #d0d9c9; font-size: 11px; }
-.auth-footer button { border-color: #c2d0b936; background: #132b23a6; color: #d8e1d0; font-size: 11px; }
-.auth-registration .auth-stage { display: block; max-width: 650px; padding-top: 12px; }
-.auth-registration .auth-card { padding: 30px; }
-.auth-registration .auth-card h1 { font-size: 27px; }
-.auth-registration .form-grid { gap: 0 18px; }
-.auth-chalk { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; opacity: .7; }
-.chalk-paths { animation: chalk-route 40s linear infinite; }
-.chalk-truck > use { animation: chalk-drive 20s ease-in-out infinite alternate; }
-.chalk-truck-other > use { animation-delay: -11s; animation-duration: 28s; }
-.chalk-beacon { transform-box: fill-box; transform-origin: center; animation: chalk-pulse 6s ease-in-out infinite; }
-.chalk-delay { animation-delay: -3s; }
-[data-motion=paused] .auth-chalk * { animation-play-state: paused; }
-@keyframes chalk-route { to { stroke-dashoffset: -120; } }
-@keyframes chalk-drive { to { transform: translateX(70px); } }
-@keyframes chalk-pulse { 50% { opacity: .3; transform: scale(1.4); } }
-@media (max-width: 1100px) { .auth-stage { grid-template-columns: minmax(0, 1fr) minmax(340px, 430px); max-width: 850px; gap: 25px; } .auth-seller { grid-column: 1; } }
-@media (max-width: 700px) {
-  .auth-header { padding: 21px 18px; gap: 12px; flex-wrap: wrap; }
-  .auth-brand strong { font-size: 24px; } .auth-brand small { font-size: 10px; }
-  .auth-header nav { gap: 6px; } .auth-header nav button { padding: 8px 10px; font-size: 11px; }
-  .auth-header nav button .atlas-icon { display: none; }
-  .auth-stage { display: flex; flex-direction: column; padding: 50px 18px 25px; gap: 25px; min-height: auto; }
-  .auth-card, .auth-seller { width: 100%; max-width: 440px; padding: 30px 24px; }
-  .auth-card-icon { margin-top: -60px; } .auth-card h1 { font-size: 27px; }
-  .auth-card input, .auth-card select { font-size: 16px; }
-  .auth-seller h2 { font-size: 23px; } .auth-seller-icon { float: inline-end; }
-  .auth-footer { padding: 15px 22px 25px; flex-wrap: wrap; justify-content: center; text-align: center; gap: 9px; }
-  .auth-registration .auth-stage { padding-top: 12px; } .auth-registration .auth-card { padding: 25px 22px; }
-  .auth-registration .form-grid { grid-template-columns: 1fr; }
-  .chalk-truck > use { animation: none; }
+html[lang=ar] .atlas-auth {--auth-font:"Jomla V49 Plex","Jomla V49 Inter",system-ui,sans-serif;line-height:1.75}
+.atlas-auth :is(button,input,select,a,h1,h2) {font-family:var(--auth-font);letter-spacing:normal}
+.atlas-auth button {min-height:44px}
+.atlas-auth .atlas-icon {width:21px;height:21px;flex:none}
+.atlas-auth :is(button,a,input,select):focus-visible {outline:3px solid #41634b;outline-offset:3px}
+.auth-stage {box-sizing:border-box;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px 16px 48px}
+.auth-header {width:min(100%,460px);box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:16px}
+.auth-brand {display:inline-flex;align-items:center;gap:8px;color:var(--auth-ink);text-decoration:none;font-size:20px;line-height:1.4}
+.auth-brand strong {font-size:20px;white-space:nowrap}
+.auth-brand strong>span {color:#9b572b}
+.auth-brand strong small {font-size:inherit;color:#4f6356;font-weight:600}
+.auth-brand-mark {width:34px;height:34px;display:grid;place-items:center;border-radius:10px;background:#41634b;color:#fff;font-size:17px;font-weight:700;flex:none}
+.auth-header nav {display:flex;align-items:center;justify-content:flex-end;gap:6px;min-width:0;flex-wrap:wrap}
+.auth-header nav button {border:1px solid #d4dfd6;background:#fff;color:var(--auth-ink);border-radius:999px;padding:7px 14px;font-size:12.5px;font-weight:600}
+.auth-card {width:min(100%,460px);box-sizing:border-box;background:#fff;border:1px solid #e1e9e2;border-radius:22px;padding:26px 26px 24px;box-shadow:0 18px 44px #14342814;color:var(--auth-ink);min-width:0}
+.auth-card h1 {font-size:23px;line-height:inherit;font-weight:800;text-align:center;margin:0 0 6px}
+.auth-intro {color:var(--auth-muted);font-size:13px;line-height:1.55;text-align:center;margin:0 0 20px}
+.auth-card .field {display:grid;gap:6px;font-size:13px;font-weight:600;margin-bottom:13px}
+.auth-card input,.auth-card select {box-sizing:border-box;width:100%;min-height:44px;background:#fff;border:1.5px solid #d5e0d7;color:var(--auth-ink);border-radius:11px;padding:0 13px;font-size:14px}
+.auth-card input[type=email],.auth-card input[type=password],.auth-card input[type=tel] {direction:ltr;text-align:start}
+.auth-password {position:relative}
+.auth-password input {padding-inline-end:78px}
+.auth-password button {position:absolute;inset-inline-end:5px;bottom:0;background:none;border:0;color:#385e4d;font-size:12px;padding-inline:10px}
+.auth-password:dir(rtl) input {padding-right:12px;padding-left:78px}
+.auth-card .auth-submit {display:flex;width:100%;align-items:center;justify-content:center;gap:8px;min-height:46px;background:#41634b;border:0;color:white;margin-top:4px;border-radius:12px;font-size:14.5px;font-weight:700}
+.auth-create {text-align:center;font-size:13px;margin-top:16px;padding-top:12px;border-top:1px solid #e1e9e2}
+.auth-create button {background:none;border:0;color:#41634b;font-weight:700;text-decoration:underline;padding-inline:4px}
+.auth-create small {display:block;color:var(--auth-muted);font-size:11px}
+.auth-seller {width:min(100%,460px);box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;padding:13px 16px;background:#fff;border:1px solid #dce6dd;border-radius:16px;box-shadow:0 6px 18px #1434280a}
+.auth-seller>div {min-width:0}
+.auth-seller strong {display:block;color:var(--auth-ink);font-size:13.5px}
+.auth-seller span {display:block;font-size:13px;color:var(--auth-muted)}
+.auth-seller .auth-seller-cta {flex:0 1 auto;min-width:0;border:1.5px solid #41634b;background:#edf6f0;color:#41634b;border-radius:999px;padding:8px 14px;font-size:12.5px;font-weight:700;white-space:normal;overflow-wrap:anywhere}
+.auth-registration .form-grid {grid-template-columns:minmax(0,1fr);gap:0}
+.auth-onboarding-actions {display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:stretch;gap:12px;margin-block:24px}
+.auth-card .auth-onboarding-actions .auth-submit {margin-top:0;min-height:64px}
+.auth-onboarding-actions button {white-space:normal;overflow-wrap:anywhere}
+@media(max-width:700px) {
+ .auth-stage {min-height:100vh;justify-content:flex-start}
+ .auth-card {padding:20px 16px;border-radius:18px}
+ .auth-header nav button {padding:6px 9px;font-size:12px}
+ .auth-card input,.auth-card select {font-size:16px}
+ .auth-seller {padding:13px 12px;gap:8px}
 }
-@media (prefers-reduced-motion: reduce) { .auth-chalk * { animation: none !important; } .auth-motion { display: none; } }
+.auth-card .auth-label-row {display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12.5px;font-weight:700;margin-bottom:5px}
+.auth-card .auth-forgot {background:none;border:0;color:#41634b;font-size:12px;font-weight:600;padding:0 2px;min-height:44px}
+.auth-card .auth-password {display:flex;align-items:center;margin-bottom:13px}
+.auth-card .auth-password input {padding-inline-end:48px}
+.auth-card .auth-password button {display:grid;place-items:center;inset-inline-end:4px;top:0;bottom:auto;width:44px;height:44px;padding:0}
+.auth-method-divider {display:flex;align-items:center;gap:10px;color:#57665d;font-size:12px;margin:18px 0 14px}
+.auth-method-divider::before,.auth-method-divider::after {content:"";height:1px;background:#e4ebe5;flex:1}
+.auth-card .auth-method-options {display:grid;grid-template-columns:repeat(auto-fit,minmax(80px,1fr));gap:8px}
+.auth-card .auth-method-options button {margin:0;border:1.5px solid #dbe3dc;background:#fff;border-radius:11px;font-size:13px}
 
-.auth-onboarding-actions { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: stretch; gap: 12px; margin-block: 24px; }
-.auth-card .auth-onboarding-actions .auth-submit { margin-top: 0; min-height: 64px; }
-.auth-onboarding-actions button { white-space: normal; overflow-wrap: anywhere; }
+.auth-registration-steps {display:flex;gap:8px;margin:0 0 14px;font-size:12px;font-weight:700}.auth-registration-steps span {border-radius:999px;background:#eef3ef;padding:3px 10px}.auth-registration-steps [aria-current=step] {background:#41634b;color:#fff}
+
+/* Reference role choices replace the dropdown; native radios preserve keyboard and form semantics. */
+.auth-card .auth-role-picker {border:0;margin:0 0 12px;padding:0;min-width:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.auth-role-picker legend {font-size:12px;font-weight:700;padding:0;margin-bottom:5px}
+.auth-card .auth-role-option {position:relative;display:flex;align-items:start;gap:7px;padding:10px 9px;border:1px solid #dce6df;border-radius:12px;background:#f7f9f7;min-width:0;cursor:pointer}
+.auth-role-option.selected {border-color:#729683;background:#e8f1eb;box-shadow:inset 0 0 0 1px #729683}
+.auth-card .auth-role-option input {appearance:auto;accent-color:#41634b;width:16px;height:16px;min-height:16px;flex:0 0 16px;margin:3px 0 0;padding:0}
+.auth-role-option span {min-width:0;overflow-wrap:anywhere}
+.auth-role-option strong,.auth-role-option small {display:block;font-size:12px;line-height:1.5}
+.auth-role-option small {font-size:10px;font-weight:400;color:#57665d;margin-top:3px}
+.auth-card .atlas-type-choices {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 9px;margin:12px 0;padding:10px;border:1px solid #dce6df;border-radius:11px}
+.auth-card .atlas-type-choices p {grid-column:1/-1;font-size:11px;margin:0 0 4px}
+.auth-card .atlas-type-choices .check {min-width:0;min-height:34px;font-size:12px;padding:4px;margin:0;align-items:center}
+.auth-card .atlas-type-choices input[type=checkbox] {width:16px;height:16px;min-height:16px;flex:none;padding:0;accent-color:#41634b}
+
+/* Login only: compact reference rhythm, real locale control and available methods.
+   Keep input text at 16px on phones and retain explicit keyboard focus. */
+/* Preserve the reference content width when login fits without a scrollbar. */
+html:has(.atlas-auth-login) {scrollbar-gutter:stable}
+.atlas-auth-login .auth-stage {min-height:100vh;min-height:100svh;justify-content:center}
+.atlas-auth-login :is(.auth-header,.auth-card,.auth-seller) {flex:none}
+.atlas-auth-login .auth-header {gap:6px}
+.atlas-auth-login .auth-header nav {flex-wrap:nowrap;gap:6px;flex:0 1 auto}
+.atlas-auth-login .auth-header .atlas-language-select {box-sizing:border-box;min-width:0;width:76px;height:44px;padding:0 5px;border:1px solid #d4dfd6;border-radius:10px;background:#fff;color:var(--auth-ink);font:600 12px/1.4 var(--auth-font)}
+.atlas-auth-login .auth-header nav button {font-size:12px;padding:6px 12px;white-space:normal;overflow-wrap:anywhere}
+.atlas-auth-login .auth-brand {flex:none}
+.atlas-auth-login .auth-card .field {font-size:12.5px;font-weight:700;gap:5px;margin-bottom:13px}
+.atlas-auth-login .auth-card .field>span {line-height:inherit}
+.atlas-auth-login .auth-card form :is(input[type=email],#auth-login-password) {box-sizing:border-box;height:44px;min-height:44px;padding:0 13px;line-height:normal}
+/* Common login input properties from the reference override workspace defaults. */
+.atlas-auth-login .auth-card {font-family:var(--auth-font);color:#19372b}
+.atlas-auth-login .auth-card form :is(input[type=email],#auth-login-password) {border:1.5px solid #d5e0d7;border-radius:11px;color:#19372b;font-weight:400}
+.atlas-auth-login .auth-card .auth-label-row {min-height:32px;margin-bottom:5px}
+.atlas-auth-login .auth-card .auth-forgot {min-height:32px;padding:0;text-decoration:underline;text-underline-offset:2px}
+.atlas-auth-login .auth-card .auth-password {margin-bottom:13px}
+.atlas-auth-login .auth-card form #auth-login-password {padding-right:48px;padding-left:13px}
+html[dir=rtl] .atlas-auth-login .auth-card form #auth-login-password {padding-left:48px;padding-right:13px}
+.atlas-auth-login .auth-password button {color:#41634b}
+.atlas-auth-login .auth-eye-slash {position:absolute;inset:50% auto auto 50%;transform:translate(-50%,-50%);width:21px;height:21px;pointer-events:none}
+.atlas-auth-login .auth-card .auth-submit {height:46px;min-height:46px;padding:0 8px}
+.atlas-auth-login .auth-create {display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:2px 5px;border:0;padding:0;margin:18px 0 0;color:var(--auth-muted)}
+.atlas-auth-login .auth-create button {min-height:36px;line-height:inherit;padding:0 4px}
+.atlas-auth-login .auth-method-availability {margin:8px 0 0;padding:0;border:0;background:transparent;color:var(--auth-muted);font-size:12px;line-height:1.6;text-align:center;overflow-wrap:anywhere}
+.atlas-auth-login .auth-method-options {grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:8px;margin:0}
+.atlas-auth-login .auth-method-options button {font-size:12px;min-width:0;overflow-wrap:anywhere;line-height:1.5;padding:6px}
+.atlas-auth-login .auth-method-options button[aria-pressed=true] {background:#e8f1eb;color:#234b38;border-color:#729683}
+@media(max-width:420px){
+ .atlas-auth-login .auth-header nav {gap:4px}
+ .atlas-auth-login .auth-header .atlas-language-select {width:65px;font-size:12px;padding-inline:3px}
+ .atlas-auth-login .auth-header nav button {padding:5px 7px;font-size:11px}
+ .atlas-auth-login .auth-brand strong {font-size:18px}
+ .atlas-auth-login .auth-brand {gap:5px}
+ .atlas-auth-login .auth-card form :is(input[type=email],#auth-login-password) {font-size:16px}
+ .atlas-auth-login .auth-seller .auth-seller-cta {flex:0 0 auto;max-width:40%;padding-inline:9px}
+}
+
+/* Exact reference three-column provider row; never disguise inactive methods
+   as an authenticated session. The live Google button is SDK-rendered in its
+   existing reviewed panel after the provider is chosen. */
+:is(.atlas-auth-login,.auth-registration) .auth-reference-sso {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+:is(.atlas-auth-login,.auth-registration) .auth-reference-sso button {display:inline-flex;align-items:center;justify-content:center;gap:7px;height:44px;min-height:44px;min-width:0;padding:0 10px;border-radius:11px;border:1.5px solid #dbe3dc;background:#fff;color:#1f2b24;font-size:13px;font-weight:700;cursor:pointer;transition:border-color .15s,background .15s}
+:is(.atlas-auth-login,.auth-registration) .auth-reference-sso button:not(:disabled):hover {border-color:#41634b;background:#f5faf6}
+:is(.atlas-auth-login,.auth-registration) .auth-reference-sso button[aria-pressed=true] {border-color:#729683;background:#e8f1eb}
+:is(.atlas-auth-login,.auth-registration) .auth-reference-sso button:disabled {cursor:not-allowed;opacity:.64}
+:is(.atlas-auth-login,.auth-registration) .auth-reference-sso svg {width:18px;height:18px;flex:0 0 auto}
+:is(.atlas-auth-login,.auth-registration) .auth-reference-sso span {font-size:12px;min-width:0}
+.atlas-auth-login .auth-reference-secondary {display:flex;justify-content:center;gap:8px;margin:8px 0 0}
+.atlas-auth-login .auth-reference-secondary button {min-height:44px;flex:1;min-width:0;background:white;border:1px solid #dbe3dc;border-radius:11px;color:#41634b;font:600 12px/1.5 var(--auth-font)}
+.atlas-auth-login .auth-reference-secondary button:disabled {opacity:.64;cursor:not-allowed}
+.atlas-auth-login .auth-reference-secondary button[aria-pressed=true] {background:#e8f1eb;border-color:#729683}
+.atlas-auth-login .auth-method-availability {margin-top:8px}
+@media(max-width:420px){
+ :is(.atlas-auth-login,.auth-registration) .auth-reference-sso button {gap:4px;padding:0 3px}
+ :is(.atlas-auth-login,.auth-registration) .auth-reference-sso span {font-size:11px}
+}
+
+/* Recovery uses the same real input constraints and reference light card.
+   Preserve the reset/confirmation/error states; no simulated phone recovery. */
+html:has(.atlas-auth-recovery) {scrollbar-gutter:stable}
+.atlas-auth-recovery .auth-card {font-family:var(--auth-font);color:#19372b}
+.atlas-auth-recovery .auth-card .field {font-size:12.5px;font-weight:700;gap:5px;margin-bottom:13px}
+.atlas-auth-recovery .auth-card form input:is([type=email],[type=password]) {box-sizing:border-box;height:44px;min-height:44px;padding:0 13px;line-height:normal;border:1.5px solid #d5e0d7;border-radius:11px;color:#19372b;font-weight:400}
+.atlas-auth-recovery .auth-card .auth-submit {height:46px;min-height:46px;padding:0 8px;background:#2c5540}
+.atlas-auth-recovery .auth-create {border:0;padding:0;margin:18px 0 0;color:var(--auth-muted)}
+.atlas-auth-recovery .auth-create button {min-height:44px;text-decoration:none;color:#2c5540}
+@media(max-width:700px){.atlas-auth-recovery .auth-card form input:is([type=email],[type=password]) {font-size:16px}}
+
+/* Registration form only: reference grouping and button rhythm, actual fields retained. */
+html:has(.auth-registration-form) {scrollbar-gutter:stable}
+.auth-registration .auth-registration-form {color:#19372b;font-family:var(--auth-font)}
+.auth-registration-form .auth-registration-steps {grid-column:1/-1;justify-content:center;align-items:center;margin:0 0 14px}
+.auth-registration-form .auth-registration-steps [aria-current=step] {background:#2c5540;color:#fff}
+.auth-registration .auth-registration-form .field {font-size:12.5px;font-weight:700;gap:5px;margin-bottom:13px}
+.auth-registration .auth-registration-form .field input:not([type=radio]):not([type=checkbox]),.auth-registration .auth-registration-form .field select {box-sizing:border-box;min-height:44px;height:44px;padding:0 13px;border:1.5px solid #d5e0d7;border-radius:11px;font-weight:400;color:#19372b}
+.auth-registration .auth-registration-form .auth-submit {height:46px;min-height:46px;padding:0 8px;background:#2c5540}
+.auth-registration-actions {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:10px;align-items:stretch;margin-top:4px}
+.auth-registration .auth-registration-actions .auth-submit {margin:0;height:auto;min-height:46px;white-space:normal;overflow-wrap:anywhere}
+.auth-registration .auth-registration-back {border:1.5px solid #d5e0d7;border-radius:12px;background:#fff;color:#19372b;font-size:13px;font-weight:700;min-height:46px;padding:6px 8px}
+.auth-registration-form+.auth-create {border:0;padding:0;margin:18px 0 0;color:var(--auth-muted)}
+.auth-registration-form+.auth-create button {text-decoration:none;color:#2c5540}
+@media(max-width:700px){.auth-registration .auth-registration-form .field input:not([type=radio]):not([type=checkbox]),.auth-registration .auth-registration-form .field select {font-size:16px}}
+
+/* Shared registration/recovery shell: preserve the functional language control. */
+:is(.auth-registration,.atlas-auth-recovery) .auth-header {gap:6px}
+:is(.auth-registration,.atlas-auth-recovery) .auth-brand {flex:none}
+:is(.auth-registration,.atlas-auth-recovery) .auth-header nav {flex-wrap:nowrap;gap:6px;flex:0 1 auto}
+:is(.auth-registration,.atlas-auth-recovery) .auth-header .atlas-language-select {box-sizing:border-box;min-width:0;width:76px;height:44px;padding:0 5px;border:1px solid #d4dfd6;border-radius:10px;background:#fff;color:var(--auth-ink);font:600 12px/1.4 var(--auth-font)}
+:is(.auth-registration,.atlas-auth-recovery) .auth-header nav button {font-size:12px;padding:6px 12px;white-space:normal;overflow-wrap:anywhere;min-width:0}
+:is(.auth-registration,.atlas-auth-recovery) :is(.auth-header,.auth-card,.auth-seller) {flex:none}
+.auth-registration .auth-registration-providers {grid-column:1/-1;margin:0 0 14px;min-width:0}
+.auth-registration .auth-method-availability {margin:8px 0 0;color:var(--auth-muted);font-size:12px;line-height:1.6;text-align:center;overflow-wrap:anywhere}
+.auth-registration-form .auth-registration-steps {justify-content:flex-start}
+@media(max-width:420px){
+ :is(.auth-registration,.atlas-auth-recovery) .auth-header nav {gap:4px}
+ :is(.auth-registration,.atlas-auth-recovery) .auth-header .atlas-language-select {width:65px;font-size:12px;padding-inline:3px}
+ :is(.auth-registration,.atlas-auth-recovery) .auth-header nav button {padding:5px 7px;font-size:11px}
+ :is(.auth-registration,.atlas-auth-recovery) .auth-brand strong {font-size:18px}
+ :is(.auth-registration,.atlas-auth-recovery) .auth-brand {gap:5px}
+ :is(.auth-registration,.atlas-auth-recovery) .auth-seller .auth-seller-cta {flex:0 0 auto;max-width:40%;padding-inline:9px}
+}
+
+/* Reuse the marketplace's native language selector and complete visible code
+   instead of clipping full language names in a narrow authentication header. */
+.atlas-auth .auth-header .atlas-lang-selector {position:relative;box-sizing:border-box;flex:0 0 44px;width:44px;height:44px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;border:1px solid #d4dfd6;border-radius:10px;color:#244d3a;background:#fff;cursor:pointer}
+.atlas-auth .auth-header .atlas-lang-globe {position:relative;display:grid;place-items:center;width:27px;height:27px}
+.atlas-auth .auth-header .atlas-lang-globe svg {width:100%;height:100%;color:#41624c}
+.atlas-auth .auth-header .atlas-lang-code {position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:#fffefaed;border-radius:3px;padding:0 2px;line-height:1.1;font-size:10px;font-weight:850}
+.atlas-auth .auth-header .atlas-lang-chevron {height:10px;display:grid;place-items:center}
+.atlas-auth .auth-header .atlas-lang-chevron svg {width:13px;height:12px}
+.atlas-auth .auth-header .atlas-lang-selector .atlas-language-select {position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;min-width:0;border:0;padding:0;z-index:2}
+.atlas-auth .auth-header .atlas-lang-selector:focus-within {outline:3px solid #41634b;outline-offset:2px}
+
+/* Shared reference palette and type inheritance; preserve actual form semantics.
+   Local V49 font faces are the offline equivalents of the reference font stack. */
+.atlas-auth .auth-card {font-family:var(--auth-font);color:#19372b}
+.atlas-auth .auth-card .auth-submit {background:#2f5a43}
+.atlas-auth .auth-card .auth-submit:not(:disabled):hover {filter:brightness(.95)}
+.atlas-auth .auth-card .auth-role-option {border:1.5px solid #dce5dd;background:#fafcfa;border-radius:14px}
+.atlas-auth .auth-card .auth-role-option.selected {border-color:#2f5a43;background:#edf6f0;box-shadow:none}
+.atlas-auth .auth-role-option strong {font-size:13.5px;color:#19372b}
+.atlas-auth .auth-role-option.selected strong {color:#2f5a43}
+.atlas-auth .auth-role-option small {font-size:11.5px;line-height:1.4}
+
+/* Match the prototype's two stacked-text role cards. The native inputs
+   remain the source of truth and the entire label remains clickable. */
+.auth-registration .auth-card .auth-role-picker {gap:10px;margin-bottom:16px}
+.auth-registration .auth-role-picker .auth-role-option {display:flex;flex-direction:column;gap:3px;padding:12px}
+.auth-registration .auth-role-option input {position:absolute;inset:0;width:100%;height:100%;min-height:0;margin:0;opacity:0;cursor:pointer}
+.auth-registration .auth-role-option>span {display:flex;flex-direction:column;gap:3px}
+.auth-registration .auth-role-option small {margin-top:0}
+.auth-registration .auth-role-option:focus-within {outline:3px solid #41634b;outline-offset:2px}
+.auth-registration .auth-role-option:has(input:disabled) {cursor:default;opacity:.64}
+.auth-registration .auth-role-option input:disabled {cursor:default}
+.auth-registration .auth-role-option.selected {box-shadow:inset 0 0 0 1px #2f5a43}
+.auth-registration .auth-registration-form>.auth-registration-providers:last-child {margin-bottom:0}
+@media(forced-colors:active){
+ .auth-registration .auth-role-picker .auth-role-option {flex-direction:row}
+ .auth-registration .auth-role-option input {position:static;width:16px;height:16px;min-height:16px;opacity:1;margin:3px 0 0}
+ .auth-registration .auth-role-option:focus-within {outline-color:Highlight}
+}
+
+/* A02: reference password eye with a 44px control and a separate masked confirmation. */
+.auth-registration .auth-registration-password .auth-password {display:flex;align-items:center;margin:0}
+.auth-registration .auth-registration-form .auth-registration-password #auth-register-password {padding-left:13px;padding-right:52px}
+.auth-registration .auth-registration-password .auth-password button {display:grid;place-items:center;left:auto;right:4px;top:0;bottom:auto;width:44px;height:44px;padding:0;border-radius:8px;color:#5b6e61}
+.auth-registration .auth-registration-password .auth-password button:not(:disabled):hover {background:#eef3ef;color:#19372b}
+.auth-registration .auth-registration-password .auth-eye-slash {position:absolute;inset:50% auto auto 50%;transform:translate(-50%,-50%);width:21px;height:21px;pointer-events:none}
+
+/* A04: keep the original two-stage rhythm with truthful business declarations. */
+.auth-registration-form .auth-registration-steps>span {color:#4f6356}
+.auth-registration-form .auth-registration-steps>span[aria-current=step] {background:#2f5a43;color:#fff}
+.auth-registration-form .auth-registration-steps>span>span {padding:0;border-radius:0;background:transparent;color:inherit}
+.auth-registration-form .auth-registration-steps>.auth-step-arrow {padding:0;background:transparent;color:#4f6356}
+[dir=rtl] .auth-registration-form .auth-step-arrow {transform:scaleX(-1)}
+.auth-registration .auth-registration-actions {grid-template-columns:auto minmax(0,1fr);margin-top:6px}
+.auth-registration .auth-registration-back {padding:0 16px;font-size:13.5px}
+.auth-registration-verification-note {font-size:12px;line-height:1.6;color:var(--auth-muted);margin:0 0 14px}
+
+/* Integrated V4.9 corrections: retain the accessible group name without an
+   extra visible heading, and use the reference logical eye position in RTL. */
+.auth-registration .auth-role-picker legend {position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+html[dir=rtl] .auth-registration .auth-registration-form .auth-registration-password #auth-register-password {padding-left:52px;padding-right:13px}
+html[dir=rtl] .auth-registration .auth-registration-password .auth-password button {left:4px;right:auto}
+
+/* Reference shell palette: shared by login, registration and recovery.
+   Keep the approved compact language control and accessible touch targets. */
+.atlas-auth {--auth-ink:#19372b;--auth-muted:#56675b}
+.atlas-auth .auth-brand {font-weight:800;color:var(--auth-ink)}
+.atlas-auth .auth-brand strong {font-weight:800}
+.atlas-auth .auth-brand-mark {background:#2f5a43;font-size:21px;line-height:normal}
+.atlas-auth .auth-method-divider {color:var(--auth-muted)}
+.atlas-auth .auth-seller {padding:13px 16px;gap:12px}
+.atlas-auth .auth-seller .auth-seller-cta {border-color:#2f5a43;color:#2f5a43}
+.atlas-auth .auth-seller .auth-seller-cta:not(:disabled):hover {background:#2f5a43;color:white}

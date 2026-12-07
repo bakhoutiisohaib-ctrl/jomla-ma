@@ -1,0 +1,16 @@
+# E4B.5A — security regression and build checkpoint — 2026-12-01
+
+Status: **PASS for scoped regression/build checkpoint; E4B.5 overall remains OPEN.** Baseline 5f1e792bbffbe44ce579c400b7fd8a338585f087, branch tip verified. Existing Windows checkout HEAD was older but clean and frontend tracked source matched baseline exactly (only backend factory and IPC test differed in the older checkout). Full existing frontend suite ran there. The new targeted tests and strict production-style build ran in a separate fresh baseline archive using the matching installed dependency lock. No package upgrades or runtime source changes.
+
+- Frontend existing: 611/611, 54/54 suites, exit 0, 139.108 s.
+- New security tests: 8/8, one suite, separate isolated run, exit 0, 11.383 s. Combined arithmetic 619 successes across two runs, not one fresh 55-suite run.
+- Backend targeted: first run 259 passed, 12 failed in pilot_security solely because the MongoDB 8.0.38 binary rejects legacy ephemeralForTest engine. Explicitly set wiredTiger in disposable test fixture only. Re-ran all 15 targeted suites on the pinned Linux Node 24.22.1 / MongoDB 8.0.38 with isolated source and no project .env: 271/271, exit 0, 27.653 s. Independent JSON readback matched; no remaining mongod/Node process found by the process scan.
+- Strict CI build: exit 0, Node 25.9.0 Windows, relative /api, no source maps or inline runtime chunk; main.9fcf4fe4.js and main.8ac26b65.css, 1,148,202 total build bytes. Build is local, not deployed.
+
+New tests exercise existing ExternalAuthPanel with mocked provider callbacks and deferred HTTP responses: cancellation, account replacement while linking, late completion, late profile, mismatched account profile, duplicate callbacks, unmount, sanitized rejection. No actual Google network in these tests; live provider evidence remains E4B.4B.2B.
+
+Only two test source files changed: new frontend security test blob d8c8c5a995e62c0642709b4f989bf49beb30b064, and one-line backend fixture correction blob ed2a98af91e09d979b9f662c2ee0b22ab15ef9af; hashes matched executed files. Existing nonfatal React act warnings and Mongoose option-deprecation warnings observed; no claim that warning debt was eliminated.
+
+Previous interactive Windows cleanup independently rechecked on this turn: zero disposable Chrome profiles, zero port 5138 listeners, no saved port forwards. Existing iximiuz lab still reachable. No original database, UI/CSS, production auth, VPS/DNS or security policy modification.
+
+Reviewed official Google GIS setup, JavaScript reference and FedCM migration guidance (https://developers.google.com/identity/gsi/web/guides/get-google-api-clientid ; https://developers.google.com/identity/gsi/web/reference/js-reference ; https://developers.google.com/identity/gsi/web/guides/fedcm-migration). SDK initialization is page-global; existing callback fencing is covered by new tests, but actual popup cancellation and full React UI remain unproven. Existing narrow test CSP hashes are not assumed durable across locales/SDK updates. Next: isolated full V4.9 browser acceptance using actual committed build and provider, then review production CSP policy, key allowlist rotation and remaining release blockers. Do not activate production or close E4B.5 based on this checkpoint alone.

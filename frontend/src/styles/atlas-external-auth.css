@@ -1,0 +1,12 @@
+.auth-method-options{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 18px}
+.auth-method-options button{flex:1 1 auto;min-height:44px;min-width:0;border-radius:9px;white-space:normal}
+.auth-method-options button[aria-pressed=true]{background:#27523e;color:#fff;border-color:#27523e}
+.external-auth-panel{min-width:0;display:grid;gap:12px}
+.external-auth-panel h2{font-size:1.25rem;margin:0}
+.external-auth-panel .auth-method-help{font-size:.88rem;line-height:1.6;color:#57665d}
+.external-auth-panel .auth-submit{width:100%;min-height:44px}
+.external-auth-panel>button{min-height:44px}
+.google-official-target{width:100%;min-width:0;display:flex;justify-content:center}
+.google-official-target:empty{display:block;height:0}
+.external-link-panel{margin-bottom:16px}
+.external-link-panel .external-auth-panel{max-width:430px}

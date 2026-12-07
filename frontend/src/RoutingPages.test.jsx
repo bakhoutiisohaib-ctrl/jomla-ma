@@ -20,7 +20,7 @@ function api(url, options = {}) {
   if (path.includes('/media/')) return media();
   if (path === '/api/products/' + pid) return response(productStatus === 200 ? { product, store } : { message: 'المنتج غير متاح' }, productStatus);
   if (path === '/api/stores/' + sid) return response({ store, products: [product], pagination: { page: 1, pages: 2, total: 13, hasNextPage: true } });
-  if (path.includes('/reviews/')) return response({ data: [], stats: { total: 0, avg: 0 } });
+  if (path.includes('/reviews/')) {const limit=Number(new URL(url,'http://localhost').searchParams.get('limit')||5);return response({data:[],stats:{total:0,avg:0},legacyTotal:0,pagination:{page:1,limit,total:0,pages:0,hasNextPage:false,hasPrevPage:false}});}
   if (path.includes('/me/profile')) return response(profile || {}, profile ? 200 : 401);
   if (path === '/api/suppliers/login') return response({ token: jwt, supplier: buyer });
   if (path === '/api/rfq' && options.method === 'POST') return response({ rfq: { _id: 'synthetic-rfq' } }, 201);
@@ -43,7 +43,10 @@ test('direct anonymous product route survives a remount and displays real public
   expect(screen.getByRole('button', { name: 'عرض الصورة 1' })).toHaveAttribute('aria-pressed', 'true');
   fireEvent.click(screen.getByRole('button', { name: 'عرض الصورة 2' }));
   expect(await screen.findByRole('img', { name: product.name + ' · الصورة 2' })).toBeInTheDocument();
-  expect(screen.getByRole('table')).toHaveTextContent('110');
+  const tiers = screen.getByRole('group', { name: 'شرائح السعر حسب الكمية' });
+  expect(tiers).toHaveTextContent('110');
+  expect(tiers.querySelectorAll('button').length).toBe(product.priceTiers.length);
+  expect(tiers.querySelector('button').getAttribute('aria-describedby')).toBeTruthy();
   expect(screen.getByText('MAD')).toBeInTheDocument();
   expect(screen.queryByText('راجعته إدارة المنصة')).not.toBeInTheDocument();
   expect(screen.getByRole('link', { name: 'Public supplier' })).toHaveAttribute('href', '/suppliers/' + uid);
@@ -89,8 +92,8 @@ test('share links are canonical, copyable, open a native new tab and contain no 
 
 test('guest RFQ login return survives remount; successful buyer authentication opens the existing form and submits once', async () => {
   const view = openProduct(); await screen.findByRole('heading', { name: product.name, level: 1 });
-  fireEvent.click(screen.getByRole('button', { name: 'طلب عرض سعر', exact: true }));
-  await screen.findByRole('heading', { name: 'مرحباً بعودتك' });
+  fireEvent.click(screen.getByRole('button', { name: 'إرسال استفسار', exact: true }));
+  await screen.findByRole('heading', { name: 'تسجيل الدخول' });
   expect(window.location.pathname).toBe('/login');
   expect(new URLSearchParams(window.location.search).get('returnTo')).toBe(productPath(pid) + '?rfq=1');
   view.unmount(); render(<App />);
@@ -133,17 +136,17 @@ test('French direct pages use LTR and public store/product links without invente
   localStorage.setItem('jomla_lang', 'fr');
   openProduct(); await screen.findByRole('heading', { name: product.name, level: 1 });
   expect(document.documentElement.dir).toBe('ltr');
-  expect(screen.getByRole('button', { name: 'Demander un devis', exact: true })).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Demande de devis', exact: true })).toBeInTheDocument();
   expect(screen.queryByText('Vérifié par la plateforme')).not.toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Copier le lien' })).toBeInTheDocument();
 });
 
 test('an unauthenticated workspace URL returns to the requested allowed workspace after login', async () => {
   window.history.replaceState({}, '', '/supplier'); render(<App />);
-  await screen.findByRole('heading', { name: 'مرحباً بعودتك' });
+  await screen.findByRole('heading', { name: '\u062a\u0633\u062c\u064a\u0644 \u0627\u0644\u062f\u062e\u0648\u0644' });
   expect(new URLSearchParams(window.location.search).get('returnTo')).toBe('/supplier');
   fireEvent.click(screen.getByRole('button', { name: 'إنشاء حساب', exact: true }));
-  await screen.findByRole('heading', { name: 'انضم إلى سوق الجملة' });
+  await screen.findByRole('heading', { name: 'فتح متجر مورّد' });
   expect(window.location.pathname).toBe('/register');
   expect(new URLSearchParams(window.location.search).get('returnTo')).toBe('/supplier');
 });
@@ -152,7 +155,7 @@ test('a supplier session stays on the public product but cannot use its buyer RF
   localStorage.setItem('supplierToken', jwt); profile = { ...buyer, role: 'supplier' };
   openProduct();
   await screen.findByText('إرسال طلب عرض السعر متاح لحساب المشتري.');
-  expect(screen.getByRole('button', { name: 'طلب عرض سعر', exact: true })).toBeDisabled();
+  expect(screen.getByRole('button', { name: 'إرسال استفسار', exact: true })).toBeDisabled();
   expect(window.location.pathname).toBe(productPath(pid));
 });
 
@@ -169,4 +172,84 @@ test('withdrawal revalidation clears previously loaded details, metadata and ima
     expect(document.title).not.toContain(product.name);
     expect(URL.revokeObjectURL).toHaveBeenCalled();
   } finally { jest.useRealTimers(); }
+});
+
+test('guest chosen quantity is restored after login and sent once without turning an estimate into a target price', async () => {
+  const view = openProduct();
+  await screen.findByRole('heading', { name: product.name, level: 1 });
+  fireEvent.change(screen.getByLabelText('اختر الكمية'), { target: { value: '50' } });
+  fireEvent.click(screen.getByRole('button', { name: 'إرسال استفسار', exact: true }));
+  await screen.findByRole('heading', { name: 'تسجيل الدخول' });
+  expect(new URLSearchParams(window.location.search).get('returnTo')).toBe(productPath(pid) + '?rfq=1&qty=50');
+  view.unmount(); render(<App />);
+  fireEvent.change(screen.getByLabelText('البريد الإلكتروني'), { target: { value: 'buyer@synthetic.test' } });
+  fireEvent.change(screen.getByLabelText('كلمة المرور'), { target: { value: 'Synthetic-only123!' } });
+  profile = buyer;
+  fireEvent.click(screen.getByRole('button', { name: 'دخول', exact: true }));
+  await screen.findByRole('dialog', { name: 'طلب عرض سعر بالجملة' });
+  expect(screen.getByLabelText('الكمية المطلوبة')).toHaveValue(50);
+  expect(screen.getByLabelText('سعر مستهدف اختياري (MAD)')).toHaveValue(null);
+  expect(window.location.search).toBe('');
+  expect(fetch.mock.calls.filter(([url, options]) => String(url).endsWith('/rfq') && options.method === 'POST')).toHaveLength(0);
+  fireEvent.click(screen.getByRole('button', { name: 'إرسال طلب عرض السعر', exact: true }));
+  await screen.findByRole('heading', { name: 'Buyer workspace test' });
+  const sent = fetch.mock.calls.filter(([url, options]) => String(url).endsWith('/rfq') && options.method === 'POST');
+  expect(sent).toHaveLength(1);
+  expect(JSON.parse(sent[0][1].body)).toMatchObject({ productId: pid, quantity: 50, targetPrice: null });
+});
+
+test('product actions reuse one RFQ button, the real cart and public store destination', async () => {
+  openProduct(); await screen.findByRole('heading', { name: product.name, level: 1 });
+  const region = screen.getByRole('region', { name: 'إجراءات المنتج' });
+  expect(region.querySelectorAll('button.primary')).toHaveLength(1);
+  expect(region.querySelector('.atlas-detail-store-action')).toHaveAttribute('href', storePath(sid));
+  const add = region.querySelector('.atlas-add-cart');
+  expect(add).toBeEnabled();
+  fireEvent.click(add);
+  expect(add).toBeDisabled();
+  expect(region.querySelectorAll('button.primary')).toHaveLength(1);
+  expect(fetch.mock.calls.filter(([url, options]) => String(url).endsWith('/rfq') && options.method === 'POST')).toHaveLength(0);
+  fireEvent.click(region.querySelector('.atlas-detail-store-action'));
+  await screen.findByRole('heading', { name: store.name, level: 1 });
+  expect(screen.queryByRole('region', { name: 'إجراءات المنتج' })).not.toBeInTheDocument();
+});
+
+test('supplier action region has no buyer cart and cannot launch RFQ', async () => {
+  localStorage.setItem('supplierToken', jwt); profile = { ...buyer, role: 'supplier' };
+  openProduct(); await screen.findByText('إرسال طلب عرض السعر متاح لحساب المشتري.');
+  const region = screen.getByRole('region', { name: 'إجراءات المنتج' });
+  expect(region.querySelector('button.primary')).toBeDisabled();
+  expect(region.querySelector('.atlas-add-cart')).toBeNull();
+  expect(region.querySelector('.atlas-detail-store-action')).toHaveAttribute('href', storePath(sid));
+});
+
+test('forgot-password round trip preserves a guest commercial intent without issuing a request', async () => {
+  openProduct(); await screen.findByRole('heading', {name:product.name,level:1});
+  fireEvent.change(screen.getByLabelText('اختر الكمية'), {target:{value:'50'}});
+  fireEvent.click(screen.getByRole('button',{name:'إرسال استفسار',exact:true}));
+  fireEvent.click(await screen.findByRole('button',{name:'نسيت كلمة المرور؟'}));
+  await screen.findByRole('heading',{name:'\u0627\u0633\u062a\u0639\u0627\u062f\u0629 \u0643\u0644\u0645\u0629 \u0627\u0644\u0645\u0631\u0648\u0631'});
+  expect(new URLSearchParams(window.location.search).get('returnTo')).toBe(productPath(pid)+'?rfq=1&qty=50');
+  fireEvent.click(screen.getByRole('button',{name:'العودة للدخول'}));
+  await screen.findByRole('heading',{name:'تسجيل الدخول'});
+  expect(new URLSearchParams(window.location.search).get('returnTo')).toBe(productPath(pid)+'?rfq=1&qty=50');
+  expect(fetch.mock.calls.filter(([url,options])=>String(url).endsWith('/rfq') && options.method==='POST')).toHaveLength(0);
+});
+
+test('duplicate login submission is blocked and a late login response after leaving cannot establish a session', async () => {
+  let finish;
+  fetch.mockImplementation((url,options)=>String(url).endsWith('/suppliers/login')?new Promise(resolve=>{finish=resolve;}):api(url,options));
+  window.history.replaceState({}, '', '/login'); render(<App />);
+  fireEvent.change(screen.getByLabelText('البريد الإلكتروني'),{target:{value:'buyer@synthetic.test'}});
+  fireEvent.change(screen.getByLabelText('كلمة المرور'),{target:{value:'Synthetic-only123!'}});
+  const form=screen.getByRole('button',{name:'دخول',exact:true}).closest('form');
+  fireEvent.submit(form);fireEvent.submit(form);
+  const calls=fetch.mock.calls.filter(([url])=>String(url).endsWith('/suppliers/login'));
+  expect(calls).toHaveLength(1);
+  act(()=>navigate('/forgot-password'));
+  await screen.findByRole('heading',{name:'\u0627\u0633\u062a\u0639\u0627\u062f\u0629 \u0643\u0644\u0645\u0629 \u0627\u0644\u0645\u0631\u0648\u0631'});
+  expect(calls[0][1].signal.aborted).toBe(true);
+  await act(async()=>{finish(await response({token:jwt,supplier:buyer}));});
+  expect(localStorage.getItem('supplierToken')).toBeNull();
+  expect(window.location.pathname).toBe('/forgot-password');
 });

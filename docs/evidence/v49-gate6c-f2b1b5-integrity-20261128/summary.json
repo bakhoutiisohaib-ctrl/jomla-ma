@@ -1,0 +1,176 @@
+{
+  "baseline": "0fcad6be5accf1e2a1127dddbad5d6275a0952ce",
+  "status": "PASS_SCOPED_RUNTIME_INTEGRITY_LAB",
+  "first": {
+    "status": "FAIL",
+    "reason": "test harness inline import accidentally modified; cancellation test could not start"
+  },
+  "corrected": {
+    "passed": 17,
+    "total": 17
+  },
+  "final": {
+    "status": "PASS_SCOPED_LAB",
+    "cases": [
+      {
+        "case": "modified executable",
+        "rejected": true,
+        "socketCreated": false
+      },
+      {
+        "case": "modified runtime library",
+        "rejected": true,
+        "socketCreated": false
+      },
+      {
+        "case": "extra runtime file",
+        "rejected": true,
+        "socketCreated": false
+      },
+      {
+        "case": "runtime symlink",
+        "rejected": true,
+        "socketCreated": false
+      },
+      {
+        "case": "writable executable",
+        "rejected": true,
+        "socketCreated": false
+      },
+      {
+        "case": "modified manifest bytes",
+        "rejected": true,
+        "socketCreated": false
+      },
+      {
+        "case": "missing runtime library",
+        "rejected": true,
+        "socketCreated": false
+      },
+      {
+        "case": "runtime hard link",
+        "rejected": true,
+        "socketCreated": false
+      },
+      {
+        "case": "changed nonwritable executable mode",
+        "rejected": true,
+        "socketCreated": false
+      },
+      {
+        "case": "missing approved manifest",
+        "rejected": true,
+        "socketCreated": false
+      },
+      {
+        "case": "sample.mp4",
+        "uid": 61002,
+        "mime": "video/mp4",
+        "frames": 48,
+        "durationUs": 2000000,
+        "bytes": 35500,
+        "codec": "h264",
+        "state": {
+          "active": false,
+          "poisoned": false
+        }
+      },
+      {
+        "case": "sample.webm",
+        "uid": 61002,
+        "mime": "video/webm",
+        "frames": 48,
+        "durationUs": 2000000,
+        "bytes": 36880,
+        "codec": "h264",
+        "state": {
+          "active": false,
+          "poisoned": false
+        }
+      },
+      {
+        "case": "fake.mp4",
+        "rejected": true,
+        "state": {
+          "active": false,
+          "poisoned": false
+        }
+      },
+      {
+        "case": "long.mp4",
+        "rejected": true,
+        "state": {
+          "active": false,
+          "poisoned": false
+        }
+      },
+      {
+        "case": "concurrent supervisor same jail",
+        "rejected": true
+      },
+      {
+        "case": "invalid header",
+        "rejected": true
+      },
+      {
+        "case": "invalid hash",
+        "rejected": true
+      },
+      {
+        "case": "foreign peer credentials",
+        "rejected": true
+      },
+      {
+        "case": "client disconnect during native job",
+        "rejected": true,
+        "nativeChildReaped": true
+      },
+      {
+        "case": "supervisor SIGKILL with stopped native child",
+        "nativeKilledAndReaped": true,
+        "staleSocketRefused": true
+      },
+      {
+        "case": "fresh job after verified crash cleanup",
+        "uid": 61002,
+        "mime": "video/mp4",
+        "frames": 48,
+        "durationUs": 2000000,
+        "bytes": 35500,
+        "codec": "h264",
+        "state": {
+          "active": false,
+          "poisoned": false
+        }
+      }
+    ],
+    "ffmpeg": "ffmpeg version 7.1.5-0+deb13u1 Copyright (c) 2000-2026 the FFmpeg developers",
+    "sourceHashes": {
+      "video-broker-lab.py": "1fbbdbda7e79ce8e0fa62b66d0e8e14d390d1f11fce4ac0b7e329669ada0d0e8",
+      "video-broker-client-lab.cjs": "2b1a45e748fe06ecb3f382293f0145270f1a662e8c326b22abbc1fb035bc9025",
+      "verify-video-broker.cjs": "c6aab745f1f287b3a4d24accf08da988e231737726de988780ce5e3cc0619ff3",
+      "verify-video-broker.py": "cee446413063407479180f292641fd9e0e6e51bb6d059396af18d81f56c190f2",
+      "video-isolation-lab.py": "3fb674193751279b77a6896c7027af89bce8cf40d5aafa18c480fcc2a4232ddf",
+      "video_runtime_manifest.py": "340d827ee763499c186bbc96b676e11d9d90efd90fff2e59115f4ea48e7290e7",
+      "services/videoWorkerLab.js": "1a68f6f3fe93e7524505ca9401841dcf9833776ee10ae2230a0acb01f9b8683a",
+      "services/videoContainer.js": "e691ec910f83e662e31511f1bb002d1645427aac582d21c76a435085ec9b6975"
+    },
+    "runtimeManifestSha256": "506dd64b12e4f8901996433047b77fdb4c1a9b3a97c9e22eb81f9c76bc2344a4",
+    "scope": "one-shot root lab supervisor, non-root caller, no production or customer upload"
+  },
+  "systemdStatic": {
+    "basePlusManifestSha256": "babc4866a57c9988574369b1b49ce1c56a88be93de7fafe65ca5e18b75dc238e",
+    "exitCode": 0,
+    "workingVariantWithMemoryHighSha256": "e2daeae4c6c7153fd15f439ce8da20a338769b6acf66fd4548016b1f47b31608",
+    "workingVariantExitCode": 0
+  },
+  "cgroup": {
+    "actualEnforcementTested": false,
+    "previousBaselinePolicyFixtures": 15,
+    "livePreflightExitCode": 125,
+    "environment": "read-only cgroup2, no systemd PID1, no QEMU/KVM, WSL unavailable; GitHub CLI unauthenticated"
+  },
+  "unrelatedWorkingChangesPreserved": true,
+  "productionWorkerAccepted": false,
+  "uploadEnabled": false
+}

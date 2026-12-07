@@ -21,3 +21,29 @@
 .atlas-cart-add-status { font-size: 11px; margin: 8px 0 0; color: #755424; }
 @media(max-width:700px) { .atlas-cart-heading { gap: 15px; }.atlas-cart-heading h1 { font-size: 26px; }.atlas-cart-counter { padding: 12px 18px; }.atlas-cart-heading p { font-size: 12px; }.atlas-cart-row { gap: 14px; flex-wrap: wrap; }.atlas-cart-image { width: 80px; height: 80px; }.atlas-cart-row-actions { width: 100%; flex-direction: row; }.atlas-cart-row-actions .primary { flex: 1; }.atlas-public .atlas-cart-link { padding-inline: 5px; }.atlas-cart-link .atlas-cart-label { display: none; } }
 .atlas-detail-cart { margin-block: 14px; }
+
+.atlas-public .container.atlas-cart-page {max-width:1280px;box-sizing:border-box;padding:14px 18px 34px;--cart-font:"Jomla V49 Inter","Jomla V49 Plex",system-ui,sans-serif;font:400 14px/1.6 var(--cart-font)}
+html[lang=ar] .atlas-public .container.atlas-cart-page {--cart-font:"Jomla V49 Plex","Jomla V49 Inter",system-ui,sans-serif;line-height:1.75}
+.atlas-cart-page :is(h1,h2,h3,a,button) {font-family:var(--cart-font);letter-spacing:normal}
+.atlas-public .atlas-cart-page .atlas-breadcrumbs {margin-bottom:6px}
+.atlas-public .atlas-cart-heading {margin:0 0 16px;gap:10px;align-items:start}
+.atlas-public .atlas-cart-heading .atlas-eyebrow {display:none}
+.atlas-public .atlas-cart-heading h1 {font-size:27px;line-height:inherit;margin:0 0 4px}
+.atlas-public .atlas-cart-heading p {font-size:13px;margin:0}
+.atlas-public .atlas-cart-counter {background:#fff;border:1px solid #e0e8df;border-radius:12px;padding:6px 12px;font-size:21px}
+.atlas-public .atlas-cart-page .panel {border-radius:15px;border-color:#e0e8df;padding:19px;box-shadow:none}
+.atlas-public .atlas-cart-empty {padding:28px 16px!important}
+.atlas-public .atlas-cart-empty>.atlas-icon {width:30px;height:30px;margin-bottom:8px}
+.atlas-public .atlas-cart-empty h2 {font-size:19px}
+.atlas-public .atlas-cart-row {gap:13px;padding:13px 0}
+.atlas-public .atlas-cart-image {width:84px;height:84px;border-radius:10px}
+.atlas-public .atlas-cart-image img {object-fit:cover}
+.atlas-public .atlas-cart-info h3 {font-size:14px;margin:0 0 4px}
+.atlas-public .atlas-cart-info p {font-size:13px}
+@media(max-width:700px) {
+ .atlas-public .container.atlas-cart-page {padding:14px 11px 25px}
+ .atlas-public .atlas-cart-page .panel {padding:15px}
+ .atlas-public .atlas-cart-image {width:70px;height:70px}
+ .atlas-public .atlas-cart-heading {display:block}
+ .atlas-public .atlas-cart-counter {display:inline-flex;align-items:center;gap:5px;padding:3px 10px;margin-top:6px}
+}

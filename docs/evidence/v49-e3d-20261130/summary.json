@@ -1,0 +1,59 @@
+{
+  "status": "PASS_NATIVE_CRASH_RECOVERY",
+  "source": "e2b28d85fbda299e6d20667a4038803df44bc0cb",
+  "harnessBlob": "8989c60a2627dc42100414c5bb332666ff2e3c71",
+  "runtime": {
+    "node": "24.22.1",
+    "mongo": "8.0.38",
+    "kernel": "6.12.119"
+  },
+  "groups": 9,
+  "exit": 0,
+  "db": {
+    "signal": "SIGKILL",
+    "uncleanShutdownDetected": true,
+    "liveness": 200,
+    "readinessDuring": 503,
+    "readinessAfter": 200,
+    "outageWriteStatus": 500,
+    "apiRestarted": false,
+    "previousSnapshotUnchanged": true,
+    "rfqs": 2,
+    "replayUnique": true,
+    "crossBuyerStatus": 403
+  },
+  "worker": {
+    "leaseMs": 5000,
+    "hardKills": 2,
+    "duplicateEnqueuesUnique": true,
+    "cases": [
+      {
+        "maxAttempts": 2,
+        "attempts": 2,
+        "status": "succeeded",
+        "reason": "product_removed",
+        "staleCompletionRejected": true,
+        "drained": true
+      },
+      {
+        "maxAttempts": 1,
+        "attempts": 1,
+        "status": "failed",
+        "reason": "WORKER_LEASE_EXPIRED",
+        "staleCompletionRejected": true,
+        "drained": true
+      }
+    ]
+  },
+  "processes": 7,
+  "allExited": true,
+  "smoke": {
+    "exit": 0,
+    "requests": 32,
+    "journeys": 2,
+    "p95Ms": 44.3
+  },
+  "finalProcessScanPassed": true,
+  "originalDatabaseUsed": false,
+  "ownerPreviewTouched": false
+}

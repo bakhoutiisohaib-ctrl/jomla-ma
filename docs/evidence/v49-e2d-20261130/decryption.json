@@ -1,0 +1,37 @@
+{
+  "status": "PASS",
+  "source": "e1e5ce2ef231e05c2832d036eda88ae9dce54ea8",
+  "ciphertextSha256": "bd004be8260a85975bce28f0a69f7aacf55d8e5fbd35b11f02e09bcd6a460915",
+  "trustedFixtureInventorySha256": "615d95798dfc5be3ba1533a7aa619a07bdb2a8f7cf1c0ccb3c6934babe03fe0d",
+  "negativeDecryptions": [
+    {
+      "case": "writer",
+      "rejected": true,
+      "partialPlaintextAbsent": true
+    },
+    {
+      "case": "wrong-recipient",
+      "rejected": true,
+      "partialPlaintextAbsent": true
+    },
+    {
+      "case": "tampered",
+      "rejected": true,
+      "partialPlaintextAbsent": true
+    },
+    {
+      "case": "truncated",
+      "rejected": true,
+      "partialPlaintextAbsent": true
+    }
+  ],
+  "decryptionOkay": true,
+  "goodMdc": true,
+  "boundedPlaintextBytes": 67108864,
+  "filesVerified": 48,
+  "restoredArchiveBytes": 31185,
+  "safeMemberTypesAndPaths": true,
+  "ciphertextUnchanged": true,
+  "trustedSourceUnchanged": true,
+  "temporaryTarAbsent": true
+}

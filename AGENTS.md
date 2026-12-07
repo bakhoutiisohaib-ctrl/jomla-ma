@@ -13,3 +13,7 @@ honestly; do not force-push, rewrite history, or deploy as part of synchronizati
 Preserve unrelated work and original databases. Do not delete data, upgrade
 dependencies, change DNS/security settings, or open public ports without a
 specific user instruction. Use isolated synthetic data for tests.
+
+## Mandatory V4.9 UI LOCK (owner decision, 2026-12-02)
+
+Read and enforce [docs/V49_UI_LOCK.md](docs/V49_UI_LOCK.md) before any development phase. Before every phase, subphase, corrective batch and interrupted resumption, reopen and verify the original ZIP and its HTML entry directly, inspect the affected reference screen, and record the baseline. Prior screenshots or reports do not substitute for this check. Visual parity with the hash-pinned original V4.9 archive is a mandatory acceptance criterion alongside functional and security tests. Do not advance on FAIL or BLOCKED; do not redesign or densify the UI without explicit owner approval. Preserve all earlier security, data and Git rules. Store raw reference/evidence privately. No deployment is authorized.

@@ -1,0 +1,56 @@
+{
+  "status": "PASS_SCOPED_SMS_BUDGET_AND_PILOT_ASSEMBLY",
+  "baseline": "e2b0c241f236a644f8e9f83ae11af16b5c7f4785",
+  "sourceBlobs": {
+    "smsBudget": "4bd90af277f9abb2b0be8000b60b107e79e77f0e",
+    "phonePilotAuth": "52f78d7568327b23bf1228d7b9423f704d9863e8",
+    "test": "414d8aad08d3bad4f3087d4fb6747c3e3b063db5"
+  },
+  "tests": {
+    "windows": {
+      "node": "25.9.0",
+      "mongo": "5.0.19",
+      "suites": 3,
+      "passed": 54,
+      "failed": 0,
+      "newBudget": 25,
+      "phoneChallenges": 21,
+      "phoneHttp": 8,
+      "exit": 0,
+      "independentReadback": true
+    },
+    "linux": {
+      "node": "24.22.1",
+      "mongo": "8.0.38",
+      "suites": 7,
+      "passed": 145,
+      "failed": 0,
+      "exit": 0,
+      "independentReadback": true,
+      "lockDigest": "394ca5d216347a8ff50721cfdc121080991a50d03bc111e74b55b29e29c020fa"
+    }
+  },
+  "scope": {
+    "realMongo": true,
+    "realExpress": true,
+    "syntheticTransport": true,
+    "realSmsSent": 0,
+    "paidProviderSelected": false,
+    "productionMounted": false
+  },
+  "cleanup": {
+    "linuxOwnedNodeOrMongoProcesses": 0,
+    "linuxNewTestTempDirectories": 0,
+    "preexistingMongoTempDirectoriesPreserved": 2,
+    "windowsOwnedNodeProcesses": 0,
+    "windowsPreexistingMongoPidPreserved": true
+  },
+  "remaining": [
+    "provider contract and actual cost per billable segment",
+    "native isolated SMS transport, fixed outbound destination and secret management",
+    "distributed IP/browser/account abuse budgets and long-term guessing limits",
+    "phone database readiness and migration",
+    "SIM swap and number reassignment policy, privacy review",
+    "live delivery acceptance and owner V4.9 full flow"
+  ]
+}

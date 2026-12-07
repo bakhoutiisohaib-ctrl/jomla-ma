@@ -1,0 +1,11 @@
+# UI-LOCK.0 — directory refinement and measured visual parity, 2026-12-02
+
+Baseline c861b4f. Original reference ZIP and HTML SHA-256 reverified. Corrected directory descendant typography, responsive intrinsic column sizing and line wrapping to reference rules; retained horizontal scrolling within the directory when needed at 320px, never document overflow. The close control retains a 44px target and accessible name, with the reference-sized visual circle. Shortened the truthful FR/EN directory notice to achieve the original wrapping without claiming demo-only inventory. The leaf dialog notice is unchanged. No backend or security changes.
+
+Verification on final optimized build:
+- TaxonomyJourneys and AtlasDialog: 10/10 tests passed, including the new accessible icon/busy protection test. Production-mode build succeeded (private local output, not deployed).
+- Isolated matched fixture: seven catalog products, 13 expected HTTP outcomes; external auth remains disabled.
+- Actual Chrome browser 12 paired AR/FR/EN scenarios at 1440, 390, 360 and 320 CSS px; 24 captures and zero recorded JS exceptions. Exact equality for measured dialog, grid and first-row geometry and styles (position, dimensions, padding, radius, font stack, size, gap, grid tracks, line height, flex direction, background). All ten sector buttons reachable by focus/scroll in each state. Selection closes dialog and restores focus; no whole-page horizontal overflow. Reviewed cropped contact sheet for Arabic desktop, French 360 and English 320.
+- CSS font stack matches; network-blocked local testing is not proof of externally loaded font-file parity. Truthful production notice intentionally differs in text from demo notice. Close hit area remains 44px; underlying page differences remain. This is a scoped geometry/style and functional verification, not a full screenshot pixel-identical or overall visual acceptance claim. No blanket tolerance or unauthorized exception. Raw reference and evidence remain private under C:/JomlaLocal/v49-ui-lock0-20261202/matched-fixture/parity-runtime.
+- UI-LOCK.0 remains OPEN; no stage advancement or overall PASS. Remaining market and other screen corrections and complete inventory/acceptance still required. No VPS/DNS/production modifications.
+Final private build index SHA-256: 86ff261642855a133380cc9393c844ff8e0857f313a5fd688a0047cf05a97b3e

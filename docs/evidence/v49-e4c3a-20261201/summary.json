@@ -1,0 +1,63 @@
+{
+  "status": "PASS_SCOPED_SMS_IPC_PROTOCOL_AND_SYNTHETIC_INTEGRATION",
+  "baseline": "d6b910cb65db8cd670ae2f3cd79e1c748ae69fdb",
+  "sourceBlobs": {
+    "backend/services/smsIpc.js": "aa602da1aa00d1c77d8e8e337f58a2017288e520",
+    "backend/services/phoneIpcPilotAuth.js": "7d826b8420b418f524bb143ea5644ffa3f223886",
+    "backend/tests/smsIpc.native.cjs": "04a8b184babde07b8a39607d875333b85793122f",
+    "backend/tests/smsIpcAuth.test.js": "83504105f5206384d2cf6cdc707e075fd44218e7"
+  },
+  "tests": {
+    "windowsSyntax": 4,
+    "initialLinux": {
+      "nativePassed": 12,
+      "jestPassed": 204,
+      "jestSuites": 10,
+      "failed": 0,
+      "exit": 0
+    },
+    "finalLinux": {
+      "nativePassed": 14,
+      "jestPassed": 204,
+      "jestSuites": 10,
+      "failed": 0,
+      "exit": 0,
+      "independentReadback": true,
+      "addedHttpCases": 5,
+      "node": "24.22.1",
+      "mongo": "8.0.38"
+    }
+  },
+  "scope": {
+    "actualUnixSocket": true,
+    "separateNodeBrokerProcess": true,
+    "sameUidTest": true,
+    "syntheticProvider": true,
+    "realSms": 0,
+    "productionMounted": false
+  },
+  "protocol": {
+    "authenticatedServerChallenge": true,
+    "perConnectionNonces": true,
+    "aes256gcm": true,
+    "hmacAcceptance": true,
+    "replayAfterRestartRefused": true,
+    "deadlineMs": 3500,
+    "maxConnections": 16,
+    "maxPendingDeliveries": 4,
+    "automaticRetry": false
+  },
+  "cleanup": {
+    "ownedLinuxNodeMongo": 0,
+    "smsSocketTempDirectories": 0,
+    "preexistingMongoTempDirectoriesPreserved": 2,
+    "localEvidenceRetained": true
+  },
+  "remaining": [
+    "reviewed OS service identity and native network isolation",
+    "provider selection and fixed outbound TLS transport",
+    "independent provider spending/segment cap and compromised-API threat model",
+    "private credential provisioning and lifecycle",
+    "delivery acceptance and owner integrated V4.9 flow"
+  ]
+}

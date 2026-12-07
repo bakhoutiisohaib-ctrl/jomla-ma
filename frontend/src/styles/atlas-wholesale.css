@@ -4,3 +4,18 @@
 .wholesale-editor fieldset{border:0;padding:0;margin:0;min-width:0}.wholesale-tier{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:12px;align-items:end;margin-block:18px}
 .wholesale-intro h1{margin-block:8px}.wholesale-workspace .product-grid{margin-block:20px}.wholesale-text,.wholesale-rfq-context p{white-space:pre-wrap;overflow-wrap:anywhere}.wholesale-page .product-gallery img{width:100%;object-fit:contain;max-height:520px}
 @media(max-width:700px){.wholesale-fields,.wholesale-filters,.wholesale-tier{grid-template-columns:1fr}.wholesale-workspace input,.wholesale-workspace select,.wholesale-page input{font-size:16px}.atlas-public .wholesale-page .product-grid{grid-template-columns:1fr}.atlas-public .wholesale-page .detail-layout{grid-template-columns:1fr}.wholesale-tier{padding-block:12px;border-bottom:1px solid #d8dfd5}}
+
+.atlas-public .container.wholesale-page {max-width:1280px;box-sizing:border-box;padding:14px 18px 34px;--wholesale-font:"Jomla V49 Inter","Jomla V49 Plex",system-ui,sans-serif;font:400 14px/1.6 var(--wholesale-font)}
+html[lang=ar] .atlas-public .container.wholesale-page {--wholesale-font:"Jomla V49 Plex","Jomla V49 Inter",system-ui,sans-serif;line-height:1.75}
+.wholesale-page :is(h1,h2,h3,button,a,input) {font-family:var(--wholesale-font);letter-spacing:normal}
+.atlas-public .wholesale-page .atlas-breadcrumbs {margin-bottom:6px}
+.atlas-public .wholesale-page .wholesale-intro {background:transparent;border:0;padding:0;box-shadow:none;margin:0 0 16px}
+.atlas-public .wholesale-page .wholesale-intro .atlas-eyebrow {display:none}
+.atlas-public .wholesale-page .wholesale-intro h1 {font-size:27px;line-height:inherit;margin:0 0 4px}
+.atlas-public .wholesale-page .wholesale-intro p {font-size:13px;margin:0}
+.atlas-public .wholesale-page .wholesale-filters {padding:19px;gap:12px;border:1px solid #e0e8df;border-radius:15px;box-shadow:none}
+.atlas-public .wholesale-page .product-grid {gap:12px}
+@media(max-width:700px) {
+ .atlas-public .container.wholesale-page {padding:14px 11px 25px}
+ .atlas-public .wholesale-page .wholesale-filters {padding:15px;gap:8px}
+}

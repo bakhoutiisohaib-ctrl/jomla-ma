@@ -1,0 +1,106 @@
+{
+  "status": "PASS",
+  "source": "a4363e5a3cdb5bf08bba57360502227690781689",
+  "harnessBlob": "d62b4bf0a26d9bee5fe85dfb9aaa699a8c5fd4a6",
+  "runtime": {
+    "node": "24.22.1",
+    "mongo": "8.0.38",
+    "kernel": "6.12.119",
+    "cpus": 4
+  },
+  "initial": {
+    "exit": 1,
+    "wallSeconds": 97.54,
+    "nonmedia": {
+      "200": 612,
+      "201": 316,
+      "403": 72,
+      "429": 12
+    },
+    "media": {
+      "200": 120
+    }
+  },
+  "final": {
+    "exit": 0,
+    "elapsedMs": 179024,
+    "requests": 1200,
+    "products": 1000,
+    "journeys": 48,
+    "offers": 96,
+    "threads": 48,
+    "notifications": 240,
+    "peakInflight": 12,
+    "p95Ms": 62.7,
+    "windows": [
+      {
+        "window": 0,
+        "n": 200,
+        "p95Ms": 91.2
+      },
+      {
+        "window": 1,
+        "n": 200,
+        "p95Ms": 64.6
+      },
+      {
+        "window": 2,
+        "n": 200,
+        "p95Ms": 62.6
+      },
+      {
+        "window": 3,
+        "n": 200,
+        "p95Ms": 57.2
+      },
+      {
+        "window": 4,
+        "n": 200,
+        "p95Ms": 60.3
+      },
+      {
+        "window": 5,
+        "n": 200,
+        "p95Ms": 56.9
+      }
+    ],
+    "nonmedia": {
+      "200": 720,
+      "201": 192,
+      "403": 48
+    },
+    "media": {
+      "200": 240
+    },
+    "apiSamples": 179,
+    "hostSamples": 179,
+    "rssMiB": {
+      "first": 274,
+      "peak": 297,
+      "last": 281
+    },
+    "heapMiB": {
+      "min": 51,
+      "max": 111
+    },
+    "hostCpuMeanPercent": 2.41,
+    "minFreeMiB": 8911,
+    "mongoResidentMiB": {
+      "before": 203,
+      "after": 231
+    },
+    "mongoConnections": {
+      "before": 35,
+      "after": 37
+    }
+  },
+  "smoke": {
+    "exit": 0,
+    "requests": 32,
+    "journeys": 2,
+    "p95Ms": 58.2
+  },
+  "allOwnedProcessesAbsent": true,
+  "originalDatabaseUsed": false,
+  "ownerPreviewTouched": false
+}

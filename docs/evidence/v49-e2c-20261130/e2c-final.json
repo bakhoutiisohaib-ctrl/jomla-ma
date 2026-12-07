@@ -1,0 +1,17 @@
+{
+  "status": "PASS",
+  "source": "e1e5ce2ef231e05c2832d036eda88ae9dce54ea8",
+  "retentionTests": 7,
+  "denseInventory": 120,
+  "kept": 11,
+  "reviewCandidates": 109,
+  "actualDeletion": false,
+  "remainingCryptoProcesses": [],
+  "privateHomesMode": "0700",
+  "ciphertextMode": "0600",
+  "testSecretKeyFilesMode": "0600",
+  "writerSecretKeyCount": 0,
+  "testRecoveryKeysRetainedPrivately": true,
+  "partialTarAbsent": true,
+  "retentionSourceSha256": "61b0a0b4f0846e2d8c785cab8e06518c7cba4ae36eb3d5c789960fdd7964dfd8"
+}

@@ -1,0 +1,216 @@
+{
+  "status": "PASS",
+  "source": "31eb14160161ae90787c89202e25eda736b1bf0f",
+  "harnessBlob": "bb555c1b7843cb70c907c15d4390c9e9e0175f80",
+  "runtime": {
+    "node": "24.22.1",
+    "mongo": "8.0.38",
+    "kernel": "6.12.119",
+    "cpus": 4
+  },
+  "previousE3A": {
+    "first30RssMedianMiB": 283,
+    "last30RssMedianMiB": 280.5
+  },
+  "config": {
+    "tradeLanes": 8,
+    "browseLanes": 4,
+    "journeysPerLane": 6,
+    "browseReadsPerLane": 120,
+    "browseIntervalMs": 2000,
+    "tradeIntervalMs": 40000
+  },
+  "guards": {
+    "rssMiB": 512,
+    "heapMiB": 256,
+    "fdCount": 256,
+    "socketCount": 128,
+    "threads": 64,
+    "mongoConnections": 100,
+    "mongoResidentMiB": 1024,
+    "medianGrowth": {
+      "rssMiB": 64,
+      "heapMiB": 64,
+      "fdCount": 16,
+      "socketCount": 16,
+      "threads": 4
+    },
+    "mongoConnectionGrowth": 16
+  },
+  "final": {
+    "exit": 0,
+    "elapsedMs": 238030,
+    "requests": 960,
+    "products": 1000,
+    "journeys": 48,
+    "offers": 96,
+    "threads": 48,
+    "notifications": 240,
+    "peakInflight": 12,
+    "p95Ms": 79.7,
+    "windows": [
+      {
+        "window": 0,
+        "n": 140,
+        "p95Ms": 130.1
+      },
+      {
+        "window": 1,
+        "n": 140,
+        "p95Ms": 80.2
+      },
+      {
+        "window": 2,
+        "n": 140,
+        "p95Ms": 86.3
+      },
+      {
+        "window": 3,
+        "n": 60,
+        "p95Ms": 29.6
+      },
+      {
+        "window": 4,
+        "n": 140,
+        "p95Ms": 64.3
+      },
+      {
+        "window": 5,
+        "n": 140,
+        "p95Ms": 76.4
+      },
+      {
+        "window": 6,
+        "n": 140,
+        "p95Ms": 63.3
+      },
+      {
+        "window": 7,
+        "n": 60,
+        "p95Ms": 26.9
+      }
+    ],
+    "nonmedia": {
+      "200": 560,
+      "201": 192,
+      "403": 48
+    },
+    "media": {
+      "200": 160
+    },
+    "apiSamples": 238,
+    "hostSamples": 238,
+    "metrics": {
+      "rssMiB": {
+        "min": 253,
+        "max": 290,
+        "earlyMedian": 282,
+        "lateMedian": 289,
+        "delta": 7
+      },
+      "heapMiB": {
+        "min": 51,
+        "max": 114,
+        "earlyMedian": 95,
+        "lateMedian": 62,
+        "delta": -33
+      },
+      "fdCount": {
+        "min": 53,
+        "max": 64,
+        "earlyMedian": 54,
+        "lateMedian": 54,
+        "delta": 0
+      },
+      "socketCount": {
+        "min": 31,
+        "max": 42,
+        "earlyMedian": 32,
+        "lateMedian": 32,
+        "delta": 0
+      },
+      "threads": {
+        "min": 11,
+        "max": 11,
+        "earlyMedian": 11,
+        "lateMedian": 11,
+        "delta": 0
+      },
+      "externalMiB": {
+        "min": 22,
+        "max": 42,
+        "earlyMedian": 36,
+        "lateMedian": 26,
+        "delta": -10
+      },
+      "arrayBufferMiB": {
+        "min": 18,
+        "max": 39,
+        "earlyMedian": 32,
+        "lateMedian": 22,
+        "delta": -10
+      }
+    },
+    "dbSamples": [
+      {
+        "label": "before",
+        "residentMiB": 203,
+        "connections": 34,
+        "cacheBytes": 2486733
+      },
+      {
+        "label": "interval-20",
+        "residentMiB": 215,
+        "connections": 36,
+        "cacheBytes": 2815494
+      },
+      {
+        "label": "interval-40",
+        "residentMiB": 219,
+        "connections": 36,
+        "cacheBytes": 2843131
+      },
+      {
+        "label": "interval-60",
+        "residentMiB": 223,
+        "connections": 36,
+        "cacheBytes": 3237175
+      },
+      {
+        "label": "interval-80",
+        "residentMiB": 225,
+        "connections": 36,
+        "cacheBytes": 3392342
+      },
+      {
+        "label": "interval-100",
+        "residentMiB": 231,
+        "connections": 36,
+        "cacheBytes": 3293717
+      },
+      {
+        "label": "interval-120",
+        "residentMiB": 231,
+        "connections": 36,
+        "cacheBytes": 3682715
+      },
+      {
+        "label": "after",
+        "residentMiB": 231,
+        "connections": 36,
+        "cacheBytes": 3682715
+      }
+    ],
+    "hostCpuMeanPercent": 1.62,
+    "minFreeMiB": 8909
+  },
+  "smoke": {
+    "exit": 0,
+    "requests": 32,
+    "journeys": 2,
+    "p95Ms": 44
+  },
+  "allOwnedProcessesAbsent": true,
+  "originalDatabaseUsed": false,
+  "ownerPreviewTouched": false
+}

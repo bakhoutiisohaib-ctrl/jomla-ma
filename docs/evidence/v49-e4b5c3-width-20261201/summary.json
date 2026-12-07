@@ -1,0 +1,148 @@
+{
+  "status": "PASS_SCOPED_BOUNDED_WIDTH_CSP_CANDIDATE",
+  "baseline": "e2bafdad89701f1719a7b95d0be15a59e3260954",
+  "node": "25.9.0",
+  "build": {
+    "ci": true,
+    "exit": 0,
+    "mainJs": "main.d49efe85.js",
+    "mainCss": "main.8ac26b65.css",
+    "cssSha256": "E199A00DF92AB3BC4291BBD8B1B1AC3AECF7EEEDC68BA11977058AC91F3BF1CE",
+    "cssUnchanged": true,
+    "filesPinned": 16
+  },
+  "sourceBlobs": {
+    "panel": "1a70971800fd042a15ff3692a0fbb65e9b6481c2",
+    "newTests": "c86e24fd6eeb0e520a64b62cac708dacfcdc4af6"
+  },
+  "widths": [
+    320,
+    304,
+    240,
+    200
+  ],
+  "testCounts": {
+    "authRegression": 15,
+    "widthBoundaries": 14,
+    "reviewedBuildGuard": 11
+  },
+  "initialRun": {
+    "status": "FAIL",
+    "positivePassed": 5,
+    "positiveFailed": 3,
+    "negativeControlsPassed": 48,
+    "cause": "observed GIS width attributes for 200 and 240 missing from baseline CSP"
+  },
+  "candidateHashes": [
+    {
+      "width": 240,
+      "hash": "sha256-nN2SmZR5L7EylsYwlc9EQiQO11namiqf5rAJe3j5NB4="
+    },
+    {
+      "width": 200,
+      "hash": "sha256-q6Tcwz+97Lgr2sw0b822AvSZOTdeTG6UQ4IbPsRN8cw="
+    }
+  ],
+  "finalRuns": [
+    {
+      "exit": 0,
+      "positivePassed": 8,
+      "negativeControlsPassed": 48,
+      "attempts": 8,
+      "completions": 0,
+      "profilesRemoved": true,
+      "durationSec": 46.33
+    },
+    {
+      "exit": 0,
+      "positivePassed": 8,
+      "negativeControlsPassed": 48,
+      "attempts": 8,
+      "completions": 0,
+      "profilesRemoved": true,
+      "durationSec": 51.3,
+      "exactReviewedBuildGuard": true
+    }
+  ],
+  "cases": [
+    {
+      "lang": "en",
+      "viewport": 1280,
+      "targetWidth": 358,
+      "iframeWidth": 340,
+      "pass": true,
+      "unexpectedCspEvents": 0,
+      "negativeControls": 6
+    },
+    {
+      "lang": "ar",
+      "viewport": 390,
+      "targetWidth": 304,
+      "iframeWidth": 324,
+      "pass": true,
+      "unexpectedCspEvents": 0,
+      "negativeControls": 6
+    },
+    {
+      "lang": "fr",
+      "viewport": 390,
+      "targetWidth": 304,
+      "iframeWidth": 324,
+      "pass": true,
+      "unexpectedCspEvents": 0,
+      "negativeControls": 6
+    },
+    {
+      "lang": "ar",
+      "viewport": 360,
+      "targetWidth": 274,
+      "iframeWidth": 260,
+      "pass": true,
+      "unexpectedCspEvents": 0,
+      "negativeControls": 6
+    },
+    {
+      "lang": "fr",
+      "viewport": 414,
+      "targetWidth": 328,
+      "iframeWidth": 340,
+      "pass": true,
+      "unexpectedCspEvents": 0,
+      "negativeControls": 6
+    },
+    {
+      "lang": "en",
+      "viewport": 768,
+      "targetWidth": 358,
+      "iframeWidth": 340,
+      "pass": true,
+      "unexpectedCspEvents": 0,
+      "negativeControls": 6
+    },
+    {
+      "lang": "ar",
+      "viewport": 320,
+      "targetWidth": 234,
+      "iframeWidth": 228,
+      "pass": true,
+      "unexpectedCspEvents": 0,
+      "negativeControls": 6
+    },
+    {
+      "lang": "fr",
+      "viewport": 375,
+      "targetWidth": 289,
+      "iframeWidth": 260,
+      "pass": true,
+      "unexpectedCspEvents": 0,
+      "negativeControls": 6
+    }
+  ],
+  "limits": [
+    "two exact observed style attribute hashes added to lab candidate; not a general inline exception",
+    "Google can change SDK style content, requalification required; no universal future compatibility claim",
+    "official button narrower at some viewports, no CSS source change",
+    "synthetic auth challenges; actual account/login and broader SPA CSP acceptance remain open",
+    "policy not installed in proxy or production; production auth remains disabled"
+  ]
+}

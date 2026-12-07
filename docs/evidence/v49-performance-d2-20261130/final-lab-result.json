@@ -1,0 +1,881 @@
+{
+  "status": "PASS",
+  "mode": "--lab",
+  "products": 1000,
+  "tradeJourneys": 40,
+  "offers": 80,
+  "threads": 40,
+  "notifications": 200,
+  "requests": 640,
+  "rows": [
+    {
+      "tradeLanes": 8,
+      "browseLanes": 4,
+      "requests": 640,
+      "maxObservedInflight": 12,
+      "elapsedMs": 59011,
+      "p95Ms": 89.2,
+      "byRoute": [
+        {
+          "name": "catalog",
+          "n": 80,
+          "p50Ms": 26.6,
+          "p95Ms": 54.3,
+          "maxMs": 62.5
+        },
+        {
+          "name": "create",
+          "n": 40,
+          "p50Ms": 64.6,
+          "p95Ms": 91.1,
+          "maxMs": 107.3
+        },
+        {
+          "name": "create_replay",
+          "n": 40,
+          "p50Ms": 16.1,
+          "p95Ms": 35.2,
+          "maxMs": 42.8
+        },
+        {
+          "name": "offer",
+          "n": 40,
+          "p50Ms": 79.4,
+          "p95Ms": 114.7,
+          "maxMs": 132.6
+        },
+        {
+          "name": "message",
+          "n": 40,
+          "p50Ms": 28.4,
+          "p95Ms": 45.1,
+          "maxMs": 53.8
+        },
+        {
+          "name": "message_replay",
+          "n": 40,
+          "p50Ms": 13.2,
+          "p95Ms": 19.5,
+          "maxMs": 21.7
+        },
+        {
+          "name": "revision",
+          "n": 40,
+          "p50Ms": 69.2,
+          "p95Ms": 96.6,
+          "maxMs": 108.6
+        },
+        {
+          "name": "revision_replay",
+          "n": 40,
+          "p50Ms": 17,
+          "p95Ms": 22.9,
+          "maxMs": 23.4
+        },
+        {
+          "name": "accept",
+          "n": 40,
+          "p50Ms": 37,
+          "p95Ms": 70.8,
+          "maxMs": 77.3
+        },
+        {
+          "name": "accept_replay",
+          "n": 40,
+          "p50Ms": 9.9,
+          "p95Ms": 15.6,
+          "maxMs": 19.5
+        },
+        {
+          "name": "privacy",
+          "n": 40,
+          "p50Ms": 9.3,
+          "p95Ms": 16.6,
+          "maxMs": 19.5
+        },
+        {
+          "name": "detail",
+          "n": 80,
+          "p50Ms": 14.3,
+          "p95Ms": 24.5,
+          "maxMs": 26.5
+        },
+        {
+          "name": "image",
+          "n": 80,
+          "p50Ms": 21.8,
+          "p95Ms": 50.3,
+          "maxMs": 163.3
+        }
+      ]
+    }
+  ],
+  "hostSamples": [
+    {
+      "phase": "setup",
+      "cpuBusyPercent": 34.4,
+      "freeMiB": 8889,
+      "diskFreeMiB": 71693
+    },
+    {
+      "phase": "lanes-8",
+      "cpuBusyPercent": 53.1,
+      "freeMiB": 8826,
+      "diskFreeMiB": 71693
+    },
+    {
+      "phase": "lanes-8",
+      "cpuBusyPercent": 3,
+      "freeMiB": 8826,
+      "diskFreeMiB": 71693
+    },
+    {
+      "phase": "lanes-8",
+      "cpuBusyPercent": 2,
+      "freeMiB": 8842,
+      "diskFreeMiB": 71693
+    },
+    {
+      "phase": "lanes-8",
+      "cpuBusyPercent": 1,
+      "freeMiB": 8841,
+      "diskFreeMiB": 71693
+    },
+    {
+      "phase": "lanes-8",
+      "cpuBusyPercent": 1.3,
+      "freeMiB": 8841,
+      "diskFreeMiB": 71693
+    },
+    {
+      "phase": "lanes-8",
+      "cpuBusyPercent": 3.2,
+      "freeMiB": 8882,
+      "diskFreeMiB": 71693
+    },
+    {
+      "phase": "lanes-8",
+      "cpuBusyPercent": 1.3,
+      "freeMiB": 8944,
+      "diskFreeMiB": 71693
+    },
+    {
+      "phase": "lanes-8",
+      "cpuBusyPercent": 0.5,
+      "freeMiB": 8952,
+      "diskFreeMiB": 71693
+    },
+    {
+      "phase": "lanes-8",
+      "cpuBusyPercent": 1,
+      "freeMiB": 8946,
+      "diskFreeMiB": 71693
+    },
+    {
+      "phase": "lanes-8",
+      "cpuBusyPercent": 3,
+      "freeMiB": 8954,
+      "diskFreeMiB": 71693
+    },
+    {
+      "phase": "lanes-8",
+      "cpuBusyPercent": 15.5,
+      "freeMiB": 8953,
+      "diskFreeMiB": 71693
+    },
+    {
+      "phase": "lanes-8",
+      "cpuBusyPercent": 2,
+      "freeMiB": 8938,
+      "diskFreeMiB": 71693
+    },
+    {
+      "phase": "lanes-8",
+      "cpuBusyPercent": 1.5,
+      "freeMiB": 8946,
+      "diskFreeMiB": 71693
+    },
+    {
+      "phase": "lanes-8",
+      "cpuBusyPercent": 1.5,
+      "freeMiB": 8948,
+      "diskFreeMiB": 71693
+    },
+    {
+      "phase": "lanes-8",
+      "cpuBusyPercent": 1,
+      "freeMiB": 8937,
+      "diskFreeMiB": 71693
+    },
+    {
+      "phase": "lanes-8",
+      "cpuBusyPercent": 2.7,
+      "freeMiB": 8940,
+      "diskFreeMiB": 71693
+    },
+    {
+      "phase": "lanes-8",
+      "cpuBusyPercent": 0.8,
+      "freeMiB": 8945,
+      "diskFreeMiB": 71693
+    },
+    {
+      "phase": "lanes-8",
+      "cpuBusyPercent": 1.5,
+      "freeMiB": 8938,
+      "diskFreeMiB": 71693
+    },
+    {
+      "phase": "lanes-8",
+      "cpuBusyPercent": 0.8,
+      "freeMiB": 8939,
+      "diskFreeMiB": 71693
+    },
+    {
+      "phase": "lanes-8",
+      "cpuBusyPercent": 1.2,
+      "freeMiB": 8939,
+      "diskFreeMiB": 71693
+    },
+    {
+      "phase": "lanes-8",
+      "cpuBusyPercent": 18.2,
+      "freeMiB": 8930,
+      "diskFreeMiB": 71693
+    },
+    {
+      "phase": "lanes-8",
+      "cpuBusyPercent": 2.5,
+      "freeMiB": 8929,
+      "diskFreeMiB": 71693
+    },
+    {
+      "phase": "lanes-8",
+      "cpuBusyPercent": 2.3,
+      "freeMiB": 8929,
+      "diskFreeMiB": 71693
+    },
+    {
+      "phase": "lanes-8",
+      "cpuBusyPercent": 6.3,
+      "freeMiB": 8938,
+      "diskFreeMiB": 71693
+    },
+    {
+      "phase": "lanes-8",
+      "cpuBusyPercent": 2.8,
+      "freeMiB": 8938,
+      "diskFreeMiB": 71693
+    },
+    {
+      "phase": "lanes-8",
+      "cpuBusyPercent": 1,
+      "freeMiB": 8938,
+      "diskFreeMiB": 71693
+    },
+    {
+      "phase": "lanes-8",
+      "cpuBusyPercent": 3.6,
+      "freeMiB": 8937,
+      "diskFreeMiB": 71693
+    },
+    {
+      "phase": "lanes-8",
+      "cpuBusyPercent": 2,
+      "freeMiB": 8937,
+      "diskFreeMiB": 71693
+    },
+    {
+      "phase": "lanes-8",
+      "cpuBusyPercent": 0.8,
+      "freeMiB": 8937,
+      "diskFreeMiB": 71693
+    },
+    {
+      "phase": "lanes-8",
+      "cpuBusyPercent": 1.5,
+      "freeMiB": 8943,
+      "diskFreeMiB": 71693
+    },
+    {
+      "phase": "lanes-8",
+      "cpuBusyPercent": 17.6,
+      "freeMiB": 8942,
+      "diskFreeMiB": 71693
+    },
+    {
+      "phase": "lanes-8",
+      "cpuBusyPercent": 2.3,
+      "freeMiB": 8942,
+      "diskFreeMiB": 71693
+    },
+    {
+      "phase": "lanes-8",
+      "cpuBusyPercent": 3,
+      "freeMiB": 8944,
+      "diskFreeMiB": 71693
+    },
+    {
+      "phase": "lanes-8",
+      "cpuBusyPercent": 2.8,
+      "freeMiB": 8945,
+      "diskFreeMiB": 71693
+    },
+    {
+      "phase": "lanes-8",
+      "cpuBusyPercent": 0.5,
+      "freeMiB": 8944,
+      "diskFreeMiB": 71693
+    },
+    {
+      "phase": "lanes-8",
+      "cpuBusyPercent": 1.8,
+      "freeMiB": 8941,
+      "diskFreeMiB": 71693
+    },
+    {
+      "phase": "lanes-8",
+      "cpuBusyPercent": 4,
+      "freeMiB": 8940,
+      "diskFreeMiB": 71693
+    },
+    {
+      "phase": "lanes-8",
+      "cpuBusyPercent": 0,
+      "freeMiB": 8940,
+      "diskFreeMiB": 71693
+    },
+    {
+      "phase": "lanes-8",
+      "cpuBusyPercent": 3.5,
+      "freeMiB": 8940,
+      "diskFreeMiB": 71693
+    },
+    {
+      "phase": "lanes-8",
+      "cpuBusyPercent": 2.5,
+      "freeMiB": 8941,
+      "diskFreeMiB": 71693
+    },
+    {
+      "phase": "lanes-8",
+      "cpuBusyPercent": 17.1,
+      "freeMiB": 8940,
+      "diskFreeMiB": 71693
+    },
+    {
+      "phase": "lanes-8",
+      "cpuBusyPercent": 1,
+      "freeMiB": 8936,
+      "diskFreeMiB": 71693
+    },
+    {
+      "phase": "lanes-8",
+      "cpuBusyPercent": 3.8,
+      "freeMiB": 8940,
+      "diskFreeMiB": 71693
+    },
+    {
+      "phase": "lanes-8",
+      "cpuBusyPercent": 1.8,
+      "freeMiB": 8939,
+      "diskFreeMiB": 71693
+    },
+    {
+      "phase": "lanes-8",
+      "cpuBusyPercent": 1.5,
+      "freeMiB": 8943,
+      "diskFreeMiB": 71693
+    },
+    {
+      "phase": "lanes-8",
+      "cpuBusyPercent": 4.8,
+      "freeMiB": 8942,
+      "diskFreeMiB": 71693
+    },
+    {
+      "phase": "lanes-8",
+      "cpuBusyPercent": 2.8,
+      "freeMiB": 8946,
+      "diskFreeMiB": 71693
+    },
+    {
+      "phase": "lanes-8",
+      "cpuBusyPercent": 1.3,
+      "freeMiB": 8939,
+      "diskFreeMiB": 71693
+    },
+    {
+      "phase": "lanes-8",
+      "cpuBusyPercent": 2.8,
+      "freeMiB": 8939,
+      "diskFreeMiB": 71693
+    },
+    {
+      "phase": "lanes-8",
+      "cpuBusyPercent": 1.2,
+      "freeMiB": 8939,
+      "diskFreeMiB": 71693
+    },
+    {
+      "phase": "lanes-8",
+      "cpuBusyPercent": 4.5,
+      "freeMiB": 8938,
+      "diskFreeMiB": 71693
+    },
+    {
+      "phase": "lanes-8",
+      "cpuBusyPercent": 3,
+      "freeMiB": 8938,
+      "diskFreeMiB": 71693
+    },
+    {
+      "phase": "lanes-8",
+      "cpuBusyPercent": 1,
+      "freeMiB": 8938,
+      "diskFreeMiB": 71693
+    },
+    {
+      "phase": "lanes-8",
+      "cpuBusyPercent": 0.8,
+      "freeMiB": 8938,
+      "diskFreeMiB": 71693
+    },
+    {
+      "phase": "lanes-8",
+      "cpuBusyPercent": 3.3,
+      "freeMiB": 8938,
+      "diskFreeMiB": 71693
+    },
+    {
+      "phase": "lanes-8",
+      "cpuBusyPercent": 0.8,
+      "freeMiB": 8938,
+      "diskFreeMiB": 71693
+    },
+    {
+      "phase": "lanes-8",
+      "cpuBusyPercent": 1,
+      "freeMiB": 8934,
+      "diskFreeMiB": 71693
+    },
+    {
+      "phase": "lanes-8",
+      "cpuBusyPercent": 3.6,
+      "freeMiB": 8938,
+      "diskFreeMiB": 71693
+    },
+    {
+      "phase": "lanes-8",
+      "cpuBusyPercent": 0.3,
+      "freeMiB": 8938,
+      "diskFreeMiB": 71693
+    },
+    {
+      "phase": "verify",
+      "cpuBusyPercent": 8.5,
+      "freeMiB": 8935,
+      "diskFreeMiB": 71692
+    }
+  ],
+  "apiSamples": [
+    {
+      "phase": "lanes-8",
+      "rssMiB": 273,
+      "heapMiB": 66,
+      "cpuMicros": 1247717
+    },
+    {
+      "phase": "lanes-8",
+      "rssMiB": 273,
+      "heapMiB": 69,
+      "cpuMicros": 1288489
+    },
+    {
+      "phase": "lanes-8",
+      "rssMiB": 273,
+      "heapMiB": 71,
+      "cpuMicros": 1336300
+    },
+    {
+      "phase": "lanes-8",
+      "rssMiB": 273,
+      "heapMiB": 74,
+      "cpuMicros": 1355856
+    },
+    {
+      "phase": "lanes-8",
+      "rssMiB": 273,
+      "heapMiB": 76,
+      "cpuMicros": 1384538
+    },
+    {
+      "phase": "lanes-8",
+      "rssMiB": 273,
+      "heapMiB": 79,
+      "cpuMicros": 1430073
+    },
+    {
+      "phase": "lanes-8",
+      "rssMiB": 273,
+      "heapMiB": 82,
+      "cpuMicros": 1464449
+    },
+    {
+      "phase": "lanes-8",
+      "rssMiB": 273,
+      "heapMiB": 83,
+      "cpuMicros": 1481157
+    },
+    {
+      "phase": "lanes-8",
+      "rssMiB": 276,
+      "heapMiB": 85,
+      "cpuMicros": 1500011
+    },
+    {
+      "phase": "lanes-8",
+      "rssMiB": 276,
+      "heapMiB": 88,
+      "cpuMicros": 1525402
+    },
+    {
+      "phase": "lanes-8",
+      "rssMiB": 279,
+      "heapMiB": 76,
+      "cpuMicros": 1974731
+    },
+    {
+      "phase": "lanes-8",
+      "rssMiB": 279,
+      "heapMiB": 78,
+      "cpuMicros": 2025318
+    },
+    {
+      "phase": "lanes-8",
+      "rssMiB": 279,
+      "heapMiB": 81,
+      "cpuMicros": 2038903
+    },
+    {
+      "phase": "lanes-8",
+      "rssMiB": 279,
+      "heapMiB": 83,
+      "cpuMicros": 2063704
+    },
+    {
+      "phase": "lanes-8",
+      "rssMiB": 279,
+      "heapMiB": 85,
+      "cpuMicros": 2092676
+    },
+    {
+      "phase": "lanes-8",
+      "rssMiB": 279,
+      "heapMiB": 89,
+      "cpuMicros": 2129652
+    },
+    {
+      "phase": "lanes-8",
+      "rssMiB": 279,
+      "heapMiB": 90,
+      "cpuMicros": 2144547
+    },
+    {
+      "phase": "lanes-8",
+      "rssMiB": 279,
+      "heapMiB": 92,
+      "cpuMicros": 2177546
+    },
+    {
+      "phase": "lanes-8",
+      "rssMiB": 279,
+      "heapMiB": 95,
+      "cpuMicros": 2193119
+    },
+    {
+      "phase": "lanes-8",
+      "rssMiB": 279,
+      "heapMiB": 96,
+      "cpuMicros": 2200498
+    },
+    {
+      "phase": "lanes-8",
+      "rssMiB": 278,
+      "heapMiB": 85,
+      "cpuMicros": 2678130
+    },
+    {
+      "phase": "lanes-8",
+      "rssMiB": 278,
+      "heapMiB": 88,
+      "cpuMicros": 2702238
+    },
+    {
+      "phase": "lanes-8",
+      "rssMiB": 278,
+      "heapMiB": 89,
+      "cpuMicros": 2724221
+    },
+    {
+      "phase": "lanes-8",
+      "rssMiB": 278,
+      "heapMiB": 91,
+      "cpuMicros": 2778507
+    },
+    {
+      "phase": "lanes-8",
+      "rssMiB": 278,
+      "heapMiB": 94,
+      "cpuMicros": 2809014
+    },
+    {
+      "phase": "lanes-8",
+      "rssMiB": 278,
+      "heapMiB": 96,
+      "cpuMicros": 2837506
+    },
+    {
+      "phase": "lanes-8",
+      "rssMiB": 278,
+      "heapMiB": 98,
+      "cpuMicros": 2876066
+    },
+    {
+      "phase": "lanes-8",
+      "rssMiB": 278,
+      "heapMiB": 101,
+      "cpuMicros": 2892379
+    },
+    {
+      "phase": "lanes-8",
+      "rssMiB": 278,
+      "heapMiB": 102,
+      "cpuMicros": 2910290
+    },
+    {
+      "phase": "lanes-8",
+      "rssMiB": 280,
+      "heapMiB": 104,
+      "cpuMicros": 2950099
+    },
+    {
+      "phase": "lanes-8",
+      "rssMiB": 281,
+      "heapMiB": 90,
+      "cpuMicros": 3442261
+    },
+    {
+      "phase": "lanes-8",
+      "rssMiB": 281,
+      "heapMiB": 91,
+      "cpuMicros": 3471161
+    },
+    {
+      "phase": "lanes-8",
+      "rssMiB": 281,
+      "heapMiB": 93,
+      "cpuMicros": 3508797
+    },
+    {
+      "phase": "lanes-8",
+      "rssMiB": 281,
+      "heapMiB": 96,
+      "cpuMicros": 3533877
+    },
+    {
+      "phase": "lanes-8",
+      "rssMiB": 281,
+      "heapMiB": 98,
+      "cpuMicros": 3550426
+    },
+    {
+      "phase": "lanes-8",
+      "rssMiB": 282,
+      "heapMiB": 100,
+      "cpuMicros": 3580298
+    },
+    {
+      "phase": "lanes-8",
+      "rssMiB": 282,
+      "heapMiB": 103,
+      "cpuMicros": 3616517
+    },
+    {
+      "phase": "lanes-8",
+      "rssMiB": 282,
+      "heapMiB": 104,
+      "cpuMicros": 3629020
+    },
+    {
+      "phase": "lanes-8",
+      "rssMiB": 282,
+      "heapMiB": 106,
+      "cpuMicros": 3667592
+    },
+    {
+      "phase": "lanes-8",
+      "rssMiB": 282,
+      "heapMiB": 109,
+      "cpuMicros": 3691097
+    },
+    {
+      "phase": "lanes-8",
+      "rssMiB": 280,
+      "heapMiB": 92,
+      "cpuMicros": 4144694
+    },
+    {
+      "phase": "lanes-8",
+      "rssMiB": 280,
+      "heapMiB": 94,
+      "cpuMicros": 4172200
+    },
+    {
+      "phase": "lanes-8",
+      "rssMiB": 280,
+      "heapMiB": 97,
+      "cpuMicros": 4194166
+    },
+    {
+      "phase": "lanes-8",
+      "rssMiB": 280,
+      "heapMiB": 99,
+      "cpuMicros": 4214952
+    },
+    {
+      "phase": "lanes-8",
+      "rssMiB": 280,
+      "heapMiB": 100,
+      "cpuMicros": 4230337
+    },
+    {
+      "phase": "lanes-8",
+      "rssMiB": 280,
+      "heapMiB": 104,
+      "cpuMicros": 4265574
+    },
+    {
+      "phase": "lanes-8",
+      "rssMiB": 280,
+      "heapMiB": 105,
+      "cpuMicros": 4284215
+    },
+    {
+      "phase": "lanes-8",
+      "rssMiB": 282,
+      "heapMiB": 107,
+      "cpuMicros": 4303350
+    },
+    {
+      "phase": "lanes-8",
+      "rssMiB": 282,
+      "heapMiB": 110,
+      "cpuMicros": 4322065
+    },
+    {
+      "phase": "lanes-8",
+      "rssMiB": 282,
+      "heapMiB": 111,
+      "cpuMicros": 4339502
+    },
+    {
+      "phase": "lanes-8",
+      "rssMiB": 282,
+      "heapMiB": 53,
+      "cpuMicros": 4465633
+    },
+    {
+      "phase": "lanes-8",
+      "rssMiB": 282,
+      "heapMiB": 56,
+      "cpuMicros": 4495792
+    },
+    {
+      "phase": "lanes-8",
+      "rssMiB": 282,
+      "heapMiB": 57,
+      "cpuMicros": 4515634
+    },
+    {
+      "phase": "lanes-8",
+      "rssMiB": 282,
+      "heapMiB": 59,
+      "cpuMicros": 4539254
+    },
+    {
+      "phase": "lanes-8",
+      "rssMiB": 282,
+      "heapMiB": 62,
+      "cpuMicros": 4553454
+    },
+    {
+      "phase": "lanes-8",
+      "rssMiB": 282,
+      "heapMiB": 64,
+      "cpuMicros": 4571082
+    },
+    {
+      "phase": "lanes-8",
+      "rssMiB": 282,
+      "heapMiB": 66,
+      "cpuMicros": 4609722
+    },
+    {
+      "phase": "lanes-8",
+      "rssMiB": 282,
+      "heapMiB": 69,
+      "cpuMicros": 4626683
+    },
+    {
+      "phase": "lanes-8",
+      "rssMiB": 282,
+      "heapMiB": 70,
+      "cpuMicros": 4645086
+    }
+  ],
+  "dbSamples": [
+    {
+      "label": "before",
+      "residentMiB": 203,
+      "connections": 36,
+      "cacheBytes": 2441902,
+      "opcounters": {
+        "insert": 1080,
+        "query": 24,
+        "update": 10,
+        "delete": 0,
+        "getmore": 0,
+        "command": 138
+      }
+    },
+    {
+      "label": "after",
+      "residentMiB": 230,
+      "connections": 38,
+      "cacheBytes": 3283626,
+      "opcounters": {
+        "insert": 1120,
+        "query": 4282,
+        "update": 1276,
+        "delete": 0,
+        "getmore": 0,
+        "command": 490
+      }
+    }
+  ],
+  "imageBytes": [
+    391087,
+    500856,
+    613456,
+    744766,
+    880181,
+    391191,
+    500620,
+    613747
+  ],
+  "minSampledFreeMiB": 8826,
+  "guardMiB": 900,
+  "originalDatabaseUsed": false,
+  "ownerPreviewTouched": false
+}

@@ -1,0 +1,10 @@
+{
+  "reference": "f38810135df803595447b91eedec8ceec85c370c",
+  "sha256": {
+    "jomla-video-lab.service": "8181ce2030d30cbe1d96a6af8baac29309d3f5f5f88b126bad19116748a9a552",
+    "verify-video-systemd-lab.py": "2eef3ffd81f372b32522f9bf1923a20996fe8533259dbfdf1fc46df366f8b516",
+    "video-broker-lab.py": "293e9a89206dcbb9d47de0baed45d84a7d7f7721b77b4ea18ed3f7df5d11df60",
+    "video-isolation-lab.py": "bbcf1e4a81ef93efcb1f4a443d1064a3cfad23dbe268165bac2289cca026ce10",
+    "verify-video-isolation.py": "b37a5b36ee626037f0ab8a0fd87b033b5161a9447a613fbfa3577063844f028a"
+  }
+}

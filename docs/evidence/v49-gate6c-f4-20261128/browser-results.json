@@ -1,0 +1,22 @@
+{
+  "status": "PASS",
+  "steps": [
+    "explicit consent and 44px trigger",
+    "final text remains local and microphone session aborted",
+    "reviewed text uses actual catalog API after explicit submit",
+    "permission denial fallback",
+    "desktop dialog and no horizontal overflow"
+  ],
+  "apiQueries": [
+    "Synthetic product"
+  ],
+  "apiStatuses": [
+    200
+  ],
+  "runtimeErrors": 0,
+  "recognition": "injected synthetic Web Speech API; no real microphone",
+  "viewport": [
+    "390x844",
+    "1280x800"
+  ]
+}
