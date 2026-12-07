@@ -19,7 +19,7 @@ import DirectConversationPanel,{DirectNoticeDialog,isDirectNotice} from '../comm
 import SupplierReviewReply from './SupplierReviewReply';
 import { reviewBasisLabel, validReviewRows, validReviewStars } from '../reviews/reviewPresentation';
 import JobsPanel from './JobsPanel';
-import { SupplierHeader, SupplierSidebar } from './SupplierWorkspace';
+import { SupplierHeader, SupplierSidebar, SupplierSectionNav, supplierSectionTitle } from './SupplierWorkspace';
 import SupplierOfficeOverview from './SupplierOfficeOverview';
 import SupplierOfferForm from './SupplierOfferForm';
 import SourcingOfferForm from './SourcingOfferForm';
@@ -325,7 +325,7 @@ function SupplierContent({
     if (key === 'add') { setEditing(null); setRecoveredDraft(null); }
   }
   function chooseTab(key) {
-    if (key === tab) return;
+    if (key === tab || (key!=='market'&&!tabs.some(([id,,allowed])=>id===key&&allowed))) return;
     if (tab === 'add') { setPendingTab(key); return; }
     moveTab(key);
   }
@@ -333,7 +333,7 @@ function SupplierContent({
   const listProducts = !listReady ? [] : tab === 'drafts' ? drafts.slice((page - 1) * 12, page * 12) : products;
   const listPages = tab === 'drafts' ? Math.ceil(drafts.length / 12) : pages;
   useEffect(()=>{if (['products','drafts'].includes(tab) && listReady && page>Math.max(1,listPages)) setPage(Math.max(1,listPages));},[tab,listReady,page,listPages]);
-  return <div className="atlas-supplier" data-office-mode="unified" data-office-tab={tab}><SupplierHeader title={tabs.find(([key])=>key===tab)?.[1]} tabs={tabs} onTab={chooseTab} unread={unread} requestCount={metric("rfq",rfqs.filter(r=>r.status==="pending").length)} messageCount={metric("notifications",notifications.filter(n=>!n.readAt&&isDirectNotice(n)).length)} onNotifications={()=>chooseTab('notifications')} onBack={()=>chooseTab('market')} onLogout={onLogout}>
+  return <div className="atlas-supplier" data-office-mode="unified" data-office-tab={tab}><SupplierHeader title={supplierSectionTitle(tab,tabs,l)} tabs={tabs} onTab={chooseTab} unread={unread} requestCount={metric("rfq",rfqs.filter(r=>r.status==="pending").length)} messageCount={metric("notifications",notifications.filter(n=>!n.readAt&&((profile.role==='supplier'&&isDirectNotice(n))||(can('manage_rfq')&&n.type==='message_received'&&n.resourceType==='rfq'&&typeof n.resourceId==='string'&&n.resourceId))).length)} onNotifications={()=>chooseTab('notifications')} onBack={()=>chooseTab('market')} onLogout={onLogout}>
       {tab!=='add'&&<button type="button" className="supplier-refresh" disabled={busy} onClick={refresh} aria-label={l('\u062a\u062d\u062f\u064a\u062b \u0645\u0633\u0627\u062d\u0629 \u0627\u0644\u0639\u0645\u0644',"Actualiser l'espace",'Refresh workspace')}>{l('\u062a\u062d\u062f\u064a\u062b','Actualiser','Refresh')}</button>}
       {can('manage_products')&&tab!=='add'&&tab!=='overview'&&<button className="primary" onClick={()=>chooseTab('add')}>{l('إضافة منتج','Ajouter un produit','Add product')}</button>}
       {profile.role==='admin'&&<button onClick={onGoAdmin}>{l('الإشراف','Administration','Administration')}</button>}
@@ -341,6 +341,7 @@ function SupplierContent({
     <div className="supplier-shell"><SupplierSidebar profile={profile} tabs={tabs} tab={tab} onTab={chooseTab}/><main id="supplier-main" tabIndex="-1" className="supplier-content">
     {pendingTab && <section className="supplier-leave-warning" role="alert"><strong>{l('احفظ مسودتك قبل المغادرة','Enregistrez votre brouillon avant de quitter')}</strong><p>{l('ستفقد المدخلات غير المحفوظة إذا غادرت المحرر. يمكنك البقاء وحفظ مسودة، أو المغادرة دون حفظ.', 'Les saisies non enregistrées seront perdues. Restez pour enregistrer un brouillon, ou quittez sans enregistrer.')}</p><div className="actions"><button onClick={()=>setPendingTab(null)}>{l('البقاء في المحرر','Rester dans l’éditeur')}</button><button onClick={()=>moveTab(pendingTab)}>{l('مغادرة دون حفظ','Quitter sans enregistrer')}</button></div></section>}
     <Notice error>{error}</Notice>{!selected&&!quoteTarget&&<Notice error>{noticeReadError}</Notice>}<Notice>{message}</Notice>
+    <SupplierSectionNav tabs={tabs} tab={tab} onTab={chooseTab}/>
     {tab === 'wholesale' && can('manage_products') && <WholesaleWorkspace />}
     {tab==='overview'&&<SupplierOfficeOverview profile={profile} can={can} metric={metric} total={total} storeTotal={storeTotal} rfqs={rfqs} analytics={analytics} failedJobs={failedJobs} onTab={chooseTab} onRequest={openThread}/>}
     {tab === 'organization' && profile.role === 'supplier' && <ExternalLinkPanel account={profile}/>}

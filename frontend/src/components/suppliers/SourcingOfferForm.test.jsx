@@ -139,7 +139,7 @@ test('the real supplier workspace sends a key and never announces final success 
     return { data: [], pagination: { pages: 1, total: 0 } }
   })
   render(<LanguageProvider><SupplierDashboard supplier={supplier} /></LanguageProvider>)
-  fireEvent.click(await screen.findByRole('button', { name: 'فرص التوريد', exact: true }))
+  fireEvent.click(await screen.findByRole('button', { name: 'الفرص التجارية', exact: true }))
   fireEvent.click(await screen.findByRole('button', { name: 'تقديم عرض محفوظ' }))
   fireEvent.change(await screen.findByLabelText(/سعر الوحدة/), { target: { value: '12' } }); submit()
   expect(await screen.findByText(/محاولة العرض محفوظة وقيد الاستكمال/)).toBeInTheDocument()

@@ -27,7 +27,7 @@ test.each([
   if(path==='/rfq/r43a-ui/respond')return {rfq:{...rfq,status:'deciding',revision:3},processing:true,rejection:{version:1,phase:'pending'}};
   return base(path,options);
  });
- show();fireEvent.click(await screen.findByRole('button',{name:tab,exact:true}));
+ show();fireEvent.click(await screen.findByRole('button',{name:/^(طلبات جديدة|Nouvelles demandes|New requests):/}));
  fireEvent.click(await screen.findByRole('button',{name:open}));fireEvent.click(await screen.findByRole('button',{name:reject}));
  expect(await screen.findByText(pending)).toBeInTheDocument();expect(screen.getByRole('button',{name:retry})).toBeDisabled();
  expect(screen.queryByText(/تم إرسال الرد وحفظه|Réponse enregistrée et transmise/)).not.toBeInTheDocument();
@@ -40,7 +40,7 @@ test('supplier products come from the private paginated endpoint and display wit
  expect(apiRequest.mock.calls.some(([path])=>path==='/products')).toBe(false)
 })
 test('supplier can open a sourcing decision after fulfillment without resubmitting a closed offer',async()=>{
- show();fireEvent.click(await screen.findByRole('button',{name:/الإشعارات/}))
+ show();fireEvent.click(await screen.findByRole('button',{name:/^تنبيهات الحساب:/}))
  fireEvent.click(await screen.findByRole('button',{name:'فتح الطلب'}))
  expect(await screen.findByRole('heading',{name:'طلب تم قبوله'})).toBeInTheDocument()
  expect(screen.getByText(/مقبول/)).toBeInTheDocument()
@@ -58,7 +58,7 @@ test.each([
   if(path==='/rfq/rfq-eur/thread')return {thread:{messages:[]},offers:[]}
   return base(path,options)
  })
- show();fireEvent.click(await screen.findByRole('button',{name:tab,exact:true}))
+ show();fireEvent.click(await screen.findByRole('button',{name:/^(طلبات جديدة|Nouvelles demandes|New requests):/}))
  fireEvent.click(await screen.findByRole('button',{name:open}))
  expect(await screen.findByLabelText(label)).toHaveValue(null)
  expect(screen.queryByLabelText(/MAD/)).not.toBeInTheDocument()
@@ -70,7 +70,7 @@ test('a sourcing offer displays its fixed MAD currency and the sourcing request 
  apiRequest.mockImplementation(async(path,options)=>path==='/sourcing?status=open'
   ? {data:[{_id:'sourcing-open',productName:'Demande test',status:'open',quantity:20,unit:'صندوق'}]}
   : path==='/sourcing/sourcing-open' ? {_id:'sourcing-open',productName:'Demande test',status:'open',quantity:20,unit:'صندوق',quotes:[]} : base(path,options))
- show();fireEvent.click(await screen.findByRole('button',{name:'Opportunités de sourcing',exact:true}))
+ show();fireEvent.click(await screen.findByRole('button',{name:'Opportunités commerciales',exact:true}))
  fireEvent.click(await screen.findByRole('button',{name:'Soumettre une offre'}))
  expect(await screen.findByLabelText('Prix unitaire (MAD / صندوق)')).toHaveValue(null)
  expect(screen.queryByLabelText(/EUR/)).not.toBeInTheDocument()
@@ -85,7 +85,7 @@ test('supplier sees the same frozen commercial agreement and a freshly closed de
   if(path==='/rfq/rfq-fixed/thread')return {thread:{messages:[],status:'closed'},offers:[],rfq:{...pending,status:'accepted',decision:{phase:'completed',action:'accept',agreement:agreed}}}
   return base(path,options)
  })
- show();fireEvent.click(await screen.findByRole('button',{name:'طلبات الأسعار',exact:true}))
+ show();fireEvent.click(await screen.findByRole('button',{name:/^طلبات جديدة:/}))
  fireEvent.click(await screen.findByRole('button',{name:'تفاصيل ومحادثة'}))
  expect(await screen.findByRole('heading',{name:'بيانات الاتفاق المثبتة'})).toBeInTheDocument()
  expect(screen.getByText(/الشروط المثبتة/)).toBeInTheDocument()
@@ -100,7 +100,7 @@ test('drafts scan the existing private pagination and never use the public catal
   if(path==='/products/mine?page=2&limit=100')return {data:[{_id:'draft-page-two',name:'مسودة في الصفحة التالية',isDraft:true}],pagination:{pages:2,total:101}}
   return base(path,options)
  });
- show();fireEvent.click(await screen.findByRole('button',{name:'المسودات',exact:true}));
+ show();fireEvent.click(screen.getByRole('button',{name:'منتجاتي',exact:true}));fireEvent.click(await screen.findByRole('button',{name:'المسودات',exact:true}));
  expect(await screen.findByRole('heading',{name:'مسودة في الصفحة التالية'})).toBeInTheDocument();
  expect(screen.queryByRole('heading',{name:'Published first'})).not.toBeInTheDocument();
  expect(apiRequest.mock.calls.some(([path])=>path==='/products')).toBe(false)
@@ -113,7 +113,7 @@ test('supplier capabilities still hide product and RFQ sections from an unprivil
  expect(await screen.findByRole('button',{name:'الشركة والفريق'})).toBeInTheDocument();
  expect(screen.queryByRole('button',{name:'المسودات',exact:true})).not.toBeInTheDocument();
  expect(screen.queryByRole('button',{name:'إضافة منتج',exact:true})).not.toBeInTheDocument();
- expect(screen.queryByRole('button',{name:'طلبات الأسعار',exact:true})).not.toBeInTheDocument();
+ expect(screen.queryByRole('button',{name:/^طلبات جديدة:/})).not.toBeInTheDocument();
 })
 
 test('refreshing revoked product permission removes the currently open private product list',async()=>{
@@ -149,7 +149,7 @@ test('unified office exposes tools without mode switching and preserves editor l
  show();
  expect(screen.queryByRole('button',{name:'مبسط'})).not.toBeInTheDocument();
  expect(screen.queryByRole('button',{name:'متقدم'})).not.toBeInTheDocument();
- fireEvent.click(screen.getByRole('button',{name:'توثيق المورد',exact:true}));
+ fireEvent.click(screen.getByRole('button',{name:'متاجري',exact:true}));fireEvent.click(screen.getByRole('button',{name:'توثيق المورد',exact:true}));
  expect(screen.getByRole('heading',{name:'طلب مراجعة وتوثيق المورد'})).toBeInTheDocument();
  fireEvent.click(screen.getByRole('button',{name:'مكتبي',exact:true}));
  fireEvent.click(screen.getByRole('button',{name:'إضافة منتج',exact:true}));
@@ -189,7 +189,7 @@ test('notification summary uses the server total, not the bounded inbox length',
  const base=apiRequest.getMockImplementation();
  apiRequest.mockImplementation(async(p,o)=>p.startsWith('/notifications')?{data:[],unreadCount:125}:base(p,o));
  show();
- expect(await screen.findByRole('button',{name:'الإشعارات (125)'})).toBeInTheDocument();
+ expect(await screen.findByRole('button',{name:'تنبيهات الحساب: 125'})).toBeInTheDocument();
  expect(screen.getByRole('button',{name:'تنبيهات الحساب: 125'})).toHaveTextContent('99+');
 });
 
@@ -203,7 +203,7 @@ test('a failed second private draft page is not an empty catalog and retry confi
   }
   return base(p,o);
  });
- show();fireEvent.click(await screen.findByRole('button',{name:'المسودات',exact:true}));
+ show();fireEvent.click(screen.getByRole('button',{name:'منتجاتي',exact:true}));fireEvent.click(await screen.findByRole('button',{name:'المسودات',exact:true}));
  await screen.findByText('Synthetic draft page failure');
  expect(screen.queryByText('لا توجد مسودات محفوظة.')).not.toBeInTheDocument();
  expect(screen.queryByRole('heading',{name:'First private draft'})).not.toBeInTheDocument();
@@ -217,7 +217,7 @@ test('mismatched supplier thread cannot expose foreign messages or submit an off
  const rfq={_id:'rfq-local',status:'pending',quantity:20,currency:'MAD',productId:{name:'Local product',unit:'piece'}};
  const base=apiRequest.getMockImplementation();
  apiRequest.mockImplementation(async(p,o)=>p==='/rfq/supplier'?{data:[rfq]}:p.endsWith('/thread')?{rfq:{...rfq,_id:'other'},thread:{messages:[{content:'Foreign message'}]},offers:[]}:base(p,o));
- show();fireEvent.click(await screen.findByRole('button',{name:'طلبات الأسعار',exact:true}));fireEvent.click(await screen.findByRole('button',{name:'تفاصيل ومحادثة'}));
+ show();fireEvent.click(await screen.findByRole('button',{name:/^طلبات جديدة:/}));fireEvent.click(await screen.findByRole('button',{name:'تفاصيل ومحادثة'}));
  expect(await screen.findByText('بيانات المحادثة غير مطابقة للطلب.')).toBeInTheDocument();
  expect(screen.queryByText('Foreign message')).not.toBeInTheDocument();
  expect(screen.queryByRole('button',{name:'إرسال العرض'})).not.toBeInTheDocument();
@@ -226,7 +226,7 @@ test('supplier message submission is single flight and uncertain response blocks
  const rfq={_id:'rfq-message',status:'pending',quantity:20,currency:'MAD',productId:{name:'Message product',unit:'piece'}};
  const base=apiRequest.getMockImplementation();let finish;
  apiRequest.mockImplementation((p,o)=>p==='/rfq/supplier'?Promise.resolve({data:[rfq]}):p.endsWith('/thread')?Promise.resolve({rfq,thread:{rfqId:rfq._id,status:'open',messages:[]},offers:[]}):p.endsWith('/messages')?new Promise(resolve=>{finish=resolve;}):base(p,o));
- show();fireEvent.click(await screen.findByRole('button',{name:'طلبات الأسعار',exact:true}));fireEvent.click(await screen.findByRole('button',{name:'تفاصيل ومحادثة'}));
+ show();fireEvent.click(await screen.findByRole('button',{name:/^طلبات جديدة:/}));fireEvent.click(await screen.findByRole('button',{name:'تفاصيل ومحادثة'}));
  const input=await screen.findByLabelText('رسالتك');fireEvent.change(input,{target:{value:'Synthetic supplier message'}});
  fireEvent.submit(input.closest('form'));fireEvent.submit(input.closest('form'));
  expect(apiRequest.mock.calls.filter(([p])=>p.endsWith('/messages'))).toHaveLength(1);
@@ -256,7 +256,7 @@ function targetMock(overrides={}){
   return base(p,o);
  });
 }
-async function openInbox(){fireEvent.click(await screen.findByRole('button',{name:/^الإشعارات/}));return screen.findByRole('button',{name:'فتح الطلب'});}
+async function openInbox(){fireEvent.click(await screen.findByRole('button',{name:/^تنبيهات الحساب:/}));return screen.findByRole('button',{name:'فتح الطلب'});}
 test('notification fetches absent RFQ and verified matching thread before marking read; latest closed state wins',async()=>{
  targetMock();show();const open=await openInbox();fireEvent.click(open);fireEvent.click(open);
  expect(await screen.findByRole('dialog')).toBeInTheDocument();expect(screen.queryByRole('button',{name:'إرسال العرض'})).toBeNull();
@@ -297,7 +297,7 @@ test('supplier sees excluded reviews without false confirmation and refresh fail
  const base=apiRequest.getMockImplementation(),confirmed={_id:'1'.repeat(24),supplierId:user._id,stars:1,comment:'Synthetic confirmed negative',basis:'mutual_confirmation'},excluded={_id:'2'.repeat(24),supplierId:user._id,stars:5,comment:'Synthetic excluded review'};
  let failure=false;
  apiRequest.mockImplementation(async(p,o)=>p==='/suppliers/me/reviews'?failure?Promise.reject(Error('Synthetic review outage')):{data:[confirmed,excluded]}:base(p,o));
- show();fireEvent.click(screen.getByRole('button',{name:'التقييمات',exact:true}));
+ show();fireEvent.click(screen.getByRole('button',{name:'متاجري',exact:true}));fireEvent.click(screen.getByRole('button',{name:'التقييمات',exact:true}));
  await screen.findByText(/Synthetic excluded review/);
  expect(screen.getByText('تعامل أقره الطرفان')).toBeInTheDocument();
  expect(screen.getByText('تقييم غير محتسب في المعدل — أدلة غير كافية للتحقق')).toBeInTheDocument();
@@ -311,7 +311,7 @@ test('supplier sees excluded reviews without false confirmation and refresh fail
 test('reply confirmation can remove unsupported classification without changing the original score or comment',async()=>{
  const base=apiRequest.getMockImplementation(),review={_id:'4'.repeat(24),supplierId:user._id,stars:1,comment:'Synthetic negative kept',basis:'mutual_confirmation'};
  apiRequest.mockImplementation(async(p,o)=>p==='/suppliers/me/reviews'?{data:[review]}:p==='/suppliers/me/reviews/'+review._id+'/reply'?{review:{...review,basis:undefined,reply:{text:o.body.text}}}:base(p,o));
- show();fireEvent.click(screen.getByRole('button',{name:'التقييمات',exact:true}));
+ show();fireEvent.click(screen.getByRole('button',{name:'متاجري',exact:true}));fireEvent.click(screen.getByRole('button',{name:'التقييمات',exact:true}));
  await screen.findByText('تعامل أقره الطرفان');
  fireEvent.change(screen.getByLabelText('رد على التقييم'),{target:{value:'Synthetic reply'}});
  fireEvent.click(screen.getByRole('button',{name:'رد',exact:true}));
@@ -321,10 +321,10 @@ test('reply confirmation can remove unsupported classification without changing 
  expect(screen.getByText(/Synthetic negative kept/)).toBeInTheDocument();
 });
 
-test('owner opens direct conversation inbox in simple office mode',async()=>{
+test('owner opens direct conversation inbox from unified header',async()=>{
  const base=apiRequest.getMockImplementation();
  apiRequest.mockImplementation((p,o)=>p==='/direct-conversations?page=1'?Promise.resolve({actorId:user._id,role:'supplier',page:1,hasNext:false,data:[]}):base(p,o));
- show();fireEvent.click(await screen.findByRole('button',{name:'المحادثات المباشرة'}));await screen.findByText('لا توجد محادثات مباشرة بعد.');
+ show();fireEvent.click(await screen.findByRole('button',{name:/^تنبيهات الرسائل/}));await screen.findByText('لا توجد محادثات مباشرة بعد.');
  expect(apiRequest.mock.calls.some(([p])=>p==='/direct-conversations?page=1')).toBe(true);
 });
 
@@ -336,8 +336,8 @@ test('owner notification opens direct conversation and refreshes unread count',a
  if(p==='/direct-conversations/'+id)return {actorId:user._id,role:'supplier',conversation:{_id:id,productId:pid,productName:'Synthetic owner notice',counterpartName:'Synthetic buyer',lastMessageAt:now},messages:[{clientId:'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',role:'buyer',content:'Synthetic owner inquiry',sentAt:now}],canSend:true};
  if(p==='/notifications/'+nid+'/read'){read=true;return {notification:{...n,readAt:now}}}return base(p,o)
  });
- show();fireEvent.click(await screen.findByRole('button',{name:'الإشعارات (1)'}));fireEvent.click(await screen.findByRole('button',{name:'فتح المحادثة'}));
- await screen.findByText('Synthetic owner inquiry');await screen.findByRole('button',{name:'الإشعارات (0)'});
+ show();fireEvent.click(await screen.findByRole('button',{name:'تنبيهات الحساب: 1'}));fireEvent.click(await screen.findByRole('button',{name:'فتح المحادثة'}));
+ await screen.findByText('Synthetic owner inquiry');await screen.findByRole('button',{name:'تنبيهات الحساب: 0'});
  expect(apiRequest.mock.calls.filter(([p])=>p==='/notifications/'+nid+'/read')).toHaveLength(1);
 });
 
@@ -359,7 +359,7 @@ test('unified home places exactly one camera action immediately after greeting a
 test('supplier RFQ progress reflects only confirmed server state',async()=>{
  const base=apiRequest.getMockImplementation();
  apiRequest.mockImplementation(async(p,o)=>p==='/rfq/supplier'?{data:['pending','responded','accepted','deciding','rejected'].map((status,i)=>({_id:'rfq-'+i,status,quantity:10,productId:{name:'Product '+status,unit:'piece'}}))}:base(p,o));
- show();fireEvent.click(await screen.findByRole('button',{name:'طلبات الأسعار',exact:true}));
+ show();fireEvent.click(await screen.findByRole('button',{name:/^طلبات جديدة:/}));
  await screen.findByRole('heading',{name:'Product accepted'});
  await waitFor(()=>expect(document.querySelectorAll('.supplier-order-progress')).toHaveLength(3));
  expect([...document.querySelectorAll('.supplier-order-progress [aria-current=step]')].map(e=>e.textContent)).toEqual(['طلب جديد','أرسلت الثمن','قبول العرض']);
@@ -390,4 +390,52 @@ test('compact search only finds allowed existing sections and uses canonical nav
  fireEvent.click(result);
  expect(await screen.findByRole('heading',{name:'متاجر الشركة'})).toBeInTheDocument();
  expect(search).toHaveValue('');
+});
+
+
+test('one communication center uses existing direct and RFQ destinations, notifications stay in header',async()=>{
+ const base=apiRequest.getMockImplementation();
+ apiRequest.mockImplementation(async(p,o)=>p==='/direct-conversations?page=1'?{actorId:user._id,role:'supplier',page:1,hasNext:false,data:[]}:p==='/rfq/supplier'?{data:[{_id:'grouped-rfq',status:'pending',quantity:5,productId:{name:'Grouped request'}}]}:base(p,o));
+ show();
+ const sidebar=document.querySelector('.supplier-sidebar');
+ expect(sidebar.querySelectorAll('[data-office-group]')).toHaveLength(6);
+ expect(sidebar.textContent).not.toMatch(/المحادثات المباشرة|طلبات الأسعار|الإشعارات|المسودات|مهام الصور|التقييمات|توثيق المورد/);
+ fireEvent.click(screen.getByRole('button',{name:/^تنبيهات الرسائل/}));
+ await screen.findByText('لا توجد محادثات مباشرة بعد.');
+ expect(screen.getByRole('heading',{name:'الرسائل والطلبات',level:1})).toBeInTheDocument();
+ const nav=document.querySelector('.supplier-section-nav');
+ expect(nav.querySelectorAll('button')).toHaveLength(2);
+ expect(nav.querySelector('[data-section=direct]')).toHaveAttribute('aria-pressed','true');
+ fireEvent.click(nav.querySelector('[data-section=rfq]'));
+ await screen.findByRole('heading',{name:'Grouped request'});
+ expect(document.querySelector('.supplier-section-nav [data-section=rfq]')).toHaveAttribute('aria-pressed','true');
+ expect(document.querySelector('.supplier-inbox')).toBeNull();
+ fireEvent.click(screen.getByRole('button',{name:/^طلبات جديدة:/}));
+ expect(document.querySelectorAll('.supplier-order-list')).toHaveLength(1);
+ fireEvent.click(screen.getByRole('button',{name:/^تنبيهات الحساب:/}));
+ expect(screen.getByRole('heading',{name:/^الإشعارات/,level:1})).toBeInTheDocument();
+ expect(document.querySelector('.supplier-section-nav')).toBeNull();
+});
+test('grouped catalog and store filters remain reachable once without duplicate sidebar entries',async()=>{
+ show();
+ fireEvent.click(screen.getByRole('button',{name:'منتجاتي',exact:true}));
+ expect(document.querySelectorAll('.supplier-section-nav button')).toHaveLength(3);
+ fireEvent.click(screen.getByRole('button',{name:'المسودات',exact:true}));
+ expect(await screen.findByRole('heading',{name:'منتج المورد الخاص'})).toBeInTheDocument();
+ expect(document.querySelector('.supplier-sidebar [data-office-group=products]')).toHaveAttribute('aria-pressed','true');
+ fireEvent.click(screen.getByRole('button',{name:'متاجري',exact:true}));
+ expect(document.querySelectorAll('.supplier-section-nav button')).toHaveLength(3);
+ fireEvent.click(screen.getByRole('button',{name:'توثيق المورد',exact:true}));
+ expect(screen.getByRole('heading',{name:'طلب مراجعة وتوثيق المورد'})).toBeInTheDocument();
+});
+test('staff RFQ permission exposes only its authorized communication destination',async()=>{
+ const staff={...user,role:'staff',organizationId:'org-test',permissions:['manage_rfq']},base=apiRequest.getMockImplementation();
+ apiRequest.mockImplementation(async(p,o)=>p==='/suppliers/me/profile'?staff:base(p,o));
+ render(<LanguageProvider><SupplierDashboard supplier={staff} onBack={()=>{}} onLogout={()=>{}}/></LanguageProvider>);
+ fireEvent.click(screen.getByRole('button',{name:/^تنبيهات الرسائل/}));
+ expect(screen.getByRole('heading',{name:'طلبات الأسعار الواردة'})).toBeInTheDocument();
+ expect(document.querySelector('.supplier-section-nav')).toBeNull();
+ expect(document.querySelector('.supplier-inbox')).toBeNull();
+ expect(screen.queryByRole('button',{name:'منتجاتي',exact:true})).toBeNull();
+ expect(apiRequest.mock.calls.some(([p])=>p.startsWith('/direct-conversations'))).toBe(false);
 });
