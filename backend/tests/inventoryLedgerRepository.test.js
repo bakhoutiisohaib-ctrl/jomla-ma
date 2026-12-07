@@ -30,6 +30,7 @@ afterAll(async()=>{await mongoose.disconnect();if(mongo)await mongo.stop()},1200
 test('crosses old 256-event limit through real writes; old receipt and reservation survive',async()=>{
  const input=initial(),opening=await open(input),p=opening.positionId
  const original={type:'reserve',quantity:'20',reservationId:'ORDER-1',key:k()}
+ await repo.authorizeReservation(aid(owner),p,{reservationId:'ORDER-1',quantity:'20'})
  const reserved=await repo.move(aid(owner),p,original)
  const start=await heads.findOne({_id:p})
  for(let i=0;i<270;i++)await move(p,'receive','1')
@@ -287,4 +288,55 @@ test('concurrent grant revisions elect one winner; unknown rights and all reject
  const r=await Promise.allSettled([grant(actor,['view']),grant(actor,['receive'])])
  expect(r.filter(x=>x.status==='fulfilled')).toHaveLength(1)
  expect(r.find(x=>x.status==='rejected').reason.code).toBe('GRANT_REVISION_CONFLICT')
+})
+
+test('owner manual authorization is mandatory, exact, scoped and single-use',async()=>{
+ const {positionId:p}=await open(),otherPosition=await open(),foreign=await open(initial(),other)
+ const actor=aid(owner),r='MANUAL-'+(++seq)
+ await expect(move(p,'reserve','20',{reservationId:r})).rejects.toMatchObject({code:'RESERVATION_NOT_AUTHORIZED'})
+ const a=await repo.authorizeReservation(actor,p,{reservationId:r,quantity:'20'})
+ expect(a).toEqual({reservationId:r,positionId:p,quantity:20,replayed:false})
+ expect(await repo.authorizeReservation(actor,p,{reservationId:r,quantity:'20'})).toEqual({...a,replayed:true})
+ await expect(repo.authorizeReservation(actor,p,{reservationId:r,quantity:'21'})).rejects.toMatchObject({code:'IDEMPOTENCY_CONFLICT'})
+ await expect(repo.authorizeReservation(actor,otherPosition.positionId,{reservationId:r,quantity:'20'})).rejects.toMatchObject({code:'RESERVATION_NOT_AUTHORIZED'})
+ await expect(repo.authorizeReservation(actor,foreign.positionId,{reservationId:r,quantity:'20'})).rejects.toMatchObject({code:'NOT_FOUND'})
+ await expect(move(p,'reserve','21',{reservationId:r})).rejects.toMatchObject({code:'RESERVATION_QUANTITY_MISMATCH'})
+ await expect(move(p,'fulfill','1',{reservationId:r})).rejects.toMatchObject({code:'RESERVATION_NOT_STARTED'})
+ await move(p,'reserve','20',{reservationId:r})
+ await move(p,'fulfill','12',{reservationId:r})
+ await move(p,'release','8',{reservationId:r})
+ await expect(move(p,'reserve','20',{reservationId:r})).rejects.toMatchObject({code:'RESERVATION_ALREADY_USED'})
+ expect(await repo.audit(actor,p)).toMatchObject({eventCount:4,balance:{onHand:88,reserved:0,available:88}})
+})
+test('concurrent different keys cannot reserve the same authorization twice',async()=>{
+ const {positionId:p}=await open(),r='RACE-'+(++seq)
+ await repo.authorizeReservation(aid(owner),p,{reservationId:r,quantity:'30'})
+ const results=await Promise.allSettled(Array.from({length:8},()=>move(p,'reserve','30',{reservationId:r})))
+ expect(results.filter(x=>x.status==='fulfilled')).toHaveLength(1)
+ expect(results.filter(x=>x.status==='rejected').every(x=>x.reason.code==='RESERVATION_ALREADY_USED')).toBe(true)
+ expect(await repo.audit(aid(owner),p)).toMatchObject({eventCount:2,balance:{onHand:100,reserved:30,available:70}})
+})
+test('staff cannot authorize reservations, and foreign company cannot reuse an authorization',async()=>{
+ const {actor}=await employee(),{positionId:p}=await open(),foreign=await open(initial(),other),r='SCOPE-'+(++seq)
+ await grant(actor,['view','register','receive','issue','reconcile'])
+ await expect(repo.authorizeReservation(actor,p,{reservationId:r,quantity:'20'})).rejects.toMatchObject({code:'FORBIDDEN'})
+ await repo.authorizeReservation(aid(owner),p,{reservationId:r,quantity:'20'})
+ await expect(repo.move(aid(other),foreign.positionId,{type:'reserve',reservationId:r,quantity:'20',key:k()})).rejects.toMatchObject({code:'RESERVATION_NOT_AUTHORIZED'})
+ expect(await repo.get(aid(other),foreign.positionId)).toMatchObject({reserved:0})
+})
+test('authorization registration retries after durable response loss; damaged definition is rejected',async()=>{
+ const {positionId:p}=await open(),r='LOST-AUTH-'+(++seq),actor=aid(owner)
+ const coll=mongoose.connection.db.collection('inventory_reservation_authorizations_i1c'),proto=Object.getPrototypeOf(coll),original=proto.insertOne
+ jest.spyOn(proto,'insertOne').mockImplementation(async function(...args){
+  const a=await original.apply(this,args)
+  if(this.collectionName==='inventory_reservation_authorizations_i1c'){jest.restoreAllMocks();throw Object.assign(Error('lost'),{code:'LOST'})}
+  return a
+ })
+ await expect(repo.authorizeReservation(actor,p,{reservationId:r,quantity:'20'})).rejects.toMatchObject({code:'LOST'})
+ expect(await repo.authorizeReservation(actor,p,{reservationId:r,quantity:'20'})).toMatchObject({replayed:true})
+ await move(p,'reserve','20',{reservationId:r})
+ await coll.updateOne({positionId:p,reservationId:r},{$set:{quantity:50}})
+ await expect(move(p,'release','1',{reservationId:r})).rejects.toMatchObject({code:'CORRUPT_LEDGER'})
+ await expect(repo.audit(actor,p)).rejects.toMatchObject({code:'CORRUPT_LEDGER'})
+ expect((await heads.findOne({_id:p})).revision).toBe(1)
 })

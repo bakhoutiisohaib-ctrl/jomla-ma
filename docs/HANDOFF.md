@@ -1,3 +1,5 @@
+2026-12-07 - Inventory I1C.2A owner manual reservation authorization: 73/73 isolated tests in 3 suites; 4 new cases, exact quantity/position, single use, concurrent duplicate prevention. Commercial source mapping, revocation race and operational recovery still open; no activation. See INVENTORY_I1C2A_RESERVATION_AUTH.md.
+
 2026-12-07 - Inventory I1C.1 scoped staff access: 69/69 isolated tests in 3 suites, 6 new authorization cases. Not mounted; concurrent revocation semantics, grant audit/readback, verified reservations and operational recovery remain open. See INVENTORY_I1C1_STAFF_ACCESS.md.
 
 2026-12-07 - Inventory I1B.2 private item/warehouse registry and enforced measurement/scope: 63/63 isolated tests in 3 suites including 9 new cases. Internal only; staff, verified reservation source, lifecycle/linking/transfers, operational recovery and canonical activation remain open. See INVENTORY_I1B2_PRIVATE_REGISTRY.md.

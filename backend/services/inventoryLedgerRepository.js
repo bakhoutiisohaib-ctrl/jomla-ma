@@ -58,11 +58,36 @@ async function createInventoryLedgerRepository({connection,Supplier,Organization
  const heads=connection.db.collection('inventory_heads_i1b')
  const events=connection.db.collection('inventory_events_i1b')
  const registry=createInventoryRegistry(connection)
+ const authorizations=connection.db.collection('inventory_reservation_authorizations_i1c')
  await registry.init()
  // _id is the permanent idempotency identity. Unique revision prevents forks.
  await events.createIndex({positionId:1,revision:1},{unique:true,name:'position_revision_unique',writeConcern:WC})
  await events.createIndex({positionId:1,'command.reservationId':1,revision:-1},{name:'position_reservation_history',writeConcern:WC})
  const filter=(s,p)=>({...s,_id:digest(p)})
+ const authorizationId=(s,r)=>hash([s.ownerId,s.organizationId,r])
+ const authorizationPayload=a=>[a._id,a.ownerId,a.organizationId,a.positionId,a.reservationId,a.quantity,a.source,a.actorId,a.createdAt]
+ async function authorization(s,h,r){
+  const a=await authorizations.findOne({...s,_id:authorizationId(s,r)})
+  if(!a||a.positionId!==h._id)fail('RESERVATION_NOT_AUTHORIZED')
+  check(a.version===1&&a.reservationId===r&&a.source==='owner_manual'&&a.actorId===s.ownerId&&Number.isSafeInteger(a.quantity)&&a.quantity>0&&Number.isFinite(Date.parse(a.createdAt))&&a.definitionHash===hash(authorizationPayload(a)))
+  return a
+ }
+ async function authorizeReservation(actorId,p,input){
+  const s=await scope(actorId)
+  shape(input,['reservationId','quantity'])
+  const r=code(input.reservationId),h=await load(s,p),q=parseQuantity(input.quantity,h.scale)
+  if(!q)fail('INVALID_QUANTITY')
+  const a={_id:authorizationId(s,r),...s,version:1,positionId:p,reservationId:r,quantity:q,source:'owner_manual',actorId,createdAt:new Date().toISOString()}
+  a.definitionHash=hash(authorizationPayload(a))
+  await access.check(actorId,'owner',s)
+  try{await authorizations.insertOne(a,{writeConcern:WC});return {reservationId:r,positionId:p,quantity:q,replayed:false}}
+  catch(e){if(e.code!==11000)throw e}
+  const prior=await authorization(s,h,r)
+  if(prior.quantity!==q)fail('IDEMPOTENCY_CONFLICT')
+  const ack=await authorizations.updateOne({...s,_id:a._id,definitionHash:prior.definitionHash},{$set:{replayFence:randomUUID()}},{writeConcern:WC})
+  if(ack.matchedCount!==1)fail('CORRUPT_LEDGER')
+  return {reservationId:r,positionId:p,quantity:q,replayed:true}
+ }
  const eventFilter=h=>({positionId:h._id,ownerId:h.ownerId,organizationId:h.organizationId})
  async function fence(h){
   const ack=await heads.updateOne(filter(hScope(h),h._id),{$set:{replayFence:randomUUID()}},{writeConcern:WC})
@@ -130,6 +155,7 @@ async function createInventoryLedgerRepository({connection,Supplier,Organization
    const h=await load(s,p)
    const quantity=parseQuantity(input.quantity,h.scale)
    const command={type:input.type,quantity,...(scoped?{reservationId:code(input.reservationId)}:{})}
+   const approved=scoped?await authorization(s,h,command.reservationId):null
    const prior=await events.findOne({...eventFilter(h),_id:receiptId(p,k)})
    if(prior){
     verifyEvent(prior,h)
@@ -143,6 +169,10 @@ async function createInventoryLedgerRepository({connection,Supplier,Organization
    if(scoped){
     const previous=await events.findOne({...eventFilter(h),'command.reservationId':command.reservationId,revision:{$lte:h.revision}},{sort:{revision:-1}})
     if(previous){verifyEvent(previous,h);remaining=previous.remaining}else remaining=0
+    if(command.type==='reserve'){
+     if(previous)fail('RESERVATION_ALREADY_USED')
+     if(quantity!==approved.quantity)fail('RESERVATION_QUANTITY_MISMATCH')
+    }else if(!previous)fail('RESERVATION_NOT_STARTED')
    }
    const t=transitionStock(h,{type:command.type,quantity,...(scoped?{reservationRemaining:remaining}:{})})
    if(!Number.isSafeInteger(h.revision+1))fail('REVISION_OVERFLOW')
@@ -170,7 +200,15 @@ async function createInventoryLedgerRepository({connection,Supplier,Organization
      const c=e.command,scoped=SCOPED.includes(c.type)
      let t
      try{t=transitionStock(balance,{type:c.type,quantity:c.quantity,...(scoped?{reservationRemaining:reservations.get(c.reservationId)||0}:{})})}catch{fail('CORRUPT_LEDGER')}
-     if(scoped){check(t.reservationRemaining===e.remaining);if(e.remaining)reservations.set(c.reservationId,e.remaining);else reservations.delete(c.reservationId)}
+     if(scoped){
+      let approved
+      try{approved=await authorization(hScope(h),h,c.reservationId)}catch{fail('CORRUPT_LEDGER')}
+      if(c.type==='reserve'){check(!reservations.has(c.reservationId)&&c.quantity===approved.quantity)}
+      else check(reservations.has(c.reservationId))
+      check(t.reservationRemaining===e.remaining)
+      // Keep zero entries to detect an attempt to reopen a completed reservation.
+      reservations.set(c.reservationId,e.remaining)
+     }
      balance=t.after
     }
     check(same(balance,e.after));revision=e.revision;previousHash=e.eventHash
@@ -189,7 +227,7 @@ async function createInventoryLedgerRepository({connection,Supplier,Organization
   await access.check(actorId,'view',s)
   return {snapshotRevision:h.revision,rows:page.map(({revision,actorId,at,command,before,after})=>({revision,actorId,at,command,before,after})),next:rows.length>limit?page.at(-1).revision:null}
  }
- return {open,get,move,audit,history,
+ return {open,get,move,audit,history,authorizeReservation,
   setStaffGrant:access.setGrant,
   registerItem:async(actorId,input)=>registry.register(await scope(actorId,'register'),'item',input),
   registerWarehouse:async(actorId,input)=>registry.register(await scope(actorId),'warehouse',input),
