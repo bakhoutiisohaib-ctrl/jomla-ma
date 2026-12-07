@@ -115,13 +115,13 @@ html[lang=ar] .atlas-supplier {--supplier-font:"Jomla V49 Plex","Jomla V49 Inter
 .office-setup {margin-top:12px}.office-setup summary{cursor:pointer;font-size:13px}
 @media(max-width:900px) {
  .office-daily{grid-template-columns:1fr;gap:9px;padding:11px;background:#fff;border:1px solid #dce6dc;border-radius:14px}
- .office-tasks,.office-work{display:contents}
- .office-tasks>h2{order:0;margin:0}
- .office-priority{order:1;margin:0}
- .office-start{order:2}
- .office-task-body{order:3}
+ .office-daily .office-tasks,.office-daily .office-work{display:contents}
+ .office-daily .office-tasks>h2{order:0;margin:0}
+ .office-daily .office-priority{order:1;margin:0}
+ .office-daily .office-start{order:2}
+ .office-daily .office-task-body{order:3}
  .office-work>.office-tile{order:4}
- .office-draft{order:5}.office-verify{order:6}
+ .office-daily .office-draft{order:5}.office-daily .office-verify{order:6}
  .office-priority .office-tile{flex-wrap:wrap;gap:6px;padding:10px;min-height:92px}
  .office-priority .office-tile>span:nth-child(2){flex-basis:100%;order:2}
  .office-priority .office-icon{width:37px;height:37px;flex-basis:37px}
@@ -274,4 +274,47 @@ html[lang=ar] .atlas-supplier {--supplier-font:"Jomla V49 Plex","Jomla V49 Inter
  .office-metrics .office-tile>.office-icon {grid-column:1;grid-row:1}
  .office-metrics .office-tile>b {grid-column:2;grid-row:1;margin:0}
  .office-metrics .office-tile>span:nth-child(2) {grid-column:1/-1;grid-row:2;width:100%}
+}
+
+/* Owner-approved unified-office checkpoint. Only the supplier shell/home changes. */
+.atlas-supplier[data-office-mode=unified]{background:#f3f5f9}
+.atlas-supplier[data-office-mode=unified] .supplier-header{gap:10px}
+.atlas-supplier[data-office-mode=unified] .supplier-top-actions{display:flex;align-items:center;gap:10px;flex:1;min-width:0;flex-wrap:wrap}
+.supplier-office-search{position:relative;display:flex;align-items:center;gap:7px;border:1px solid #dce6dc;border-radius:12px;background:#fff;padding:0 10px;width:clamp(150px,20vw,260px);max-width:100%}
+.supplier-office-search input{width:100%;min-width:0;border:0;background:transparent;min-height:44px;font-size:13px;outline-offset:2px}
+.supplier-office-search .atlas-icon{flex:none;width:17px;height:17px}
+.supplier-office-search-results{position:absolute;top:100%;inset-inline:0;background:white;box-shadow:0 8px 24px #18342d25;border:1px solid #dce6dc;border-radius:10px;z-index:50;display:grid;padding:5px}
+.supplier-office-search-results button{text-align:start;white-space:normal}
+.supplier-office-shortcuts{display:flex;align-items:center;gap:8px}
+.supplier-header .supplier-office-shortcut{min-width:44px;min-height:44px;display:flex;flex-direction:column;gap:2px;align-items:center;justify-content:center;border:1px solid #e1e7e1;border-radius:12px;padding:7px 9px;background:white}
+.supplier-office-shortcut small{font-size:10px;line-height:1.2;white-space:nowrap}
+.supplier-header .supplier-office-shortcut>span{top:-4px;inset-inline-end:-4px;line-height:18px;text-align:center;padding:0 3px}
+.office-unified{display:grid;gap:14px;min-width:0}
+.office-unified .office-greeting{margin:0}
+.office-unified .office-start{min-height:92px;background:#e3eee3;border:1px solid #c4d9c9;border-radius:18px;padding:14px}
+.office-unified .office-start .office-icon{width:58px;height:58px;flex-basis:58px;background:#285b45;color:white;border-radius:16px}
+.office-unified .office-start .office-icon svg{width:32px;height:32px}
+.office-unified-summary{background:linear-gradient(120deg,#102e26,#164b3b);border:1px solid #28614f;color:white;border-radius:20px;padding:20px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.office-unified-summary>div{min-inline-size:0;flex:1 1 210px}
+.office-unified-summary strong{font-size:18px}
+.office-unified-summary p{margin:3px 0;color:#c7e3d5;font-size:12px}
+.supplier-content .office-unified-summary button{display:flex;align-items:center;justify-content:center;gap:8px;inline-size:max-content;max-inline-size:100%;flex:0 0 auto;white-space:nowrap;background:#d4efdf;color:#164b3b;border:0;border-radius:12px;padding:8px 13px}
+.office-unified-summary button .atlas-icon{inline-size:20px;block-size:20px;flex:0 0 20px}
+.office-unified .office-metrics{grid-template-columns:repeat(auto-fit,minmax(140px,1fr));margin:0}
+.office-unified .office-metrics .office-tile{border-radius:16px}
+.office-unified .office-analysis{margin:0}
+.office-unified .office-analysis summary{cursor:pointer;font-weight:600}
+.office-unified .office-tasks{min-width:0}
+.office-unified .office-task-body{min-width:0}
+@media(max-width:700px){
+ .atlas-supplier[data-office-mode=unified] .supplier-top-actions{flex-basis:100%;order:2;gap:8px}
+ .atlas-supplier[data-office-mode=unified] .supplier-header nav{margin-inline-start:auto}
+ .supplier-office-search{width:auto;flex:1 1 130px}
+ .supplier-office-shortcuts{gap:5px}
+ .supplier-header .supplier-office-shortcut{padding:5px;min-width:44px}
+ .supplier-office-shortcut small{font-size:9px}
+ .office-unified .office-start{min-height:78px;padding:10px}
+ .office-unified .office-start .office-icon{width:49px;height:49px;flex-basis:49px}
+ .office-unified .office-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .office-unified-summary{padding:15px}
 }

@@ -145,29 +145,27 @@ test('leaving the editor offers stay or explicit discard without auto-saving or 
 })
 
 
-test('office starts simple, advanced tools remain accessible and returning to simple keeps the current editor',async()=>{
+test('unified office exposes tools without mode switching and preserves editor leave protection',async()=>{
  show();
- expect(screen.getByRole('button',{name:'مبسط'})).toHaveAttribute('aria-pressed','true');
- expect(screen.queryByRole('button',{name:'توثيق المورد',exact:true})).not.toBeInTheDocument();
- fireEvent.click(screen.getByRole('button',{name:'متقدم'}));
+ expect(screen.queryByRole('button',{name:'مبسط'})).not.toBeInTheDocument();
+ expect(screen.queryByRole('button',{name:'متقدم'})).not.toBeInTheDocument();
  fireEvent.click(screen.getByRole('button',{name:'توثيق المورد',exact:true}));
  expect(screen.getByRole('heading',{name:'طلب مراجعة وتوثيق المورد'})).toBeInTheDocument();
- fireEvent.click(screen.getByRole('button',{name:'مبسط'}));
- expect(screen.getByRole('heading',{name:'مكتبي'})).toBeInTheDocument();
+ fireEvent.click(screen.getByRole('button',{name:'مكتبي',exact:true}));
  fireEvent.click(screen.getByRole('button',{name:'إضافة منتج',exact:true}));
  fireEvent.click(screen.getByRole('button',{name:/^2 الاسم/}));fireEvent.change(screen.getByLabelText('عنوان المنتج'),{target:{value:'Synthetic unsaved'}});
- fireEvent.click(screen.getByRole('button',{name:'متقدم'}));
- fireEvent.click(screen.getByRole('button',{name:'مبسط'}));
+ fireEvent.click(screen.getByRole('button',{name:/^طلبات جديدة:/}));
+ expect(screen.getByRole('alert')).toHaveTextContent('ستفقد المدخلات غير المحفوظة');
+ fireEvent.click(screen.getByRole('button',{name:'البقاء في المحرر'}));
  expect(screen.getByLabelText('عنوان المنتج')).toHaveValue('Synthetic unsaved');
  await act(async()=>{});
 });
 
-test('advanced mode cannot expose staff capabilities',async()=>{
+test('unified navigation cannot expose staff capabilities',async()=>{
  const staff={...user,role:'staff',permissions:[]};
  const base=apiRequest.getMockImplementation();
  apiRequest.mockImplementation(async(p,o)=>p==='/suppliers/me/profile'?staff:base(p,o));
  render(<LanguageProvider><SupplierDashboard supplier={staff} onBack={()=>{}} onLogout={()=>{}}/></LanguageProvider>);
- fireEvent.click(screen.getByRole('button',{name:'متقدم'}));
  expect(screen.queryByRole('button',{name:'توثيق المورد',exact:true})).not.toBeInTheDocument();
  expect(screen.queryByRole('button',{name:'مهام الصور',exact:true})).not.toBeInTheDocument();
  await act(async()=>{});
@@ -182,10 +180,9 @@ test('office counts use pagination totals and failed RFQ reads do not show zero'
  });
  show();
  await screen.findByText('Synthetic RFQ load failure');
- expect(document.querySelector('.office-orders b')).toHaveTextContent('—');
- fireEvent.click(screen.getByRole('button',{name:'متقدم'}));
+ expect(screen.getByRole('button',{name:'طلبات جديدة: —'})).toBeInTheDocument();
  expect(document.querySelector('.office-metrics').textContent).toContain('103');
- expect(document.querySelectorAll('.office-metrics .office-tile b')[1]).toHaveTextContent('—');
+ expect(screen.getByRole('button',{name:'طلبات جديدة: —'})).toBeInTheDocument();
 });
 
 test('notification summary uses the server total, not the bounded inbox length',async()=>{
@@ -300,7 +297,7 @@ test('supplier sees excluded reviews without false confirmation and refresh fail
  const base=apiRequest.getMockImplementation(),confirmed={_id:'1'.repeat(24),supplierId:user._id,stars:1,comment:'Synthetic confirmed negative',basis:'mutual_confirmation'},excluded={_id:'2'.repeat(24),supplierId:user._id,stars:5,comment:'Synthetic excluded review'};
  let failure=false;
  apiRequest.mockImplementation(async(p,o)=>p==='/suppliers/me/reviews'?failure?Promise.reject(Error('Synthetic review outage')):{data:[confirmed,excluded]}:base(p,o));
- show();fireEvent.click(screen.getByRole('button',{name:'متقدم'}));fireEvent.click(screen.getByRole('button',{name:'التقييمات',exact:true}));
+ show();fireEvent.click(screen.getByRole('button',{name:'التقييمات',exact:true}));
  await screen.findByText(/Synthetic excluded review/);
  expect(screen.getByText('تعامل أقره الطرفان')).toBeInTheDocument();
  expect(screen.getByText('تقييم غير محتسب في المعدل — أدلة غير كافية للتحقق')).toBeInTheDocument();
@@ -314,7 +311,7 @@ test('supplier sees excluded reviews without false confirmation and refresh fail
 test('reply confirmation can remove unsupported classification without changing the original score or comment',async()=>{
  const base=apiRequest.getMockImplementation(),review={_id:'4'.repeat(24),supplierId:user._id,stars:1,comment:'Synthetic negative kept',basis:'mutual_confirmation'};
  apiRequest.mockImplementation(async(p,o)=>p==='/suppliers/me/reviews'?{data:[review]}:p==='/suppliers/me/reviews/'+review._id+'/reply'?{review:{...review,basis:undefined,reply:{text:o.body.text}}}:base(p,o));
- show();fireEvent.click(screen.getByRole('button',{name:'متقدم'}));fireEvent.click(screen.getByRole('button',{name:'التقييمات',exact:true}));
+ show();fireEvent.click(screen.getByRole('button',{name:'التقييمات',exact:true}));
  await screen.findByText('تعامل أقره الطرفان');
  fireEvent.change(screen.getByLabelText('رد على التقييم'),{target:{value:'Synthetic reply'}});
  fireEvent.click(screen.getByRole('button',{name:'رد',exact:true}));
@@ -345,18 +342,19 @@ test('owner notification opens direct conversation and refreshes unread count',a
 });
 
 
-test('reference simple office has one add action and advanced view replaces daily tasks',async()=>{
+test('unified home places exactly one camera action immediately after greeting and no chart',async()=>{
  show();
  expect(screen.getAllByRole('button',{name:'إضافة منتج',exact:true})).toHaveLength(1);
+ expect(document.querySelector('.office-greeting').nextElementSibling).toHaveClass('office-start');
+ expect(document.querySelector('.office-start svg')).toBeInTheDocument();
  expect(screen.getByRole('heading',{name:'شنو خاصك تدير اليوم؟'})).toBeVisible();
- expect(document.querySelector('.office-metrics')).toBeNull();
- fireEvent.click(screen.getByRole('button',{name:'متقدم'}));
- expect(document.querySelector('.office-daily')).toBeNull();
  expect(document.querySelector('.office-metrics')).toBeVisible();
- expect(screen.getAllByRole('button',{name:'إضافة منتج',exact:true})).toHaveLength(1);
+ expect(document.querySelector('.supplier-mode')).toBeNull();
+ expect(document.querySelector('.office-unified canvas')).toBeNull();
+ fireEvent.click(screen.getByRole('button',{name:'إضافة منتج',exact:true}));
+ expect(screen.getByLabelText('التقاط صورة بالكاميرا')).toHaveAttribute('capture','environment');
  await act(async()=>{});
 });
-
 
 test('supplier RFQ progress reflects only confirmed server state',async()=>{
  const base=apiRequest.getMockImplementation();
@@ -368,20 +366,28 @@ test('supplier RFQ progress reflects only confirmed server state',async()=>{
  expect(document.querySelectorAll('.supplier-order-card')).toHaveLength(5);
 });
 
-test('advanced office places optional verification and confirmed pending request before metrics',async()=>{
+test('unified office only shows confirmed pending requests and retains real verification controls',async()=>{
  localStorage.setItem('jomla_lang','en');
  const base=apiRequest.getMockImplementation();
  let failed=false;
  apiRequest.mockImplementation(async(p,o)=>p==='/rfq/supplier'?(failed?Promise.reject(new Error('Synthetic unavailable')):{data:[{_id:'fixture-priority',status:'pending',quantity:20,productId:{name:'Fixture product'}}]}):base(p,o));
  show();
- fireEvent.click(screen.getByRole('button',{name:'Advanced'}));
- const alert=await screen.findByRole('button',{name:/You have a new quote request waiting/});
- const metrics=document.querySelector('.office-metrics');
- expect(document.querySelector('.office-verify').compareDocumentPosition(alert)&Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
- expect(alert.compareDocumentPosition(metrics)&Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
- expect(alert).toHaveTextContent('Fixture product');
+ const task=await screen.findByRole('button',{name:/Fixture product/});
+ expect(task).toBeVisible();
+ expect(document.querySelector('.office-verify')).toBeVisible();
+ expect(screen.getByRole('button',{name:'New requests: 1'})).toBeInTheDocument();
  failed=true;
  fireEvent.click(screen.getByRole('button',{name:'Refresh workspace'}));
- await waitFor(()=>expect(screen.queryByRole('button',{name:/You have a new quote request waiting/})).not.toBeInTheDocument());
- expect(document.querySelectorAll('.office-metrics .office-tile b')[1]).toHaveTextContent('\u2014');
+ await waitFor(()=>expect(screen.queryByRole('button',{name:/Fixture product/})).not.toBeInTheDocument());
+ expect(screen.getByRole('button',{name:'New requests: —'})).toBeInTheDocument();
+});
+test('compact search only finds allowed existing sections and uses canonical navigation',async()=>{
+ show();
+ const search=screen.getByRole('textbox',{name:'بحث في أقسام المكتب'});
+ fireEvent.change(search,{target:{value:'متاجري'}});
+ const result=document.querySelector('.supplier-office-search-results button');
+ expect(result).toHaveTextContent('متاجري');
+ fireEvent.click(result);
+ expect(await screen.findByRole('heading',{name:'متاجر الشركة'})).toBeInTheDocument();
+ expect(search).toHaveValue('');
 });

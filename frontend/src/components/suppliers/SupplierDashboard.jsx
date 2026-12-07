@@ -19,7 +19,7 @@ import DirectConversationPanel,{DirectNoticeDialog,isDirectNotice} from '../comm
 import SupplierReviewReply from './SupplierReviewReply';
 import { reviewBasisLabel, validReviewRows, validReviewStars } from '../reviews/reviewPresentation';
 import JobsPanel from './JobsPanel';
-import { SupplierHeader, SupplierSidebar, advancedSupplierTabs } from './SupplierWorkspace';
+import { SupplierHeader, SupplierSidebar } from './SupplierWorkspace';
 import SupplierOfficeOverview from './SupplierOfficeOverview';
 import SupplierOfferForm from './SupplierOfferForm';
 import SourcingOfferForm from './SourcingOfferForm';
@@ -43,7 +43,7 @@ function SupplierContent({
   const [profile, setProfile] = useState(supplier),
     [tab, setTab] = useState('overview'),
     [revision, setRevision] = useState(0);
-  const [advanced, setAdvanced] = useState(false), [loadedMetrics, setLoadedMetrics] = useState({}), [storeTotal, setStoreTotal] = useState(null);
+  const [loadedMetrics, setLoadedMetrics] = useState({}), [storeTotal, setStoreTotal] = useState(null);
   const [products, setProducts] = useState([]),
     [stores, setStores] = useState([]),
     [rfqs, setRfqs] = useState([]),
@@ -321,7 +321,6 @@ function SupplierContent({
     cancelTarget();setNoticeReadError('');sourcingContext.current.generation++;sourcingContext.current.controller?.abort();
     setPendingTab(null);
     if (key === 'market') { onBack?.(); return; }
-    if(advancedSupplierTabs.includes(key)) setAdvanced(true);
     setTab(key); setPage(1); setError(''); setMessage('');
     if (key === 'add') { setEditing(null); setRecoveredDraft(null); }
   }
@@ -330,24 +329,20 @@ function SupplierContent({
     if (tab === 'add') { setPendingTab(key); return; }
     moveTab(key);
   }
-  function changeMode(value) {
-    setAdvanced(value);
-    if (!value && advancedSupplierTabs.includes(tab)) moveTab('overview');
-  }
   const listReady = tab === 'drafts' ? draftReady && !draftLoading : Boolean(loadedMetrics.products);
   const listProducts = !listReady ? [] : tab === 'drafts' ? drafts.slice((page - 1) * 12, page * 12) : products;
   const listPages = tab === 'drafts' ? Math.ceil(drafts.length / 12) : pages;
   useEffect(()=>{if (['products','drafts'].includes(tab) && listReady && page>Math.max(1,listPages)) setPage(Math.max(1,listPages));},[tab,listReady,page,listPages]);
-  return <div className="atlas-supplier" data-office-mode={advanced?"advanced":"simple"} data-office-tab={tab}><SupplierHeader title={tabs.find(([key])=>key===tab)?.[1]} advanced={advanced} onModeChange={changeMode} unread={unread} onNotifications={()=>chooseTab('notifications')} onBack={()=>chooseTab('market')} onLogout={onLogout}>
+  return <div className="atlas-supplier" data-office-mode="unified" data-office-tab={tab}><SupplierHeader title={tabs.find(([key])=>key===tab)?.[1]} tabs={tabs} onTab={chooseTab} unread={unread} requestCount={metric("rfq",rfqs.filter(r=>r.status==="pending").length)} messageCount={metric("notifications",notifications.filter(n=>!n.readAt&&isDirectNotice(n)).length)} onNotifications={()=>chooseTab('notifications')} onBack={()=>chooseTab('market')} onLogout={onLogout}>
       {tab!=='add'&&<button type="button" className="supplier-refresh" disabled={busy} onClick={refresh} aria-label={l('\u062a\u062d\u062f\u064a\u062b \u0645\u0633\u0627\u062d\u0629 \u0627\u0644\u0639\u0645\u0644',"Actualiser l'espace",'Refresh workspace')}>{l('\u062a\u062d\u062f\u064a\u062b','Actualiser','Refresh')}</button>}
-      {can('manage_products')&&tab!=='add'&&(tab!=='overview'||advanced)&&<button className="primary" onClick={()=>chooseTab('add')}>{l('إضافة منتج','Ajouter un produit','Add product')}</button>}
+      {can('manage_products')&&tab!=='add'&&tab!=='overview'&&<button className="primary" onClick={()=>chooseTab('add')}>{l('إضافة منتج','Ajouter un produit','Add product')}</button>}
       {profile.role==='admin'&&<button onClick={onGoAdmin}>{l('الإشراف','Administration','Administration')}</button>}
     </SupplierHeader>
-    <div className="supplier-shell"><SupplierSidebar profile={profile} tabs={tabs} tab={tab} onTab={chooseTab} advanced={advanced}/><main id="supplier-main" tabIndex="-1" className="supplier-content">
+    <div className="supplier-shell"><SupplierSidebar profile={profile} tabs={tabs} tab={tab} onTab={chooseTab}/><main id="supplier-main" tabIndex="-1" className="supplier-content">
     {pendingTab && <section className="supplier-leave-warning" role="alert"><strong>{l('احفظ مسودتك قبل المغادرة','Enregistrez votre brouillon avant de quitter')}</strong><p>{l('ستفقد المدخلات غير المحفوظة إذا غادرت المحرر. يمكنك البقاء وحفظ مسودة، أو المغادرة دون حفظ.', 'Les saisies non enregistrées seront perdues. Restez pour enregistrer un brouillon, ou quittez sans enregistrer.')}</p><div className="actions"><button onClick={()=>setPendingTab(null)}>{l('البقاء في المحرر','Rester dans l’éditeur')}</button><button onClick={()=>moveTab(pendingTab)}>{l('مغادرة دون حفظ','Quitter sans enregistrer')}</button></div></section>}
     <Notice error>{error}</Notice>{!selected&&!quoteTarget&&<Notice error>{noticeReadError}</Notice>}<Notice>{message}</Notice>
     {tab === 'wholesale' && can('manage_products') && <WholesaleWorkspace />}
-    {tab==='overview'&&<SupplierOfficeOverview advanced={advanced} profile={profile} can={can} metric={metric} total={total} storeTotal={storeTotal} rfqs={rfqs} notifications={notifications} analytics={analytics} failedJobs={failedJobs} products={products} onTab={chooseTab} onRequest={openThread}/>}
+    {tab==='overview'&&<SupplierOfficeOverview profile={profile} can={can} metric={metric} total={total} storeTotal={storeTotal} rfqs={rfqs} analytics={analytics} failedJobs={failedJobs} onTab={chooseTab} onRequest={openThread}/>}
     {tab === 'organization' && profile.role === 'supplier' && <ExternalLinkPanel account={profile}/>}
     {tab === 'organization'  && <OrganizationPanel profile={profile} onChanged={refresh} />}
     {tab === 'stores' && can('manage_store') && <StoresPanel stores={stores} ready={Boolean(loadedMetrics.stores)} city={profile.city} onChanged={refresh} />}
