@@ -4,6 +4,7 @@ const Supplier=require('../models/Supplier')
 const Organization=require('../models/Organization')
 const Membership=require('../models/Membership')
 const {createInventoryLedgerRepository}=require('../services/inventoryLedgerRepository')
+const {updateMembershipWhenIdle}=require('../services/membershipInventoryGate')
 let mongo,repo,owner,other,staff,heads,events,grants,accessEvents,seq=0
 const aid=u=>String(u._id),k=()=> 'ledger-operation-'+String(++seq).padStart(10,'0')
 const initial=(extra={})=>({itemCode:'SKU-'+(++seq),locationCode:'WH-1',unit:'piece',scale:0,quantity:'100',key:k(),...extra})
@@ -343,6 +344,33 @@ test('authorization registration retries after durable response loss; damaged de
  expect((await heads.findOne({_id:p})).revision).toBe(1)
 })
 
+test('membership change is serialized with admitted inventory work on the membership document',async()=>{
+ const {actor,m}=await employee(),{positionId:p}=await open()
+ await grant(actor,['view'])
+ let signal,unblock
+ const arrived=new Promise(resolve=>{signal=resolve}),held=new Promise(resolve=>{unblock=resolve})
+ const proto=Object.getPrototypeOf(heads),original=proto.findOne
+ jest.spyOn(proto,'findOne').mockImplementation(async function(...args){
+  if(this.collectionName==='inventory_heads_i1b'){signal();await held}
+  return original.apply(this,args)
+ })
+ const operation=repo.get(actor,p)
+ try{
+  await arrived
+  await expect(updateMembershipWhenIdle(Membership,m,{status:'revoked'})).rejects.toMatchObject({code:'STAFF_INVENTORY_BUSY',status:409})
+  unblock()
+  await expect(operation).resolves.toMatchObject({onHand:100})
+  jest.restoreAllMocks()
+  const current=await Membership.findById(m._id)
+  const revoked=await updateMembershipWhenIdle(Membership,current,{status:'revoked'})
+  expect(revoked.status).toBe('revoked')
+  expect(revoked.toJSON()).not.toHaveProperty('inventoryAdmissions')
+  await expect(repo.get(actor,p)).rejects.toMatchObject({code:'FORBIDDEN'})
+ }finally{
+  unblock()
+  jest.restoreAllMocks()
+ }
+})
 test('staff grant history is durable, hash-chained and readable by the company owner',async()=>{
  const {actor}=await employee()
  await grant(actor,['view'])

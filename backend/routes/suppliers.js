@@ -7,6 +7,7 @@ const Supplier = require('../models/Supplier')
 const Product = require('../models/Product')
 const Organization = require('../models/Organization')
 const Membership = require('../models/Membership')
+const { updateMembershipWhenIdle } = require('../services/membershipInventoryGate')
 const Store = require('../models/Store')
 const { authenticate, generateToken, requireRole, requirePermission } = require('../middleware/auth')
 const { validateSupplierRegister, validateSupplierLogin, validateMongoId } = require('../middleware/validators')
@@ -251,7 +252,7 @@ router.post('/me/staff-invitations/:id/accept', authenticate, validateMongoId, r
   }, async () => {
     const updated = await Membership.findOneAndUpdate(
       { _id: membership._id, status: 'invited', invitationTokenHash: tokenHash, invitedEmail: req.supplier.email, invitationExpiresAt: { $gt: new Date() } },
-      { $set: { status: 'active', userId: req.supplier.id, acceptedAt: new Date() }, $unset: { invitationTokenHash: '' }, $inc: { __v: 1 } }, { new: true, runValidators: true }
+      { $set: { status: 'active', userId: req.supplier.id, acceptedAt: new Date(), inventoryGate: 'open', inventoryAdmissions: [] }, $unset: { invitationTokenHash: '' }, $inc: { __v: 1 } }, { new: true, runValidators: true }
     )
     if (!updated) throw httpError(409, 'الدعوة لم تعد متاحة')
     await Supplier.updateOne({ _id: req.supplier.id }, { $set: { organizationId: organization._id, parentSupplierId: owner._id } })
@@ -261,7 +262,7 @@ router.post('/me/staff-invitations/:id/accept', authenticate, validateMongoId, r
 
 router.patch('/me/memberships/:id', authenticate, ownerOnly, validateMongoId, asyncHandler(async (req, res) => {
   const organization = await organizationFor(req.account)
-  const membership = organization && await Membership.findOne({ _id: req.params.id, organizationId: organization._id, role: 'staff' })
+  let membership = organization && await Membership.findOne({ _id: req.params.id, organizationId: organization._id, role: 'staff' })
   if (!membership) return res.status(404).json({ message: 'العضوية غير موجودة' })
   const { permissions, status } = req.body
   if (Object.keys(req.body).some(k => !['permissions', 'status'].includes(k)) ||
@@ -273,9 +274,7 @@ router.patch('/me/memberships/:id', authenticate, ownerOnly, validateMongoId, as
     action: 'MEMBERSHIP_UPDATED', targetType: 'Membership', targetId: membership._id,
     actor: req.supplier, details: { permissions, status }
   }, async () => {
-    if (permissions !== undefined) membership.permissions = [...new Set(permissions)]
-    if (status !== undefined) membership.status = status
-    await membership.save()
+    membership = await updateMembershipWhenIdle(Membership, membership, { permissions, status })
     if (status === 'revoked' && membership.userId) {
       await Supplier.updateOne({ _id: membership.userId }, { $unset: { organizationId: '', parentSupplierId: '' }, $inc: { tokenVersion: 1 } })
     }

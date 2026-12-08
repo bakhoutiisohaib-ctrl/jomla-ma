@@ -1,5 +1,6 @@
 'use strict'
 const {createHash,randomUUID}=require('node:crypto')
+const {admitMembershipInventory}=require('./membershipInventoryGate')
 const WC={w:1,j:true,wtimeout:10000}
 const RIGHTS=['view','register','receive','issue','reconcile']
 const MAX_ADMISSIONS=64
@@ -66,28 +67,36 @@ function createInventoryAccess({connection,Supplier,Organization,Membership}){
   const c=await context(actorId,right)
   if(c.s.ownerId!==expected.ownerId||c.s.organizationId!==expected.organizationId)fail('FORBIDDEN')
   if(c.owner)return async()=>{}
+  const releaseMembership=await admitMembershipInventory(Membership,c.m,c.actorId,right)
   const admission={id:randomUUID(),actorId:c.actorId,right,admittedAt:new Date().toISOString()}
-  const ack=await grants.updateOne({
-   _id:c.g._id,ownerId:c.s.ownerId,organizationId:c.s.organizationId,
-   revision:c.g.revision,membershipStamp:c.g.membershipStamp,permissions:right,
-   $or:[{gate:'open'},{gate:{$exists:false}}],
-   $expr:{$lt:[{$size:{$ifNull:['$activeAdmissions',[]]}},MAX_ADMISSIONS]}
-  },{$push:{activeAdmissions:admission}},{writeConcern:WC})
-  if(ack.matchedCount!==1){
-   const now=await grants.findOne({_id:c.g._id})
-   if(now?.gate==='closing')fail('GRANT_CHANGE_PENDING')
-   if((now?.activeAdmissions?.length||0)>=MAX_ADMISSIONS)fail('INVENTORY_ACCESS_BUSY')
-   fail('FORBIDDEN')
-  }
-  let released=false
-  return async()=>{
-   if(released)return
-   released=true
-   const result=await grants.updateOne({_id:c.g._id,'activeAdmissions.id':admission.id},{$pull:{activeAdmissions:{id:admission.id}}},{writeConcern:WC})
-   if(result.matchedCount!==1){
+  try{
+   const ack=await grants.updateOne({
+    _id:c.g._id,ownerId:c.s.ownerId,organizationId:c.s.organizationId,
+    revision:c.g.revision,membershipStamp:c.g.membershipStamp,permissions:right,
+    $or:[{gate:'open'},{gate:{$exists:false}}],
+    $expr:{$lt:[{$size:{$ifNull:['$activeAdmissions',[]]}},MAX_ADMISSIONS]}
+   },{$push:{activeAdmissions:admission}},{writeConcern:WC})
+   if(ack.matchedCount!==1){
     const now=await grants.findOne({_id:c.g._id})
-    if(now?.activeAdmissions?.some(x=>x.id===admission.id))fail('ACCESS_ADMISSION_RELEASE_FAILED')
+    if(now?.gate==='closing')fail('GRANT_CHANGE_PENDING')
+    if((now?.activeAdmissions?.length||0)>=MAX_ADMISSIONS)fail('INVENTORY_ACCESS_BUSY')
+    fail('FORBIDDEN')
    }
+   let released=false
+   return async()=>{
+    if(released)return
+    released=true
+    try{
+     const result=await grants.updateOne({_id:c.g._id,'activeAdmissions.id':admission.id},{$pull:{activeAdmissions:{id:admission.id}}},{writeConcern:WC})
+     if(result.matchedCount!==1){
+      const now=await grants.findOne({_id:c.g._id})
+      if(now?.activeAdmissions?.some(x=>x.id===admission.id))fail('ACCESS_ADMISSION_RELEASE_FAILED')
+     }
+    }finally{await releaseMembership()}
+   }
+  }catch(err){
+   await releaseMembership()
+   throw err
   }
  }
  async function setStatus(event,status){

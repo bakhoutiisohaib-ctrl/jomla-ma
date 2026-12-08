@@ -11,7 +11,9 @@ const MembershipSchema = new mongoose.Schema({
   invitedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'Supplier', required: true },
   invitationExpiresAt: Date,
   invitationTokenHash: { type: String, select: false },
-  acceptedAt: Date
+  acceptedAt: Date,
+  inventoryGate: { type: String, enum: ['open', 'closed'], default: 'open', select: false },
+  inventoryAdmissions: { type: [mongoose.Schema.Types.Mixed], default: [], select: false }
 }, { timestamps: true, optimisticConcurrency: true })
 
 MembershipSchema.index({ organizationId: 1, invitedEmail: 1 }, { unique: true })
