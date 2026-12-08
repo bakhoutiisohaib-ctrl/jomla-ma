@@ -54,6 +54,7 @@ function verifyHead(h){
 const result=(h,e,replayed)=>({positionId:h._id,revision:e.revision,balance:e.after,replayed})
 async function createInventoryLedgerRepository({connection,Supplier,Organization,Membership}){
  const access=createInventoryAccess({connection,Supplier,Organization,Membership})
+ await access.init()
  const {scope}=access
  const heads=connection.db.collection('inventory_heads_i1b')
  const events=connection.db.collection('inventory_events_i1b')
@@ -140,9 +141,12 @@ async function createInventoryLedgerRepository({connection,Supplier,Organization
   return result(h,last,false)
  }
  async function get(actorId,p){
-  const s=await scope(actorId,'view'),h=await load(s,p)
-  await access.check(actorId,'view',s)
-  return {positionId:p,itemCode:h.itemCode,locationCode:h.locationCode,unit:h.unit,scale:h.scale,revision:h.revision,...stockBalance(h.onHand,h.reserved)}
+  const s=await scope(actorId,'view'),release=await access.admit(actorId,'view',s)
+  try{
+   const h=await load(s,p)
+   await access.check(actorId,'view',s)
+   return {positionId:p,itemCode:h.itemCode,locationCode:h.locationCode,unit:h.unit,scale:h.scale,revision:h.revision,...stockBalance(h.onHand,h.reserved)}
+  }finally{await release()}
  }
  async function move(actorId,p,input){
   if(!input||!TYPES.includes(input.type))fail('INVALID_COMMAND')
@@ -151,6 +155,8 @@ async function createInventoryLedgerRepository({connection,Supplier,Organization
   const scoped=SCOPED.includes(input.type)
   shape(input,scoped?['type','quantity','key','reservationId']:['type','quantity','key'])
   const k=key(input.key)
+  const release=await access.admit(actorId,right,s)
+  try{
   for(let attempt=0;attempt<32;attempt++){
    const h=await load(s,p)
    const quantity=parseQuantity(input.quantity,h.scale)
@@ -185,6 +191,7 @@ async function createInventoryLedgerRepository({connection,Supplier,Organization
    return result(updated,last,false)
   }
   fail('RETRY_CONTENTION')
+  }finally{await release()}
  }
  async function audit(actorId,p){
   const h=await load(await scope(actorId),p)
@@ -218,20 +225,36 @@ async function createInventoryLedgerRepository({connection,Supplier,Organization
   check([...reservations.values()].reduce((a,b)=>a+b,0)===balance.reserved)
   return {positionId:p,revision,eventCount:revision+1,balance}
  }
+ async function listItems(actorId,after,limit){
+  const s=await scope(actorId,'view'),release=await access.admit(actorId,'view',s)
+  try{return await registry.list(s,'item',after,limit)}finally{await release()}
+ }
+ async function listWarehouses(actorId,after,limit){
+  const s=await scope(actorId,'view'),release=await access.admit(actorId,'view',s)
+  try{return await registry.list(s,'warehouse',after,limit)}finally{await release()}
+ }
  async function history(actorId,p,after=-1,limit=50){
   if(!Number.isSafeInteger(after)||after< -1||!Number.isInteger(limit)||limit<1||limit>100)fail('INVALID_PAGE')
-  const s=await scope(actorId,'view'),h=await load(s,p)
-  const rows=await events.find({...eventFilter(h),revision:{$gt:after,$lte:h.revision}}).sort({revision:1}).limit(limit+1).toArray()
-  rows.forEach(e=>verifyEvent(e,h))
-  const page=rows.slice(0,limit)
-  await access.check(actorId,'view',s)
-  return {snapshotRevision:h.revision,rows:page.map(({revision,actorId,at,command,before,after})=>({revision,actorId,at,command,before,after})),next:rows.length>limit?page.at(-1).revision:null}
+  const s=await scope(actorId,'view'),release=await access.admit(actorId,'view',s)
+  try{
+   const h=await load(s,p)
+   const rows=await events.find({...eventFilter(h),revision:{$gt:after,$lte:h.revision}}).sort({revision:1}).limit(limit+1).toArray()
+   rows.forEach(e=>verifyEvent(e,h))
+   const page=rows.slice(0,limit)
+   await access.check(actorId,'view',s)
+   return {snapshotRevision:h.revision,rows:page.map(({revision,actorId,at,command,before,after})=>({revision,actorId,at,command,before,after})),next:rows.length>limit?page.at(-1).revision:null}
+  }finally{await release()}
  }
  return {open,get,move,audit,history,authorizeReservation,
   setStaffGrant:access.setGrant,
-  registerItem:async(actorId,input)=>registry.register(await scope(actorId,'register'),'item',input),
+  getStaffGrant:access.getStaffGrant,
+  listStaffGrantAudit:access.listStaffGrantAudit,
+  registerItem:async(actorId,input)=>{
+   const s=await scope(actorId,'register'),release=await access.admit(actorId,'register',s)
+   try{return await registry.register(s,'item',input)}finally{await release()}
+  },
   registerWarehouse:async(actorId,input)=>registry.register(await scope(actorId),'warehouse',input),
-  listItems:async(actorId,after,limit)=>registry.list(await scope(actorId,'view'),'item',after,limit),
-  listWarehouses:async(actorId,after,limit)=>registry.list(await scope(actorId,'view'),'warehouse',after,limit)}
+  listItems,
+  listWarehouses}
 }
 module.exports={createInventoryLedgerRepository}

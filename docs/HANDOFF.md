@@ -1,3 +1,5 @@
+2026-12-08 - Inventory I1C.2B access admission and durable grant audit: 76/76 inventory tests in 3 suites, including 4 new grant history, revocation drain and response-loss cases. Grant changes close admission to new staff work and wait for existing leases; unresolved drains remain pending/fail-closed. Crash recovery for abandoned admissions, atomic membership lifecycle integration, verified commercial reservation source and production operations remain open. Internal only; no API/UI/activation. Reference ZIP/index hashes reverified. See INVENTORY_I1C2B_ACCESS_AUDIT.md.
+
 2026-12-07 - Inventory I1C.2A owner manual reservation authorization: 73/73 isolated tests in 3 suites; 4 new cases, exact quantity/position, single use, concurrent duplicate prevention. Commercial source mapping, revocation race and operational recovery still open; no activation. See INVENTORY_I1C2A_RESERVATION_AUTH.md.
 
 2026-12-07 - Inventory I1C.1 scoped staff access: 69/69 isolated tests in 3 suites, 6 new authorization cases. Not mounted; concurrent revocation semantics, grant audit/readback, verified reservations and operational recovery remain open. See INVENTORY_I1C1_STAFF_ACCESS.md.

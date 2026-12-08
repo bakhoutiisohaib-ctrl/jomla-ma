@@ -4,7 +4,7 @@ const Supplier=require('../models/Supplier')
 const Organization=require('../models/Organization')
 const Membership=require('../models/Membership')
 const {createInventoryLedgerRepository}=require('../services/inventoryLedgerRepository')
-let mongo,repo,owner,other,staff,heads,events,seq=0
+let mongo,repo,owner,other,staff,heads,events,grants,accessEvents,seq=0
 const aid=u=>String(u._id),k=()=> 'ledger-operation-'+String(++seq).padStart(10,'0')
 const initial=(extra={})=>({itemCode:'SKU-'+(++seq),locationCode:'WH-1',unit:'piece',scale:0,quantity:'100',key:k(),...extra})
 const register=async(input,u=owner)=>{
@@ -17,6 +17,8 @@ const init=async()=>{
  repo=await createInventoryLedgerRepository({connection:mongoose.connection,Supplier,Organization,Membership})
  heads=mongoose.connection.db.collection('inventory_heads_i1b')
  events=mongoose.connection.db.collection('inventory_events_i1b')
+ grants=mongoose.connection.db.collection('inventory_staff_grants_i1c')
+ accessEvents=mongoose.connection.db.collection('inventory_access_events_i1c')
 }
 beforeAll(async()=>{
  mongo=await MongoMemoryServer.create({instance:{storageEngine:'wiredTiger',dbName:'inventory_i1b_disposable'}})
@@ -339,4 +341,77 @@ test('authorization registration retries after durable response loss; damaged de
  await expect(move(p,'release','1',{reservationId:r})).rejects.toMatchObject({code:'CORRUPT_LEDGER'})
  await expect(repo.audit(actor,p)).rejects.toMatchObject({code:'CORRUPT_LEDGER'})
  expect((await heads.findOne({_id:p})).revision).toBe(1)
+})
+
+test('staff grant history is durable, hash-chained and readable by the company owner',async()=>{
+ const {actor}=await employee()
+ await grant(actor,['view'])
+ expect(await repo.getStaffGrant(aid(owner),actor)).toMatchObject({staffId:actor,permissions:['view'],revision:1,pending:false,activeOperations:0})
+ await grant(actor,[],1)
+ const first=await repo.listStaffGrantAudit(aid(owner),actor,-1,1)
+ expect(first.rows).toHaveLength(1)
+ expect(first.rows[0]).toMatchObject({revision:1,actorId:aid(owner),action:'grant',beforePermissions:[],permissions:['view'],status:'applied'})
+ expect(first.next).toBe(1)
+ const second=await repo.listStaffGrantAudit(aid(owner),actor,first.next,1)
+ expect(second.rows[0]).toMatchObject({revision:2,actorId:aid(owner),action:'revoke',beforePermissions:['view'],permissions:[],status:'applied'})
+ expect(second.next).toBeNull()
+ expect(await repo.getStaffGrant(aid(owner),actor)).toMatchObject({permissions:[],revision:2,pending:false,activeOperations:0})
+ await accessEvents.updateOne({userId:actor,revision:1},{$set:{permissions:['receive']}})
+ await expect(repo.listStaffGrantAudit(aid(owner),actor)).rejects.toMatchObject({code:'CORRUPT_GRANT_AUDIT'})
+})
+test('revocation freezes new staff work, waits for admitted work, and resumes a pending drain',async()=>{
+ const {actor}=await employee(),{positionId:p}=await open()
+ await grant(actor,['receive'])
+ let signal,unblock
+ const arrived=new Promise(resolve=>{signal=resolve})
+ const held=new Promise(resolve=>{unblock=resolve})
+ const proto=Object.getPrototypeOf(heads),original=proto.updateOne
+ jest.spyOn(proto,'updateOne').mockImplementation(async function(...args){
+  if(this.collectionName==='inventory_heads_i1b'&&args[1]?.$inc?.revision===1){signal();await held}
+  return original.apply(this,args)
+ })
+ const operation=repo.move(actor,p,{type:'receive',quantity:'5',key:k()})
+ try{
+  await arrived
+  const revoke=repo.setStaffGrant(aid(owner),{staffId:actor,permissions:[],expectedRevision:1})
+  let frozen=false
+  for(let i=0;i<100;i++){
+   const current=await grants.findOne({userId:actor})
+   if(current?.gate==='closing'){frozen=true;break}
+   await new Promise(resolve=>setTimeout(resolve,5))
+  }
+  expect(frozen).toBe(true)
+  await expect(repo.move(actor,p,{type:'receive',quantity:'1',key:k()})).rejects.toMatchObject({code:'GRANT_CHANGE_PENDING'})
+  const pending=await revoke
+  expect(pending).toMatchObject({pending:true,pendingRevision:2,activeOperations:1})
+  expect(await repo.getStaffGrant(aid(owner),actor)).toMatchObject({pending:true,activeOperations:1,pendingChange:{revision:2,permissions:[],status:'draining'}})
+  unblock()
+  expect(await operation).toMatchObject({balance:{onHand:105}})
+  expect(await repo.setStaffGrant(aid(owner),{staffId:actor,permissions:[],expectedRevision:1})).toMatchObject({revision:2,pending:false})
+  expect(await repo.getStaffGrant(aid(owner),actor)).toMatchObject({permissions:[],revision:2,pending:false,activeOperations:0})
+  await expect(repo.get(actor,p)).rejects.toMatchObject({code:'FORBIDDEN'})
+  expect((await repo.history(aid(owner),p)).rows[1].actorId).toBe(actor)
+ }finally{
+  unblock()
+  jest.restoreAllMocks()
+ }
+})
+test('grant acknowledgement loss is recoverable from the durable audit intent',async()=>{
+ const {actor}=await employee()
+ await grant(actor,['view'])
+ const proto=Object.getPrototypeOf(grants),original=proto.updateOne
+ jest.spyOn(proto,'updateOne').mockImplementation(async function(...args){
+  const result=await original.apply(this,args)
+  if(this.collectionName==='inventory_staff_grants_i1c'&&args[1]?.$set?.lastAuditId){
+   jest.restoreAllMocks()
+   throw Object.assign(Error('lost grant response'),{code:'LOST'})
+  }
+  return result
+ })
+ await expect(grant(actor,['receive','view'],1)).rejects.toMatchObject({code:'LOST'})
+ expect(await repo.getStaffGrant(aid(owner),actor)).toMatchObject({permissions:['receive','view'],revision:2,pending:true,pendingChange:{revision:2,status:'draining'}})
+ jest.restoreAllMocks()
+ await expect(grant(actor,['receive','view'],1)).resolves.toMatchObject({revision:2,replayed:true,pending:false})
+ expect(await repo.getStaffGrant(aid(owner),actor)).toMatchObject({permissions:['receive','view'],revision:2,pending:false})
+ expect(await repo.listStaffGrantAudit(aid(owner),actor)).toMatchObject({rows:[{revision:1,status:'applied'},{revision:2,status:'applied'}]})
 })
