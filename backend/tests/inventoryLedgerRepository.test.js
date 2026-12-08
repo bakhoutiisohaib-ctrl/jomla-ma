@@ -3,9 +3,14 @@ const {MongoMemoryServer}=require('mongodb-memory-server')
 const Supplier=require('../models/Supplier')
 const Organization=require('../models/Organization')
 const Membership=require('../models/Membership')
+const Product=require('../models/Product')
+const QuoteRequest=require('../models/QuoteRequest')
+const QuoteOffer=require('../models/QuoteOffer')
+const MessageThread=require('../models/MessageThread')
+const {agreementHash}=require('../services/commercialAgreement')
 const {createInventoryLedgerRepository}=require('../services/inventoryLedgerRepository')
 const {updateMembershipWhenIdle}=require('../services/membershipInventoryGate')
-let mongo,repo,owner,other,staff,heads,events,grants,accessEvents,seq=0
+let mongo,repo,owner,other,staff,buyer,heads,events,grants,accessEvents,seq=0
 const aid=u=>String(u._id),k=()=> 'ledger-operation-'+String(++seq).padStart(10,'0')
 const initial=(extra={})=>({itemCode:'SKU-'+(++seq),locationCode:'WH-1',unit:'piece',scale:0,quantity:'100',key:k(),...extra})
 const register=async(input,u=owner)=>{
@@ -13,6 +18,26 @@ const register=async(input,u=owner)=>{
  await repo.registerWarehouse(aid(u),{code:input.locationCode,name:'Fixture '+input.locationCode,city:'',address:''})
 }
 const open=async(input=initial(),u=owner)=>{await register(input,u);return repo.open(aid(u),input)}
+const acceptedTrade=async({unit='piece',quantity=17}={})=>{
+ const product=await Product.create({name:'Accepted fixture product '+(++seq),supplierId:owner._id,unit})
+ const rfqId=new mongoose.Types.ObjectId(),offerId=new mongoose.Types.ObjectId(),decisionId=new mongoose.Types.ObjectId(),now=new Date()
+ const offerSnapshot={id:String(product._id),name:product.name,unit:product.unit,category:'',description:'',moq:1,city:'',country:'MA',storeId:null,catalogUpdatedAt:now,capturedAt:now}
+ const supplierSnapshot={id:aid(owner),name:owner.name,phone:owner.phone||'',organization:''}
+ const agreement={version:1,source:'offer_snapshot',rfqId:String(rfqId),offerId:String(offerId),
+  buyer:{id:aid(buyer),name:buyer.name,phone:buyer.phone||'',city:''},supplier:supplierSnapshot,
+  product:offerSnapshot,unit,quantity,unitPrice:10,totalPrice:10*quantity,currency:'MAD',deliveryDays:5,
+  paymentTerms:'',notes:'',requestNotes:'',validUntil:null,offerCreatedAt:now,acceptedAt:now}
+ const hash=agreementHash(agreement)
+ await QuoteRequest.create({_id:rfqId,buyerId:buyer._id,productId:product._id,supplierId:owner._id,buyerName:buyer.name,
+  buyerPhone:buyer.phone||'0600000000',buyerCity:'',quantity,currency:'MAD',status:'accepted',currentOfferId:offerId,
+  decision:{id:decisionId,version:1,action:'accept',offerId,actor:{id:buyer._id,role:'buyer',name:buyer.name},
+   decidedAt:now,phase:'completed',agreement,agreementHash:hash,completedAt:now}})
+ await QuoteOffer.create({_id:offerId,rfqId,supplierId:owner._id,unitPrice:10,totalPrice:10*quantity,quantity,
+  deliveryDays:5,currency:'MAD',productSnapshot:offerSnapshot,supplierSnapshot,decisionId,status:'accepted',createdAt:now})
+ await MessageThread.create({rfqId,productId:product._id,supplierId:owner._id,buyerName:buyer.name,buyerId:buyer._id,
+  buyerPhone:buyer.phone||'0600000000',status:'closed',decisionId,messages:[]})
+ return {product,rfqId:String(rfqId),offerId:String(offerId),decisionId:String(decisionId),agreement}
+}
 const move=(p,type,quantity,extra={})=>repo.move(aid(owner),p,{type,quantity,key:k(),...extra})
 const init=async()=>{
  repo=await createInventoryLedgerRepository({connection:mongoose.connection,Supplier,Organization,Membership})
@@ -25,6 +50,7 @@ beforeAll(async()=>{
  mongo=await MongoMemoryServer.create({instance:{storageEngine:'wiredTiger',dbName:'inventory_i1b_disposable'}})
  await mongoose.connect(mongo.getUri('inventory_i1b_disposable'),{monitorCommands:true})
  ;[owner,other,staff]=await Supplier.create(['supplier','supplier','staff'].map((role,i)=>({role,name:'Fixture '+i,email:'i1b-'+i+'@example.test',password:'fixture'})))
+ buyer=await Supplier.create({role:'buyer',name:'Fixture Buyer',email:'i1b-buyer@example.test',password:'fixture',phone:'0600000000'})
  await Organization.create([owner,other].map(u=>({ownerSupplierId:u._id,name:'Org '+aid(u)})))
  await init()
 },120000)
@@ -310,6 +336,54 @@ test('owner manual authorization is mandatory, exact, scoped and single-use',asy
  await move(p,'release','8',{reservationId:r})
  await expect(move(p,'reserve','20',{reservationId:r})).rejects.toMatchObject({code:'RESERVATION_ALREADY_USED'})
  expect(await repo.audit(actor,p)).toMatchObject({eventCount:4,balance:{onHand:88,reserved:0,available:88}})
+})
+test('accepted RFQ agreement authorizes one exact, replay-safe reservation',async()=>{
+ const input=initial(),actor=aid(owner),{positionId:p}=await open(input),trade=await acceptedTrade({quantity:17})
+ await expect(repo.authorizeAcceptedRFQ(actor,p,{rfqId:trade.rfqId,offerId:trade.offerId})).rejects.toMatchObject({code:'ITEM_PRODUCT_NOT_LINKED'})
+ const link={itemCode:input.itemCode,productId:aid(trade.product)}
+ await expect(repo.linkItemToProduct(actor,link)).resolves.toEqual({...link,unit:'piece',replayed:false})
+ await expect(repo.linkItemToProduct(actor,link)).resolves.toEqual({...link,unit:'piece',replayed:true})
+ const source={rfqId:trade.rfqId,offerId:trade.offerId}
+ await expect(repo.authorizeAcceptedRFQ(actor,p,{...source,quantity:'999'})).rejects.toMatchObject({code:'INVALID_INPUT'})
+ const authorization=await repo.authorizeAcceptedRFQ(actor,p,source)
+ expect(authorization).toEqual({reservationId:'RFQ-'+trade.rfqId,positionId:p,quantity:17,replayed:false,source:'accepted_rfq'})
+ await expect(repo.authorizeAcceptedRFQ(actor,p,source)).resolves.toEqual({...authorization,replayed:true})
+ const otherPositionInput={...input,locationCode:'WH-SECOND-'+(++seq),key:k()}
+ await register(otherPositionInput)
+ const otherPosition=await repo.open(actor,otherPositionInput)
+ await expect(repo.authorizeAcceptedRFQ(actor,otherPosition.positionId,source)).rejects.toMatchObject({code:'IDEMPOTENCY_CONFLICT'})
+ await expect(move(p,'reserve','16',{reservationId:authorization.reservationId})).rejects.toMatchObject({code:'RESERVATION_QUANTITY_MISMATCH'})
+ await move(p,'reserve','17',{reservationId:authorization.reservationId})
+ await expect(move(p,'reserve','17',{reservationId:authorization.reservationId})).rejects.toMatchObject({code:'RESERVATION_ALREADY_USED'})
+ await move(p,'fulfill','10',{reservationId:authorization.reservationId})
+ await move(p,'release','7',{reservationId:authorization.reservationId})
+ expect(await repo.audit(actor,p)).toMatchObject({eventCount:4,balance:{onHand:90,reserved:0,available:90}})
+})
+test('item product link requires the owner and matching immutable measurement',async()=>{
+ const input=initial(),actor=aid(owner)
+ await register(input)
+ const matching=await Product.create({name:'Link target',supplierId:owner._id,unit:'piece'})
+ const wrongUnit=await Product.create({name:'Wrong unit',supplierId:owner._id,unit:'box'})
+ const foreign=await Product.create({name:'Foreign product',supplierId:other._id,unit:'piece'})
+ await expect(repo.linkItemToProduct(actor,{itemCode:input.itemCode,productId:aid(wrongUnit)})).rejects.toMatchObject({code:'ITEM_MEASUREMENT_MISMATCH'})
+ await expect(repo.linkItemToProduct(actor,{itemCode:input.itemCode,productId:aid(foreign)})).rejects.toMatchObject({code:'PRODUCT_NOT_FOUND'})
+ await expect(repo.linkItemToProduct(actor,{itemCode:'UNREGISTERED',productId:aid(matching)})).rejects.toMatchObject({code:'ITEM_NOT_REGISTERED'})
+ await expect(repo.linkItemToProduct(aid(staff),{itemCode:input.itemCode,productId:aid(matching)})).rejects.toMatchObject({code:'FORBIDDEN'})
+ await expect(repo.linkItemToProduct(actor,{itemCode:input.itemCode,productId:aid(matching)})).resolves.toMatchObject({productId:aid(matching),replayed:false})
+ await expect(repo.linkItemToProduct(actor,{itemCode:input.itemCode,productId:aid(matching)})).resolves.toMatchObject({productId:aid(matching),replayed:true})
+ const otherProduct=await Product.create({name:'Second target',supplierId:owner._id,unit:'piece'})
+ await expect(repo.linkItemToProduct(actor,{itemCode:input.itemCode,productId:aid(otherProduct)})).rejects.toMatchObject({code:'ITEM_PRODUCT_CONFLICT'})
+})
+test('accepted RFQ must match the item link and remain fully verified',async()=>{
+ const input=initial(),actor=aid(owner),{positionId:p}=await open(input),trade=await acceptedTrade()
+ const linkedProduct=await Product.create({name:'Different product',supplierId:owner._id,unit:'piece'})
+ await repo.linkItemToProduct(actor,{itemCode:input.itemCode,productId:aid(linkedProduct)})
+ await expect(repo.authorizeAcceptedRFQ(actor,p,{rfqId:trade.rfqId,offerId:trade.offerId})).rejects.toMatchObject({code:'RFQ_PRODUCT_MISMATCH'})
+ const secondInput=initial(),{positionId:p2}=await open(secondInput)
+ await repo.linkItemToProduct(actor,{itemCode:secondInput.itemCode,productId:aid(trade.product)})
+ await QuoteRequest.updateOne({_id:trade.rfqId},{$set:{'decision.agreement.quantity':18}})
+ await expect(repo.authorizeAcceptedRFQ(actor,p2,{rfqId:trade.rfqId,offerId:trade.offerId})).rejects.toMatchObject({status:409})
+ expect(await mongoose.connection.db.collection('inventory_reservation_authorizations_i1c').countDocuments({reservationId:'RFQ-'+trade.rfqId})).toBe(0)
 })
 test('concurrent different keys cannot reserve the same authorization twice',async()=>{
  const {positionId:p}=await open(),r='RACE-'+(++seq)

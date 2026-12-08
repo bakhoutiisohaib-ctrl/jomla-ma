@@ -4,6 +4,10 @@
 // A bounded head carries the last committed event. Its archive must be
 // journaled before any later CAS can replace it. Helpers may race safely.
 const {createHash,randomUUID}=require('node:crypto')
+const Product=require('../models/Product')
+const QuoteRequest=require('../models/QuoteRequest')
+const {resolve:resolveTrade}=require('./tradeConfirmation')
+const {agreementHash}=require('./commercialAgreement')
 const {parseQuantity,stockBalance,transitionStock}=require('../utils/inventoryQuantities')
 const {createInventoryRegistry}=require('./inventoryRegistry')
 const {createInventoryAccess}=require('./inventoryAccess')
@@ -55,22 +59,52 @@ const result=(h,e,replayed)=>({positionId:h._id,revision:e.revision,balance:e.af
 async function createInventoryLedgerRepository({connection,Supplier,Organization,Membership}){
  const access=createInventoryAccess({connection,Supplier,Organization,Membership})
  await access.init()
- const {scope}=access
+ const {scope,check:checkAccess}=access
  const heads=connection.db.collection('inventory_heads_i1b')
  const events=connection.db.collection('inventory_events_i1b')
  const registry=createInventoryRegistry(connection)
  const authorizations=connection.db.collection('inventory_reservation_authorizations_i1c')
+ const itemProductLinks=connection.db.collection('inventory_item_product_links_i1c')
  await registry.init()
+ await itemProductLinks.createIndex({ownerId:1,organizationId:1,itemCode:1},{unique:true,name:'inventory_item_product_unique',writeConcern:WC})
  // _id is the permanent idempotency identity. Unique revision prevents forks.
  await events.createIndex({positionId:1,revision:1},{unique:true,name:'position_revision_unique',writeConcern:WC})
  await events.createIndex({positionId:1,'command.reservationId':1,revision:-1},{name:'position_reservation_history',writeConcern:WC})
  const filter=(s,p)=>({...s,_id:digest(p)})
  const authorizationId=(s,r)=>hash([s.ownerId,s.organizationId,r])
- const authorizationPayload=a=>[a._id,a.ownerId,a.organizationId,a.positionId,a.reservationId,a.quantity,a.source,a.actorId,a.createdAt]
+ const authorizationPayload=a=>{
+  const base=[a._id,a.ownerId,a.organizationId,a.positionId,a.reservationId,a.quantity,a.source,a.actorId,a.createdAt]
+  return a.version===1?base:[...base,a.sourceRef]
+ }
+ const itemProductLinkId=(s,itemCode)=>hash([s.ownerId,s.organizationId,'item_product',itemCode])
+ const itemProductLinkPayload=l=>[l._id,l.ownerId,l.organizationId,l.itemCode,l.productId,l.unit,l.actorId,l.createdAt]
+ function verifyItemProductLink(link,s,itemCode){
+  try{
+   if(!link||link.version!==1||link._id!==itemProductLinkId(s,itemCode)||link.ownerId!==s.ownerId||link.organizationId!==s.organizationId||link.itemCode!==itemCode)fail('CORRUPT_REGISTRY')
+   id(link.productId);id(link.actorId);unit(link.unit)
+   if(!Number.isFinite(Date.parse(link.createdAt))||link.definitionHash!==hash(itemProductLinkPayload(link)))fail('CORRUPT_REGISTRY')
+   return link
+  }catch{fail('CORRUPT_REGISTRY')}
+ }
+ async function itemProductLink(s,itemCode){
+  const link=await itemProductLinks.findOne({...s,_id:itemProductLinkId(s,itemCode)})
+  if(!link)fail('ITEM_PRODUCT_NOT_LINKED')
+  return verifyItemProductLink(link,s,itemCode)
+ }
  async function authorization(s,h,r){
   const a=await authorizations.findOne({...s,_id:authorizationId(s,r)})
   if(!a||a.positionId!==h._id)fail('RESERVATION_NOT_AUTHORIZED')
-  check(a.version===1&&a.reservationId===r&&a.source==='owner_manual'&&a.actorId===s.ownerId&&Number.isSafeInteger(a.quantity)&&a.quantity>0&&Number.isFinite(Date.parse(a.createdAt))&&a.definitionHash===hash(authorizationPayload(a)))
+  const baseValid=a.reservationId===r&&a.actorId===s.ownerId&&Number.isSafeInteger(a.quantity)&&a.quantity>0&&Number.isFinite(Date.parse(a.createdAt))&&a.definitionHash===hash(authorizationPayload(a))
+  if(a.version===1)check(baseValid&&a.source==='owner_manual')
+  else if(a.version===2){
+   const ref=a.sourceRef,refKeys=['kind','rfqId','offerId','decisionId','agreementHash','productId']
+   check(baseValid&&a.source==='accepted_rfq'&&ref&&Object.getPrototypeOf(ref)===Object.prototype&&Object.keys(ref).length===refKeys.length&&refKeys.every(k=>Object.hasOwn(ref,k)))
+   check(ref.kind==='rfq'&&typeof ref.rfqId==='string'&&/^[a-f0-9]{24}$/.test(ref.rfqId)&&
+    typeof ref.offerId==='string'&&/^[a-f0-9]{24}$/.test(ref.offerId)&&typeof ref.decisionId==='string'&&/^[a-f0-9]{24}$/.test(ref.decisionId)&&
+    typeof ref.productId==='string'&&/^[a-f0-9]{24}$/.test(ref.productId)&&typeof ref.agreementHash==='string'&&/^[a-f0-9]{64}$/.test(ref.agreementHash)&&r==='RFQ-'+ref.rfqId)
+   const link=await itemProductLink(s,h.itemCode)
+   check(link.productId===ref.productId&&link.unit===h.unit)
+  }else check(false)
   return a
  }
  async function authorizeReservation(actorId,p,input){
@@ -88,6 +122,77 @@ async function createInventoryLedgerRepository({connection,Supplier,Organization
   const ack=await authorizations.updateOne({...s,_id:a._id,definitionHash:prior.definitionHash},{$set:{replayFence:randomUUID()}},{writeConcern:WC})
   if(ack.matchedCount!==1)fail('CORRUPT_LEDGER')
   return {reservationId:r,positionId:p,quantity:q,replayed:true}
+ }
+ async function linkItemToProduct(actorId,input){
+  const s=await scope(actorId)
+  shape(input,['itemCode','productId'])
+  const itemCode=code(input.itemCode),productId=id(input.productId)
+  await checkAccess(actorId,'owner',s)
+  const item=await registry.get(s,'item',itemCode)
+  const product=await Product.findOne({_id:productId,supplierId:s.ownerId}).select('_id unit').lean()
+  if(!product)fail('PRODUCT_NOT_FOUND')
+  const productUnit=unit(product.unit)
+  if(item.unit!==productUnit)fail('ITEM_MEASUREMENT_MISMATCH')
+  const link={_id:itemProductLinkId(s,itemCode),...s,version:1,itemCode,productId,unit:productUnit,actorId,createdAt:new Date().toISOString()}
+  link.definitionHash=hash(itemProductLinkPayload(link))
+  try{
+   await itemProductLinks.insertOne(link,{writeConcern:WC})
+   return {itemCode,productId,unit:productUnit,replayed:false}
+  }catch(err){if(err.code!==11000)throw err}
+  const prior=await itemProductLink(s,itemCode)
+  if(prior.productId!==productId||prior.unit!==productUnit)fail('ITEM_PRODUCT_CONFLICT')
+  const ack=await itemProductLinks.updateOne({...s,_id:link._id,definitionHash:prior.definitionHash},{$set:{replayFence:randomUUID()}},{writeConcern:WC})
+  if(ack.matchedCount!==1)fail('CORRUPT_REGISTRY')
+  return {itemCode,productId,unit:productUnit,replayed:true}
+ }
+ async function authorizeAcceptedRFQ(actorId,p,input){
+  const s=await scope(actorId)
+  shape(input,['rfqId','offerId'])
+  const rfqId=id(input.rfqId),offerId=id(input.offerId),h=await load(s,p)
+  await checkAccess(actorId,'owner',s)
+  const link=await itemProductLink(s,h.itemCode)
+  if(link.unit!==h.unit)fail('ITEM_MEASUREMENT_MISMATCH')
+  const trade=await resolveTrade('rfq',rfqId,offerId,{role:'supplier',id:actorId})
+  const identity=trade.identity
+  if(String(identity.supplierId)!==s.ownerId)fail('RFQ_SUPPLIER_MISMATCH')
+  if(String(identity.productId)!==link.productId)fail('RFQ_PRODUCT_MISMATCH')
+  const rfq=await QuoteRequest.findOne({_id:rfqId,supplierId:s.ownerId,productId:link.productId}).select('_id supplierId productId quantity status currentOfferId decision').lean()
+  const decision=rfq?.decision,agreement=decision?.agreement
+  if(!rfq||rfq.status!=='accepted'||decision?.version!==1||decision.phase!=='completed'||decision.action!=='accept'||
+    String(rfq.currentOfferId)!==offerId||String(decision.offerId)!==offerId||String(decision.id)!==String(identity.decisionId)||
+    String(decision.agreementHash)!==String(identity.decisionHash)||agreementHash(agreement)!==identity.decisionHash||
+    String(agreement?.product?.id)!==link.productId||agreement?.unit!==link.unit||agreement?.product?.unit!==link.unit||
+    agreement?.offerId!==offerId||agreement?.quantity!==rfq.quantity||!Number.isSafeInteger(agreement?.quantity)||agreement.quantity<1){
+   fail('RFQ_AGREEMENT_MISMATCH')
+  }
+  const quantity=parseQuantity(String(agreement.quantity),h.scale)
+  if(!quantity)fail('INVALID_QUANTITY')
+  const reservationId='RFQ-'+rfqId
+  const sourceRef={kind:'rfq',rfqId,offerId,decisionId:String(identity.decisionId),agreementHash:identity.decisionHash,productId:link.productId}
+  const existing=await authorizations.findOne({...s,_id:authorizationId(s,reservationId)})
+  if(existing){
+   if(existing.positionId!==h._id)fail('IDEMPOTENCY_CONFLICT')
+   const prior=await authorization(s,h,reservationId)
+   if(prior.quantity!==quantity||!same(prior.sourceRef,sourceRef))fail('IDEMPOTENCY_CONFLICT')
+   await checkAccess(actorId,'owner',s)
+   const ack=await authorizations.updateOne({...s,_id:prior._id,definitionHash:prior.definitionHash},{$set:{replayFence:randomUUID()}},{writeConcern:WC})
+   if(ack.matchedCount!==1)fail('CORRUPT_LEDGER')
+   return {reservationId,positionId:h._id,quantity,replayed:true,source:'accepted_rfq'}
+  }
+  const a={_id:authorizationId(s,reservationId),...s,version:2,positionId:h._id,reservationId,quantity,source:'accepted_rfq',sourceRef,actorId,createdAt:new Date().toISOString()}
+  a.definitionHash=hash(authorizationPayload(a))
+  await checkAccess(actorId,'owner',s)
+  try{
+   await authorizations.insertOne(a,{writeConcern:WC})
+   return {reservationId,positionId:h._id,quantity,replayed:false,source:'accepted_rfq'}
+  }catch(err){if(err.code!==11000)throw err}
+  const prior=await authorizations.findOne({...s,_id:a._id})
+  if(!prior||prior.positionId!==h._id)fail('IDEMPOTENCY_CONFLICT')
+  const verified=await authorization(s,h,reservationId)
+  if(verified.quantity!==quantity||!same(verified.sourceRef,sourceRef))fail('IDEMPOTENCY_CONFLICT')
+  const ack=await authorizations.updateOne({...s,_id:a._id,definitionHash:verified.definitionHash},{$set:{replayFence:randomUUID()}},{writeConcern:WC})
+  if(ack.matchedCount!==1)fail('CORRUPT_LEDGER')
+  return {reservationId,positionId:h._id,quantity,replayed:true,source:'accepted_rfq'}
  }
  const eventFilter=h=>({positionId:h._id,ownerId:h.ownerId,organizationId:h.organizationId})
  async function fence(h){
@@ -245,7 +350,7 @@ async function createInventoryLedgerRepository({connection,Supplier,Organization
    return {snapshotRevision:h.revision,rows:page.map(({revision,actorId,at,command,before,after})=>({revision,actorId,at,command,before,after})),next:rows.length>limit?page.at(-1).revision:null}
   }finally{await release()}
  }
- return {open,get,move,audit,history,authorizeReservation,
+ return {open,get,move,audit,history,authorizeReservation,linkItemToProduct,authorizeAcceptedRFQ,
   setStaffGrant:access.setGrant,
   getStaffGrant:access.getStaffGrant,
   listStaffGrantAudit:access.listStaffGrantAudit,
