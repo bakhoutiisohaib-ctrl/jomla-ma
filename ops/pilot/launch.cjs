@@ -58,11 +58,16 @@ function inspectRelease(specFile, role, env = process.env, version = process.ver
   }
   return { spec, root, entry: path.join(root, ENTRIES[role]) };
 }
+const validRuntimeGeneration = value => typeof value === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(value);
+function childEnvironment(env, role, specFile, runtimeGeneration = crypto.randomUUID()) {
+  if (!ENTRIES[role] || !validRuntimeGeneration(runtimeGeneration)) fail('PILOT_RUNTIME_GENERATION_INVALID');
+  return { ...env, PILOT_RELEASE_SPEC: path.resolve(specFile), PILOT_PROCESS_ROLE: role, PILOT_RUNTIME_GENERATION: runtimeGeneration };
+}
 function launch({ role, specFile = '/etc/jomla-pilot/release.json', env = process.env } = {}) {
   const reviewed = inspectRelease(specFile, role, env);
   const child = spawn(process.execPath, ['--require', path.join(reviewed.root, 'ops/pilot/preload.cjs'), reviewed.entry], {
     cwd: path.join(reviewed.root, 'backend'), stdio: 'inherit',
-    env: { ...env, PILOT_RELEASE_SPEC: path.resolve(specFile), PILOT_PROCESS_ROLE: role }
+    env: childEnvironment(env, role, specFile)
   });
   // Keep flock held while the child drains; systemd KillMode=control-group also
   // handles parent failure. No timeout is allowed to erase durable app intents.
@@ -80,4 +85,4 @@ if (require.main === module) {
   try { if (process.argv.length !== 3) fail('PILOT_ROLE_INVALID'); launch({ role: process.argv[2] }); }
   catch (error) { console.error(/^PILOT_[A-Z_]+$/.test(error.code || '') ? error.code : 'PILOT_START_REFUSED'); process.exitCode = 1; }
 }
-module.exports = { inspectRelease, launch, releaseFiles, hash };
+module.exports = { inspectRelease, launch, releaseFiles, hash, childEnvironment, validRuntimeGeneration };

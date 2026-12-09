@@ -56,8 +56,9 @@ function verifyHead(h){
  }catch(err){if(err.code==='CORRUPT_LEDGER')throw err;fail('CORRUPT_LEDGER')}
 }
 const result=(h,e,replayed)=>({positionId:h._id,revision:e.revision,balance:e.after,replayed})
-async function createInventoryLedgerRepository({connection,Supplier,Organization,Membership}){
- const access=createInventoryAccess({connection,Supplier,Organization,Membership})
+async function createInventoryLedgerRepository({connection,Supplier,Organization,Membership,runtimeGeneration=process.env.PILOT_RUNTIME_GENERATION||(process.env.NODE_ENV==='production'?null:randomUUID())}){
+ if(typeof runtimeGeneration!=='string'||!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(runtimeGeneration))fail('INVENTORY_RUNTIME_GENERATION_REQUIRED')
+ const access=createInventoryAccess({connection,Supplier,Organization,Membership,runtimeGeneration})
  await access.init()
  const {scope,check:checkAccess}=access
  const heads=connection.db.collection('inventory_heads_i1b')

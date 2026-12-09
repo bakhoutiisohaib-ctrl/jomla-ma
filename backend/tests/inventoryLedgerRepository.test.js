@@ -10,6 +10,7 @@ const MessageThread=require('../models/MessageThread')
 const {agreementHash}=require('../services/commercialAgreement')
 const {createInventoryLedgerRepository}=require('../services/inventoryLedgerRepository')
 const {updateMembershipWhenIdle}=require('../services/membershipInventoryGate')
+const RUNTIME_GENERATION='64f10a96-e270-4b3c-8f2b-2ed8d004f25a'
 let mongo,repo,owner,other,staff,buyer,heads,events,grants,accessEvents,seq=0
 const aid=u=>String(u._id),k=()=> 'ledger-operation-'+String(++seq).padStart(10,'0')
 const initial=(extra={})=>({itemCode:'SKU-'+(++seq),locationCode:'WH-1',unit:'piece',scale:0,quantity:'100',key:k(),...extra})
@@ -40,7 +41,7 @@ const acceptedTrade=async({unit='piece',quantity=17}={})=>{
 }
 const move=(p,type,quantity,extra={})=>repo.move(aid(owner),p,{type,quantity,key:k(),...extra})
 const init=async()=>{
- repo=await createInventoryLedgerRepository({connection:mongoose.connection,Supplier,Organization,Membership})
+ repo=await createInventoryLedgerRepository({connection:mongoose.connection,Supplier,Organization,Membership,runtimeGeneration:RUNTIME_GENERATION})
  heads=mongoose.connection.db.collection('inventory_heads_i1b')
  events=mongoose.connection.db.collection('inventory_events_i1b')
  grants=mongoose.connection.db.collection('inventory_staff_grants_i1c')
@@ -431,6 +432,12 @@ test('membership change is serialized with admitted inventory work on the member
  const operation=repo.get(actor,p)
  try{
   await arrived
+  const membershipRow=await Membership.collection.findOne({_id:m._id})
+  const grantRow=await grants.findOne({userId:actor})
+  expect(membershipRow.inventoryAdmissions).toHaveLength(1)
+  expect(membershipRow.inventoryAdmissions[0]).toMatchObject({actorId:actor,right:'view',runtimeGeneration:RUNTIME_GENERATION})
+  expect(grantRow.activeAdmissions).toHaveLength(1)
+  expect(grantRow.activeAdmissions[0]).toMatchObject({actorId:actor,right:'view',runtimeGeneration:RUNTIME_GENERATION})
   await expect(updateMembershipWhenIdle(Membership,m,{status:'revoked'})).rejects.toMatchObject({code:'STAFF_INVENTORY_BUSY',status:409})
   unblock()
   await expect(operation).resolves.toMatchObject({onHand:100})

@@ -2,7 +2,7 @@
 const fs = require('fs'), path = require('path'), os = require('os'), cp = require('child_process');
 const root = path.resolve(__dirname, '../..');
 const { prepare } = require('../../ops/pilot/prepare-release.cjs');
-const { inspectRelease, hash } = require('../../ops/pilot/launch.cjs');
+const { inspectRelease, hash, childEnvironment, validRuntimeGeneration } = require('../../ops/pilot/launch.cjs');
 let dir, release, spec, specFile, env;
 beforeEach(() => {
   dir = fs.mkdtempSync(path.join(os.tmpdir(), 'jomla-ops1-unit-'));
@@ -24,6 +24,17 @@ test('API and worker pin the same immutable source and client build without secr
   expect(fs.existsSync(path.join(release, 'backend/.env'))).toBe(false);
   expect(fs.existsSync(path.join(release, 'backend/uploads'))).toBe(false);
   expect(fs.existsSync(path.join(release, 'backend/tests'))).toBe(false);
+});
+test('each supervised child gets a fresh runtime UUID and cannot inherit a supplied generation', () => {
+  const first = childEnvironment({ ...env, PILOT_RUNTIME_GENERATION: 'supplied-old-generation' }, 'api', specFile);
+  const second = childEnvironment(env, 'api', specFile);
+  expect(validRuntimeGeneration(first.PILOT_RUNTIME_GENERATION)).toBe(true);
+  expect(validRuntimeGeneration(second.PILOT_RUNTIME_GENERATION)).toBe(true);
+  expect(first.PILOT_RUNTIME_GENERATION).not.toBe(second.PILOT_RUNTIME_GENERATION);
+  expect(first.PILOT_RUNTIME_GENERATION).not.toBe('supplied-old-generation');
+  expect(first.PILOT_PROCESS_ROLE).toBe('api');
+  expect(first.PILOT_RELEASE_SPEC).toBe(specFile);
+  expect(() => childEnvironment(env, 'api', specFile, 'invalid')).toThrow('PILOT_RUNTIME_GENERATION_INVALID');
 });
 test('wrong Node version or role is refused before any child is spawned', () => {
   expect(() => inspectRelease(specFile, 'api', env, 'v25.9.0')).toThrow('PILOT_RELEASE_PIN_INVALID');

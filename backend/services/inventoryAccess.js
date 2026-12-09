@@ -24,7 +24,7 @@ function verifyEvent(e){
  if(e.eventHash!==hash(eventPayload(e)))fail('CORRUPT_GRANT_AUDIT')
  return e
 }
-function createInventoryAccess({connection,Supplier,Organization,Membership}){
+function createInventoryAccess({connection,Supplier,Organization,Membership,runtimeGeneration}){
  if(!connection?.db||[Supplier,Organization,Membership].some(m=>m?.db!==connection))fail('INVALID_CONNECTION')
  const grants=connection.db.collection('inventory_staff_grants_i1c')
  const changes=connection.db.collection('inventory_access_events_i1c')
@@ -67,8 +67,8 @@ function createInventoryAccess({connection,Supplier,Organization,Membership}){
   const c=await context(actorId,right)
   if(c.s.ownerId!==expected.ownerId||c.s.organizationId!==expected.organizationId)fail('FORBIDDEN')
   if(c.owner)return async()=>{}
-  const releaseMembership=await admitMembershipInventory(Membership,c.m,c.actorId,right)
-  const admission={id:randomUUID(),actorId:c.actorId,right,admittedAt:new Date().toISOString()}
+  const releaseMembership=await admitMembershipInventory(Membership,c.m,c.actorId,right,runtimeGeneration)
+  const admission={id:randomUUID(),actorId:c.actorId,right,runtimeGeneration,admittedAt:new Date().toISOString()}
   try{
    const ack=await grants.updateOne({
     _id:c.g._id,ownerId:c.s.ownerId,organizationId:c.s.organizationId,

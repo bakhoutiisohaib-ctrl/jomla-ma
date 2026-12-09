@@ -4,8 +4,8 @@ const MAX_ADMISSIONS = 64
 const WC = { w: 1, j: true, wtimeout: 10000 }
 function fail(code, status = 409) { throw Object.assign(Error(code), { code, status }) }
 
-async function admitMembershipInventory(Membership, member, actorId, right) {
-  const admission = { id: randomUUID(), actorId, right, admittedAt: new Date().toISOString() }
+async function admitMembershipInventory(Membership, member, actorId, right, runtimeGeneration) {
+  const admission = { id: randomUUID(), actorId, right, runtimeGeneration, admittedAt: new Date().toISOString() }
   const ack = await Membership.collection.updateOne({
     _id: member._id, __v: member.__v, status: 'active',
     $or: [{ inventoryGate: 'open' }, { inventoryGate: { $exists: false } }],

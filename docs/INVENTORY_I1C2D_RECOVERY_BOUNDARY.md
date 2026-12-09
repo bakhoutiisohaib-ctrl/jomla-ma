@@ -34,7 +34,7 @@ Until those prerequisites and tests pass, preserve unresolved admission records 
 - `backend/server.js` still does not construct or mount the inventory repository. No database connection, production configuration, live Linux service state, or remote deployment was inspected.
 - MongoDB's current official documentation says standalone deployments do not support transactions; multi-document transactions require a replica set or sharded cluster: https://www.mongodb.com/docs/manual/core/transactions-production-consideration/
 
-The evidence does not select either safe recovery model. Keep inventory unmounted. A future activation gate needs either confirmed transaction-capable topology with session propagation across every protected write, or proof that the reviewed single-writer controls are installed and cover every writer to the same database. The pilot templates alone do not satisfy that gate.
+For a fresh closed-pilot candidate, the source-level choice is the existing single-writer template: its MongoDB example is standalone, which cannot support multi-document transactions. The connected target still does not prove that this template is installed or that it covers every writer. Runtime-generation tags are provenance only; they neither fence a stale process nor authorize clearing its admission. Existing admission records predate the tag and cannot be classified by generation. Keep inventory unmounted. Activation requires target-host proof of the reviewed locks and complete writer inventory, followed by a native crash/restart and stale-admission recovery rehearsal.
 
 ## Verification
 

@@ -18,6 +18,8 @@ Install reviewed copies of launch.cjs at `/srv/jomla-pilot/launcher/launch.cjs` 
 
 Before any future generation switch, stop and inventory ALL writers (old units, CLI, cron, containers and manually started Node), verify their termination, acquire generation.lock exclusively, update the pinned launcher/spec and matching Caddy root, validate, then release the lock and start only the reviewed units. A second managed role fails its nonblocking lock. These locks do not fence an unmanaged or privileged old process. A fresh database identity unknown to old processes, revoked old access, non-login service user and process inventory are mandatory gates. Do not claim an old writer is excluded merely because the template has flock.
 
+Each supervised child receives a fresh PILOT_RUNTIME_GENERATION UUID from launch.cjs; a supplied inherited value is overwritten, and preload.cjs refuses a missing or malformed value. Inventory access admissions record this UUID in both the Membership and staff-grant documents. Earlier admission records have no UUID and remain unclassified. The identifier is provenance for identifying which process admitted work, not a lock, proof that an older writer is stopped, or permission to clear an admission. Recovery still requires the complete writer-stop and lock procedure above.
+
 ## Files and permissions to approve on the target
 
 | Template / path | Proposed destination / boundary |
