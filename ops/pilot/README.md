@@ -20,6 +20,8 @@ Before any future generation switch, stop and inventory ALL writers (old units, 
 
 Each supervised child receives a fresh PILOT_RUNTIME_GENERATION UUID from launch.cjs; a supplied inherited value is overwritten, and preload.cjs refuses a missing or malformed value. Inventory access admissions record this UUID in both the Membership and staff-grant documents. Earlier admission records have no UUID and remain unclassified. The identifier is provenance for identifying which process admitted work, not a lock, proof that an older writer is stopped, or permission to clear an admission. Recovery still requires the complete writer-stop and lock procedure above.
 
+`bash ops/pilot/check-lock-contract.sh` runs a synthetic Linux check using private temporary lock files only. It is useful for checking the shared-generation/exclusive-role flock pattern, but does not inspect installed units, inventory other writers, connect to MongoDB, or clear admissions. A pass is not target-host qualification; see `docs/INVENTORY_I1C2F_FLOCK_CONTRACT.md`.
+
 ## Files and permissions to approve on the target
 
 | Template / path | Proposed destination / boundary |
