@@ -185,6 +185,64 @@ test('staff permissions require a real accepted invitation and isolate products 
   expect((await request(app).get('/api/products/mine').set(auth(generateToken(freshStaff)))).status).toBe(403)
 })
 
+test('staff invitation changes preserve unresolved tagged and legacy inventory admissions', async () => {
+  const owner = await account()
+  const staff = await account('staff')
+  await company(owner.user)
+  const sendInvite = permissions => request(app).post('/api/suppliers/me/staff-invitations').set(auth(owner.token))
+    .send({ email: staff.user.email, permissions })
+  const response = await sendInvite(['manage_products'])
+  expect(response.status).toBe(201)
+  expect(response.body.invitation).not.toHaveProperty('inventoryAdmissions')
+  expect(response.body.invitation).not.toHaveProperty('inventoryGate')
+  const _id = new mongoose.Types.ObjectId(response.body.invitation._id)
+  const original = await Membership.collection.findOne({ _id })
+  const actorId = String(staff.user._id)
+  const admissions = [
+    { id: 'legacy-fixture', actorId, right: 'view', admittedAt: '2026-12-09T00:00:00.000Z' },
+    { id: 'tagged-fixture', actorId, right: 'receive', runtimeGeneration: '62e02836-4dcb-4556-8847-0ccf7858f2f2',
+      admittedAt: '2026-12-09T00:00:00.000Z' }
+  ]
+  const createAudit = AuditLog.create.bind(AuditLog)
+  jest.spyOn(AuditLog, 'create').mockImplementationOnce(async (...args) => {
+    await Membership.collection.updateOne({ _id }, { $set: { inventoryAdmissions: admissions } })
+    return createAudit(...args)
+  })
+  const accept = await request(app).post('/api/suppliers/me/staff-invitations/' + _id + '/accept')
+    .set(auth(staff.token)).send({ token: response.body.acceptanceToken })
+  expect(accept.status).toBe(409)
+  const retry = await sendInvite(['manage_store'])
+  expect(retry.status).toBe(409)
+  expect(retry.body).not.toHaveProperty('acceptanceToken')
+  expect(await Membership.collection.findOne({ _id })).toEqual({ ...original, inventoryAdmissions: admissions })
+  expect((await Supplier.findById(staff.user._id)).organizationId).toBeUndefined()
+  expect(await AuditLog.countDocuments({ action: 'STAFF_INVITATION_ACCEPTED', phase: 'completed' })).toBe(0)
+})
+
+test('an old invitation without an inventory admissions field can be renewed and accepted', async () => {
+  const owner = await account()
+  const staff = await account('staff')
+  const organization = await company(owner.user)
+  const invite = permissions => request(app).post('/api/suppliers/me/staff-invitations').set(auth(owner.token))
+    .send({ email: staff.user.email, permissions })
+  const first = await invite(['manage_products'])
+  expect(first.status).toBe(201)
+  const _id = new mongoose.Types.ObjectId(first.body.invitation._id)
+  await Membership.collection.updateOne({ _id }, { $unset: { inventoryAdmissions: '', inventoryGate: '' } })
+  const second = await invite(['manage_store'])
+  expect(second.status).toBe(201)
+  expect(second.body.invitation._id).toBe(String(_id))
+  expect(second.body.acceptanceToken).not.toBe(first.body.acceptanceToken)
+  const accept = token => request(app).post('/api/suppliers/me/staff-invitations/' + _id + '/accept')
+    .set(auth(staff.token)).send({ token })
+  expect((await accept(first.body.acceptanceToken)).status).toBe(403)
+  expect((await accept(second.body.acceptanceToken)).status).toBe(200)
+  const saved = await Membership.collection.findOne({ _id })
+  expect(saved).toMatchObject({ status: 'active', organizationId: organization._id, userId: staff.user._id,
+    permissions: ['manage_store'], inventoryGate: 'open' })
+  expect(saved).not.toHaveProperty('inventoryAdmissions')
+})
+
 test('revoked permissions apply immediately and invitations cannot be accepted by a different account', async () => {
   const owner = await account()
   const staff = await account('staff')

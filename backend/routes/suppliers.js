@@ -7,7 +7,7 @@ const Supplier = require('../models/Supplier')
 const Product = require('../models/Product')
 const Organization = require('../models/Organization')
 const Membership = require('../models/Membership')
-const { updateMembershipWhenIdle } = require('../services/membershipInventoryGate')
+const { updateMembershipWhenIdle, idleInventoryAdmissionsFilter } = require('../services/membershipInventoryGate')
 const Store = require('../models/Store')
 const { authenticate, generateToken, requireRole, requirePermission } = require('../middleware/auth')
 const { validateSupplierRegister, validateSupplierLogin, validateMongoId } = require('../middleware/validators')
@@ -213,22 +213,36 @@ router.post('/me/staff-invitations', authenticate, ownerOnly, asyncHandler(async
   const existingUser = await Supplier.findOne({ email: invitedEmail })
   if (existingUser && existingUser.role !== 'staff') return res.status(409).json({ message: 'يجب أن يكون حساب المدعو من نوع موظف' })
   const organization = await organizationFor(req.account, true)
-  let membership = await Membership.findOne({ organizationId: organization._id, invitedEmail })
-  if (membership?.status === 'active') return res.status(409).json({ message: 'الموظف عضو بالفعل؛ عدّل العضوية بدلاً من دعوته' })
-  membership = membership || new Membership({ organizationId: organization._id, invitedEmail, role: 'staff', invitedBy: req.supplier.id })
-  membership.permissions = [...new Set(permissions)]
-  membership.status = 'invited'
-  membership.invitationExpiresAt = new Date(Date.now() + 7 * 86400000)
-  membership.userId = undefined
-  membership.acceptedAt = undefined
+  const existing = await Membership.findOne({ organizationId: organization._id, invitedEmail })
+  if (existing?.status === 'active') return res.status(409).json({ message: 'الموظف عضو بالفعل؛ عدّل العضوية بدلاً من دعوته' })
   const acceptanceToken = crypto.randomBytes(32).toString('hex')
-  membership.invitationTokenHash = crypto.createHash('sha256').update(acceptanceToken).digest('hex')
-  await auditedChange({
+  const fields = {
+    permissions: [...new Set(permissions)],
+    status: 'invited',
+    invitationExpiresAt: new Date(Date.now() + 7 * 86400000),
+    invitationTokenHash: crypto.createHash('sha256').update(acceptanceToken).digest('hex')
+  }
+  const membership = existing || new Membership({
+    organizationId: organization._id, invitedEmail, role: 'staff', invitedBy: req.supplier.id, ...fields
+  })
+  const { result } = await auditedChange({
     action: 'STAFF_INVITED', targetType: 'Membership', targetId: membership._id,
-    actor: req.supplier, details: { invitedEmail, permissions: membership.permissions, organizationId: organization._id }
-  }, () => membership.save())
-  const invitation = membership.toObject()
+    actor: req.supplier, details: { invitedEmail, permissions: fields.permissions, organizationId: organization._id }
+  }, async () => {
+    if (!existing) return membership.save()
+    const updated = await Membership.findOneAndUpdate(
+      { _id: existing._id, role: 'staff', status: existing.status, __v: existing.__v ?? { $exists: false },
+        ...idleInventoryAdmissionsFilter() },
+      { $set: fields, $unset: { userId: '', acceptedAt: '' }, $inc: { __v: 1 } },
+      { new: true, runValidators: true }
+    )
+    if (!updated) throw httpError(409, 'تعذر تجديد الدعوة؛ تحقق من حالة العضوية وحاول مجدداً')
+    return updated
+  })
+  const invitation = result.toObject()
   delete invitation.invitationTokenHash
+  delete invitation.inventoryAdmissions
+  delete invitation.inventoryGate
   res.status(201).json({ message: 'تم إنشاء الدعوة؛ شارك الرمز مع الموظف عبر وسيلة موثوقة. لم يُرسل بريد', invitation, acceptanceToken })
 }))
 
@@ -251,8 +265,9 @@ router.post('/me/staff-invitations/:id/accept', authenticate, validateMongoId, r
     actor: req.supplier, details: { organizationId: organization._id }
   }, async () => {
     const updated = await Membership.findOneAndUpdate(
-      { _id: membership._id, status: 'invited', invitationTokenHash: tokenHash, invitedEmail: req.supplier.email, invitationExpiresAt: { $gt: new Date() } },
-      { $set: { status: 'active', userId: req.supplier.id, acceptedAt: new Date(), inventoryGate: 'open', inventoryAdmissions: [] }, $unset: { invitationTokenHash: '' }, $inc: { __v: 1 } }, { new: true, runValidators: true }
+      { _id: membership._id, role: 'staff', status: 'invited', invitationTokenHash: tokenHash, invitedEmail: req.supplier.email,
+        invitationExpiresAt: { $gt: new Date() }, ...idleInventoryAdmissionsFilter() },
+      { $set: { status: 'active', userId: req.supplier.id, acceptedAt: new Date(), inventoryGate: 'open' }, $unset: { invitationTokenHash: '' }, $inc: { __v: 1 } }, { new: true, runValidators: true }
     )
     if (!updated) throw httpError(409, 'الدعوة لم تعد متاحة')
     await Supplier.updateOne({ _id: req.supplier.id }, { $set: { organizationId: organization._id, parentSupplierId: owner._id } })

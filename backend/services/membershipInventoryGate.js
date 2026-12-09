@@ -52,4 +52,8 @@ async function updateMembershipWhenIdle(Membership, member, changes) {
   return Membership.findById(member._id)
 }
 
-module.exports = { admitMembershipInventory, updateMembershipWhenIdle }
+function idleInventoryAdmissionsFilter() {
+  return { $or: [{ inventoryAdmissions: { $exists: false } }, { inventoryAdmissions: { $size: 0 } }] }
+}
+
+module.exports = { admitMembershipInventory, updateMembershipWhenIdle, idleInventoryAdmissionsFilter }
