@@ -2,6 +2,7 @@
 Description=JOMLA closed pilot API - reviewed template only
 Requires=mongod.service
 After=network.target mongod.service
+AssertPathExists=/etc/jomla-pilot/writers-enabled
 StartLimitIntervalSec=300
 StartLimitBurst=5
 

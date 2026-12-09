@@ -54,6 +54,8 @@ try {
   check('api_worker_use_same_explicit_environment_file', api.includes('EnvironmentFile=/etc/jomla-pilot/runtime.env') && worker.includes('EnvironmentFile=/etc/jomla-pilot/runtime.env'))
   check('independent_worker_with_embedded_worker_disabled', env.JOB_WORKER_MODE === 'external' && api.includes('/launcher/launch.cjs api') && worker.includes('/launcher/launch.cjs worker'))
   check('managed_writers_share_generation_and_have_exclusive_role_locks', [api, worker].every(unit => unit.includes('flock --shared --nonblock --no-fork /run/jomla-pilot/generation.lock') && unit.includes('KillMode=control-group')) && api.includes('flock --exclusive --nonblock --no-fork /run/jomla-pilot/api.lock') && worker.includes('flock --exclusive --nonblock --no-fork /run/jomla-pilot/worker.lock') && ![api, worker].some(unit => unit.includes('WorkingDirectory=/srv/jomla-pilot/current')))
+  check('managed_writers_require_persistent_start_permit', [api, worker].every(unit =>
+    unit.split(/\r?\n/).includes('AssertPathExists=/etc/jomla-pilot/writers-enabled')))
   check('lock_inodes_cannot_be_replaced_by_service_user', locks.includes('d /run/jomla-pilot 0755 root root -') && ['generation', 'api', 'worker'].every(name => locks.includes(`f /run/jomla-pilot/${name}.lock 0660 root jomla-pilot -`)))
   check('release_pin_and_supported_exact_node', pin.nodeVersion === 'v24.22.1' && pin.releasePath.startsWith('/srv/jomla-pilot/releases/') && /^REPLACE_/.test(pin.manifestSha256) && launch.includes('version !== spec.nodeVersion') && launch.includes('PILOT_SOURCE_MISMATCH'))
   check('runtime_does_not_implicitly_provision_indexes', preload.includes("mongoose.set('autoIndex', false)") && preload.includes("mongoose.set('autoCreate', false)"))
