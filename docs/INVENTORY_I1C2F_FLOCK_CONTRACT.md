@@ -31,7 +31,9 @@ The `flock` behavior is documented by util-linux; systemd's `KillMode=control-gr
 
 The exact committed candidate passed `bash -n` and all seven assertions in the available isolated Debian GNU/Linux 13 (trixie) environment, kernel 6.18.64, util-linux `flock` 2.41.5. It was not run on the pilot host.
 
-This is a synthetic lock-mechanics check only. It does not read or touch the installed `/run/jomla-pilot` locks, load or verify systemd units, prove `KillMode` on the target, inventory all writers, connect to MongoDB, simulate an application crash, classify pre-tag admissions, or clear any admission. A passing result cannot establish that unmanaged or privileged writers are stopped or fenced.
+The exact API and worker unit templates also passed `systemd-analyze --root=<temporary-root> --recursive-errors=yes verify` using systemd 257.13 in that environment. The alternate root supplied synthetic target units, a stub `mongod.service`, and placeholder executable paths, so this is a unit parser/directive check only. It does not verify target binaries, installed unit copies, runtime startup, cgroup behavior, or the target systemd version. The `--root` and `verify` behavior follows the systemd-analyze manual: https://www.freedesktop.org/software/systemd/man/latest/systemd-analyze.html
+
+This is a synthetic lock-mechanics and unit-parser check only. It does not read or touch the installed `/run/jomla-pilot` locks, verify installed target unit copies, prove `KillMode` on the target, inventory all writers, connect to MongoDB, simulate an application crash, classify pre-tag admissions, or clear any admission. A passing result cannot establish that unmanaged or privileged writers are stopped or fenced.
 
 The connected Desktop Commander device is Windows; no prepared Linux pilot host is online. Inventory remains unmounted. Do not use this check as authorization to change generations or recover records. The native gate remains blocked until the actual isolated pilot host, installed unit pins, complete writer inventory, and crash/restart stale-admission rehearsal are verified. Existing untagged admissions remain preserved and unclassified.
 
