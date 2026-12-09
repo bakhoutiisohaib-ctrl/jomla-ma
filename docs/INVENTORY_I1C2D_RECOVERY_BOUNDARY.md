@@ -27,6 +27,15 @@ Before connecting inventory operations to the API or clearing a stranded admissi
 
 Until those prerequisites and tests pass, preserve unresolved admission records and keep inventory unmounted. A stale admission may block membership changes; this is safer than allowing a possibly resumed operation to mutate stock.
 
+## Static deployment recheck (2026-12-09)
+
+- The repository's `backend/.env` is absent on the connected Windows workstation; no secret configuration was read or displayed. The tracked example URI is a standalone loopback MongoDB URI. `backend/start.js` also accepts an arbitrary `MONGODB_URI` and falls back to that standalone URI; startup does not require replica-set/sharded topology or enforce one API writer.
+- The tracked closed-pilot API example uses shared `generation.lock` plus exclusive `api.lock`; the worker has its own exclusive lock. `ops/pilot/README.md` says a generation change must first stop and inventory every writer, and explicitly says these locks do not fence unmanaged or privileged writers. These are reviewed templates, not evidence that the target host has installed or runs them.
+- `backend/server.js` still does not construct or mount the inventory repository. No database connection, production configuration, live Linux service state, or remote deployment was inspected.
+- MongoDB's current official documentation says standalone deployments do not support transactions; multi-document transactions require a replica set or sharded cluster: https://www.mongodb.com/docs/manual/core/transactions-production-consideration/
+
+The evidence does not select either safe recovery model. Keep inventory unmounted. A future activation gate needs either confirmed transaction-capable topology with session propagation across every protected write, or proof that the reviewed single-writer controls are installed and cover every writer to the same database. The pilot templates alone do not satisfy that gate.
+
 ## Verification
 
 Read-only source inspection only. The prior I1C.2C disposable Mongo suite remains 32/32; this phase adds no executable change and no new test claim. MongoDB official documentation states single-document writes are atomic and multi-document atomicity uses transactions: https://www.mongodb.com/docs/manual/core/transactions/
