@@ -29,3 +29,15 @@ Pilot operations and release packaging regression passed 15/15 on Windows. The t
 The tool has been validated on synthetic accounts. The actual deployment host and its writer inventory are still unverified. Inventory remains unmounted.
 
 [MongoDB usersInfo](https://www.mongodb.com/docs/manual/reference/command/usersinfo/) and [MongoDB current operations](https://www.mongodb.com/docs/manual/reference/operator/aggregation/currentop/).
+
+## Optional local socket ownership
+
+Append `--local-socket-owners` after the roster path to include `localSocketObservation`. The option uses `/usr/bin/ss` on Linux in the same network namespace as the audited local MongoDB instance. The tool matches client endpoints in the MongoDB sample against both surrounding TCP snapshots. It requires stable socket identity and visible process ownership for a full match. The report contains counts of database-unidentified rows owned by the auditor, owned by another process, or still unattributed. It omits process identifiers, command names, endpoints and credentials.
+
+```sh
+node ops/pilot/inventory-writer-audit.cjs /approved-private/writer-roster.json --local-socket-owners
+```
+
+`MATCHED` covers the connections in the two stable samples. `PARTIAL` indicates an unmatched row, unavailable owner, ambiguous row, or extra Linux socket. `CHANGED_DURING_SAMPLE` indicates that successive socket identities or owners differed. `UNAVAILABLE` covers unsupported platforms, unavailable tooling and unusable snapshots. The MongoDB audit status and exit code retain their original rules. `recoveryAuthorized` remains `false`. A snapshot covers the observation window. A deployment decision still requires the full host writer inventory and verified service hold.
+
+On 2026-12-10, the exact CLI passed six checks on the existing iximiuz playground against authenticated standalone MongoDB 8.0.38 and Node.js v24.22.1. The quiet sample attributed one row to the observer and kept the audit `INCOMPLETE`. Another unauthenticated process using the observer's application name contributed two separately attributed rows. The same label on an authenticated writer still produced `BLOCKED` and exit code 3. The default CLI retained its earlier report shape. The fixture closed all sockets and an independent check found no running MongoDB process. Six Linux Jest checks passed, including hidden owners, socket replacement on the same endpoint and failed or malformed probe output. Windows passed 16 checks across the operations and audit suites, with five Linux-only cases skipped. V4.9 archive and its original HTML entry hashes matched. Private fixture `.local/evidence/jomla-audit-socket-cli-lab.cjs` SHA-256 `8cce6a89eb5d9befe658e53a38b40a67fb5a43a1863a00d7ef33117db37610c3`.
