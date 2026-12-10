@@ -78,6 +78,6 @@ export function SupplierSidebar({ profile,tabs,tab,onTab }) {
    <div className="supplier-primary-nav">{primary.map(item)}</div>
    {extra.length>0&&<details className="supplier-group-disclosure" open={expanded} onToggle={e=>setExpanded(e.currentTarget.open)}><summary><MarketIcon name="grid"/><span>{l('المزيد','Plus','More')}</span></summary><div className="supplier-extra-nav">{extra.map(item)}</div></details>}
   </nav>
-  <p className="supplier-sidebar-note">{l('متجر معتمد للنشر. توثيق تجاري اختياري.', 'Boutique approuvée pour publier. Vérification commerciale facultative.','Approved store required for publication. Commercial verification is optional.')}</p>
+  {visible.some(g=>g.id==='products'||g.id==='stores')&&<p className="supplier-sidebar-note">{l('متجر معتمد للنشر. توثيق تجاري اختياري.', 'Boutique approuvée pour publier. Vérification commerciale facultative.','Approved store required for publication. Commercial verification is optional.')}</p>}
  </aside>;
 }

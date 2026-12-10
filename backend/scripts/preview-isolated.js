@@ -26,7 +26,7 @@ const Product = require('../models/Product')
 const { saveImage } = require('../middleware/upload')
 
 async function main() {
-  const database = await MongoMemoryServer.create()
+  const database = await MongoMemoryServer.create({ instance: { storageEngine: 'wiredTiger' } })
   await mongoose.connect(database.getUri())
   const password = await bcrypt.hash('LocalPreview-Only123!', 10)
   const supplier = await Supplier.create({ name: 'مورد التجربة المحلية', email: 'supplier@local.test', password, role: 'supplier', city: 'الرباط', phone: '+212600000001' })

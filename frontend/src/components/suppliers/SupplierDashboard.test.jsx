@@ -116,6 +116,25 @@ test('supplier capabilities still hide product and RFQ sections from an unprivil
  expect(screen.queryByRole('button',{name:/^طلبات جديدة:/})).not.toBeInTheDocument();
 })
 
+test.each([
+ ['طلبات الأسعار', ['manage_rfq'], { store:false, products:false, requests:true }],
+ ['المنتجات', ['manage_products'], { store:false, products:true, requests:false }],
+ ['المتاجر', ['manage_store'], { store:true, products:false, requests:false }],
+])('home content matches staff access to %s',async(_label,permissions,expected)=>{
+ const staff={...user,role:'staff',organizationId:'org-test',permissions};
+ const base=apiRequest.getMockImplementation();
+ apiRequest.mockImplementation(async(path,options)=>path==='/suppliers/me/profile'?staff:base(path,options));
+ render(<LanguageProvider><SupplierDashboard supplier={staff} onBack={()=>{}} onLogout={()=>{}}/></LanguageProvider>);
+ await act(async()=>{});
+ expect(Boolean(screen.queryByRole('button',{name:'إدارة متاجري',exact:true}))).toBe(expected.store);
+ expect(Boolean(document.querySelector('.office-unified-summary'))).toBe(expected.store);
+ if(expected.store)expect(screen.getByText('تابع متاجرك وبياناتها.')).toBeVisible();
+ expect(screen.queryByText('إدارة المتاجر والمنتجات من مكان واحد')).not.toBeInTheDocument();
+ expect(Boolean(screen.queryByRole('button',{name:'إضافة منتج',exact:true}))).toBe(expected.products);
+ expect(Boolean(screen.queryByRole('heading',{name:'شنو خاصك تدير اليوم؟'}))).toBe(expected.requests);
+ expect(Boolean(document.querySelector('.supplier-sidebar-note'))).toBe(expected.store||expected.products);
+});
+
 test('refreshing revoked product permission removes the currently open private product list',async()=>{
  let allowed=true;const base=apiRequest.getMockImplementation();
  const staff={...user,role:'staff',organizationId:'org-test',permissions:['manage_products']};
