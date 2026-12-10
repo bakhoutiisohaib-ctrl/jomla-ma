@@ -58,7 +58,8 @@ async function main() {
   const worker = createWorker({ handlers: require('../services/jobHandlers'), pollMs: 200 }).start()
   const web = express()
   const build = path.resolve(__dirname, '../../frontend/build')
-  web.get('/', (_req, res) => res.sendFile(path.join(build, 'index.html')))
+  // A direct supplier link can send a signed-out visitor to /login.
+  web.get(['/', '/supplier', '/login'], (_req, res) => res.sendFile(path.join(build, 'index.html')))
   web.use(express.static(build))
   web.use(app)
   const server = web.listen(5055, '127.0.0.1', () => {
