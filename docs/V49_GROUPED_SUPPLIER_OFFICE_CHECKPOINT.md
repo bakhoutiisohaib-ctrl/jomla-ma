@@ -35,3 +35,13 @@ This covers the isolated quote journey and its recorded agreement. The acceptanc
 ## Buyer confirmation in Chrome on 2026-12-11
 
 Rechecked the original V4.9 ZIP and HTML entry before retesting. On the same Windows loopback build, a fresh synthetic offer for 19 units at 24.50 MAD per unit, 465.50 MAD total, and five days for delivery was prepared over the ordinary workflow API. The buyer signed in to Chrome and opened the matching request, selected Accept, reviewed the confirmation terms, and activated the confirmation button. Chrome displayed the accepted agreement and reported that the negotiation had closed. Read-only buyer and supplier API calls independently verified the same accepted offer and closed thread, including all displayed terms. This closes the Chrome acceptance action left open by the preceding test. The two runs cover request submission, supplier response and buyer acceptance. Physical camera verification remains open because only an Android emulator was attached.
+
+## Physical Android camera and private draft on 2026-12-11
+
+The original V4.9 ZIP and HTML entry matched the pinned hashes. The Windows loopback preview ran at `bb3d63934effa3f02828315999b5df58bc26cca5` and served index SHA-256 `9bd4b4beb33fc3282b1af8c97786c44fa34688500f57dfa29f1e3d35489ada23`.
+
+Chrome on a physical Xiaomi Android phone accessed the isolated preview over USB. The synthetic supplier opened the editor from the supplier home camera action. Android opened its rear camera and returned the test photo to the editor. The supplier uploaded it as the primary image and saved a named private draft. The owner catalogue on the phone showed the image and the private draft status.
+
+The owner catalogue API returned one matching private draft. The JPEG was readable by the owner (200, `Cache-Control: private, no-store`) and decoded at 3000 by 4000. The public product detail returned 404, the guest image request returned 401, and the other synthetic supplier could neither list the draft nor read its image (404). The first verification looked up the title in the wrong API field. The corrected check used `name` and passed without another capture or save.
+
+This closes the remaining physical camera workflow check for this supplier page, on one device and browser in the isolated preview. Full visual acceptance and deployment are separate. The temporary USB mapping was removed. The sanitized result is in `.local/evidence/supplier-phone-camera-20261211.json`.
