@@ -23,3 +23,11 @@ Targeted SupplierDashboard and ProductEditor tests passed 78/78 across two suite
 Chrome verified the owner and each staff account at 1357 by 604 without horizontal overflow. The requests-only account opened the pending request from the office without submitting an offer. The catalogue-only account opened the editor from its camera action. The stores-only account showed the appropriate summary in Arabic, French and English. The owner's camera remained 14 CSS pixels below the greeting. This scoped check covered desktop and synthetic data.
 
 The first attempt to create an RFQ in the disposable Windows preview returned 500 because the older MongoDB binary selected a non-journaling engine. The loopback preview now explicitly uses WiredTiger, and the same isolated request returned 201 after restart. The RFQ durability setting stayed in place.
+
+## Buyer-to-supplier quote acceptance on 2026-12-11
+
+Reopened the original V4.9 ZIP and checked both pinned hashes. The Windows loopback preview served the optimized build with index SHA-256 `9bd4b4beb33fc3282b1af8c97786c44fa34688500f57dfa29f1e3d35489ada23` on `b13ae7b0d0023867b5f4a39ec9c840b97907cd66`. The buyer created a new request in Chrome for 17 units. The quote cart stores product IDs and the request form initially showed the minimum of 10, so the quantity was entered as 17 in the form before submission. The supplier opened that same request from the home task and sent a quote in Chrome for 23.50 MAD per unit, 399.50 MAD total, and four days' delivery.
+
+Chrome timed out during the return to the buyer account. The acceptance used the normal authenticated buyer API against the same request and offer, and returned 200. Independent buyer and supplier reads confirmed the identical accepted offer and commercial agreement, including quantity, currency, totals and delivery days. Both reads showed that the negotiation thread was closed. An unrelated supplier was denied with 403, and an unauthenticated read was denied with 401.
+
+This covers the isolated quote journey and its recorded agreement. The acceptance control was not exercised in Chrome, and physical phone camera capture is still open. The private sanitized result is `.local/evidence/supplier-quote-acceptance-20261211.json`.
