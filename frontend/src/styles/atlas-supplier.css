@@ -276,47 +276,190 @@ html[lang=ar] .atlas-supplier {--supplier-font:"Jomla V49 Plex","Jomla V49 Inter
  .office-metrics .office-tile>span:nth-child(2) {grid-column:1/-1;grid-row:2;width:100%}
 }
 
-/* Owner-approved unified-office checkpoint. Only the supplier shell/home changes. */
-.atlas-supplier[data-office-mode=unified]{background:#f3f5f9}
-.atlas-supplier[data-office-mode=unified] .supplier-header{gap:10px}
-.atlas-supplier[data-office-mode=unified] .supplier-top-actions{display:flex;align-items:center;gap:10px;flex:1;min-width:0;flex-wrap:wrap}
-.supplier-office-search{position:relative;display:flex;align-items:center;gap:7px;border:1px solid #dce6dc;border-radius:12px;background:#fff;padding:0 10px;width:clamp(150px,20vw,260px);max-width:100%}
+/* Merchant office styling from the light V2 concept. */
+.atlas-supplier[data-office-mode=unified] {
+  --supplier-ink:#0f172a;
+  --supplier-muted:#475569;
+  --supplier-line:#e2e8f0;
+  --office-accent:#047857;
+  --office-surface:#fff;
+  --office-shadow:0 1px 2px #0f172a0a,0 8px 24px -6px #0f172a0d;
+  background:#f3f5f9;
+  color:var(--supplier-ink);
+}
+.atlas-supplier[data-office-mode=unified] .supplier-header {
+  gap:12px;
+  background:#f3f5f9ed;
+  border-color:#e2e8f0;
+  backdrop-filter:blur(12px);
+}
+.atlas-supplier[data-office-mode=unified] .supplier-top-actions {
+  display:flex;
+  align-items:center;
+  flex:1;
+  min-width:0;
+  flex-wrap:wrap;
+  gap:10px;
+}
+.supplier-office-search{position:relative;display:flex;align-items:center;gap:8px;border:1px solid var(--supplier-line);border-radius:16px;background:#fff;padding:0 12px;width:clamp(146px,20vw,260px);max-width:100%}
 .supplier-office-search input{width:100%;min-width:0;border:0;background:transparent;min-height:44px;font-size:13px;outline-offset:2px}
-.supplier-office-search .atlas-icon{flex:none;width:17px;height:17px}
-.supplier-office-search-results{position:absolute;top:100%;inset-inline:0;background:white;box-shadow:0 8px 24px #18342d25;border:1px solid #dce6dc;border-radius:10px;z-index:50;display:grid;padding:5px}
+.supplier-office-search .atlas-icon{flex:none;width:17px;height:17px;color:#64748b}
+.supplier-office-search-results{position:absolute;top:100%;inset-inline:0;background:white;box-shadow:0 8px 24px #18342d25;border:1px solid var(--supplier-line);border-radius:14px;z-index:50;display:grid;padding:5px}
 .supplier-office-search-results button{text-align:start;white-space:normal}
-.supplier-office-shortcuts{display:flex;align-items:center;gap:8px}
-.supplier-header .supplier-office-shortcut{min-width:44px;min-height:44px;display:flex;flex-direction:column;gap:2px;align-items:center;justify-content:center;border:1px solid #e1e7e1;border-radius:12px;padding:7px 9px;background:white}
+.supplier-office-shortcuts{display:flex;gap:8px;margin-inline-start:auto}
+.supplier-header .supplier-office-shortcut{min-width:44px;min-height:44px;display:flex;flex-direction:column;gap:2px;align-items:center;justify-content:center;border:1px solid var(--supplier-line);border-radius:16px;padding:6px 8px;background:white;color:#475569}
+.supplier-header .supplier-office-shortcut:hover{border-color:#34d399;color:var(--office-accent)}
 .supplier-office-shortcut small{font-size:10px;line-height:1.2;white-space:nowrap}
-.supplier-header .supplier-office-shortcut>span{top:-4px;inset-inline-end:-4px;line-height:18px;text-align:center;padding:0 3px}
-.office-unified{display:grid;gap:14px;min-width:0}
+.supplier-header .supplier-office-shortcut>span{top:-4px;inset-inline-end:-4px;line-height:18px;text-align:center;padding:0 3px;background:#be123c}
+.atlas-supplier[data-office-mode=unified] .atlas-lang-selector{border-color:var(--supplier-line);border-radius:14px;color:#475569}
+.office-unified{display:grid;gap:16px;min-width:0}
 .office-unified .office-greeting{margin:0}
-.office-unified .office-start{min-height:92px;background:#e3eee3;border:1px solid #c4d9c9;border-radius:18px;padding:14px}
-.office-unified .office-start .office-icon{width:58px;height:58px;flex-basis:58px;background:#285b45;color:white;border-radius:16px}
+.office-unified .office-greeting h2{font-size:24px;line-height:1.4}
+.office-unified .office-greeting p{margin-top:4px;color:var(--supplier-muted)}
+.office-unified .office-start {
+  min-height:100px;
+  padding:16px 20px;
+  gap:16px;
+  background:linear-gradient(115deg,#eaf4eb,#dcece1);
+  color:#244b36;
+  border:1px solid #c7ddce;
+  border-radius:16px;
+  box-shadow:0 4px 16px #2554380f;
+}
+.office-unified .office-start:hover{border-color:#58936e}
+.office-unified .office-start .office-icon{width:58px;height:58px;flex-basis:58px;background:linear-gradient(145deg,#48795c,#28513b);color:white;border-radius:17px;box-shadow:0 5px 10px #28513b30,inset 0 1px 1px #ffffff45}
 .office-unified .office-start .office-icon svg{width:32px;height:32px}
-.office-unified-summary{background:linear-gradient(120deg,#102e26,#164b3b);border:1px solid #28614f;color:white;border-radius:20px;padding:20px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.office-unified-summary>div{min-inline-size:0;flex:1 1 210px}
-.office-unified-summary strong{font-size:18px}
-.office-unified-summary p{margin:3px 0;color:#c7e3d5;font-size:12px}
-.supplier-content .office-unified-summary button{display:flex;align-items:center;justify-content:center;gap:8px;inline-size:max-content;max-inline-size:100%;flex:0 0 auto;white-space:nowrap;background:#d4efdf;color:#164b3b;border:0;border-radius:12px;padding:8px 13px}
-.office-unified-summary button .atlas-icon{inline-size:20px;block-size:20px;flex:0 0 20px}
+.office-unified .office-start small{color:#41634b}
+.office-unified .office-tasks {
+  min-width:0;
+  padding:16px 20px;
+  background:var(--office-surface);
+  border:1px solid var(--supplier-line);
+  border-radius:24px;
+  box-shadow:var(--office-shadow);
+}
+.office-unified .office-tasks>h2{font-size:17px;line-height:1.4}
+.office-unified .office-task-body{min-width:0}
+.office-unified .office-task{background:#f8fafc;border-color:#e2e8f0;border-radius:14px;color:#0f172a}
+.office-unified .office-task .office-icon{background:#d1fae5;color:#065f46}
+.office-unified .office-task small{color:#475569}
+.office-unified .office-task-cta{background:#d1fae5;color:#065f46}
+.office-unified-summary {
+  display:grid;
+  gap:16px;
+  padding:22px 24px;
+  color:#fff;
+  border:1px solid #34d39933;
+  border-radius:24px;
+  background:
+    radial-gradient(620px circle at 12% 18%,#10b9813d,transparent 55%),
+    radial-gradient(480px circle at 88% 85%,#34d39924,transparent 55%),
+    linear-gradient(135deg,#071915 0%,#0e2f26 52%,#134235 100%);
+  box-shadow:0 22px 50px -16px #07191566,inset 0 1px 0 #ffffff1a;
+}
+.office-unified-summary-heading{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+.office-unified-summary-heading>div{min-inline-size:0;flex:1 1 210px}
+.office-unified-summary-heading strong{font-size:17px}
+.office-unified-summary-heading p{margin:3px 0 0;color:#c9e8db;font-size:12px}
+.supplier-content .office-unified-summary-heading>button{display:flex;align-items:center;justify-content:center;gap:8px;inline-size:max-content;max-inline-size:100%;flex:none;white-space:nowrap;background:#34d399;color:#062019;border:0;border-radius:12px;padding:8px 13px}
+.office-unified-summary-heading button .atlas-icon{inline-size:20px;block-size:20px;flex:0 0 20px}
 .office-unified .office-metrics{grid-template-columns:repeat(auto-fit,minmax(140px,1fr));margin:0}
 .office-unified .office-metrics .office-tile{border-radius:16px}
+.office-unified .office-unified-summary .office-metrics{display:flex;gap:0;padding-block-start:14px;border-block-start:1px solid #ffffff26}
+.office-unified-summary .office-metrics .office-tile {
+  display:flex;
+  flex:1 1 0;
+  flex-direction:column;
+  justify-content:start;
+  min-height:0;
+  padding:6px 8px;
+  gap:4px;
+  text-align:center;
+  background:transparent;
+  color:#fff;
+  border:0;
+  border-radius:0;
+}
+.office-unified-summary .office-metrics .office-tile+.office-tile{border-inline-start:1px solid #ffffff26}
+.office-unified-summary .office-tile:hover{background:#ffffff14}
+.office-unified-summary .office-tile .office-icon{width:24px;height:24px;flex:none;background:transparent;color:#6ee7b7}
+.office-unified-summary .office-tile .office-icon svg{width:20px;height:20px}
+.office-unified-summary .office-tile>span:nth-child(2){order:2;flex:none}
+.office-unified-summary .office-tile strong{font-size:12px;line-height:1.35}
+.office-unified-summary .office-tile small{color:#c9e8db}
+.office-unified-summary .office-tile b{order:1;margin:0;color:#fff;font-size:26px;font-variant-numeric:tabular-nums;line-height:1.15}
+.office-unified-summary .office-tile:focus-visible{outline-color:#6ee7b7;outline-offset:-2px}
 .office-unified .office-analysis{margin:0}
 .office-unified .office-analysis summary{cursor:pointer;font-weight:600}
-.office-unified .office-tasks{min-width:0}
-.office-unified .office-task-body{min-width:0}
-@media(max-width:700px){
- .atlas-supplier[data-office-mode=unified] .supplier-top-actions{flex-basis:100%;order:2;gap:8px}
- .atlas-supplier[data-office-mode=unified] .supplier-header nav{margin-inline-start:auto}
- .supplier-office-search{width:auto;flex:1 1 130px}
- .supplier-office-shortcuts{gap:5px}
- .supplier-header .supplier-office-shortcut{padding:5px;min-width:44px}
- .supplier-office-shortcut small{font-size:9px}
- .office-unified .office-start{min-height:78px;padding:10px}
- .office-unified .office-start .office-icon{width:49px;height:49px;flex-basis:49px}
- .office-unified .office-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
- .office-unified-summary{padding:15px}
+.office-unified :is(.office-verify,.office-analysis,.office-setup){border-color:var(--supplier-line);border-radius:20px;box-shadow:var(--office-shadow)}
+@media(min-width:701px) {
+  .atlas-supplier[data-office-mode=unified]{grid-template-columns:248px minmax(0,1fr)}
+  .atlas-supplier[data-office-mode=unified] .supplier-sidebar {
+    padding:14px 12px;
+    background:#fff;
+    color:#334155;
+    border-inline-end:1px solid var(--supplier-line);
+  }
+  .atlas-supplier[data-office-mode=unified] .supplier-sidebar .supplier-brand {
+    padding:6px 8px 16px;
+    border-color:var(--supplier-line);
+  }
+  .atlas-supplier[data-office-mode=unified] .supplier-sidebar .supplier-brand>span {
+    width:40px;
+    height:40px;
+    border-radius:15px;
+    background:linear-gradient(145deg,#059669,#047857);
+    box-shadow:0 8px 18px -6px #05966973;
+  }
+  .supplier-sidebar .supplier-brand>span svg{width:22px;height:22px}
+  .atlas-supplier[data-office-mode=unified] .supplier-sidebar .supplier-brand strong{color:#0f172a;font-size:18px}
+  .supplier-sidebar .supplier-brand strong span{color:var(--office-accent)}
+  .atlas-supplier[data-office-mode=unified] .supplier-sidebar .supplier-brand small{color:var(--supplier-muted)}
+  .atlas-supplier[data-office-mode=unified] .supplier-sidebar .supplier-primary-nav{border-color:var(--supplier-line)}
+  .atlas-supplier[data-office-mode=unified] .supplier-sidebar :is(nav button,nav summary,.supplier-sidebar-note){color:#475569}
+  .atlas-supplier[data-office-mode=unified] .supplier-sidebar nav button[aria-pressed=true] {background:#d1fae5;color:#065f46}
+  .atlas-supplier[data-office-mode=unified] .supplier-sidebar nav button[aria-pressed=true] .atlas-icon {color:#047857}
+  .atlas-supplier[data-office-mode=unified] .supplier-sidebar .supplier-sidebar-note {
+    padding:12px;
+    background:#f8fafc;
+    border:1px solid var(--supplier-line);
+    border-radius:16px;
+  }
+}
+@media(max-width:700px) {
+  .atlas-supplier[data-office-mode=unified] .supplier-header {
+    display:grid;
+    grid-template-columns:minmax(0,1fr) auto;
+    align-items:center;
+    gap:6px 8px;
+    padding:8px 10px;
+  }
+  .atlas-supplier[data-office-mode=unified] .supplier-header nav {
+    grid-column:2;
+    grid-row:1;
+    margin:0;
+    gap:2px;
+    flex-wrap:nowrap;
+  }
+  .atlas-supplier[data-office-mode=unified] .supplier-top-actions {
+    grid-column:1/-1;
+    grid-row:2;
+    gap:6px;
+    margin:0;
+  }
+  .supplier-office-search{width:auto;flex:1 1 112px;padding-inline:8px}
+  .supplier-office-shortcuts{gap:4px}
+  .supplier-header .supplier-office-shortcut{padding:5px;min-width:44px}
+  .supplier-office-shortcut small{font-size:9px}
+  .office-unified{gap:14px}
+  .office-unified .office-greeting h2{font-size:21px}
+  .office-unified .office-start{min-height:78px;padding:10px;gap:10px}
+  .office-unified .office-start .office-icon{width:50px;height:50px;flex-basis:50px}
+  .office-unified .office-start .office-icon svg{width:28px;height:28px}
+  .office-unified .office-tasks{padding:12px 14px}
+  .office-unified .office-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .office-unified-summary{padding:15px 13px}
+  .office-unified-summary .office-metrics .office-tile{padding-inline:4px;overflow-wrap:anywhere}
 }
 
 /* Single set of section destinations; header owns messages, requests and notices. */

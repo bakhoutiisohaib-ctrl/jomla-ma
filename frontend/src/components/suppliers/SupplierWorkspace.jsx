@@ -73,7 +73,7 @@ export function SupplierSidebar({ profile,tabs,tab,onTab }) {
  const extra=visible.filter(g=>!primary.includes(g));
  const item=g=><button key={g.id} type="button" data-office-group={g.id} aria-pressed={g.keys.includes(tab)||(g.id==='products'&&tab==='add')} onClick={()=>{const rows=allowedRows(tabs,g);onTab(rows.find(([key])=>key===tab)?.[0]||rows[0][0]);if(window.innerWidth<=700)setExpanded(false)}}><MarketIcon name={g.icon}/><span>{l(...g.label)}</span></button>;
  return <aside className="supplier-sidebar">
-  <BrandHomeLink className="supplier-brand"><span>ج</span><div><strong>{profile.name}</strong><small>{l('مساحة المورد','Espace fournisseur','Supplier office')}</small></div></BrandHomeLink>
+  <BrandHomeLink className="supplier-brand"><span aria-hidden="true"><MarketIcon name="store"/></span><div><strong dir="ltr">Jomla<span>.ma</span></strong><small>{profile.name}</small></div></BrandHomeLink>
   <nav aria-label={l('أقسام المورد','Espace fournisseur','Supplier sections')}>
    <div className="supplier-primary-nav">{primary.map(item)}</div>
    {extra.length>0&&<details className="supplier-group-disclosure" open={expanded} onToggle={e=>setExpanded(e.currentTarget.open)}><summary><MarketIcon name="grid"/><span>{l('المزيد','Plus','More')}</span></summary><div className="supplier-extra-nav">{extra.map(item)}</div></details>}
