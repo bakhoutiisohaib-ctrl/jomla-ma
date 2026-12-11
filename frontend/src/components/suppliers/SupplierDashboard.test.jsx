@@ -365,6 +365,8 @@ test('unified home places exactly one camera action immediately after greeting a
  show();
  expect(screen.getAllByRole('button',{name:'إضافة منتج',exact:true})).toHaveLength(1);
  expect(document.querySelector('.office-greeting').nextElementSibling).toHaveClass('office-start');
+ expect(document.querySelector('.office-start').nextElementSibling).toHaveClass('office-tasks');
+ expect(document.querySelector('.office-tasks').nextElementSibling).toHaveClass('office-unified-summary');
  expect(document.querySelector('.office-start svg')).toBeInTheDocument();
  expect(screen.getByRole('heading',{name:'شنو خاصك تدير اليوم؟'})).toBeVisible();
  expect(document.querySelector('.office-metrics')).toBeVisible();

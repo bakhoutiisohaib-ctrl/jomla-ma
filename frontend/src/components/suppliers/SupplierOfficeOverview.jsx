@@ -15,6 +15,14 @@ export default function SupplierOfficeOverview({profile,can,metric,total,storeTo
     <div className="office-greeting"><h2>{l('مرحبا بيك في متجرك','Bienvenue dans votre boutique','Welcome to your store')}</h2><p>{profile.name} · {l('مكتبك التجاري اليومي','Votre bureau au quotidien','Your daily commercial office')}</p></div>
         {productAccess&&<button type="button" aria-label={l('إضافة منتج','Ajouter un produit','Add product')} className="office-start" onClick={()=>onTab('add')}><span className="office-icon"><MarketIcon name="camera"/></span><span><strong>{l('صوّر وأضف سلعتك','Photographier et ajouter','Snap & add a product')}</strong><small>{l('صوّرها وحدّد الثمن والكمية.','Ajoutez une photo, un prix et une quantité.','Add a photo, price and quantity.')}</small></span><b aria-hidden="true">‹</b></button>}
 
+      {rfqAccess&&<section className="office-tasks"><h2>{l('شنو خاصك تدير اليوم؟','Que faire aujourd’hui ?','What needs your attention today?')}</h2>
+        <div className="office-task-body">
+          {rfqAccess&&metric('rfq',0)!=='—'&&pending.slice(0,3).map(r=><button key={r._id} type="button" className="office-task" onClick={()=>onRequest(r)}><span className="office-icon"><MarketIcon name="message"/></span><span><strong>{r.buyerName||l('طلب ثمن جديد','Nouvelle demande','New quote request')}</strong><small>{r.quantity} · {r.productId?.name||l('طلب عرض سعر','Demande de devis','Quote request')}</small></span><span className="office-task-cta">{l('أرسل الثمن','Envoyer le prix','Send quote')} ‹</span></button>)}
+          {rfqAccess&&metric('rfq',0)!=='—'&&!pending.length&&<p className="office-empty">{l('لا توجد طلبات جديدة بانتظار الرد','Aucune nouvelle demande à traiter','No new requests waiting for reply')}</p>}
+          {rfqAccess&&metric('rfq',0)==='—'&&<p role="status">{l('الطلبات غير مؤكدة. حدّث المكتب.','Demandes non confirmées. Actualisez.','Requests unconfirmed. Refresh the office.')}</p>}
+        </div>
+      </section>}
+
     {storeAccess&&<div className="office-unified-summary">
       <div><strong>{l('متجري على Jomla.ma','Ma boutique sur Jomla.ma','My store on Jomla.ma')}</strong><p>{productAccess
         ? l('إدارة المتاجر والمنتجات من مكان واحد','Gérez boutiques et produits au même endroit','Manage stores and products in one place')
@@ -26,14 +34,6 @@ export default function SupplierOfficeOverview({profile,can,metric,total,storeTo
         {storeAccess&&tile('stores','store',l('المتاجر','Boutiques','Stores'),l('إدارة المتاجر','Manage stores','Manage stores'),metric('stores',storeTotal))}
         {productAccess&&tile('jobs','camera',l('مهام الصور الفاشلة','Images en échec','Failed image jobs'),l('تحتاج مراجعة','À vérifier','Need review'),metric('jobs',failedJobs))}
       </div>}
-
-      {rfqAccess&&<section className="office-tasks"><h2>{l('شنو خاصك تدير اليوم؟','Que faire aujourd’hui ?','What needs your attention today?')}</h2>
-        <div className="office-task-body">
-          {rfqAccess&&metric('rfq',0)!=='—'&&pending.slice(0,3).map(r=><button key={r._id} type="button" className="office-task" onClick={()=>onRequest(r)}><span className="office-icon"><MarketIcon name="message"/></span><span><strong>{r.buyerName||l('طلب ثمن جديد','Nouvelle demande','New quote request')}</strong><small>{r.quantity} · {r.productId?.name||l('طلب عرض سعر','Demande de devis','Quote request')}</small></span><span className="office-task-cta">{l('أرسل الثمن','Envoyer le prix','Send quote')} ‹</span></button>)}
-          {rfqAccess&&metric('rfq',0)!=='—'&&!pending.length&&<p className="office-empty">{l('لا توجد طلبات جديدة بانتظار الرد','Aucune nouvelle demande à traiter','No new requests waiting for reply')}</p>}
-          {rfqAccess&&metric('rfq',0)==='—'&&<p role="status">{l('الطلبات غير مؤكدة. حدّث المكتب.','Demandes non confirmées. Actualisez.','Requests unconfirmed. Refresh the office.')}</p>}
-        </div>
-      </section>}
     {verification}
       {productAccess&&<details className="panel office-analysis"><summary>{l('إحصاءات الكتالوج حسب الفئة','Statistiques du catalogue par catégorie','Catalogue by category')}</summary>{Array.isArray(analytics?.categoryStats)?analytics.categoryStats.length?analytics.categoryStats.map((row,index)=><div className="office-analysis-row" key={row._id||index}><strong>{categoryLabel(row._id,lang)||l('بدون فئة','Sans catégorie','Uncategorized')}</strong><span>{row.count}</span><span>{l('متوسط السعر','Prix moyen','Average price')}: {row.avgPrice==null?'—':Number(row.avgPrice).toFixed(2)}</span></div>):<p>{l('لا توجد إحصاءات بعد','Aucune statistique','No statistics yet')}</p>:<p role="status">{l('الإحصاءات غير مؤكدة','Statistiques non confirmées','Statistics unconfirmed')}</p>}</details>}
     {!profile.organizationId&&<details className="office-setup"><summary>{l('إعداد النشاط','Configurer votre activité','Set up your business')}</summary><SupplierSetupGuide can={can} onTab={onTab}/></details>}
