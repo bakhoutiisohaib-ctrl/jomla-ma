@@ -20,6 +20,9 @@ import SupplierReviewReply from './SupplierReviewReply';
 import { reviewBasisLabel, validReviewRows, validReviewStars } from '../reviews/reviewPresentation';
 import JobsPanel from './JobsPanel';
 import { SupplierHeader, SupplierSidebar, SupplierSectionNav, supplierSectionTitle } from './SupplierWorkspace';
+import OfficeFrame, { officeTabs, OfficeSubnav } from './office/OfficeFrame';
+import useOfficeBook from './office/useOfficeBook';
+import MerchantPanels from './office/MerchantPanels';
 import SupplierOfficeOverview from './SupplierOfficeOverview';
 import SupplierOfferForm from './SupplierOfferForm';
 import SourcingOfferForm from './SourcingOfferForm';
@@ -77,6 +80,11 @@ function SupplierContent({
   const [openingTarget,setOpeningTarget]=useState(false),[noticeReadError,setNoticeReadError]=useState('');
   const targetScope=useRef({active:true,generation:0,controller:null});
   const owner=String(profile.ownerId||profile._id||profile.id||'');
+  const merchant = profile.role === 'supplier' && profile.merchantOffice === true;
+  const [dark, setDark] = useState(false);
+  const [search, setSearch] = useState('');
+  const office = useOfficeBook(merchant ? owner + ':' + (profile.organizationId || '') : '', revision, tab);
+  const officeLocked = office.busy || office.error === 'UNCERTAIN';
   const targetAllowed=Boolean(can('manage_rfq'));
   const targetAccess=useRef(null);targetAccess.current={owner,allowed:targetAllowed};
   function cancelTarget(){
@@ -317,7 +325,18 @@ function SupplierContent({
   const wholesaleTab = ['wholesale', l('فرص الجملة', 'Opportunités de gros'), can('manage_products')];
   const tabs = [['overview', l('مكتبي', 'Mon bureau','My office'), true], ['organization', l('الشركة والفريق', 'Entreprise et équipe'), true], ['stores', l('متاجري', 'Mes boutiques'), can('manage_store')], ['products', l('منتجاتي', 'Mes produits'), can('manage_products')], ['drafts', l('المسودات', 'Brouillons'), can('manage_products')], ['add', l('إضافة منتج', 'Ajouter un produit'), can('manage_products')], ['jobs', l('مهام الصور', 'Tâches des images'), can('manage_products')], ['rfq', l('طلبات الأسعار', 'Demandes de devis'), can('manage_rfq')], ['direct', l('المحادثات المباشرة','Conversations directes','Direct conversations'), profile.role === 'supplier'], ['sourcing', l('فرص التوريد', 'Opportunités de sourcing'), can('manage_rfq')], ['verification', l('توثيق المورد', 'Vérification'), profile.role === 'supplier'], ['trades', l('تأكيد التعاملات','Confirmation des transactions','Confirm transactions'), profile.role === 'supplier'], ['reviews', l('التقييمات', 'Avis'), profile.role === 'supplier'], ['notifications', l('الإشعارات', 'Notifications') + ' (' + unread + ')', true]];
   tabs.splice(tabs.findIndex(([key]) => key === 'drafts'), 0, wholesaleTab);
+  const extra = merchant ? officeTabs(l) : [];
+  tabs.push(...extra);
+  const registerPanel = merchant && (tab === 'overview' || extra.some(([id]) => id === tab));
+  const Header = merchant ? OfficeFrame : SupplierHeader;
+  const headerProps = merchant ? {profile, tab, dark, setDark, book:office.book, stores:loadedMetrics.stores ? stores : [],
+    onSearch:setSearch, locked:officeLocked} : {};
   function moveTab(key) {
+    if (merchant) {
+      office.clear();
+      if (key !== 'stock') setSearch('');
+      document.documentElement.scrollTop = 0;
+    }
     cancelTarget();setNoticeReadError('');sourcingContext.current.generation++;sourcingContext.current.controller?.abort();
     setPendingTab(null);
     if (key === 'market') { onBack?.(); return; }
@@ -325,7 +344,7 @@ function SupplierContent({
     if (key === 'add') { setEditing(null); setRecoveredDraft(null); }
   }
   function chooseTab(key) {
-    if (key === tab || (key!=='market'&&!tabs.some(([id,,allowed])=>id===key&&allowed))) return;
+    if (officeLocked || key === tab || (key!=='market'&&!tabs.some(([id,,allowed])=>id===key&&allowed))) return;
     if (tab === 'add') { setPendingTab(key); return; }
     moveTab(key);
   }
@@ -333,22 +352,26 @@ function SupplierContent({
   const listProducts = !listReady ? [] : tab === 'drafts' ? drafts.slice((page - 1) * 12, page * 12) : products;
   const listPages = tab === 'drafts' ? Math.ceil(drafts.length / 12) : pages;
   useEffect(()=>{if (['products','drafts'].includes(tab) && listReady && page>Math.max(1,listPages)) setPage(Math.max(1,listPages));},[tab,listReady,page,listPages]);
-  return <div className="atlas-supplier" data-office-mode="unified" data-office-tab={tab}><SupplierHeader title={supplierSectionTitle(tab,tabs,l)} tabs={tabs} onTab={chooseTab} unread={unread} requestCount={metric("rfq",rfqs.filter(r=>r.status==="pending").length)} messageCount={metric("notifications",notifications.filter(n=>!n.readAt&&((profile.role==='supplier'&&isDirectNotice(n))||(can('manage_rfq')&&n.type==='message_received'&&n.resourceType==='rfq'&&typeof n.resourceId==='string'&&n.resourceId))).length)} onNotifications={()=>chooseTab('notifications')} onBack={()=>chooseTab('market')} onLogout={onLogout}>
-      {tab!=='add'&&<button type="button" className="supplier-refresh" disabled={busy} onClick={refresh} aria-label={l('\u062a\u062d\u062f\u064a\u062b \u0645\u0633\u0627\u062d\u0629 \u0627\u0644\u0639\u0645\u0644',"Actualiser l'espace",'Refresh workspace')}>{l('\u062a\u062d\u062f\u064a\u062b','Actualiser','Refresh')}</button>}
+  return <div className={merchant ? 'atlas-supplier merchant-office' : 'atlas-supplier'} data-office-mode={merchant ? 'merchant' : 'unified'}
+    data-theme={merchant && dark ? 'dark' : undefined} data-office-tab={tab}><Header {...headerProps} title={supplierSectionTitle(tab,tabs,l)} tabs={tabs} onTab={chooseTab} unread={unread} requestCount={metric("rfq",rfqs.filter(r=>r.status==="pending").length)} messageCount={metric("notifications",notifications.filter(n=>!n.readAt&&((profile.role==='supplier'&&isDirectNotice(n))||(can('manage_rfq')&&n.type==='message_received'&&n.resourceType==='rfq'&&typeof n.resourceId==='string'&&n.resourceId))).length)} onNotifications={()=>chooseTab('notifications')} onBack={()=>chooseTab('market')} onLogout={onLogout}>
+      {tab!=='add'&&<button type="button" className="supplier-refresh" disabled={busy || officeLocked} onClick={refresh} aria-label={l('\u062a\u062d\u062f\u064a\u062b \u0645\u0633\u0627\u062d\u0629 \u0627\u0644\u0639\u0645\u0644',"Actualiser l'espace",'Refresh workspace')}>{l('\u062a\u062d\u062f\u064a\u062b','Actualiser','Refresh')}</button>}
       {can('manage_products')&&tab!=='add'&&tab!=='overview'&&<button className="primary" onClick={()=>chooseTab('add')}>{l('إضافة منتج','Ajouter un produit','Add product')}</button>}
       {profile.role==='admin'&&<button onClick={onGoAdmin}>{l('الإشراف','Administration','Administration')}</button>}
-    </SupplierHeader>
-    <div className="supplier-shell"><SupplierSidebar profile={profile} tabs={tabs} tab={tab} onTab={chooseTab}/><main id="supplier-main" tabIndex="-1" className="supplier-content">
+    </Header>
+    <div className="supplier-shell">{!merchant && <SupplierSidebar profile={profile} tabs={tabs} tab={tab} onTab={chooseTab}/>}<main id="supplier-main" tabIndex="-1" className="supplier-content">
     {pendingTab && <section className="supplier-leave-warning" role="alert"><strong>{l('احفظ مسودتك قبل المغادرة','Enregistrez votre brouillon avant de quitter')}</strong><p>{l('ستفقد المدخلات غير المحفوظة إذا غادرت المحرر. يمكنك البقاء وحفظ مسودة، أو المغادرة دون حفظ.', 'Les saisies non enregistrées seront perdues. Restez pour enregistrer un brouillon, ou quittez sans enregistrer.')}</p><div className="actions"><button onClick={()=>setPendingTab(null)}>{l('البقاء في المحرر','Rester dans l’éditeur')}</button><button onClick={()=>moveTab(pendingTab)}>{l('مغادرة دون حفظ','Quitter sans enregistrer')}</button></div></section>}
     <Notice error>{error}</Notice>{!selected&&!quoteTarget&&<Notice error>{noticeReadError}</Notice>}<Notice>{message}</Notice>
-    <SupplierSectionNav tabs={tabs} tab={tab} onTab={chooseTab}/>
+    {merchant ? <OfficeSubnav tabs={tabs} tab={tab} onTab={chooseTab}/> : <SupplierSectionNav tabs={tabs} tab={tab} onTab={chooseTab}/>}
+    {registerPanel && <MerchantPanels key={tab} tab={tab} tabs={tabs} profile={profile} stores={loadedMetrics.stores ? stores : []}
+      requests={loadedMetrics.rfq ? rfqs : []} notices={loadedMetrics.notifications ? notifications : []} loaded={loadedMetrics}
+      onTab={chooseTab} onRequest={openThread} onNotice={openNotice} office={office} search={search} onSearch={setSearch}/>}
     {tab === 'wholesale' && can('manage_products') && <WholesaleWorkspace />}
-    {tab==='overview'&&<SupplierOfficeOverview profile={profile} can={can} metric={metric} total={total} storeTotal={storeTotal} rfqs={rfqs} analytics={analytics} failedJobs={failedJobs} onTab={chooseTab} onRequest={openThread}/>}
+    {!merchant&&tab==='overview'&&<SupplierOfficeOverview profile={profile} can={can} metric={metric} total={total} storeTotal={storeTotal} rfqs={rfqs} analytics={analytics} failedJobs={failedJobs} onTab={chooseTab} onRequest={openThread}/>}
     {tab === 'organization' && profile.role === 'supplier' && <ExternalLinkPanel account={profile}/>}
     {tab === 'organization'  && <OrganizationPanel profile={profile} onChanged={refresh} />}
     {tab === 'stores' && can('manage_store') && <StoresPanel stores={stores} ready={Boolean(loadedMetrics.stores)} city={profile.city} onChanged={refresh} />}
     {tab === 'jobs' && can('manage_products') && <JobsPanel onReview={draft => { setEditing(null); setRecoveredDraft(draft); setTab('add'); }} />}
-    {tab === 'add' && can('manage_products') && <ProductEditor key={editing?._id || recoveredDraft?.jobId || 'new'} product={editing} actorId={profile._id||profile.id} initialDraft={recoveredDraft} stores={stores} city={profile.city} onCancel={() => chooseTab('products')} onSaved={(draft,details) => {
+    {tab === 'add' && can('manage_products') && <ProductEditor officeChoice={merchant && !editing && !recoveredDraft} key={editing?._id || recoveredDraft?.jobId || 'new'} product={editing} actorId={profile._id||profile.id} initialDraft={recoveredDraft} stores={stores} city={profile.city} onCancel={() => chooseTab('products')} onSaved={(draft,details) => {
         setPendingTab(null);
         setMessage(details?.indexUnavailable?l('حُفظ المنتج؛ فهرسة الصورة غير مؤكدة. راجع مهام الصور.','Produit enregistré ; indexation non confirmée. Vérifiez les tâches des images.','Product saved; image indexing unconfirmed. Check image jobs.'):(draft ? l('حفظت المسودة الخاصة', 'Brouillon privé enregistré') : l('نشر المنتج بعد اعتمادك', 'Produit publié après confirmation')));
         setTab('products');
@@ -364,7 +387,7 @@ function SupplierContent({
                 }}>{l('حذف', 'Supprimer')}</button></div></div></article>)}</div>{!listReady && !draftLoading && <p role="status">{l("قائمة المنتجات غير مؤكدة. حدّث مساحة العمل قبل التعديل.", "Liste des produits non confirmée. Actualisez avant de modifier.", "Product list unconfirmed. Refresh before editing.")}</p>}{listReady && !listProducts.length && <p className="empty">{tab==='drafts'?l('لا توجد مسودات محفوظة.','Aucun brouillon enregistré.'):l('لا توجد منتجات بعد. أنشئ متجرك ثم أضف المنتج.', 'Aucun produit. Créez une boutique puis ajoutez votre produit.')}</p>}<div className="pager"><button disabled={page <= 1} onClick={() => setPage(p => p - 1)}>{l('السابق', 'Précédent')}</button><span>{page}/{Math.max(1, listPages)}</span><button disabled={page >= listPages} onClick={() => setPage(p => p + 1)}>{l('التالي', 'Suivant')}</button></div></section>}
     {tab === 'rfq' && can('manage_rfq') && <section className="panel supplier-order-list"><h2>{l('طلبات الأسعار الواردة', 'Demandes de devis reçues','Incoming quote requests')}</h2>{rfqs.map(r => <article className="supplier-order-card" key={r._id}><h3>{agreedProduct(r)?.name}</h3><p>{r.buyerName} · {r.decision?.agreement?.quantity ?? r.quantity} {agreedProduct(r)?.unit}</p><span className="badge">{statusLabel(r.status, lang)}</span>{loadedMetrics.rfq&&['pending','responded','accepted'].includes(r.status)&&<ol className="supplier-order-progress" aria-label={l('تقدم الطلب','Progression de la demande','Request progress')}>{['pending','responded','accepted'].map((state,i)=>{const current=['pending','responded','accepted'].indexOf(r.status);return <li key={state} className={i<current?"done":i===current?"active":""} aria-current={i===current?"step":undefined}>{[l('طلب جديد','Nouvelle demande','New request'),l('أرسلت الثمن','Devis envoyé','Quote sent'),l('قبول العرض','Devis accepté','Quote accepted')][i]}</li>})}</ol>}{r.offer && <p>{formatMoney(r.decision?.agreement?.unitPrice ?? r.offer.unitPrice, r.decision?.agreement?.currency || r.currency || 'MAD', lang)} × {r.decision?.agreement?.quantity ?? r.quantity}</p>}<button disabled={!loadedMetrics.rfq} onClick={() => openThread(r)}>{l('تفاصيل ومحادثة', 'Détails et conversation')}</button></article>)}{!loadedMetrics.rfq && <p role="status">{l('قائمة الطلبات غير مؤكدة. حدّث مساحة العمل.','Demandes non confirmées. Actualisez.','Request list unconfirmed. Refresh.')}</p>}{loadedMetrics.rfq && !rfqs.length && <p className="empty">{l('لا توجد طلبات', 'Aucune demande')}</p>}</section>}
     {tab === 'sourcing' && can('manage_rfq') && <section className="panel"><h2>{l('طلبات توريد مفتوحة', 'Demandes de sourcing ouvertes')}</h2>{sourcing.map(s => <article className="panel" key={s._id}><h3>{s.productName}</h3><p>{s.quantity} {s.unit} · {s.buyerCity}</p><p>{s.notes}</p><p>{l('عدد العروض', 'Nombre d’offres')}: {s.quotesCount}</p><button onClick={() => openSourcing(s._id)}>{s.offerRecovery ? l('استكمال العرض المحفوظ', 'Reprendre l’offre enregistrée') : l('تقديم عرض محفوظ', 'Soumettre une offre')}</button></article>)}</section>}
-    {tab === 'verification' && profile.role === 'supplier' && <SupplierVerificationPanel owner={profile._id || profile.id} onConfirmed={saved=>setProfile(saved)}/>}
+    {tab === 'verification' && profile.role === 'supplier' && <SupplierVerificationPanel owner={profile._id || profile.id} onConfirmed={saved=>{setProfile(merchant ? {...saved, merchantOffice:true} : saved);refresh();}}/>}
     {tab === 'direct' && profile.role === 'supplier' && <DirectConversationPanel user={profile}/>}
     {directNotice&&profile.role==='supplier'&&<DirectNoticeDialog user={profile} notice={directNotice} onClose={()=>{setDirectNotice(null);refresh();}} onRead={()=>refresh()}/>}
     {tab === 'trades' && profile.role === 'supplier' && <TradeCompletionPanel user={profile}/>}

@@ -14,6 +14,7 @@ function creationKey() {
 }
 
 function EditorSession({
+  officeChoice,
   product,
   actorId,
   onReload,
@@ -313,7 +314,7 @@ function EditorSession({
     setFile(chosen);
   }
   const changeImageContext = setter => value => {cancelImage();formRevision.current++;setter(value);};
-  return <ProductWizard {...{ product, form, update, stores, tiers, setTiers, rights, approved, setApproved,
+  return <ProductWizard {...{ officeChoice, product, form, update, stores, tiers, setTiers, rights, approved, setApproved,
     source, license, file, slot, imageAction, busy, saving, recoveryPending, error, message, save, onCancel }}
     setRights={changeImageContext(setRights)} setSource={changeImageContext(setSource)} setLicense={changeImageContext(setLicense)} setSlot={changeImageContext(setSlot)}
     onRecover={product?(editAttempt.current?.body&&editPhase!=='superseded'?()=>save(editAttempt.current.isDraft,true):undefined):()=>save(creationAttempt.current?.body.isDraft,true)}

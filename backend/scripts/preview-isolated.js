@@ -57,13 +57,16 @@ async function main() {
     organizationId: String(organization._id), payload: { productId: String(product._id) }, idempotencyKey: 'preview-image' })
   const worker = createWorker({ handlers: require('../services/jobHandlers'), pollMs: 200 }).start()
   const web = express()
+  // Separate, opt-in register rehearsal. Never enable the real inventory writer.
+  const port = process.env.JOMLA_PREVIEW_PORT === '5056' ? 5056 : 5055
+  app.locals.merchantOffice = port === 5056
   const build = path.resolve(__dirname, '../../frontend/build')
   // A direct supplier link can send a signed-out visitor to /login.
   web.get(['/', '/supplier', '/login'], (_req, res) => res.sendFile(path.join(build, 'index.html')))
   web.use(express.static(build))
   web.use(app)
-  const server = web.listen(5055, '127.0.0.1', () => {
-    console.log('ISOLATED_PREVIEW_READY http://127.0.0.1:5055')
+  const server = web.listen(port, '127.0.0.1', () => {
+    console.log('ISOLATED_PREVIEW_READY http://127.0.0.1:' + port)
     console.log('SYNTHETIC_PREVIEW_IMAGE ' + path.join(process.env.UPLOADS_DIR, path.basename(imageUrl)))
   })
   async function shutdown() {

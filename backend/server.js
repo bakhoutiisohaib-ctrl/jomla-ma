@@ -130,6 +130,7 @@ app.use('/api/wholesale-opportunities', require('./routes/wholesaleOpportunities
 
 const supplierRoutes = require('./routes/suppliers')
 app.use('/api/suppliers', supplierRoutes)
+if (process.env.NODE_ENV === 'test') app.use('/api/merchant-office', require('./routes/merchantOffice'))
 app.use('/api/account-recovery', require('./routes/accountRecovery'))
 
 const imageSearchRoutes = require('./routes/imageSearch')

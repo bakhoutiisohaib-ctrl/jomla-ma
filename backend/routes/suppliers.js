@@ -102,7 +102,9 @@ router.get('/me/profile', authenticate, asyncHandler(async (req, res) => {
   if(req.account.role==='supplier'){
     const current=await Supplier.findOne({_id:req.account._id,role:'supplier',isActive:{$ne:false}}).select('+verificationOperation').read('primary').maxTimeMS(5000)
     if(!current)return res.status(404).json({message:'Supplier profile unavailable'})
-    return res.set('Cache-Control','private, no-store').json({...accountPayload(current,req.supplier),verificationSync:verification.safeSupplier(current).verificationSync})
+    return res.set('Cache-Control','private, no-store').json({...accountPayload(current,req.supplier),
+      ...(req.app.locals.merchantOffice === true && req.supplier.role === 'supplier' ? { merchantOffice: true } : {}),
+      verificationSync:verification.safeSupplier(current).verificationSync})
   }
   res.json(accountPayload(req.account, req.supplier))
 }))

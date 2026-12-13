@@ -1,5 +1,6 @@
 import { categoryLabel } from '../../i18n/categoryLabel';
 import { useEffect, useRef, useState } from 'react';
+import PhotoChoice from './office/PhotoChoice';
 import ProtectedImage from '../common/ProtectedImage';
 import { Field, Notice } from '../common/WorkspaceUI';
 import { mediaUrl } from '../../api/media';
@@ -7,13 +8,14 @@ import { useLabels, formatMoney } from '../../i18n/useLabels';
 import { useTranslation } from '../../i18n/LanguageContext';
 import { useTaxonomy, TaxonomyFields, taxonomyLabel } from '../common/ProductTaxonomy';
 
-export default function ProductWizard({ product, form, update, stores, tiers, setTiers, rights, setRights,
+export default function ProductWizard({ officeChoice, product, form, update, stores, tiers, setTiers, rights, setRights,
   approved, setApproved, source, setSource, license, setLicense, file, selectFile, slot, setSlot,
   imageAction, busy, saving, recoveryPending = false, onRecover, onCheckEdit, onReloadEdit, onFinishEdit, error, message, save, onCancel }) {
   const l = useLabels(), { lang } = useTranslation(), heading = useRef(null);
   const recoveryRef=useRef(null);
   const editingRecovery=Boolean(product&&recoveryPending);
   useEffect(()=>{if(editingRecovery){const panel=recoveryRef.current;panel?.focus({preventScroll:true});panel?.scrollIntoView?.({block:"center",behavior:"instant"});}},[editingRecovery]);
+  const [showChoice, setShowChoice] = useState(Boolean(officeChoice));
   const [step, setStep] = useState(0);
   const [preview, setPreview] = useState(null);
   useEffect(()=>{
@@ -45,6 +47,8 @@ export default function ProductWizard({ product, form, update, stores, tiers, se
   const resetApproval = setter => value => { setter(value); setApproved(false); };
   const recoveryActions=recoveryPending && <div className="actions">{onCheckEdit&&<button type="button" disabled={saving||busy} onClick={onCheckEdit}>{l('التحقق من محاولة التعديل','Vérifier la tentative de modification','Check edit attempt')}</button>}{onReloadEdit&&<button type="button" disabled={saving||busy} onClick={onReloadEdit}>{l('مراجعة النسخة الحالية دون إعادة الإرسال','Vérifier la version actuelle sans renvoi','Review current version without resending')}</button>}{onFinishEdit&&<button type="button" disabled={saving||busy} onClick={onFinishEdit}>{l('العودة إلى المنتجات مع تنبيه الفهرسة','Retour aux produits avec avertissement d’indexation','Return to products with indexing warning')}</button>}{onRecover&&<button type="button" className="primary" disabled={busy || saving} onClick={onRecover}>{saving?l('جارٍ الاستكمال…','Reprise en cours…'):l('استكمال محاولة الحفظ','Reprendre l’enregistrement')}</button>}</div>;
   return <section className="panel supplier-editor">
+    {showChoice && !recoveryPending && !product &&
+      <PhotoChoice selectFile={selectFile} close={() => setShowChoice(false)} manual={() => go(1)}/>}
 
     <h2>{product ? l('تحرير المنتج', 'Modifier le produit','Edit product') : l('إضافة سلعة جديدة', 'Ajouter un produit','Add product')}</h2>
     <p className="muted">{l('احفظ مسودة في أي خطوة. لا يُنشر شيء قبل مراجعتك واعتمادك الصريح.', 'Enregistrez un brouillon à chaque étape. Rien n’est publié sans votre vérification et votre accord explicite.')}</p>
