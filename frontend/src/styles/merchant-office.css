@@ -290,3 +290,8 @@ nav.mo.mo-tabs {margin-bottom:18px}
   .mo-attention .mo-tabs {gap:4px}
   .mo-attention .mo-tabs button {padding:8px 10px;font-size:12px}
 }
+
+/* In the owner's office only. The negotiation dialog is rendered in a portal. */
+.mo .mo-focus small.mo-shortfall,.trade-supplier-reply .mo-shortfall {color:#92400e;font-weight:600}
+[data-theme=dark] .mo .mo-focus small.mo-shortfall {color:#fcd59a}
+.trade-supplier-reply .mo-quote-total {display:flex;flex-wrap:wrap;gap:4px 14px;margin:12px 0;font-size:14px}

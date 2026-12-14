@@ -2,6 +2,7 @@ import { render, screen, fireEvent, within } from '@testing-library/react';
 import { LanguageProvider } from '../../../i18n/LanguageContext';
 import { age, compare, nowLocal, productActivity, remaining, prioritise } from './officeInsights';
 import { low } from './useOfficeBook';
+import { quoteStock } from './quoteCheck';
 import OfficeHome from './OfficeHome';
 import { ReminderForm, OrderForm, ReturnForm } from './FlowForms';
 import MerchantPanels from './MerchantPanels';
@@ -121,4 +122,40 @@ test('product insights separate interest from ordered units and do not forecast 
   const [info] = productActivity(book,requests,'2026-12-13');
   expect(info).toMatchObject({inquiries:2,accepted:1,units:2,week:0});
   expect(info.cover).toBeUndefined();
+});
+
+const inventoryItem = { ...product, stock:{...product.stock,unit:product.unit} };
+const inquiry = { _id:'pending-1', buyerName:'تاجر', quantity:12, currency:'MAD', status:'pending',
+  productId:{_id:'p',name:product.name,unit:product.unit} };
+
+test('a shortage is shown inside the existing shortcut, with the correct product and action in the queue', () => {
+  const {container} = show(<OfficeHome {...props} requests={[inquiry]} book={{...book,products:[inventoryItem]}}/>);
+  const focus = container.querySelector('.mo-camera + .mo-focus');
+  expect(focus).toHaveTextContent('ناقص 10 · المتاح 2 من 12');
+  expect(container.querySelector('.mo-task-row')).toHaveTextContent('قميص · ناقص 10 · المتاح 2 من 12 قطعة');
+  fireEvent.click(within(focus).getByText(/ناقص 10/));
+  expect(props.onRequest).toHaveBeenCalledWith(inquiry);
+  expect(props.open).not.toHaveBeenCalled();
+});
+
+test('stock coverage excludes holds and distinguishes an empty count from an unknown count', () => {
+  expect(quoteStock(inquiry,inventoryItem)).toMatchObject({missing:10,available:2,unitCost:1500});
+  expect(quoteStock({...inquiry,quantity:2},inventoryItem).missing).toBe(0);
+  expect(quoteStock(inquiry,{...inventoryItem,stock:{...inventoryItem.stock,available:0,reserved:12}}).missing).toBe(12);
+  expect(quoteStock({...inquiry,currency:'EUR'},inventoryItem).unitCost).toBeNull();
+  for (const item of [null, {...inventoryItem,_id:'other'}, {...inventoryItem,stock:null},
+    {...inventoryItem,unitChanged:true}, {...inventoryItem,stock:{...inventoryItem.stock,unit:'صندوق'}},
+    {...inventoryItem,stock:{...inventoryItem.stock,available:12}}, {...inventoryItem,stock:{...inventoryItem.stock,reserved:-1}}]) {
+    expect(quoteStock(inquiry,item)).toBeNull();
+  }
+  expect(quoteStock({...inquiry,offer:{productSnapshot:{id:'p',unit:'صندوق'}}},inventoryItem)).toBeNull();
+  expect(quoteStock({...inquiry,quantity:0},inventoryItem)).toBeNull();
+});
+
+test('French shortcut keeps both figures compact while the task list preserves product details', () => {
+  localStorage.setItem('jomla_lang','fr');
+  const {container} = show(<OfficeHome {...props} requests={[inquiry]} book={{...book,products:[inventoryItem]}}/>);
+  expect(container.querySelector('.mo-focus')).toHaveTextContent('Proposer un prix');
+  expect(container.querySelector('.mo-focus small')).toHaveTextContent('Manque 10 · Dispo 2/12');
+  expect(container.querySelector('.mo-task-row')).toHaveTextContent('قميص · Manque 10 · Dispo : 2 sur 12 قطعة');
 });

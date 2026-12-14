@@ -4,6 +4,8 @@ import { getSessionToken, useSessionToken } from '../../api/session';
 import { useLabels } from '../../i18n/useLabels';
 import { Field } from '../common/WorkspaceUI';
 import { agreedProduct } from '../common/CommercialAgreement';
+import { cents, useAmounts } from './office/useOfficeBook';
+import { stockMessage } from './office/quoteCheck';
 
 const empty = { unitPrice: '', deliveryDays: 3, paymentTerms: '', notes: '' };
 function newKey() {
@@ -15,7 +17,21 @@ export default function SupplierOfferForm(props) {
   const token = useSessionToken();
   return <OfferSession key={token + ':' + props.rfq._id} {...props} token={token}/>;
 }
-function OfferSession({ rfq, progress, token, onUpdated, onBlockClose, onReject, disabled }) {
+// This is a local calculation. Neither the count nor the cost ever enters the offer payload.
+function QuoteTotal({ value, quantity, check }) {
+  const l = useLabels();
+  const { money } = useAmounts();
+  const price = cents(value);
+  const total = price * quantity;
+  if (!Number.isSafeInteger(quantity) || quantity < 1 || !Number.isSafeInteger(total) || total <= 0) return null;
+  const belowCost = check?.unitCost != null && price < check.unitCost;
+  return <p className="mo-quote-total" role="status">
+    <strong>{l('مجموع العرض','Total du devis','Quote total')}: <bdi>{money(total)}</bdi></strong>
+    {belowCost && <span className="mo-shortfall">{l('ثمن الوحدة أقل من التكلفة المسجلة','Prix inférieur au coût enregistré','Unit price below recorded cost')}</span>}
+  </p>;
+}
+
+function OfferSession({ rfq, progress, token, onUpdated, onBlockClose, onReject, disabled, priceCheck }) {
   const l = useLabels();
   const [form, setForm] = useState(() => progress?.input || empty);
   const [uncertain, setUncertain] = useState(Boolean(progress)), [knownId, setKnownId] = useState(progress?.offerId || null);
@@ -73,15 +89,21 @@ function OfferSession({ rfq, progress, token, onUpdated, onBlockClose, onReject,
   }
   const unit = agreedProduct(rfq)?.unit;
   const context = [form.currency || rfq.currency, unit].filter(Boolean).join(' / ');
+  const reviewing = priceCheck !== undefined && !frozen && ['pending','responded'].includes(rfq.status);
+  const quantity = attempt.current?.body.quantity ?? form.quantity ?? rfq.quantity;
   return <form className="trade-supplier-reply" onSubmit={submit}>
     <h3>{l('تقديم عرض سعر', 'Proposer un devis')}</h3>
-    <p>{l('الكمية', 'Quantité')}: {attempt.current?.body.quantity ?? form.quantity ?? rfq.quantity} {unit} · {l('العملة', 'Devise')}: {attempt.current?.body.currency || form.currency || rfq.currency}</p>
+    {reviewing ? <p className={priceCheck?.missing ? 'mo-shortfall' : undefined} aria-live="polite">
+      {priceCheck ? stockMessage(l,priceCheck) : [quantity,unit].filter(Boolean).join(' ') + ' · ' +
+        l('المخزون غير مؤكد','Stock non vérifié','Stock unconfirmed')}
+    </p> : <p>{l('الكمية', 'Quantité')}: {quantity} {unit} · {l('العملة', 'Devise')}: {attempt.current?.body.currency || form.currency || rfq.currency}</p>}
     <fieldset disabled={loading || frozen || disabled || rfq.status === 'offering'} style={{ border: 0, padding: 0, margin: 0, minWidth: 0 }}>
       <div className="form-grid"><Field label={l('سعر الوحدة', 'Prix unitaire') + (context ? ' (' + context + ')' : '')} type="number" step="0.01" min="0.01" required value={form.unitPrice} onChange={e => setForm({ ...form, unitPrice: e.target.value })}/>
         <Field label={l('أيام التسليم', 'Délai (jours)')} type="number" min="1" required value={form.deliveryDays} onChange={e => setForm({ ...form, deliveryDays: e.target.value })}/>
         <Field label={l('شروط الدفع', 'Conditions de paiement')} maxLength={2000} value={form.paymentTerms} onChange={e => setForm({ ...form, paymentTerms: e.target.value })}/>
         <Field label={l('ملاحظات العرض', 'Notes de l’offre')} maxLength={5000} value={form.notes} onChange={e => setForm({ ...form, notes: e.target.value })}/></div>
     </fieldset>
+    {reviewing && rfq.currency === 'MAD' && <QuoteTotal value={form.unitPrice} quantity={quantity} check={priceCheck}/>}
     {frozen && <div role="status" className="trade-uncertain"><p>{(knownId || progress?.offerId)
       ? l('حُفظت محاولة العرض وجارٍ استكمالها. لم يتأكد الإرسال النهائي؛ استكمل المحاولة نفسها أو افتح الطلب لاحقاً.', 'Tentative enregistrée et en cours de finalisation. L’envoi définitif n’est pas confirmé ; reprenez cette tentative ou rouvrez la demande plus tard.')
       : l('نتيجة الإرسال غير محسومة؛ قد يكون العرض محفوظاً. استكمل بالبيانات الأصلية نفسها. ابقَ هنا حتى تتأكد النتيجة؛ لا تُحفظ هذه البيانات على الجهاز.', 'Résultat incertain ; l’offre est peut-être enregistrée. Reprenez avec les données d’origine. Restez ici jusqu’à confirmation ; ces données ne sont pas stockées sur l’appareil.')}</p></div>}

@@ -34,13 +34,13 @@ export function useAmounts() {
 
 // The whole workspace remounts when its authenticated session changes.
 // A retry always reuses the same body; an uncertain save cannot create a second sale.
-export default function useOfficeBook(scope, revision, tab) {
+export default function useOfficeBook(scope, revision, tab, quoteId = '') {
   const [snapshot, setSnapshot] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [failed, setFailed] = useState(false);
   const active = useRef(null);
-  const load = useCallback(async ctx => {
+  const load = useCallback(async (ctx, forQuote = '') => {
     ctx.read?.abort();
     const read = new AbortController();
     ctx.read = read;
@@ -49,7 +49,7 @@ export default function useOfficeBook(scope, revision, tab) {
       if (!ctx.valid() || read.signal.aborted) return;
       if (!Array.isArray(data?.documents) || !Array.isArray(data.products) || !Array.isArray(data.clients) ||
           !Array.isArray(data.journal) || !data.totals || !Number.isSafeInteger(data.revision)) throw Error();
-      setSnapshot({ scope, data });
+      setSnapshot({ scope, data, forQuote });
       setFailed(false);
       return data;
     } catch {
@@ -68,8 +68,18 @@ export default function useOfficeBook(scope, revision, tab) {
   }, [scope]);
   useEffect(() => {
     const ctx = active.current;
-    if (scope && ctx && !ctx.write) load(ctx);
-  }, [scope, revision, tab, load]);
+    if (!scope || !ctx) return;
+    const update = () => {
+      if (!ctx.valid() || ctx.write) return;
+      // An owner may sell at the counter in another tab while a quote is open.
+      if (quoteId) setSnapshot(old => old?.forQuote ? { ...old, forQuote:'' } : old);
+      load(ctx, quoteId);
+    };
+    update();
+    if (!quoteId) return;
+    window.addEventListener('focus',update);
+    return () => window.removeEventListener('focus',update);
+  }, [scope, revision, tab, load, quoteId]);
 
   const book = scope && snapshot?.scope === scope && !failed ? snapshot.data : null;
   const save = async payload => {
@@ -102,5 +112,6 @@ export default function useOfficeBook(scope, revision, tab) {
       if (ctx.valid()) setBusy(false);
     }
   };
-  return { book, busy, save, error, failed, clear: () => setError(''), retry: () => load(active.current) };
+  const quoteBook = quoteId && snapshot?.forQuote === quoteId ? book : null;
+  return { book, quoteBook, busy, save, error, failed, clear: () => setError(''), retry: () => load(active.current) };
 }

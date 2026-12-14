@@ -22,6 +22,7 @@ import JobsPanel from './JobsPanel';
 import { SupplierHeader, SupplierSidebar, SupplierSectionNav, supplierSectionTitle } from './SupplierWorkspace';
 import OfficeFrame, { officeTabs, OfficeSubnav } from './office/OfficeFrame';
 import useOfficeBook from './office/useOfficeBook';
+import { quoteStock } from './office/quoteCheck';
 import MerchantPanels from './office/MerchantPanels';
 import SupplierOfficeOverview from './SupplierOfficeOverview';
 import SupplierOfferForm from './SupplierOfferForm';
@@ -83,7 +84,9 @@ function SupplierContent({
   const merchant = profile.role === 'supplier' && profile.merchantOffice === true;
   const [dark, setDark] = useState(false);
   const [search, setSearch] = useState('');
-  const office = useOfficeBook(merchant ? owner + ':' + (profile.organizationId || '') : '', revision, tab);
+  const pricing = merchant && ['pending','responded'].includes(selected?.status);
+  const office = useOfficeBook(merchant ? owner + ':' + (profile.organizationId || '') : '', revision, tab, pricing ? selected._id : '');
+  const priceCheck = pricing ? quoteStock(selected,office.quoteBook?.products.find(p => p._id === selected.productId?._id)) : undefined;
   const officeLocked = office.busy || office.error === 'UNCERTAIN';
   const targetAllowed=Boolean(can('manage_rfq'));
   const targetAccess=useRef(null);targetAccess.current={owner,allowed:targetAllowed};
@@ -412,7 +415,7 @@ function SupplierContent({
       </section>}
       {selected && thread && <div className="trade-negotiation-grid"><aside className="trade-pane"><CommercialAgreement rfq={selected} /><OfferHistory rfq={selected} offers={thread.offers || []}/></aside><section className="trade-pane"><NegotiationMessages messages={thread.thread?.messages || []} offers={thread.offers || []} role="supplier"/>{conversation.current.id===selected._id&&<RfqMessageComposer key={liveSession+':'+selected._id+':'+(profile._id||profile.id)} actorId={profile._id||profile.id||''} rfqId={selected._id} role="supplier" token={liveSession} open={['pending','responded'].includes(selected.status)&&thread.thread?.status!=='closed'} blocked={threadLoading||Boolean(threadError)||rejection.blocked||offerCloseBlocked||Boolean(thread.offerSubmission)||!thread.thread} externalBusy={busy||rejection.loading||offerCloseBlocked} label={l('رسالتك','Votre message')} sendLabel={l('إرسال','Envoyer')} maxLength={4000} onBusy={setSendBusy} onUncertain={()=>{conversation.current.uncertain=true;setThreadError(l('حدّث المحادثة للتحقق من حالتها.','Actualisez la conversation.','Refresh the conversation.'));}} onConfirmed={()=>{refresh();refreshConversation(selected._id,true);}}/>}</section></div>}
       {selected && threadError && <section><Notice error>{threadError}</Notice><button type="button" disabled={threadLoading || sendBusy} onClick={()=>refreshConversation(selected._id,true)}>{l('تحديث المحادثة','Actualiser la conversation','Refresh conversation')}</button></section>}{selected && !thread && !threadError && <p role="status">{l('تحميل تفاصيل الطلب…','Chargement de la demande…')}</p>}
-      {selected && thread && (['pending', 'responded', 'offering'].includes(selected.status) || thread.offerSubmission) && <SupplierOfferForm rfq={selected} progress={thread.offerSubmission} onBlockClose={setOfferCloseBlocked} disabled={busy || sendBusy || threadLoading || Boolean(threadError) || rejection.blocked} onReject={rejection.submit} onUpdated={() => { refresh(); refreshConversation(selected._id).catch(e => setError(e.message)); }}/>}
+      {selected && thread && (['pending', 'responded', 'offering'].includes(selected.status) || thread.offerSubmission) && <SupplierOfferForm rfq={selected} priceCheck={priceCheck} progress={thread.offerSubmission} onBlockClose={setOfferCloseBlocked} disabled={busy || sendBusy || threadLoading || Boolean(threadError) || rejection.blocked} onReject={rejection.submit} onUpdated={() => { refresh(); refreshConversation(selected._id).catch(e => setError(e.message)); }}/>}
       {quoteTarget && <section><p>{statusLabel(quoteTarget.status,lang)}</p>{quoteTarget.quotes?.map(q=><section key={q._id}><p>{statusLabel(q.status,lang)}</p><SourcingQuoteTerms quote={q} sourcing={quoteTarget}/></section>)}</section>}
       {quoteTarget && <SourcingOfferForm sourcing={quoteTarget} supplier={profile} sessionToken={sourcingSession} onBlockClose={setSourcingCloseBlocked} onUpdated={result => {
         refresh();

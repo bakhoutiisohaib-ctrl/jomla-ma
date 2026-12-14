@@ -4,6 +4,7 @@ import { useTranslation } from '../../../i18n/LanguageContext';
 import { isDirectNotice } from '../../common/DirectConversation';
 import { low, useAmounts } from './useOfficeBook';
 import { nowLocal, ready, dueAt, remaining, finished, forOrder, prioritise, age } from './officeInsights';
+import { quoteStock, stockMessage } from './quoteCheck';
 import Icon from './OfficeIcon';
 
 export function useTasks({ book, requests, notices, onRequest, onNotice, open, scope }) {
@@ -30,8 +31,9 @@ export function useTasks({ book, requests, notices, onRequest, onNotice, open, s
     ['credit',l('كريدي','Crédit','Credit')], ['follow',l('متابعة','Suivi','Follow-up')]
   ];
   const rows = [];
-  const add = (type,id,rank,when,icon,title,info,run,edit) =>
-    rows.push({ type,id:type + ':' + id,rank,when:when || '',icon,title,info,run,edit });
+  const catalogue = new Map((book?.products || []).map(p => [p._id,p]));
+  const add = (type,id,rank,when,icon,title,info,run,edit,cue) =>
+    rows.push({ type,id:type + ':' + id,rank,when:when || '',icon,title,info,run,edit,cue });
   const requestTasks = new Map();
   for (const r of book?.reminders || []) {
     const isCredit = r.target === 'credit';
@@ -59,9 +61,13 @@ export function useTasks({ book, requests, notices, onRequest, onNotice, open, s
     const elapsed = age(r.createdAt,now.day);
     if (r.status === 'pending') {
       const waited = elapsed > 0 ? ' · ' + l('أيام الانتظار','Jours d’attente','Days waiting') + ': ' + elapsed : '';
+      const check = quoteStock(r,catalogue.get(r.productId?._id));
+      const gap = check?.missing ? stockMessage(l,check,true) : '';
+      const details = gap ? [r.productId.name,stockMessage(l,check)].filter(Boolean).join(' · ') :
+        [r.productId?.name,r.quantity,r.productId?.unit].filter(Boolean).join(' ');
       add('orders',r._id,urgent ? 0 : elapsed > 0 ? 1 : 2,urgent ? dueAt(task) : r.createdAt,'clipboard-list',
-        l('جاوب على طلب الثمن','Répondre au devis','Reply to quote request') + ' · ' + r.buyerName,
-        [r.productId?.name,r.quantity,r.productId?.unit].filter(Boolean).join(' ') + waited + schedule,() => onRequest(r),edit);
+        l('جاوب على طلب الثمن','Proposer un prix','Reply to request') + ' · ' + r.buyerName,
+        details + waited + schedule,() => onRequest(r),edit,gap);
     }
     if (book && r.status === 'accepted' && !finished(book,r._id)) {
       const shipment = forOrder(book,r._id);
@@ -103,7 +109,7 @@ export function FirstTask({ tasks }) {
   return <div className="mo-focus">
     <button type="button" onClick={first.run}>
       <i><Icon name={first.icon}/></i>
-      <span><strong>{first.title}</strong><small>{first.info}</small></span>
+      <span><strong>{first.title}</strong><small className={first.cue ? 'mo-shortfall' : undefined}>{first.cue || first.info}</small></span>
     </button>
     <button type="button" onClick={showAll}>{l('المهام','Tâches','Tasks')} ({ordered.length})</button>
   </div>;

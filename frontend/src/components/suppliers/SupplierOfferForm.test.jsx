@@ -74,3 +74,55 @@ test('mismatched offer acknowledgement retains the original attempt instead of c
  await screen.findByText(/تأكد حفظ العرض/);
  expect(apiRequest.mock.calls[1][1].headers).toEqual(apiRequest.mock.calls[0][1].headers);
 });
+
+const priceCheck = { available:2, missing:18, requested:20, unit:'زوج', unitCost:5000 };
+test('owner gets centime totals and below-cost advice without sending count, advice or cost', async () => {
+  apiRequest.mockResolvedValueOnce(done);
+  show({priceCheck});
+  expect(screen.getByText('ناقص 18 · المتاح 2 من 20 زوج')).toBeInTheDocument();
+  const field = screen.getByLabelText(/سعر الوحدة/);
+  fireEvent.change(field, {target:{value:'49.99'}});
+  expect(screen.getByText(/ثمن الوحدة أقل من التكلفة المسجلة/)).toBeInTheDocument();
+  expect(screen.getByRole('status').textContent).toMatch(/999[.,]8/);
+  fireEvent.change(field, {target:{value:'50'}});
+  expect(screen.queryByText(/أقل من التكلفة/)).not.toBeInTheDocument();
+  fireEvent.change(field, {target:{value:'25'}});
+  expect(apiRequest).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole('button',{name:'إرسال العرض'}));
+  await screen.findByText(/تأكد حفظ العرض/);
+  expect(apiRequest).toHaveBeenCalledTimes(1);
+  expect(apiRequest.mock.calls[0][1].body).toEqual({unitPrice:25,quantity:20,currency:'MAD',deliveryDays:3,paymentTerms:'',notes:''});
+  expect(screen.queryByText(/مجموع العرض/)).not.toBeInTheDocument();
+});
+test('legacy form, unavailable private count and pending retries never infer a balance', () => {
+  const original = show({});
+  fill();
+  expect(screen.queryByText(/ناقص|المخزون غير مؤكد|مجموع العرض/)).not.toBeInTheDocument();
+  original.unmount();
+  const unknown = show({priceCheck:null});
+  expect(screen.getByText(/المخزون غير مؤكد/)).toBeInTheDocument();
+  fireEvent.change(screen.getByLabelText(/سعر الوحدة/),{target:{value:'1.005'}});
+  expect(screen.queryByText(/مجموع العرض/)).not.toBeInTheDocument();
+  unknown.unmount();
+  show({priceCheck,progress:{offerId:'known',input:{unitPrice:22,quantity:20,deliveryDays:3}}});
+  expect(screen.queryByText(/ناقص|المخزون غير مؤكد|مجموع العرض/)).not.toBeInTheDocument();
+  expect(apiRequest).not.toHaveBeenCalled();
+});
+test.each([['fr','Manque 18','Total du devis'],['en','Short 18','Quote total']])('private advisory follows locale %s', (lang,gap,total) => {
+  localStorage.setItem('jomla_lang',lang);
+  show({priceCheck});
+  expect(screen.getByText(new RegExp(gap))).toBeInTheDocument();
+  fireEvent.change(screen.getAllByRole('spinbutton')[0],{target:{value:'25'}});
+  expect(screen.getByRole('status')).toHaveTextContent(total);
+  expect(screen.getByRole('status')).toHaveTextContent('500');
+  expect(apiRequest).not.toHaveBeenCalled();
+});
+
+test('non-MAD requests can show physical coverage without a made-up MAD total or a cross-currency comparison', () => {
+  show({rfq:{...rfq,currency:'EUR'},priceCheck:{...priceCheck,unitCost:null}});
+  fill();
+  expect(screen.getByText(/ناقص 18/)).toBeInTheDocument();
+  expect(screen.getByLabelText(/سعر الوحدة.*EUR/)).toBeInTheDocument();
+  expect(screen.queryByText(/مجموع العرض|أقل من التكلفة/)).not.toBeInTheDocument();
+  expect(apiRequest).not.toHaveBeenCalled();
+});

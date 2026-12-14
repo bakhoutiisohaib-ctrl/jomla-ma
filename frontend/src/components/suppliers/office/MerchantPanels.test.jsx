@@ -90,3 +90,35 @@ test('lost acknowledgement sends the original operation key, never an edited dup
   expect(save.mock.calls[0][0]).toEqual(save.mock.calls[1][0]);
   expect(save.mock.calls[0][0].value).toBe(1050);
 });
+
+test('opening a negotiation refreshes the owner count; a failed focus refresh hides stale stock without losing the draft', async () => {
+  const request = {_id:'r-15',buyerName:'تاجر',status:'pending',quantity:12,currency:'MAD',
+    productId:{_id:product._id,name:product.name,unit:product.unit}};
+  let available = 2;
+  apiRequest.mockImplementation(async path => {
+    if (path === '/suppliers/me/profile') return owner;
+    if (path === '/rfq/supplier') return {data:[request]};
+    if (path === '/rfq/r-15/thread') return {rfq:request,thread:{rfqId:request._id,status:'open',messages:[]},offers:[]};
+    if (path === '/merchant-office') {
+      if (available == null) throw Error('unavailable');
+      return {...initial,products:[{...product,stock:{...product.stock,unit:product.unit,quantity:15,reserved:15-available,available}}]};
+    }
+    return {data:[],pagination:{pages:1,total:0},unreadCount:0};
+  });
+  const {container} = render(<LanguageProvider><SupplierDashboard supplier={owner} onBack={()=>{}} onLogout={()=>{}}/></LanguageProvider>);
+  await waitFor(()=>expect(container.querySelector('.mo-focus')).toHaveTextContent('ناقص 10'));
+  available = 7;
+  fireEvent.click(container.querySelector('.mo-focus button'));
+  expect(await screen.findByText('ناقص 5 · المتاح 7 من 12 قطعة')).toBeInTheDocument();
+  fireEvent.change(screen.getByLabelText(/سعر الوحدة/),{target:{value:'25'}});
+  expect(screen.getByText(/مجموع العرض/).textContent).toContain('300');
+  available = null;
+  fireEvent.focus(window);
+  expect(await screen.findByText(/المخزون غير مؤكد/)).toBeInTheDocument();
+  expect(screen.getByLabelText(/سعر الوحدة/)).toHaveValue(25);
+  available = 15;
+  fireEvent.focus(window);
+  expect(await screen.findByText('المطلوب 12 قطعة · المتاح 15')).toBeInTheDocument();
+  expect(screen.getByLabelText(/سعر الوحدة/)).toHaveValue(25);
+  expect(apiRequest.mock.calls.some(([path])=>path.endsWith('/respond'))).toBe(false);
+});
