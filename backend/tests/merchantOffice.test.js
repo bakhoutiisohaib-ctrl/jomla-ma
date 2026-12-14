@@ -122,3 +122,94 @@ test('website conversion is explicit and uses the verified buyer agreement once'
   expect(state.totals).toMatchObject({ site: 25000, counter: 0, credit: 15000 })
   expect(state.products[0].stock.quantity).toBe(2)
 })
+
+test('follow-up notes stay private; invalid dates, stale completions and other owners are rejected', async () => {
+  const client = await post(0, { kind:'client', clientName:'عميل' }).expect(200)
+  const task = { kind:'reminder', target:'client', targetId:client.body.id, due:'2026-12-15', time:'08:15', note:'مقاسات' }
+  await post(1, { ...task, due:'2026-02-30' }).expect(400)
+  await post(1, { ...task, time:'24:60' }).expect(400)
+  await post(0, task, 'otherSupplier').expect(409)
+  const first = await post(1, task).expect(200)
+  const next = await post(2, { ...task, due:'2026-12-16' }).expect(200)
+  const done = { ...task, kind:'done', reminderId:first.body.id }
+  await post(3, done).expect(409)
+  expect((await read()).body.reminders).toHaveLength(1)
+  expect((await read('otherSupplier')).body.journal).toEqual([])
+  await post(3, { ...done, reminderId:next.body.id }).expect(200)
+  expect((await read()).body.reminders).toEqual([])
+})
+
+test('credit reminder cleared by full settlement, not a partial payment; quotes close on conversion', async () => {
+  await post(0, count()).expect(200)
+  const quoteId = (await post(1, { kind:'quote', lines:lines(), clientName:'ياسين' }).expect(200)).body.id
+  await post(2, { kind:'reminder', target:'quote', targetId:quoteId, due:'2026-12-15' }).expect(200)
+  const saleId = (await post(3, { kind:'sale', quoteId, paid:500, due:'2026-12-18' }).expect(200)).body.id
+  const payment = { kind:'payment', saleId, value:1000 }
+  await post(4, payment).expect(200)
+  expect((await read()).body.reminders.map(x => x.target)).toEqual(['credit'])
+  await post(5, { ...payment, value:3500 }).expect(200)
+  expect((await read()).body.reminders).toEqual([])
+  await post(6, { kind:'reminder', target:'credit', targetId:saleId, due:'2026-12-20' }).expect(409)
+})
+
+test('partial return offsets credit before refund; replay and over-return do not restock twice', async () => {
+  await post(0, count(10)).expect(200)
+  const saleId = (await post(1, { kind:'sale', clientName:'علي', lines:lines(3), paid:3000, due:'2026-12-20' }).expect(200)).body.id
+  const returned = { kind:'return', saleId, productId, quantity:2, reason:'مقاس', restock:true, confirmRefund:500, key:randomUUID() }
+  await post(0, returned, 'otherSupplier').expect(409)
+  await post(2, { ...returned, confirmRefund:0 }).expect(409)
+  await post(2, returned).expect(200)
+  expect((await post(2, returned)).body.replay).toBe(true)
+  let state = (await read()).body
+  expect(state.totals).toMatchObject({ sales:2500, credit:0, cost:1500, profit:1000 })
+  expect(state.clients[0]).toMatchObject({ credit:0, spent:2500, orders:1 })
+  expect(state.products[0].stock.quantity).toBe(9)
+  expect(state.reminders).toEqual([])
+  expect(state.documents[0]).toMatchObject({ net:2500, total:7500, refunded:500, credit:0 })
+  await post(3, { ...returned, key:randomUUID() }).expect(409)
+  await post(3, { ...returned, key:randomUUID(), quantity:1, restock:false, confirmRefund:2500 }).expect(200)
+  state = (await read()).body
+  expect(state.products[0].stock.quantity).toBe(9)
+  expect(state.clients[0].lastPurchase).toBeUndefined()
+  expect(state.totals).toMatchObject({ sales:0, credit:0, profit:-1500 })
+})
+
+test('private fulfilment reserves accepted units, releases or delivers exactly once and blocks overselling', async () => {
+  const opened = await request(app).post('/api/rfq').set(auth('buyer')).send({
+    productId, quantity:10, buyerPhone:'+212600000001'
+  }).expect(201)
+  const rfqId = opened.body.rfq._id
+  const task = { kind:'reminder', target:'request', targetId:rfqId, due:'2026-12-17' }
+  const step = stage => ({ kind:'shipment', rfqId, stage })
+  const sale = { kind:'sale', rfqId, paid:25000 }
+  await post(0, task, 'otherSupplier').expect(409)
+  await post(0, task).expect(200)
+  await post(1, count(12)).expect(200)
+  await post(2, step('prepared')).expect(409)
+  const offer = await request(app).put('/api/rfq/' + rfqId + '/respond').set(auth()).send({
+    unitPrice:25, deliveryDays:4, paymentTerms:'عند التسليم'
+  }).expect(200)
+  await request(app).put('/api/rfq/' + rfqId + '/action').set(auth('buyer')).send({
+    action:'accept', offerId:offer.body.offer._id
+  }).expect(200)
+  await post(0, step('prepared'), 'otherSupplier').expect(409)
+  await post(2, step('shipped')).expect(409)
+  await post(2, step('prepared')).expect(200)
+  expect((await read()).body.products[0].stock).toMatchObject({ quantity:12, reserved:10, available:2 })
+  await post(3, count(9)).expect(409)
+  await post(3, { kind:'sale', lines:lines(3), paid:7500 }).expect(409)
+  await post(3, sale).expect(409)
+  await post(3, step('released')).expect(200)
+  expect((await read()).body.products[0].stock.available).toBe(12)
+  await post(4, step('prepared')).expect(200)
+  await post(5, { ...step('shipped'), tracking:'TEST-1' }).expect(200)
+  await post(6, step('delivered')).expect(200)
+  expect((await read()).body.shipments[0].tracking).toBe('TEST-1')
+  await post(7, sale).expect(200)
+  await post(8, step('prepared')).expect(409)
+  const state = (await read()).body
+  expect(state.products[0].stock).toMatchObject({ quantity:2, reserved:0, available:2 })
+  expect(state.reminders).toEqual([])
+  expect(state.shipments).toEqual([])
+  expect(state.totals.sales).toBe(25000)
+})

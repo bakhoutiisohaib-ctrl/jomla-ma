@@ -3,13 +3,15 @@ import { apiRequest } from '../../../api/config';
 import { getSessionToken } from '../../../api/session';
 import { useTranslation } from '../../../i18n/LanguageContext';
 
+import { remaining } from './officeInsights';
+
 const path = '/merchant-office';
 function requestKey() {
   if (window.crypto?.randomUUID) return window.crypto.randomUUID();
   const bytes = window.crypto.getRandomValues(new Uint8Array(16));
   return Array.from(bytes, (b,i) => ([4,6,8,10].includes(i) ? '-' : '') + b.toString(16).padStart(2,'0')).join('');
 }
-export const low = p => Boolean(p.stock && !p.unitChanged && p.stock.quantity <= p.stock.min);
+export const low = p => Boolean(p.stock && !p.unitChanged && remaining(p) <= p.stock.min);
 export const availableStore = stores => stores.find(s => s.reviewStatus === 'approved' && s.isActive && !s.adminSuspended);
 export const published = p => p.isDraft === false && p.moderationStatus !== 'hidden';
 export const usable = p => Boolean(p.name && p.unit && p.currency === 'MAD' && !p.unitChanged);

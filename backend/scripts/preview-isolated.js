@@ -58,11 +58,12 @@ async function main() {
   const worker = createWorker({ handlers: require('../services/jobHandlers'), pollMs: 200 }).start()
   const web = express()
   // Separate, opt-in register rehearsal. Never enable the real inventory writer.
-  const port = process.env.JOMLA_PREVIEW_PORT === '5056' ? 5056 : 5055
-  app.locals.merchantOffice = port === 5056
-  const build = path.resolve(__dirname, '../../frontend/build')
+  const separateBuild = process.env.JOMLA_PREVIEW_PORT === '5057'
+  const port = separateBuild ? 5057 : process.env.JOMLA_PREVIEW_PORT === '5056' ? 5056 : 5055
+  app.locals.merchantOffice = port === 5056 || separateBuild
+  const build = path.resolve(__dirname, separateBuild ? '../../.local/seller-flow-build' : '../../frontend/build')
   // A direct supplier link can send a signed-out visitor to /login.
-  web.get(['/', '/supplier', '/login'], (_req, res) => res.sendFile(path.join(build, 'index.html')))
+  web.get(['/', '/supplier', '/login'], (_req, res) => res.sendFile('index.html', { root: build }))
   web.use(express.static(build))
   web.use(app)
   const server = web.listen(port, '127.0.0.1', () => {

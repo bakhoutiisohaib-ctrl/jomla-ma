@@ -2,9 +2,15 @@ import { useState } from 'react';
 import { useLabels } from '../../../i18n/useLabels';
 import { cents, usable, useAmounts } from './useOfficeBook';
 import Icon from './OfficeIcon';
+import { forOrder, remaining } from './officeInsights';
 
 export function formTitle(l, kind) {
   return ({
+    order: l('متابعة الطلب','Suivi de commande','Order progress'),
+    shipment: l('الشحن والتسليم','Expédition et livraison','Shipping and delivery'),
+    reminder: l('موعد المتابعة','Rappel','Follow-up'),
+    done: l('متابعة منتهية','Suivi terminé','Follow-up closed'),
+    return: l('إرجاع سلعة','Retour produit','Return an item'),
     count: l('جرد المخزون','Inventaire','Count stock'),
     quote: l('عرض ثمن','Devis','Quotation'),
     sale: l('تسجيل البيع','Enregistrer la vente','Record sale'),
@@ -19,6 +25,12 @@ function Failure({ error }) {
   const l = useLabels();
   if (!error) return null;
   const messages = {
+    INVALID_STAGE: l('راجع حالة الطلب.','Vérifiez la commande.','Check the order status.'),
+    INVALID_DATE: l('راجع التاريخ والوقت.','Vérifiez la date et l’heure.','Check date and time.'),
+    INVALID_TARGET: l('راجع الموعد أو الوثيقة.','Vérifiez le rappel ou document.','Check the reminder or document.'),
+    INVALID_RETURN: l('تأكد من الكمية المتبقية في البيع.','Vérifiez la quantité restante.','Check the remaining sold quantity.'),
+    INVALID_REFUND: l('تبدّل المبلغ. راجع الوصل أولاً.','Montant modifié. Vérifiez le ticket.','Amount changed. Review receipt.'),
+    COUNT_BELOW_RESERVED: l('الكمية أقل من المحجوز للطلبات.','Stock inférieur aux réservations.','Count below reserved quantity.'),
     CONFLICT: l('تبدّل السجل. راجع آخر الأرقام قبل إعادة المحاولة.','Registre modifié. Vérifiez les chiffres.','Register changed. Check the latest figures.'),
     INSUFFICIENT_AVAILABLE: l('المخزون غير كافٍ. راجع الجرد قبل البيع.','Stock insuffisant. Vérifiez l’inventaire.','Insufficient stock. Check your counts.'),
     INVALID_PAYMENT: l('راجع الدفعة واسم الزبون.','Vérifiez le paiement et le client.','Check payment and customer.'),
@@ -51,6 +63,7 @@ function Fields({ kind, target }) {
     const stock = p.stock;
     return <>
       <h3>{p.name} · {p.unit}</h3>
+      {stock?.reserved > 0 && <strong>{l('محجوز للطلبات','Réservé','Reserved')}: {stock.reserved} · {l('متاح','Disponible','Available')}: {remaining(p)}</strong>}
       <p>{l('دخل العدد الموجود دابا، ماشي الكمية المضافة. هاد الجرد خاص بالمحل ولا يغيّر التوفر فالموقع.',
         'Indiquez le stock total actuel, pas un ajout. Le stock public ne change pas.',
         'Enter the current total, not the amount received. This count does not change public availability.')}</p>
@@ -82,7 +95,7 @@ function collect(kind, target, data) {
   return { kind, saleId: target.id, value: cents(data.get('value')) };
 }
 
-function Save({ busy, error, disabled, text, retry }) {
+export function Save({ busy, error, disabled, text, retry }) {
   const l = useLabels();
   return <><Failure error={error}/>
     {error === 'UNCERTAIN' ? <button className="mo-primary" type="button" disabled={busy} onClick={retry}>
@@ -121,7 +134,8 @@ export function Checkout({ kind, target, book, save, busy, error, onCount }) {
   const paid = method === 'full' ? total : method === 'credit' ? 0 : cents(partial);
   const available = id => {
     const p = book.products.find(item => item._id === id);
-    return p && usable(p) ? p.stock?.quantity ?? 0 : 0;
+    const hold = target?.rfqId && forOrder(book,target.rfqId);
+    return p && usable(p) ? hold ? hold.quantity : remaining(p) : 0;
   };
   const shortage = !quote && lines.some(r => r.quantity > available(r.productId));
   const incomplete = !lines.length || lines.length > 50 || shortage || !Number.isSafeInteger(total) || total <= 0 ||
@@ -136,7 +150,8 @@ export function Checkout({ kind, target, book, save, busy, error, onCount }) {
     const party = target?.client || !customer ? {} : customer === 'new' ?
       { clientName: data.get('clientName'), phone: data.get('phone') } : { clientId: customer };
     const source = !fixed ? { lines } : target.rfqId ? { rfqId: target.rfqId } : { quoteId: target.id };
-    save({ kind: quote ? 'quote' : 'sale', ...source, ...party, ...(quote ? {} : { paid }) });
+    const due = data.get('due');
+    save({ kind: quote ? 'quote' : 'sale', ...source, ...party, ...(quote ? {} : { paid }), ...(due ? { due } : {}) });
   }
   return <form className="mo mo-form" onSubmit={submit}>
     <fieldset disabled={busy || error === 'UNCERTAIN'}>
@@ -146,12 +161,12 @@ export function Checkout({ kind, target, book, save, busy, error, onCount }) {
           aria-label={l('بحث باسم المنتج','Chercher un produit','Search products')} onKeyDown={e => { if (e.key === 'Enter') e.preventDefault(); }}
           onChange={e => setTerm(e.target.value)}/>
         {matches.slice(0,12).map(p => {
-          const needsCount = !quote && !p.stock?.quantity;
+          const needsCount = !quote && !remaining(p);
           return <button type="button" key={p._id} className="mo-line" disabled={needsCount && !onCount}
             onClick={() => needsCount ? onCount?.(p) : add(p)}>
             <Icon name={needsCount ? 'boxes' : 'plus'}/><span>{p.name}{p.isDraft && ' · ' + l('مسودة خاصة','Brouillon privé','Private draft')}
               <small>{needsCount ? l('جرد المخزون أولاً','Inventaire requis','Count stock first') :
-                (p.stock ? p.stock.quantity + ' ' + p.unit : p.unit)}</small></span>{money(cents(p.price))}</button>;
+                (p.stock ? remaining(p) + ' ' + p.unit : p.unit)}</small></span>{money(cents(p.price))}</button>;
         })}
         {!matches.length && !cart.length && <p>{l('ما كاين حتى منتج منشور مطابق.','Aucun produit publié correspondant.','No matching published products.')}</p>}
       </div>}
@@ -186,6 +201,8 @@ export function Checkout({ kind, target, book, save, busy, error, onCount }) {
             onClick={() => setMethod(id)}>{label}</button>)}</div>
         {method === 'partial' && <NumberField name="paid" label={l('المبلغ المدفوع (درهم)','Montant payé (MAD)','Paid amount (MAD)')}
           value={partial} onChange={e => setPartial(e.target.value)} min={0.01} max={Math.max(0, (total - 1) / 100) || 0}/>}
+        {method !== 'full' && <label>{l('أجل تسديد الباقي (اختياري)','Échéance (facultatif)','Balance due date (optional)')}
+          <input type="date" name="due" min="2000-01-01" max="2099-12-31"/></label>}
         {method !== 'full' && !customer && <p className="mo-error">{l('اختار زبون باش يتسجّل الكريدي.','Choisissez un client pour le crédit.','Choose a customer for credit.')}</p>}
       </>}
       <div className="mo-flex"><strong>{l('المجموع','Total','Total')}: {money(total)}</strong>

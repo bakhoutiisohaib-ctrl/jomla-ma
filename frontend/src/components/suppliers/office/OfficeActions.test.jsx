@@ -1,0 +1,124 @@
+import { render, screen, fireEvent, within } from '@testing-library/react';
+import { LanguageProvider } from '../../../i18n/LanguageContext';
+import { age, compare, nowLocal, productActivity, remaining, prioritise } from './officeInsights';
+import { low } from './useOfficeBook';
+import OfficeHome from './OfficeHome';
+import { ReminderForm, OrderForm, ReturnForm } from './FlowForms';
+import MerchantPanels from './MerchantPanels';
+import { Checkout } from './RegisterForms';
+
+const product = { _id:'p', name:'قميص',unit:'قطعة', price:25, views:180, isDraft:false, currency:'MAD',
+  stock:{quantity:12,available:2,reserved:10,min:2,cost:1500} };
+const line = {productId:'p',name:'قميص',quantity:2,price:2500,cost:1500,unit:'قطعة'};
+const client = {id:'c',name:'عميل',spent:5000,credit:2500,lastPurchase:'2023-01-01T10:00:00Z'};
+const doc = {id:'s',date:'2026-12-06T18:00:00Z',kind:'sale',source:'counter',total:5000,paid:2500,credit:2500,net:5000,
+  number:5,client,lines:[line]};
+const book = { products:[product], clients:[client], documents:[doc], journal:[], reminders:[], shipments:[],
+  totals:{credit:2500,profit:2000,sales:5000,counter:5000,site:0,cost:3000,expenses:0} };
+const props = {book,scope:'fixture',stores:[],requests:[],notices:[],onTab:jest.fn(),onRequest:jest.fn(),onNotice:jest.fn(),
+  loaded:{notifications:true,rfq:true},open:jest.fn()};
+const show = node => render(<LanguageProvider>{node}</LanguageProvider>);
+beforeEach(() => { localStorage.clear(); jest.clearAllMocks(); });
+
+test('a due collection wins over newer inquiries, and show all never redirects to unrelated notifications', () => {
+  const requests = Array.from({length:8},(_,i) => ({_id:String(i),buyerName:'تاجر '+i,status:'pending',quantity:5,
+    createdAt:'2025-01-0'+(i+1)+'T13:00:00Z'})).reverse();
+  const due = {id:'rem', target:'credit',targetId:'s',name:'الزبون المدين',due:'2001-02-03'};
+  const {container} = show(<OfficeHome {...props} requests={requests} book={{...book,reminders:[due]}}/>);
+  const focus = container.querySelector('.mo-camera + .mo-focus');
+  expect(focus).toHaveTextContent('الزبون المدين');
+  fireEvent.click(within(focus).getByText(/الزبون المدين/));
+  expect(props.open).toHaveBeenCalledWith('payment',doc);
+  expect(container.querySelectorAll('.mo-task-row')).toHaveLength(6);
+  fireEvent.click(within(focus).getByText(/المهام/));
+  expect(container.querySelectorAll('.mo-task-row')).toHaveLength(10);
+  fireEvent.click(within(container.querySelector('.mo-attention')).getByRole('button',{name:'طلبات'}));
+  expect(container.querySelector('.mo-task-row')).toHaveTextContent('تاجر 0');
+  fireEvent.click(screen.getByText(/عرض الكل \(8\)/));
+  fireEvent.click(screen.getByText(/تاجر 7/));
+  expect(props.onRequest).toHaveBeenCalledWith(requests[0]);
+  expect(props.onTab).not.toHaveBeenCalled();
+});
+
+test('preference cannot bury a higher priority or mix a future date with overdue tasks', () => {
+  const ranks = [{rank:2,type:'orders',when:'A',id:'a'},{rank:2,type:'messages',when:'B',id:'b'},
+    {rank:0,type:'credit',when:'D',id:'c'},{rank:4,type:'follow',when:'A',id:'d'}];
+  expect(prioritise(ranks,'messages').map(r => r.id)).toEqual(['c','b','a','d']);
+});
+
+test('a private reminder uses a Morocco date and time without sending to the customer', () => {
+  const save = jest.fn();
+  show(<ReminderForm target={{target:'client',targetId:client.id,name:client.name}} save={save}/>);
+  fireEvent.change(screen.getByLabelText('تاريخ المتابعة'),{target:{value:'2026-12-14'}});
+  fireEvent.change(screen.getByLabelText('الوقت بتوقيت المغرب'),{target:{value:'09:00'}});
+  fireEvent.change(screen.getByLabelText('ملاحظة خاصة'),{target:{value:'لون القميص'}});
+  fireEvent.click(screen.getByText('حفظ الموعد'));
+  expect(save).toHaveBeenCalledWith({kind:'reminder',target:'client',targetId:'c',note:'لون القميص',due:'2026-12-14',time:'09:00'});
+});
+
+test('the inactivity filter uses last real sale, not the outstanding balance or new contacts', () => {
+  const clients = [client,{id:'2',name:'زبون جديد',credit:0,spent:0},{id:'3',name:'زبون حالي',credit:0,spent:50,lastPurchase:new Date().toISOString()}];
+  show(<MerchantPanels {...props} profile={{id:'u'}} tabs={[]} tab="clients" office={{book:{...book, clients}}}/>);
+  fireEvent.click(screen.getByText('بلا شراء منذ 30 يوم'));
+  expect(screen.getByText('عميل')).toBeInTheDocument();
+  expect(screen.queryByText('زبون جديد')).not.toBeInTheDocument();
+  expect(screen.queryByText('زبون حالي')).not.toBeInTheDocument();
+});
+
+test('stock screens and checkout use availability not physical stock', () => {
+  expect(low(product)).toBe(true);
+  expect(remaining(product)).toBe(2);
+  show(<Checkout kind="pos" book={book} save={jest.fn()}/>);
+  fireEvent.click(screen.getByText('قميص'));
+  fireEvent.change(screen.getByLabelText(/الكمية ·/),{target:{value:'3'}});
+  expect(screen.getByText('تأكيد البيع')).toBeDisabled();
+});
+
+test('recording an already reserved delivery uses its own hold and not remaining free stock', () => {
+  const save = jest.fn();
+  const held = {...book,shipments:[{rfqId:'r',quantity:10,stage:'delivered'}]};
+  show(<Checkout kind="sale" book={held} target={{rfqId:'r',client,lines:[{...line,quantity:10}]}} save={save}/>);
+  fireEvent.click(screen.getByText('تأكيد البيع'));
+  expect(save).toHaveBeenCalledWith({kind:'sale',rfqId:'r',paid:25000});
+});
+
+test('manual dispatch keeps a tracking reference and needs a separate confirmation', () => {
+  const save = jest.fn();
+  const r = {_id:'q',buyerName:'عميل',decision:{agreement:{unit:product.unit,quantity:10,totalPrice:250,currency:'MAD',product:{id:'p',name:'قميص'}}}};
+  show(<OrderForm book={{...book,shipments:[{rfqId:'q',stage:'prepared'}]}} target={r} save={save}/>);
+  fireEvent.click(screen.getByText('تسجيل الإرسال'));
+  fireEvent.change(screen.getByLabelText(/رقم التتبع/),{target:{value:'T123'}});
+  expect(save).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByText('تأكيد · تسجيل الإرسال'));
+  expect(save).toHaveBeenCalledWith({kind:'shipment',rfqId:'q',stage:'shipped',tracking:'T123'});
+});
+
+test('return form credits the debt first; confirms any actual refund explicitly', () => {
+  const save = jest.fn();
+  show(<ReturnForm target={doc} save={save}/>);
+  fireEvent.change(screen.getByLabelText('السبب'),{target:{value:'مقاس'}});
+  expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
+  fireEvent.change(screen.getByLabelText(/الكمية الراجعة/),{target:{value:'2'}});
+  fireEvent.click(screen.getByText('تأكيد الإرجاع'));
+  expect(save).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole('checkbox'));
+  fireEvent.click(screen.getByText('تأكيد الإرجاع'));
+  expect(save).toHaveBeenCalledWith({kind:'return',saleId:'s',productId:'p',quantity:2,reason:'مقاس',restock:true,confirmRefund:2500});
+});
+
+test('Casablanca date boundaries, refunds on return day and collections never inflate sales', () => {
+  expect(nowLocal(new Date('2026-12-12T23:15:00Z')).day).toBe('2026-12-13');
+  expect(age('2026-12-06T23:15:00Z','2026-12-13')).toBe(6);
+  const journal = [{kind:'return',date:'2026-12-12T17:00:00Z',saleId:'s',productId:'p',quantity:1,value:2500,restock:true},
+    {kind:'payment',date:'2026-12-12T17:00:00Z',value:1000},{kind:'expense',date:'2026-12-11T12:00:00Z',value:500}];
+  const [current,previous] = compare({...book,journal},7,'2026-12-13');
+  expect(current).toMatchObject({sales:-2500,profit:-1500,cost:-1500,expenses:500});
+  expect(previous).toMatchObject({sales:5000,profit:2000});
+});
+
+test('product insights separate interest from ordered units and do not forecast on an empty week', () => {
+  const requests = [{productId:{_id:'p'},status:'accepted'},{productId:'p',status:'pending'}];
+  const [info] = productActivity(book,requests,'2026-12-13');
+  expect(info).toMatchObject({inquiries:2,accepted:1,units:2,week:0});
+  expect(info.cover).toBeUndefined();
+});
