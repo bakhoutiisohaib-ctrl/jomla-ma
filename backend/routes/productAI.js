@@ -6,6 +6,8 @@ const { asyncHandler } = require('../middleware/errorHandler')
 const { enqueueJob, publicJob } = require('../services/jobQueue')
 const { providerConfigured } = require('../services/productDraft')
 
+router.use('/google-media', require('./googleMediaPilot'))
+
 const permission = requirePermission('manage_products')
 const acceptsRights = req => req.body.hasImageRights === true || req.body.hasImageRights === 'true'
 router.get('/ping', (req, res) => res.json({ ok: true, analysisConfigured: providerConfigured(), manualEntryAvailable: true, processing: 'background_job' }))

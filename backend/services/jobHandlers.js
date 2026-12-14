@@ -2,8 +2,10 @@ const Product = require('../models/Product')
 const { assertJobPermission } = require('./jobQueue')
 const { generateProductDraft } = require('./productDraft')
 const { indexProduct } = require('./visualIndex')
+const googleMedia = require('./googleMediaPilot')
 
 module.exports = {
+  [googleMedia.type]: googleMedia.runPreview,
   ai_product_draft: async (payload, context) => {
     await assertJobPermission(context.job)
     const result = await generateProductDraft(payload, context)

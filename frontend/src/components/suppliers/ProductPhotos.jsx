@@ -3,7 +3,8 @@ import { useLabels } from '../../i18n/useLabels';
 import ProtectedImage from '../common/ProtectedImage';
 import { Field } from '../common/WorkspaceUI';
 import Icon from './office/OfficeIcon';
-import { MAX_PHOTOS, MIN_PHOTOS, PHOTO_TYPES } from './useProductPhotos';
+import { MAX_PHOTOS, MIN_PHOTOS, PHOTO_TYPES, canPublishPhotos } from './useProductPhotos';
+import GoogleMediaPilot from './GoogleMediaPilot';
 import LocalStudio from './LocalStudio';
 import '../../styles/product-photos.css';
 
@@ -113,6 +114,8 @@ export default function ProductPhotos({ photos, source, setSource, license, setL
     </div>
     {full && <p className="pg-hint">{l('وصلت إلى 10 صور. احذف واحدة لتغييرها.','10 photos. Retirez-en une pour la remplacer.','10 photos. Remove one to replace it.')}</p>}
     {selected && <LocalStudio photos={photos} selected={selected}/>}
+    {process.env.REACT_APP_GOOGLE_MEDIA_PILOT === 'true' && !busy && canPublishPhotos(items) &&
+      <GoogleMediaPilot key={items.slice(0, 3).map(p => p.url).join('|')} images={items.slice(0, 3).map(p => p.url)}/>}
     {items[0]?.file && !items[0].url && <details className="pg-optional">
       <summary>{l('وصف من صورة الغلاف','Description depuis la couverture','Description from cover')}</summary>
       <p>{l('سيتم رفع الصور وإرسال الغلاف للتحليل إن كانت الخدمة متاحة. بالرفع تؤكد حق استعمالها.','Importez les photos et envoyez la couverture pour analyse si disponible. Vous confirmez vos droits.','Upload photos and send the cover for analysis if available. Uploading confirms your rights.')}</p>
