@@ -97,11 +97,12 @@ async function approveStore(storeId) {
   expect(result.body.store).toMatchObject({ reviewStatus: 'approved', isActive: true })
 }
 
+const gallery = new Map()
 function publishPayload(storeId, imageUrl, extra = {}) {
   return {
     name: 'قميص تجريبي أحمر / Chemise pilote rouge', category: 'ملابس',
     description: 'منتج وبيانات وهمية للاختبار فقط، يؤكدها المورد التجريبي دون بيع حقيقي.',
-    storeId, imageUrl, images: [imageUrl], currency: 'MAD', country: 'MA', unit: 'قطعة', moq: 12,
+    storeId, imageUrl, images: gallery.get(imageUrl), currency: 'MAD', country: 'MA', unit: 'قطعة', moq: 12,
     city: 'الدار البيضاء', pricingMode: 'fixed', price: 60,
     priceTiers: [{ minQty: 12, maxQty: 49, price: 60 }, { minQty: 50, price: 54 }],
     availability: 'in_stock', inStock: true, availabilityConfirmed: true,
@@ -175,6 +176,7 @@ test('pilot supplier: registration, company, pending store, manual fallback, pri
   expect(served.status).toBe(200)
   expect(served.headers['x-content-type-options']).toBe('nosniff')
   expect(served.body.equals(redImage)).toBe(true)
+  gallery.set(imageUrl, await require('./helpers/mediaFixture').extraPhotos(supplier))
   const tooSoon = await request(app).post('/api/products').set(auth(supplier)).send(publishPayload(storeId, imageUrl))
   expect(tooSoon.status).toBe(400)
   expect(await Product.countDocuments({ supplierId: supplier._id })).toBe(0)
@@ -214,6 +216,7 @@ test('pilot supplier: registration, company, pending store, manual fallback, pri
   expect(published.body.product).toMatchObject({ isDraft: false, approvedBy: supplier._id, storeId, hasImageRights: true, availabilityConfirmed: true })
   expect(published.body.visualIndex).toMatchObject({ status: 'queued', job: { status: 'pending' } })
   const blueUrl = await upload(competitor, blueImage, 'pilot-owned-blue.png')
+  gallery.set(blueUrl, await require('./helpers/mediaFixture').extraPhotos(competitor))
   const competing = await request(app).post('/api/products').set(auth(competitor)).send(publishPayload(competitorStoreId, blueUrl, {
     name: 'قميص تجريبي أزرق / Chemise pilote bleue', price: 62, priceTiers: [{ minQty: 12, maxQty: 49, price: 62 }, { minQty: 50, price: 52 }]
   }))

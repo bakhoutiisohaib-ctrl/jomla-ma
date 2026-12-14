@@ -135,7 +135,7 @@ test('API journey: accounts, organization, reviewed store, real image, private d
   const published = await request(app).put('/api/products/' + productId).set(authorization(supplier.token)).send({
     name: 'قمصان قطنية للتجربة', category: 'ملابس', description: 'قمصان يقدم المورد بياناتها ويؤكد سعرها وكميتها وتوفرها بنفسه.',
     pricingMode: 'fixed', price: 60, currency: 'MAD', country: 'MA', unit: 'قطعة', moq: 10,
-    city: 'الدار البيضاء', storeId, imageUrl, images: [imageUrl],
+    city: 'الدار البيضاء', storeId, imageUrl, images: await require('./helpers/mediaFixture').extraPhotos(supplier),
     priceTiers: [{ minQty: 10, maxQty: 49, price: 60 }, { minQty: 50, price: 55 }],
     availability: 'in_stock', inStock: true, availabilityConfirmed: true,
     hasImageRights: true, imageRights: { source: 'owned' }, publishApproved: true, isDraft: false

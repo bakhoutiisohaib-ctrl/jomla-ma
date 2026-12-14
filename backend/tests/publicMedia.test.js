@@ -135,7 +135,7 @@ test('publication through the existing owner API opens public bytes; unpublicati
   const unpublished = await request(app).put('/api/products/' + f.product._id).set(auth(f.tokens.supplier)).send({ isDraft: true })
   expect(unpublished.status).toBe(200); await blocked(f.product.imageUrl)
   const republished = await request(app).put('/api/products/' + f.product._id).set(auth(f.tokens.supplier)).send({
-    isDraft: false, publishApproved: true, hasImageRights: true, imageRights: { source: 'owned' }, availabilityConfirmed: true })
+    images: await require('./helpers/mediaFixture').extraPhotos(f.supplier), isDraft: false, publishApproved: true, hasImageRights: true, imageRights: { source: 'owned' }, availabilityConfirmed: true })
   expect(republished.status).toBe(200); await readable()
 })
 

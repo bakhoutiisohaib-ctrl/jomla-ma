@@ -1,4 +1,8 @@
 {
+  "Photos": "Photos",
+  "Ajoutez au moins 3 photos différentes pour publier. Retirez les doublons.": "Add at least 3 different photos to publish. Remove duplicates.",
+  "10 photos maximum, couverture comprise.": "Up to 10 photos, including the cover.",
+  "Une photo n’a pas pu être vérifiée. Importez-la de nouveau.": "One photo could not be verified. Upload it again.",
   "Recherche par image": "Search by image",
   "Image de recherche": "Search image",
   "Vérification de la session…": "Checking your session…",

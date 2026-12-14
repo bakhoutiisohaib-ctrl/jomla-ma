@@ -34,7 +34,7 @@ const productFields = [
   body('availability').optional().isIn(['unknown', 'in_stock', 'out_of_stock']),
   ...['isDraft', 'inStock', 'hasImageRights', 'publishApproved', 'availabilityConfirmed'].map(field => body(field).optional().custom(v => typeof v === 'boolean').withMessage('يجب إرسال قيمة منطقية صحيحة')),
   body('storeId').optional({ values: 'falsy' }).isMongoId(),
-  body('images').optional().isArray({ max: 6 }),
+  body('images').optional().isArray({ max: 9 }).withMessage('الحد الأقصى 10 صور بما فيها الغلاف'),
   body('images.*').custom(value => typeof value === 'string' && imageUrlAllowed(value)),
   body('imageUrl').optional().custom(value => value === '' || (typeof value === 'string' && imageUrlAllowed(value))),
   body('imageRights.source').optional().isIn(['owned', 'licensed']),

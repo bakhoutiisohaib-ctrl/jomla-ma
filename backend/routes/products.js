@@ -41,7 +41,8 @@ async function prepareProduct(product, req) {
   const body = req.body
   parseTaxonomyPath(body)
   const ownerId = req.supplier.ownerId || req.supplier.id
-  const imageChanged = body.imageUrl !== undefined && body.imageUrl !== product.imageUrl
+  const imageChanged = (body.imageUrl !== undefined && body.imageUrl !== product.imageUrl) ||
+    (body.images !== undefined && JSON.stringify(body.images) !== JSON.stringify(product.images || []))
   if (imageChanged) { product.hasImageRights = false; product.imageRights = undefined }
   for (const field of editFields) if (body[field] !== undefined) product[field] = field === 'storeId' && !body[field] ? undefined : body[field]
   product.supplierId = ownerId

@@ -460,3 +460,19 @@ test('staff RFQ permission exposes only its authorized communication destination
  expect(screen.queryByRole('button',{name:'منتجاتي',exact:true})).toBeNull();
  expect(apiRequest.mock.calls.some(([p])=>p.startsWith('/direct-conversations'))).toBe(false);
 });
+
+test('a photo-free draft can have no price, without hiding a zero price or changing a quote',async()=>{
+ const base=apiRequest.getMockImplementation()
+ const rows=[{}, {price:0}, {pricingMode:'on_request'}].map((row,i)=>({
+   _id:'draft-'+i,name:'مسودة '+i,isDraft:true,moq:1,currency:'MAD',...row
+ }))
+ apiRequest.mockImplementation(async(path,options)=>path.startsWith('/products/mine')
+   ? {data:rows,pagination:{pages:1,total:3}} : base(path,options))
+ show()
+ fireEvent.click(await screen.findByRole('button',{name:'منتجاتي',exact:true}))
+ const card=async i=>(await screen.findByRole('heading',{name:'مسودة '+i})).closest('article')
+ expect(await card(0)).toHaveTextContent('لم تحدد الثمن بعد')
+ expect(await card(1)).toHaveTextContent(/0[.,]00/)
+ expect(await card(2)).toHaveTextContent('السعر عند الطلب')
+ expect(screen.queryByText(/ليس رقمًا|NaN/)).toBeNull()
+})

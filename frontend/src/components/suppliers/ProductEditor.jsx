@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { apiRequest } from '../../api/config';
 import { getSessionToken, useSessionToken } from '../../api/session';
 import { mediaUrl } from '../../api/media';
-import { waitForJob } from '../../api/jobs';
+import useProductPhotos, { canPublishPhotos } from './useProductPhotos';
 import { useLabels } from '../../i18n/useLabels';
 import ProductWizard from './ProductWizard';
 import { validRevision, updateSlot, loadAttempt, persistAttempt, clearAttempt, updateHeaders, confirmUpdateStatus, confirmUpdateAck } from './productUpdateAttempt';
@@ -33,9 +33,18 @@ function EditorSession({
   const editAttempt=useRef(initialAttempt.value||null);
   const [editPhase,setEditPhase]=useState(initialAttempt.invalid?'storage':initialAttempt.value?'unknown':'');
   const [recoveryPending, setRecoveryPending] = useState(Boolean(initialAttempt.value||initialAttempt.invalid));
-  const [saving, setSaving] = useState(false), [slot, setSlot] = useState('main');
-  useEffect(() => { mounted.current = true; return () => { mounted.current = false; imageController.current?.abort(); saveController.current?.abort(); }; }, []);
-  const [form, setForm] = useState(() => ({
+  const [saving, setSaving] = useState(false);
+  useEffect(() => {
+    mounted.current = true;
+    // Read the active upload at cleanup, including one started after mount.
+    const upload = imageController;
+    return () => {
+      mounted.current = false;
+      upload.current?.abort();
+      saveController.current?.abort();
+    };
+  }, []);
+  const [details, setForm] = useState(() => ({
     ...{
       name: '',
       category: '',
@@ -57,91 +66,28 @@ function EditorSession({
     storeId: product?.storeId?._id || product?.storeId || initialDraft?.storeId || ''
   }));
   const [tiers, setTiers] = useState(product?.priceTiers || initialDraft?.priceTiers || []);
-  const [rights, setRights] = useState(false),
-    [approved, setApproved] = useState(false);
+  const [approved, setApproved] = useState(false);
   const [source, setSource] = useState(product?.imageRights?.source || 'owned'),
     [license, setLicense] = useState(product?.imageRights?.licenseReference || '');
-  const [file, setFile] = useState(null),
-    [busy, setBusy] = useState(false),
-    [error, setError] = useState(()=>initialAttempt.invalid?l('تعذر قراءة سجل محاولة التعديل المحلي. الحفظ الجديد متوقف لحماية بيانات المنتج.','Impossible de lire la tentative locale. Nouvel enregistrement bloqué pour protéger le produit.','Could not read the local edit attempt. New saves are blocked to protect product data.'):'') ,
+  const [error, setError] = useState(()=>initialAttempt.invalid?l('تعذر قراءة سجل محاولة التعديل المحلي. الحفظ الجديد متوقف لحماية بيانات المنتج.','Impossible de lire la tentative locale. Nouvel enregistrement bloqué pour protéger le produit.','Could not read the local edit attempt. New saves are blocked to protect product data.'):'') ,
     [message, setMessage] = useState(()=>initialAttempt.value?l('هناك محاولة تعديل غير مؤكدة. تحقق منها قبل حفظ بيانات جديدة.','Une tentative de modification reste non confirmée. Vérifiez-la avant un nouvel enregistrement.','An edit attempt is unconfirmed. Check it before saving new data.'):'');
+  const photos = useProductPhotos({ initial:details, controller:imageController, revision:formRevision,
+    saving:savingRef, recoveryPending, mounted, setError, setMessage, setApproved, setForm, source, license });
+  const { busy, selectFile } = photos;
+  const form = { ...details, ...photos.fields };
   useEffect(() => {
     if (!form.storeId && stores.length === 1) setForm(f => ({
       ...f,
       storeId: stores[0]._id
     }));
   }, [form.storeId, stores]);
-  function cancelImage() {
-    imageController.current?.abort();
-    imageController.current = null;
-    setBusy(false);
-    setMessage('');
-    setApproved(false);
-  }
   function update(key, value) {
-    if (key === 'imageUrl' || key === 'images') cancelImage();
     formRevision.current++;
     setForm(f => ({
       ...f,
       [key]: value
     }));
     setApproved(false);
-  }
-  async function imageAction(analyze = false) {
-    if (savingRef.current || recoveryPending || imageController.current) return;
-    if (slot === 'secondary' && (form.images || []).length >= 6) return setError(l('الحد الأقصى ست صور إضافية.', 'Six images supplémentaires maximum.'));
-    if (!file) return setError(l('اختر صورة أولاً', 'Choisissez une image.'));
-    if (!rights) return setError(l('أقر بحق استخدام الصورة أولاً', 'Confirmez vos droits sur l’image.'));
-    if (source === 'licensed' && !license.trim()) return setError(l('أدخل مرجع الترخيص.', 'Renseignez la référence de la licence.', 'Enter the license reference.'));
-    setBusy(true);
-    setError('');
-    setMessage('');
-    imageController.current?.abort();
-    const controller = new AbortController();
-    imageController.current = controller;
-    const revision = formRevision.current, imageSlot = slot;
-    const requestToken = getSessionToken();
-    const body = new FormData();
-    body.append('image', file);
-    body.append('hasImageRights', 'true');
-    try {
-      let data = await apiRequest(analyze ? '/product-ai/enhance' : '/product-ai/upload', {
-        method: 'POST',
-        body,
-        token: requestToken,
-        signal: controller.signal
-      });
-      if (!mounted.current || controller.signal.aborted || requestToken !== getSessionToken()) return;
-      if (!mediaUrl(data?.imageUrl)) throw new Error(l("تعذر تأكيد الصورة المرفوعة.", "Image importée non confirmée.", "Uploaded image not confirmed."));
-      setForm(f => imageSlot === 'main' ? { ...f, imageUrl: data.imageUrl } : { ...f, images: [...new Set([...(f.images || []), data.imageUrl])] });
-      if (data.job) {
-        setMessage(l('الصورة محفوظة، والتحليل جارٍ في الخلفية…', 'Image enregistrée, analyse en cours en arrière-plan…'));
-        data = await waitForJob(data.job, { signal: controller.signal, token: requestToken });
-      }
-      if (!mounted.current || controller.signal.aborted || requestToken !== getSessionToken()) return;
-      if (!data || (data.imageUrl && !mediaUrl(data.imageUrl))) throw new Error(l('تعذر تأكيد نتيجة الصورة.', 'Résultat de l’image non confirmé.', 'Image result not confirmed.'));
-      setForm(f => ({
-        ...f,
-        ...(imageSlot === 'main' && data.imageUrl ? { imageUrl: data.imageUrl } : {}),
-        ...(data.draft && revision === formRevision.current ? {
-          name: data.draft.title,
-          category: data.draft.category,
-          description: data.draft.description
-        } : {})
-      }));
-      setApproved(false);
-      setMessage(analyze ? l('راجع الوصف المرئي، وأدخل الأسعار والتوفر والمواصفات بنفسك.', 'Vérifiez la description visuelle et renseignez vous-même prix, disponibilité et caractéristiques.') : l('تم رفع الصورة. راجع البيانات قبل النشر.', 'Image importée. Vérifiez les données avant publication.'));
-    } catch (e) {
-      if (!mounted.current || e.name === 'AbortError' || controller.signal.aborted || requestToken !== getSessionToken()) return;
-      setMessage('');
-      if (imageSlot === 'main' && mediaUrl(e.data?.imageUrl)) {setForm(f=>({...f,imageUrl:e.data.imageUrl}));setApproved(false);}
-      setError(e.message);
-    } finally {
-      if (imageController.current === controller) {
-        imageController.current = null;
-        if (mounted.current && !controller.signal.aborted && requestToken === getSessionToken()) setBusy(false);
-      }
-    }
   }
   const editUnknown=()=>l('نتيجة تحديث المنتج غير مؤكدة. قد يكون التعديل محفوظاً بالفعل. تحقق من المحاولة نفسها قبل أي تعديل جديد.','La mise à jour est incertaine. Elle peut déjà être enregistrée. Vérifiez la même tentative avant toute nouvelle modification.','Product update unconfirmed. It may already be saved. Check the same attempt before another edit.');
   const editMismatch=()=>l('تعذر تأكيد نتيجة حفظ المنتج.','Résultat de l’enregistrement non confirmé.','Product save result not confirmed.');
@@ -201,14 +147,16 @@ function EditorSession({
     if(product&&!recover&&(editAttempt.current||recoveryPending))return;
     const requestToken = getSessionToken();
     const controller = new AbortController();
+    if (!recover && photos.pending) return setError(l('أكد رفع الصور المختارة أو أزلها قبل الحفظ.', 'Importez ou retirez les photos sélectionnées avant de continuer.', 'Upload or remove the selected photos before saving.'));
+    if (!recover && !isDraft && !canPublishPhotos(photos.items)) return setError(l('للنشر، أضف من 3 إلى 10 صور مختلفة.', 'Ajoutez 3 à 10 photos différentes.', 'Add 3 to 10 different photos.'));
     if (!recover && [form.imageUrl, ...(form.images || [])].some(image => image && !mediaUrl(image))) return setError(l('ارفع الصورة داخل المنصة قبل حفظ المنتج؛ الروابط الخارجية غير متاحة ضمن حماية المسودات.', 'Importez l’image sur la plateforme avant d’enregistrer ; les liens externes sont désactivés pour protéger les brouillons.'));
-    if (!recover && !isDraft && (!rights || !approved)) return setError(l('اعتمد حقوق الصورة وبيانات النشر صراحة.', 'Confirmez les droits de l’image et la publication.'));
+    if (!recover && !isDraft && !approved) return setError(l('اعتمد حقوق الصورة وبيانات النشر صراحة.', 'Confirmez les droits de l’image et la publication.'));
     if(product&&!recover&&(!actorId||!storageSlot||!validRevision(product.editRevision)))return setError(l('رقم مراجعة المنتج غير مؤكد. عد إلى القائمة وحدّثها قبل التعديل.','Révision du produit non confirmée. Actualisez la liste avant modification.','Product revision unconfirmed. Refresh the list before editing.'));
     let body = recover ? (product?editAttempt.current.body:creationAttempt.current.body) : {
       ...form,
       isDraft,
       publishApproved: !isDraft && approved,
-      hasImageRights: rights,
+      hasImageRights: isDraft ? photos.confirmed : approved,
       availabilityConfirmed: form.availability !== 'unknown',
       inStock: form.availability === 'in_stock',
       moq: Number(form.moq),
@@ -302,21 +250,10 @@ function EditorSession({
       if (mounted.current && !controller.signal.aborted && requestToken === getSessionToken()) setSaving(false);
     }
   }
-  function selectFile(e) {
-    cancelImage();formRevision.current++;
-    const chosen=e.target.files?.[0] || null;
-    setError('');
-    if(chosen && (!['image/png','image/jpeg','image/webp','image/gif'].includes(chosen.type) || chosen.size<1 || chosen.size>10*1024*1024)) {
-      setFile(null);e.target.value='';
-      setError(l('اختر صورة PNG أو JPEG أو WebP أو GIF لا تتجاوز 10MB.', 'Choisissez une image PNG, JPEG, WebP ou GIF de 10 Mo maximum.', 'Choose a PNG, JPEG, WebP or GIF image up to 10 MB.'));
-      return;
-    }
-    setFile(chosen);
-  }
-  const changeImageContext = setter => value => {cancelImage();formRevision.current++;setter(value);};
-  return <ProductWizard {...{ officeChoice, product, form, update, stores, tiers, setTiers, rights, approved, setApproved,
-    source, license, file, slot, imageAction, busy, saving, recoveryPending, error, message, save, onCancel }}
-    setRights={changeImageContext(setRights)} setSource={changeImageContext(setSource)} setLicense={changeImageContext(setLicense)} setSlot={changeImageContext(setSlot)}
+  const changeImageContext = setter => value => { photos.invalidate(); setter(value); };
+  return <ProductWizard {...{ officeChoice, product, form, update, stores, tiers, setTiers, approved, setApproved,
+    source, license, photos, busy, saving, recoveryPending, error, message, save, onCancel }}
+    setSource={changeImageContext(setSource)} setLicense={changeImageContext(setLicense)}
     onRecover={product?(editAttempt.current?.body&&editPhase!=='superseded'?()=>save(editAttempt.current.isDraft,true):undefined):()=>save(creationAttempt.current?.body.isDraft,true)}
     onCheckEdit={product&&editAttempt.current?()=>checkEdit():undefined}
     onReloadEdit={product&&['superseded','absent'].includes(editPhase)?()=>checkEdit(true):undefined}

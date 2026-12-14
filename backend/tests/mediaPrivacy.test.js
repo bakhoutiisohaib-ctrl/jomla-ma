@@ -90,11 +90,13 @@ async function upload(actor = a, bytes = red, fields = {}) {
   expect(res.body.imageUrl).toMatch(/^\/uploads\/product-[a-f0-9-]+\.png$/)
   return res.body.imageUrl
 }
-function publishedBody(imageUrl, extra = {}) {
-  return { name: 'Synthetic privacy product', category: 'Synthetic', price: 75, currency: 'MAD', country: 'MA', city: 'فاس', moq: 1, unit: 'قطعة', description: 'Synthetic product used only in an isolated database.', imageUrl, images: [], isDraft: false, hasImageRights: true, imageRights: { source: 'owned' }, publishApproved: true, availability: 'in_stock', availabilityConfirmed: true, inStock: true, storeId: String(store._id), ...extra }
+async function publishedBody(imageUrl, extra = {}) {
+  const existing = extra.images || []
+  const images = [...existing, ...await require('./helpers/mediaFixture').extraPhotos(a.user, 2 - existing.length)]
+  return { name: 'Synthetic privacy product', category: 'Synthetic', price: 75, currency: 'MAD', country: 'MA', city: 'فاس', moq: 1, unit: 'قطعة', description: 'Synthetic product used only in an isolated database.', imageUrl, isDraft: false, hasImageRights: true, imageRights: { source: 'owned' }, publishApproved: true, availability: 'in_stock', availabilityConfirmed: true, inStock: true, storeId: String(store._id), ...extra, images }
 }
 async function create(imageUrl, { actor = a, published = false, extra = {} } = {}) {
-  const body = published ? publishedBody(imageUrl, extra) : { name: 'Private synthetic draft', imageUrl, ...extra }
+  const body = published ? await publishedBody(imageUrl, extra) : { name: 'Private synthetic draft', imageUrl, ...extra }
   const res = await request(app).post('/api/products').set(bearer(actor)).send(body)
   expect(res.status).toBe(201)
   return res.body.product
@@ -161,7 +163,7 @@ test('foreign assets cannot be attached as main or secondary even when A has pub
   await create(foreign, { published: true })
   const own = await upload(b, blue)
   await hasImage(foreign, b)
-  for (const body of [{ imageUrl: foreign }, { imageUrl: own, images: [foreign] }, publishedBody(foreign, { storeId: String(storeB._id) })]) {
+  for (const body of [{ imageUrl: foreign }, { imageUrl: own, images: [foreign] }, await publishedBody(foreign, { storeId: String(storeB._id) })]) {
     const res = await request(app).post('/api/products').set(bearer(b)).send(body)
     expect(res.status).toBe(400)
   }
@@ -254,7 +256,7 @@ test('published main and secondary bytes are readable by visitors and authentica
 test('publishing and unpublishing update authorization without changing stored image references', async () => {
   const url = await upload(), draft = await create(url)
   noImage(await image(url, buyer), red)
-  const published = await request(app).put('/api/products/' + draft._id).set(bearer(a)).send(publishedBody(url))
+  const published = await request(app).put('/api/products/' + draft._id).set(bearer(a)).send(await publishedBody(url))
   expect(published.status).toBe(200)
   expect(published.body.product.imageUrl).toBe(url)
   await hasImage(url, buyer)
@@ -385,7 +387,7 @@ test('real indexing worker and visual search read managed local bytes and never 
     expect(job.result.status).toBe('indexed')
     expect((await VisualEmbedding.findOne({ productId: draft._id })).sha256).toBe(digest(red))
     expect((await searchImage(red)).total).toBe(0)
-    const published = await request(app).put('/api/products/' + draft._id).set(bearer(a)).send(publishedBody(url))
+    const published = await request(app).put('/api/products/' + draft._id).set(bearer(a)).send(await publishedBody(url))
     expect(published.status).toBe(200)
     const search = await request(app).post('/api/image-search').attach('image', red, { filename: 'query.png', contentType: 'image/png' })
     expect(search.status).toBe(200)

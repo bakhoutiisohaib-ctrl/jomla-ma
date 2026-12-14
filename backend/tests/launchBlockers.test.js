@@ -39,7 +39,7 @@ test('early product validators reject external images, bad image items and rever
   for (const body of [{ imageUrl: 'https://example.test/a.png' }, { images: [42] }, { priceTiers: [{ minQty: 20, maxQty: 10, price: 5 }] }]) {
     expect((await request(app).put('/api/products/' + f.product._id).set(auth('supplier')).send(body)).status).toBe(400)
   }
-  expect((await request(app).put('/api/products/' + f.product._id).set(auth('supplier')).send({ description: 'valid partial description', publishApproved: true, hasImageRights: true, imageRights: { source: 'owned' }, availabilityConfirmed: true })).status).toBe(200)
+  expect((await request(app).put('/api/products/' + f.product._id).set(auth('supplier')).send({ description: 'valid partial description', images: await require('./helpers/mediaFixture').extraPhotos(f.supplier), publishApproved: true, hasImageRights: true, imageRights: { source: 'owned' }, availabilityConfirmed: true })).status).toBe(200)
 })
 
 test('concurrent report resolutions publish exactly one decision', async () => {

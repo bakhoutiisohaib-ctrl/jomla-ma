@@ -1,6 +1,8 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { setSession } from '../../api/session';
 import ProductEditor from './ProductEditor';
+import { cleanBackdrop, firstCopy, liftShadows } from './photoStudio';
+import { canPublishPhotos } from './useProductPhotos';
 import { LanguageProvider } from '../../i18n/LanguageContext';
 import { apiRequest } from '../../api/config';
 import { waitForJob } from '../../api/jobs';
@@ -20,7 +22,7 @@ beforeAll(() => {
 });
 afterAll(() => Object.defineProperty(globalThis, 'crypto', { configurable: true, value: originalCrypto }));
 const stores = [{ _id: 'store-a', name: 'متجر معتمد دون توثيق تجاري', reviewStatus: 'approved', isActive: true }];
-const completeProduct = { _id: 'product-a', editRevision:2, name: 'منتج صحيح للمراجعة', category: 'منزل', city: 'الرباط', description: 'وصف واضح ومكتمل للاختبار فقط', imageUrl: '/uploads/example.png', storeId: 'store-a', price: 20, currency: 'MAD', unit: 'صندوق', moq: 10, pricingMode: 'fixed', availability: 'in_stock' };
+const completeProduct = { _id: 'product-a', editRevision:2, name: 'منتج صحيح للمراجعة', category: 'منزل', city: 'الرباط', description: 'وصف واضح ومكتمل للاختبار فقط', imageUrl: '/uploads/example.png', images:['/uploads/side.png','/uploads/detail.png'], storeId: 'store-a', price: 20, currency: 'MAD', unit: 'صندوق', moq: 10, pricingMode: 'fixed', availability: 'in_stock' };
 const editAck=(isDraft,status='queued')=>({product:{...completeProduct,editRevision:3,isDraft},update:{version:1,baseRevision:2,revision:3,replayed:false},visualIndex:{status}});
 const editStatus=(phase='saved',currentRevision=3)=>({version:1,productId:'product-a',actorId:'actor-a',baseRevision:2,currentRevision,phase});
 function next() { fireEvent.click(screen.getByRole('button', { name: 'التالي', exact: true })); }
@@ -54,12 +56,11 @@ test('failed draft save preserves supplier input and does not signal success', a
 test('publication starts without preselected rights or approval and changing rights resets approval', () => {
   render(<LanguageProvider><ProductEditor product={completeProduct} actorId="actor-a" stores={stores} onSaved={() => {}} onCancel={() => {}} /></LanguageProvider>);
   expect(screen.queryByRole('button', { name: 'اعتماد ونشر' })).not.toBeInTheDocument();
-  expect(screen.getAllByRole('checkbox').every(box => !box.checked)).toBe(true);
-  fireEvent.click(screen.getByLabelText('أقر بأنني أملك حق استخدام هذه الصورة لهذا المنتج.'));
+  expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
   next(); next(); next();
   const publish = screen.getByRole('button', { name: 'اعتماد ونشر' });
   expect(publish).toBeDisabled();
-  fireEvent.click(screen.getByLabelText('راجعت الصورة والوصف والسعر والكمية والتوفر وأعتمد نشر هذه البيانات.'));
+  fireEvent.click(screen.getByLabelText('راجعت بيانات المنتج وأؤكد حق استعمال جميع الصور وأوافق على النشر.'));
   expect(publish).toBeEnabled();
   stepOne();
   fireEvent.change(screen.getByLabelText('مصدر حق الصورة'), {
@@ -76,8 +77,8 @@ test('queued image analysis waits for its result and requires a fresh publicatio
   waitForJob.mockImplementation(() => new Promise(resolve => { complete = resolve; }));
   apiRequest.mockResolvedValue({ imageUrl: '/uploads/example.png', job: { id: 'job1', status: 'pending' } });
   render(<LanguageProvider><ProductEditor stores={[]} onSaved={jest.fn()} onCancel={() => {}} /></LanguageProvider>);
-  fireEvent.click(screen.getByLabelText('أقر بأنني أملك حق استخدام هذه الصورة لهذا المنتج.'));
   fireEvent.change(screen.getByLabelText('ملف الصورة (حتى 10MB)'), { target: { files: [new File(['png'], 'owned.png', { type: 'image/png' })] } });
+  fireEvent.click(screen.getByText('وصف من صورة الغلاف'));
   fireEvent.click(screen.getByRole('button', { name: 'اقتراح وصف من الصورة' }));
   expect(await screen.findByText('الصورة محفوظة، والتحليل جارٍ في الخلفية…')).toBeInTheDocument();
   complete({ imageUrl: '/uploads/example.png', draft: { title: 'حذاء ظاهر', category: 'أحذية', description: 'وصف مرئي يحتاج المراجعة' } });
@@ -94,8 +95,8 @@ test('a delayed AI result preserves fields the supplier edited while waiting', a
   waitForJob.mockImplementation(() => new Promise(resolve => { complete = resolve; }));
   apiRequest.mockResolvedValue({ imageUrl: '/uploads/example.png', job: { id: 'job2', status: 'pending' } });
   render(<LanguageProvider><ProductEditor stores={[]} onSaved={jest.fn()} onCancel={() => {}} /></LanguageProvider>);
-  fireEvent.click(screen.getByLabelText('أقر بأنني أملك حق استخدام هذه الصورة لهذا المنتج.'));
   fireEvent.change(screen.getByLabelText('ملف الصورة (حتى 10MB)'), { target: { files: [new File(['png'], 'owned.png', { type: 'image/png' })] } });
+  fireEvent.click(screen.getByText('وصف من صورة الغلاف'));
   fireEvent.click(screen.getByRole('button', { name: 'اقتراح وصف من الصورة' }));
   await screen.findByText('الصورة محفوظة، والتحليل جارٍ في الخلفية…');
   fireEvent.change(titleField(), { target: { value: 'عنوان المورد الذي راجعه' } });
@@ -116,15 +117,14 @@ test('an upload response from the prior account is discarded after a session swi
   setSession('synthetic-owner-a');
   apiRequest.mockImplementation(() => new Promise(resolve => { complete = resolve; }));
   render(<LanguageProvider><ProductEditor stores={[]} onSaved={jest.fn()} onCancel={() => {}} /></LanguageProvider>);
-  fireEvent.click(screen.getByLabelText('أقر بأنني أملك حق استخدام هذه الصورة لهذا المنتج.'));
   fireEvent.change(screen.getByLabelText('ملف الصورة (حتى 10MB)'), { target: { files: [new File(['png'], 'owned.png', { type: 'image/png' })] } });
-  fireEvent.click(screen.getByRole('button', { name: 'رفع الصورة' }));
+  fireEvent.click(screen.getByRole('button', { name: 'تأكيد ورفع الصور' }));
   const signal = apiRequest.mock.calls[0][1].signal;
   act(() => setSession('synthetic-owner-b'));
   await act(async () => complete({ imageUrl: '/uploads/old-account.png' }));
   expect(signal.aborted).toBe(true);
   expect(screen.queryByRole('img')).not.toBeInTheDocument();
-  expect(screen.queryByText('تم رفع الصورة. راجع البيانات قبل النشر.')).not.toBeInTheDocument();
+  expect(screen.queryByText('تم رفع الصور. راجع البيانات قبل النشر.')).not.toBeInTheDocument();
 });
 
 test('back and next preserve all pricing inputs, tiers and private draft payload', async () => {
@@ -162,10 +162,9 @@ test('a late save cannot complete the previous account or retain its text', asyn
 test('explicit review publishes exactly once using existing contract; Enter never publishes', async () => {
   apiRequest.mockResolvedValueOnce(editAck(false)).mockResolvedValueOnce(editStatus()); const saved=jest.fn();
   render(<LanguageProvider><ProductEditor product={completeProduct} actorId="actor-a" stores={stores} onSaved={saved} onCancel={()=>{}} /></LanguageProvider>);
-  fireEvent.click(screen.getByLabelText('أقر بأنني أملك حق استخدام هذه الصورة لهذا المنتج.'));
   fireEvent.submit(titleField().closest('form'));
   expect(apiRequest).not.toHaveBeenCalled(); next(); next();
-  fireEvent.click(screen.getByLabelText('راجعت الصورة والوصف والسعر والكمية والتوفر وأعتمد نشر هذه البيانات.'));
+  fireEvent.click(screen.getByLabelText('راجعت بيانات المنتج وأؤكد حق استعمال جميع الصور وأوافق على النشر.'));
   const publish=screen.getByRole('button',{name:'اعتماد ونشر'});
   fireEvent.submit(publish.closest('form')); expect(apiRequest).not.toHaveBeenCalled();
   fireEvent.click(publish); fireEvent.click(publish); await act(async()=>{});
@@ -177,9 +176,8 @@ test('explicit review publishes exactly once using existing contract; Enter neve
 test('unapproved store and missing license block publication without blocking drafts', async () => {
   apiRequest.mockResolvedValue({product:{_id:'product-a',isDraft:true}});
   render(<LanguageProvider><ProductEditor product={completeProduct} actorId="actor-a" stores={[{...stores[0],reviewStatus:'pending'}]} onSaved={()=>{}} onCancel={()=>{}} /></LanguageProvider>);
-  fireEvent.click(screen.getByLabelText('أقر بأنني أملك حق استخدام هذه الصورة لهذا المنتج.'));
   fireEvent.change(screen.getByLabelText('مصدر حق الصورة'),{target:{value:'licensed'}}); next(); next(); next();
-  fireEvent.click(screen.getByLabelText('راجعت الصورة والوصف والسعر والكمية والتوفر وأعتمد نشر هذه البيانات.'));
+  fireEvent.click(screen.getByLabelText('راجعت بيانات المنتج وأؤكد حق استعمال جميع الصور وأوافق على النشر.'));
   expect(screen.getByRole('button',{name:'اعتماد ونشر'})).toBeDisabled();
   expect(screen.getByText('أدخل مرجع الترخيص.')).toBeInTheDocument();
   fireEvent.click(screen.getByRole('button',{name:'حفظ مسودة خاصة'}));await act(async()=>{});
@@ -189,23 +187,21 @@ test('unapproved store and missing license block publication without blocking dr
 test('failed upload keeps inputs and allows a manual retry for a secondary managed image', async () => {
   apiRequest.mockRejectedValueOnce(new Error('network failure')).mockResolvedValue({imageUrl:'/uploads/secondary.png'});
   render(<LanguageProvider><ProductEditor product={completeProduct} actorId="actor-a" stores={stores} onSaved={()=>{}} onCancel={()=>{}} /></LanguageProvider>);
-  fireEvent.click(screen.getByLabelText('أقر بأنني أملك حق استخدام هذه الصورة لهذا المنتج.'));
-  fireEvent.change(screen.getByLabelText('نوع الصورة'),{target:{value:'secondary'}});
   fireEvent.change(screen.getByLabelText('ملف الصورة (حتى 10MB)'),{target:{files:[new File(['png'],'extra.png',{type:'image/png'})]}});
-  fireEvent.click(screen.getByRole('button',{name:'رفع الصورة'}));
+  fireEvent.click(screen.getByRole('button',{name:'تأكيد ورفع الصور'}));
   expect(await screen.findByRole('alert')).toHaveTextContent('network failure');
   expect(titleField()).toHaveValue(completeProduct.name);stepOne();
-  fireEvent.click(screen.getByRole('button',{name:'رفع الصورة'})); await screen.findByText('تم رفع الصورة. راجع البيانات قبل النشر.');
-  expect(screen.getByRole('button',{name:'إزالة الصورة 1'})).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button',{name:'تأكيد ورفع الصور'})); await screen.findByText('تم رفع الصور. راجع البيانات قبل النشر.');
+  expect(screen.getByRole('button',{name:'إزالة الصورة 4'})).toBeInTheDocument();
   fireEvent.click(screen.getByRole('button',{name:'حفظ مسودة خاصة'}));await act(async()=>{});
-  expect(apiRequest.mock.calls.at(-1)[1].body).toEqual(expect.objectContaining({imageUrl:'/uploads/example.png',images:['/uploads/secondary.png'],isDraft:true}));
+  expect(apiRequest.mock.calls.at(-1)[1].body).toEqual(expect.objectContaining({imageUrl:'/uploads/example.png',images:['/uploads/side.png','/uploads/detail.png','/uploads/secondary.png'],isDraft:true}));
 });
 
 test('failed publication preserves review data, clears approval and needs an explicit retry', async () => {
   apiRequest.mockRejectedValue(new Error('save unavailable'));
   render(<LanguageProvider><ProductEditor product={completeProduct} actorId="actor-a" stores={stores} onSaved={jest.fn()} onCancel={()=>{}} /></LanguageProvider>);
-  fireEvent.click(screen.getByLabelText('أقر بأنني أملك حق استخدام هذه الصورة لهذا المنتج.'));next(); next(); next();
-  const consent=screen.getByLabelText('راجعت الصورة والوصف والسعر والكمية والتوفر وأعتمد نشر هذه البيانات.');
+  next(); next(); next();
+  const consent=screen.getByLabelText('راجعت بيانات المنتج وأؤكد حق استعمال جميع الصور وأوافق على النشر.');
   fireEvent.click(consent);fireEvent.click(screen.getByRole('button',{name:'اعتماد ونشر'}));
   expect(await screen.findByRole('alert')).toHaveTextContent('save unavailable');
   expect(consent).not.toBeChecked();expect(screen.getByText(completeProduct.name)).toBeInTheDocument();
@@ -250,9 +246,8 @@ test('publication recovery reuses the explicit original consent without preselec
   apiRequest.mockRejectedValueOnce(Object.assign(new Error('published response lost'), { status: 0 })).mockResolvedValueOnce({ product: { _id: 'published-once', isDraft: false }, creation: { replayed: true } });
   const saved = jest.fn();
   render(<LanguageProvider><ProductEditor initialDraft={initialDraft} stores={stores} onSaved={saved} onCancel={()=>{}} /></LanguageProvider>);
-  fireEvent.click(screen.getByLabelText('أقر بأنني أملك حق استخدام هذه الصورة لهذا المنتج.'));
   next(); next(); next();
-  const approval = screen.getByLabelText('راجعت الصورة والوصف والسعر والكمية والتوفر وأعتمد نشر هذه البيانات.');
+  const approval = screen.getByLabelText('راجعت بيانات المنتج وأؤكد حق استعمال جميع الصور وأوافق على النشر.');
   expect(approval).not.toBeChecked();
   fireEvent.click(approval);
   fireEvent.click(screen.getByRole('button', { name: 'اعتماد ونشر' }));
@@ -384,34 +379,32 @@ test('camera and gallery select local images and reject unsupported files before
  render(<LanguageProvider><ProductEditor stores={[]} onSaved={jest.fn()} onCancel={()=>{}} /></LanguageProvider>);
  const camera=screen.getByLabelText('التقاط صورة بالكاميرا');
  expect(camera).toHaveAttribute('capture','environment');
- fireEvent.click(screen.getByLabelText('أقر بأنني أملك حق استخدام هذه الصورة لهذا المنتج.'));
  fireEvent.change(camera,{target:{files:[new File(['invalid'],'invalid.svg',{type:'image/svg+xml'})]}});
  expect(screen.getByRole('alert')).toHaveTextContent('PNG');
- expect(screen.getByRole('button',{name:'رفع الصورة'})).toBeDisabled();
+ expect(screen.queryByRole('button',{name:'تأكيد ورفع الصور'})).not.toBeInTheDocument();
  expect(apiRequest).not.toHaveBeenCalled();
  fireEvent.change(screen.getByLabelText('ملف الصورة (حتى 10MB)'),{target:{files:[new File(['png'],'owned.png',{type:'image/png'})]}});
- expect(screen.getByRole('button',{name:'رفع الصورة'})).toBeEnabled();
+ expect(screen.getByRole('button',{name:'تأكيد ورفع الصور'})).toBeEnabled();
 });
 test('duplicate upload is single flight and changing rights discards a late upload response',async()=>{
  let finish;apiRequest.mockImplementation(()=>new Promise(resolve=>{finish=resolve;}));
  render(<LanguageProvider><ProductEditor stores={[]} onSaved={jest.fn()} onCancel={()=>{}} /></LanguageProvider>);
- const rights=screen.getByLabelText('أقر بأنني أملك حق استخدام هذه الصورة لهذا المنتج.');
- fireEvent.click(rights);
+ const rights=screen.getByLabelText('مصدر حق الصورة');
  fireEvent.change(screen.getByLabelText('ملف الصورة (حتى 10MB)'),{target:{files:[new File(['png'],'owned.png',{type:'image/png'})]}});
- const upload=screen.getByRole('button',{name:'رفع الصورة'});
+ const upload=screen.getByRole('button',{name:'تأكيد ورفع الصور'});
  fireEvent.click(upload);fireEvent.click(upload);
  expect(apiRequest).toHaveBeenCalledTimes(1);
- fireEvent.click(rights);
+ fireEvent.change(rights,{target:{value:'licensed'}});
  await act(async()=>finish({imageUrl:'/uploads/late.png'}));
  expect(apiRequest.mock.calls[0][1].signal.aborted).toBe(true);
- expect(screen.queryByRole('button',{name:'إزالة الرئيسية'})).not.toBeInTheDocument();
+ expect(screen.getByRole('button',{name:'تأكيد ورفع الصور'})).toBeEnabled();
 });
 test('removing an image during analysis cancels the result and cannot restore it',async()=>{
  let finish;apiRequest.mockResolvedValue({imageUrl:'/uploads/example.png',job:{id:'job3',status:'pending'}});
  waitForJob.mockImplementation(()=>new Promise(resolve=>{finish=resolve;}));
  render(<LanguageProvider><ProductEditor stores={[]} onSaved={jest.fn()} onCancel={()=>{}} /></LanguageProvider>);
- fireEvent.click(screen.getByLabelText('أقر بأنني أملك حق استخدام هذه الصورة لهذا المنتج.'));
  fireEvent.change(screen.getByLabelText('ملف الصورة (حتى 10MB)'),{target:{files:[new File(['png'],'owned.png',{type:'image/png'})]}});
+ fireEvent.click(screen.getByText('وصف من صورة الغلاف'));
  fireEvent.click(screen.getByRole('button',{name:'اقتراح وصف من الصورة'}));
  fireEvent.click(await screen.findByRole('button',{name:'إزالة الرئيسية'}));
  await act(async()=>finish({imageUrl:'/uploads/example.png',draft:{title:'Late suggestion'}}));
@@ -422,11 +415,10 @@ test('removing an image during analysis cancels the result and cannot restore it
 test('an external upload result never becomes a managed product image',async()=>{
  apiRequest.mockResolvedValue({imageUrl:'https://example.invalid/not-owned.png'});
  render(<LanguageProvider><ProductEditor stores={[]} onSaved={jest.fn()} onCancel={()=>{}} /></LanguageProvider>);
- fireEvent.click(screen.getByLabelText('أقر بأنني أملك حق استخدام هذه الصورة لهذا المنتج.'));
  fireEvent.change(screen.getByLabelText('ملف الصورة (حتى 10MB)'),{target:{files:[new File(['png'],'owned.png',{type:'image/png'})]}});
- fireEvent.click(screen.getByRole('button',{name:'رفع الصورة'}));
+ fireEvent.click(screen.getByRole('button',{name:'تأكيد ورفع الصور'}));
  expect(await screen.findByRole('alert')).toHaveTextContent('تعذر تأكيد الصورة المرفوعة');
- expect(screen.queryByRole('button',{name:'إزالة الرئيسية'})).not.toBeInTheDocument();
+ expect(screen.getByRole('button',{name:'تأكيد ورفع الصور'})).toBeEnabled();
 });
 
 test('missing creation acknowledgement retains the original key and cannot signal success',async()=>{
@@ -548,3 +540,162 @@ test('four-stage reference studio separates photo, name, price and review withou
  expect(screen.getByRole('button',{name:'اعتماد ونشر'})).toBeDisabled();
  expect(apiRequest).not.toHaveBeenCalled();
 });
+
+const thumb = i => new File(['local-shot-' + i], 'shot-' + i + '.png', {type:'image/png'});
+const galleryInput = () => screen.getByLabelText('ملف الصورة (حتى 10MB)');
+const choosePhotos = files => fireEvent.change(galleryInput(), {target:{files}});
+const uploadPhotos = () => fireEvent.click(screen.getByRole('button',{name:'تأكيد ورفع الصور'}));
+const ready = () => screen.findByText('تم رفع الصور. راجع البيانات قبل النشر.');
+const renderPhotos = (options={}) => render(<LanguageProvider><ProductEditor stores={stores} actorId="actor-a"
+  onSaved={jest.fn()} onCancel={()=>{}} {...options}/></LanguageProvider>);
+
+test('camera and gallery accumulate locally with no picker upload; make cover, reorder and send a single batch', async () => {
+  const {imageUrl, images, _id, ...initialDraft} = completeProduct;
+  renderPhotos({initialDraft});
+  const camera = screen.getByLabelText('التقاط صورة بالكاميرا');
+  expect(camera).not.toHaveAttribute('multiple');
+  expect(galleryInput()).toHaveAttribute('multiple');
+  expect(galleryInput()).not.toHaveAttribute('capture');
+  expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
+  fireEvent.change(camera,{target:{files:[thumb(1)]}});
+  choosePhotos([thumb(2),thumb(3)]);
+  expect(screen.getByText('3 / 10')).toBeVisible();
+  expect(screen.getByRole('button',{name:'حفظ مسودة خاصة'})).toBeDisabled();
+  fireEvent.click(screen.getByRole('button',{name:'اجعلها الغلاف'}));
+  fireEvent.click(screen.getByRole('button',{name:'عرض الصورة 3'}));
+  fireEvent.click(screen.getByRole('button',{name:'تقديم'}));
+  expect(apiRequest).not.toHaveBeenCalled();
+  apiRequest.mockImplementation(async (path,{body}) => {
+    if (path === '/products') return {product:{_id:'published',isDraft:false}};
+    return {imageUrl:'/uploads/' + body.get('image').name};
+  });
+  uploadPhotos();
+  await ready();
+  expect(apiRequest).toHaveBeenCalledTimes(3);
+  for (const [path,req] of apiRequest.mock.calls) {
+    expect(path).toEqual('/product-ai/upload');
+    expect(req.body.get('hasImageRights')).toBe('true');
+  }
+  next(); next(); next();
+  const consent=screen.getByRole('checkbox');
+  expect(consent).not.toBeChecked();
+  expect(screen.getByRole('button',{name:'اعتماد ونشر'})).toBeDisabled();
+  fireEvent.click(consent);
+  fireEvent.click(screen.getByRole('button',{name:'اعتماد ونشر'}));
+  await waitFor(()=>expect(apiRequest).toHaveBeenCalledTimes(4));
+  const body=apiRequest.mock.calls[3][1].body;
+  expect(body).toMatchObject({isDraft:false,hasImageRights:true,imageUrl:'/uploads/shot-2.png',images:['/uploads/shot-3.png','/uploads/shot-1.png']});
+  expect(body).not.toHaveProperty('photos');
+  expect(body).not.toHaveProperty('original');
+});
+
+test('editing a gallery revokes approval; removing the cover promotes the next photo and prevents two-photo publishing', async () => {
+  renderPhotos({product:completeProduct});
+  next();next();next();
+  fireEvent.click(screen.getByRole('checkbox'));
+  stepOne();
+  fireEvent.click(screen.getByRole('button',{name:'إزالة الرئيسية'}));
+  expect(screen.getByText('2 / 10')).toBeVisible();
+  next();next();next();
+  expect(screen.getByRole('checkbox')).not.toBeChecked();
+  fireEvent.click(screen.getByRole('checkbox'));
+  expect(screen.getByRole('button',{name:'اعتماد ونشر'})).toBeDisabled();
+  apiRequest.mockResolvedValueOnce(editAck(true)).mockResolvedValueOnce(editStatus());
+  fireEvent.click(screen.getByRole('button',{name:'حفظ مسودة خاصة'}));
+  await waitFor(()=>expect(apiRequest).toHaveBeenCalledTimes(2));
+  expect(apiRequest.mock.calls[0][1].body).toMatchObject({isDraft:true,imageUrl:'/uploads/side.png',images:['/uploads/detail.png']});
+});
+
+test('a failed batch retries only the remaining photos in the original order',async()=>{
+  renderPhotos();
+  choosePhotos([thumb(1),thumb(2),thumb(3)]);
+  apiRequest.mockResolvedValueOnce({imageUrl:'/uploads/first.png'}).mockRejectedValueOnce(Error('offline'))
+    .mockResolvedValueOnce({imageUrl:'/uploads/second.png'}).mockResolvedValueOnce({imageUrl:'/uploads/third.png'});
+  uploadPhotos();
+  expect(await screen.findByRole('alert')).toHaveTextContent('offline');
+  expect(screen.getByText('3 / 10')).toBeVisible();
+  uploadPhotos();
+  await ready();
+  expect(apiRequest.mock.calls.map(([,req])=>req.body.get('image').name)).toEqual(['shot-1.png','shot-2.png','shot-2.png','shot-3.png']);
+});
+
+test('selection never silently drops a file at the ten-photo limit or counts a duplicate twice',()=>{
+  renderPhotos();
+  const first=thumb(1);
+  choosePhotos([first,first]);
+  expect(screen.getByText('1 / 10')).toBeVisible();
+  choosePhotos(Array.from({length:10},(_,i)=>thumb(i+2)));
+  expect(screen.getByRole('alert')).toHaveTextContent('الأماكن المتبقية: 9');
+  expect(screen.getByText('1 / 10')).toBeVisible();
+  choosePhotos(Array.from({length:9},(_,i)=>thumb(i+2)));
+  expect(screen.getByText('10 / 10')).toBeVisible();
+  expect(screen.getByRole('button',{name:'اختيار صور'})).toBeDisabled();
+  expect(apiRequest).not.toHaveBeenCalled();
+});
+
+test('publication validates managed references even when the old catalogue lists the cover twice',()=>{
+  const items = Array.from({length:11},(_,i)=>({url:'/uploads/img-'+i+'.png'}));
+  expect(canPublishPhotos(items.slice(0,3))).toBe(true);
+  expect(canPublishPhotos(items.slice(0,10))).toBe(true);
+  for(const invalid of [[],items.slice(0,2),items,[items[0],items[1],items[0]],[...items.slice(0,2),{file:thumb(1)}]]) {
+    expect(canPublishPhotos(invalid)).toBe(false);
+  }
+});
+
+test('renaming or editing an identical source does not add a different view',async()=>{
+  const previous=window.crypto;
+  Object.defineProperty(window,'crypto',{configurable:true,value:require('crypto').webcrypto});
+  try {
+    const row=(name,bytes)=>({file:thumb(name),original:{name,arrayBuffer:async()=>new Uint8Array(bytes)}});
+    expect(await firstCopy([row('a',[1,2,3]),row('b',[1,2,4]),row('c',[1,2,3])])).toBe(2);
+    expect(await firstCopy([row('a',[1,2,3]),row('a',[1,2,4])])).toBe(-1);
+  } finally { Object.defineProperty(window,'crypto',{configurable:true,value:previous}); }
+});
+
+test('smart white preview preserves a matching colour inside a dark product and refuses a uniform frame',()=>{
+  const w=80, at=(x,y)=>(y*w+x)*4;
+  const background=new Uint8ClampedArray(w*w*4).fill(190);
+  expect(cleanBackdrop(background,w,w)).toBe(false);
+  const photo=background.slice();
+  for(let y=15;y<65;y++)for(let x=20;x<60;x++)photo.set([15,83,21,255],at(x,y));
+  photo.set([190,190,190,255],at(37,38));
+  const before=photo.slice();
+  expect(cleanBackdrop(photo,w,w)).toBe(true);
+  expect(photo[0]).toBe(255);
+  for(let y=15;y<65;y++)expect(photo.slice(at(20,y),at(60,y))).toEqual(before.slice(at(20,y),at(60,y)));
+});
+
+test('publication consent cannot be given while new gallery images are still pending',async()=>{
+  renderPhotos({product:completeProduct})
+  choosePhotos([thumb(4)])
+  const review=()=>fireEvent.click(screen.getByRole('button',{name:/^4 المراجعة/}))
+  review()
+  expect(screen.getByRole('checkbox')).toBeDisabled()
+  stepOne()
+  let complete
+  apiRequest.mockImplementationOnce(()=>new Promise(resolve=>{complete=resolve}))
+  uploadPhotos()
+  review()
+  expect(screen.getByRole('checkbox')).toBeDisabled()
+  await act(async()=>complete({imageUrl:'/uploads/fourth.png'}))
+  expect(screen.getByRole('checkbox')).toBeEnabled()
+  expect(screen.getByRole('checkbox')).not.toBeChecked()
+  expect(screen.getByRole('button',{name:'اعتماد ونشر'})).toBeDisabled()
+})
+
+test('local lighting lifts shadows with bounded gains while protecting highlights and alpha',()=>{
+  const frame = new Uint8ClampedArray([50,100,25,255, 80,80,80,127, 255,255,255,255, 0,0,0,255])
+  const before = frame.slice()
+  expect(liftShadows(frame)).toBe(true)
+  expect(frame[1]).toBeGreaterThan(before[1])
+  expect(frame[1]).toBeLessThanOrEqual(136)
+  expect(Math.abs(frame[1]-frame[0]*2)).toBeLessThanOrEqual(1)
+  expect(frame[4]).toBe(frame[5])
+  expect(frame[5]).toBe(frame[6])
+  expect(frame[7]).toBe(127)
+  expect(frame.slice(8)).toEqual(before.slice(8))
+  const bright = new Uint8ClampedArray([211,211,211,255,255,255,255,255])
+  const saved = bright.slice()
+  expect(liftShadows(bright)).toBe(false)
+  expect(bright).toEqual(saved)
+})

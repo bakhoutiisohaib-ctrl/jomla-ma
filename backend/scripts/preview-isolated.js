@@ -41,9 +41,20 @@ async function main() {
     buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=', 'base64'),
     mimetype: 'image/png'
   }, { id: String(supplier._id), ownerId: String(supplier._id), organizationId: String(organization._id), role: 'supplier', permissions: ['all'] })
+  // Keep all previous synthetic sessions intact while trying the three-view editor.
+  const studio = process.env.JOMLA_PREVIEW_PORT === '5058'
+  const images = []
+  if (studio) {
+    for (const color of ['#337864', '#bb8946']) {
+      const buffer = await sharp({ create: { width: 96, height: 64, channels: 3, background: color } }).png().toBuffer()
+      images.push(await saveImage({ buffer, mimetype: 'image/png' }, {
+        id: String(supplier._id), ownerId: String(supplier._id), organizationId: String(organization._id), role: 'supplier'
+      }))
+    }
+  }
   const product = await Product.create({
     name: 'منتج جملة للتجربة المحلية', category: 'اختبار', description: 'منتج تجريبي لا يمثل مخزوناً أو سعراً تجارياً حقيقياً.',
-    supplierId: supplier._id, storeId: store._id, price: 25, currency: 'MAD', moq: 10, unit: 'قطعة', city: 'الرباط', imageUrl,
+    supplierId: supplier._id, storeId: store._id, price: 25, currency: 'MAD', moq: 10, unit: 'قطعة', city: 'الرباط', imageUrl, images,
     isDraft: false, hasImageRights: true, imageRights: { source: 'owned', declaredBy: supplier._id, declaredAt: new Date() },
     approvedBy: supplier._id, approvedAt: new Date(), availability: 'in_stock', availabilityConfirmed: true, inStock: true
   })
@@ -59,9 +70,9 @@ async function main() {
   const web = express()
   // Separate, opt-in register rehearsal. Never enable the real inventory writer.
   const separateBuild = process.env.JOMLA_PREVIEW_PORT === '5057'
-  const port = separateBuild ? 5057 : process.env.JOMLA_PREVIEW_PORT === '5056' ? 5056 : 5055
-  app.locals.merchantOffice = port === 5056 || separateBuild
-  const build = path.resolve(__dirname, separateBuild ? '../../.local/seller-flow-build' : '../../frontend/build')
+  const port = studio ? 5058 : separateBuild ? 5057 : process.env.JOMLA_PREVIEW_PORT === '5056' ? 5056 : 5055
+  app.locals.merchantOffice = port === 5056 || separateBuild || studio
+  const build = path.resolve(__dirname, studio ? '../../.local/seller-media-build' : separateBuild ? '../../.local/seller-flow-build' : '../../frontend/build')
   // A direct supplier link can send a signed-out visitor to /login.
   web.get(['/', '/supplier', '/login'], (_req, res) => res.sendFile('index.html', { root: build }))
   web.use(express.static(build))

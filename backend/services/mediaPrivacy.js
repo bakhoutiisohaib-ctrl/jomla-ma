@@ -2,6 +2,7 @@ const fs = require('fs/promises')
 const { constants } = require('fs')
 const path = require('path')
 const { createHash } = require('crypto')
+const sharp = require('sharp')
 const MediaAsset = require('../models/MediaAsset')
 const Product = require('../models/Product')
 const Store = require('../models/Store')
@@ -16,11 +17,32 @@ async function ownedAsset(imageUrl, ownerSupplierId) {
 }
 
 async function assertProductImagesOwned(product) {
-  const references = [...new Set([product.imageUrl, ...(product.images || [])].filter(value => value !== undefined && value !== ''))]
+  // Check the merged document, not only a partial PUT. Old listings are not silently delisted.
+  const gallery = [product.imageUrl, ...(product.images || [])].filter(value => value !== undefined && value !== '')
+  const references = new Set(gallery)
+  const publishing = product.isDraft === false
+  if (gallery.length > 10) throw badRequest('الحد الأقصى 10 صور بما فيها الغلاف')
+  const distinct = () => badRequest('للنشر، أضف 3 صور مختلفة على الأقل. لا تكرر نفس الصورة.')
+  if (publishing && (!product.imageUrl || gallery.length < 3 || references.size !== gallery.length)) throw distinct()
+  const bytes = new Set(), previews = new Set()
   for (const imageUrl of references) {
     if (!imageUrlAllowed(imageUrl)) throw badRequest('الخصوصية الصارمة تقبل صوراً مرفوعة ومدارة محلياً فقط')
     const asset = await ownedAsset(imageUrl, product.supplierId)
-    if (!asset || !await readAssetBytes(asset)) throw badRequest('الصورة غير موجودة أو لا تملك أصلها المرفوع')
+    const buffer = asset && await readAssetBytes(asset)
+    if (!buffer) throw badRequest('الصورة غير موجودة أو لا تملك أصلها المرفوع')
+    if (!publishing) continue
+    // Multiple uploads can have different IDs. Compare verified bytes and a
+    // bounded normalized raster, ignoring metadata. This does not infer angles.
+    if (bytes.has(asset.sha256)) throw distinct()
+    bytes.add(asset.sha256)
+    let pixels
+    try {
+      pixels = await sharp(buffer, { limitInputPixels: 25000000, pages: 1, failOn: 'warning' })
+        .resize(64, 64, { fit: 'fill' }).flatten({ background: '#fff' }).toColourspace('srgb').raw().toBuffer()
+    } catch { throw badRequest('تعذر التحقق من إحدى الصور. أعد رفعها.') }
+    const hash = createHash('sha256').update(pixels).digest('hex')
+    if (previews.has(hash)) throw distinct()
+    previews.add(hash)
   }
 }
 

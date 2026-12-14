@@ -10,7 +10,7 @@ const Store = require('../models/Store')
 const Organization = require('../models/Organization')
 const Membership = require('../models/Membership')
 const { generateToken } = require('../middleware/auth')
-const { mediaFixture } = require('./helpers/mediaFixture')
+const { mediaFixture, extraPhotos } = require('./helpers/mediaFixture')
 const app = express()
 app.use(express.json())
 app.use('/api/products', require('../routes/products'))
@@ -18,11 +18,11 @@ app.use('/api/ai-search', require('../routes/aiSearch'))
 app.use('/api/tracking', require('../routes/tracking'))
 app.use((err, req, res, next) => res.status(err.status || (err.name === 'ValidationError' ? 400 : 500)).json({ message: err.message }))
 
-let mongo, owner, other, buyer, store, otherStore, token, otherToken, buyerToken, ownerImage, otherImage
+let mongo, owner, other, buyer, store, otherStore, token, otherToken, buyerToken, ownerImage, otherImage, ownerPhotos, otherPhotos
 const published = (extra = {}) => ({
   name: 'حذاء مهني', category: 'أحذية', price: 50, currency: 'MAD', country: 'MA',
   moq: 10, unit: 'زوج', city: 'فاس', description: 'وصف مؤكد من المورد لهذا المنتج',
-  imageUrl: ownerImage,
+  imageUrl: ownerImage, images: extra.imageUrl === otherImage ? otherPhotos : ownerPhotos,
   hasImageRights: true, imageRights: { source: 'owned' },
   availability: 'in_stock', availabilityConfirmed: true, inStock: true,
   isDraft: false, publishApproved: true, storeId: String(store._id), ...extra
@@ -42,6 +42,8 @@ beforeAll(async () => {
   await Organization.create({ name: 'شركة الأمل', ownerSupplierId: owner._id })
   ownerImage = await mediaFixture(owner)
   otherImage = await mediaFixture(other)
+  ownerPhotos = await extraPhotos(owner)
+  otherPhotos = await extraPhotos(other)
   token = generateToken(owner); otherToken = generateToken(other); buyerToken = generateToken(buyer)
 }, 120000)
 beforeEach(async () => { await Product.deleteMany({}) })
@@ -588,4 +590,37 @@ test('comparison includes another owner but excludes mismatched store ownership,
  expect(r.body.offers.map(p=>p.supplierId._id)).toEqual([String(other._id),String(owner._id)])
  await Store.updateOne({_id:otherStore._id},{$set:{adminSuspended:true}})
  try{expect((await run()).body.offers.map(p=>p._id)).toEqual([a.body.product._id])}finally{await Store.updateOne({_id:otherStore._id},{$set:{adminSuspended:false}})}
+})
+
+test('publish needs 3 to 10 unique managed photographs, including the cover', async () => {
+  const duplicate = await mediaFixture(owner)
+  const otherEncoding = await mediaFixture(owner, { buffer: await require('sharp')({
+    create: { width: 24, height: 15, channels: 3, background: { r: 28, g: 148, b: 60 } }
+  }).png({ compressionLevel: 4 }).toBuffer() })
+  const tenExtra = await extraPhotos(owner, 10)
+  for (const images of [[], [ownerPhotos[0]], [ownerImage, ...ownerPhotos], [ownerPhotos[0], ownerPhotos[0]],
+    [duplicate, ...ownerPhotos], [ownerPhotos[0], otherEncoding], [otherImage, ownerPhotos[0]], tenExtra]) {
+    expect((await create(published({ images }))).status).toBe(400)
+  }
+  expect(await Product.countDocuments()).toBe(0)
+  const result = await create(published({ images: tenExtra.slice(0, 9) }))
+  expect(result.status).toBe(201)
+  expect(result.body.product.images).toEqual(tenExtra.slice(0, 9))
+  expect((await create({ isDraft: true, imageUrl: ownerImage, images: [ownerPhotos[0]] })).status).toBe(201)
+})
+
+test('a partial edit cannot bypass the minimum, nor unpublish on a rejected edit', async () => {
+  const { body: { product } } = await create(published())
+  const auth = 'Bearer ' + token
+  const url = '/api/products/' + product._id
+  const approval = { publishApproved: true, hasImageRights: true, imageRights: { source: 'owned' }, availabilityConfirmed: true }
+  expect((await request(app).put(url).set('Authorization', auth).send({ ...approval, images: [ownerPhotos[0]] })).status).toBe(400)
+  const unchanged = await Product.findById(product._id).lean()
+  expect(unchanged.images).toEqual(ownerPhotos)
+  expect(unchanged.isDraft).toBe(false)
+  const privateEdit = await request(app).put(url).set('Authorization', auth).send({ isDraft: true, images: [ownerPhotos[0]] })
+  expect(privateEdit.status).toBe(200)
+  expect(privateEdit.body.product.hasImageRights).toBe(false)
+  expect((await request(app).put(url).set('Authorization', auth).send({ ...approval, isDraft: false })).status).toBe(400)
+  expect((await Product.findById(product._id)).isDraft).toBe(true)
 })

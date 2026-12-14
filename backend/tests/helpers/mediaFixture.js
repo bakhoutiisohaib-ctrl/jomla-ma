@@ -12,4 +12,15 @@ async function mediaFixture(owner, { buffer = png, mimetype = 'image/png' } = {}
   })
 }
 
-module.exports = { mediaFixture, png }
+// Two distinct synthetic views of a test item. Never reuse the cover's bytes.
+async function extraPhotos(owner, count = 2) {
+  const refs = []
+  for (let i = 0; i < count; i++) {
+    const buffer = await require('sharp')({ create: { width: 16, height: 12, channels: 3,
+      background: { r: 28 + i * 11, g: 148, b: 60 + i } } }).png().toBuffer()
+    refs.push(await mediaFixture(owner, { buffer }))
+  }
+  return refs
+}
+
+module.exports = { mediaFixture, extraPhotos, png }

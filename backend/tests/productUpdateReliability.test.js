@@ -99,7 +99,7 @@ test('publication changes retain original rights and validation rules; private d
  const Store=require('../models/Store'),{mediaFixture}=require('./helpers/mediaFixture')
  const store=await Store.create({supplierId:owner._id,name:'Synthetic store',slug:'edit-test',reviewStatus:'approved',isActive:true})
  const image=await mediaFixture(owner),p=await draft()
- const publish={name:'Synthetic published',category:'Textile',description:'Synthetic description confirmed',city:'Tanger',storeId:String(store._id),imageUrl:image,isDraft:false,publishApproved:true,hasImageRights:true,imageRights:{source:'owned'},availability:'in_stock',availabilityConfirmed:true,inStock:true,price:52,priceTiers:[{minQty:10,price:49}]}
+ const publish={name:'Synthetic published',category:'Textile',description:'Synthetic description confirmed',city:'Tanger',storeId:String(store._id),imageUrl:image,images:await require('./helpers/mediaFixture').extraPhotos(owner),isDraft:false,publishApproved:true,hasImageRights:true,imageRights:{source:'owned'},availability:'in_stock',availabilityConfirmed:true,inStock:true,price:52,priceTiers:[{minQty:10,price:49}]}
  expect((await edit(p._id,{...publish,publishApproved:false})).status).toBe(400)
  expect((await lookup(p._id)).body.phase).toBe('absent')
  const saved=await edit(p._id,publish);expect(saved.status).toBe(200);expect(saved.body.product.isDraft).toBe(false)

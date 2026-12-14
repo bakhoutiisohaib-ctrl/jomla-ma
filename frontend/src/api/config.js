@@ -22,6 +22,9 @@ const frenchMessages = {
   'بداية الشريحة يجب ألا تقل عن MOQ': 'Le début du palier ne doit pas être inférieur à la commande minimum.',
   'النشر يحتاج متجراً مملوكاً ومعتمداً ونشطاً': 'Choisissez une boutique de votre entreprise, approuvée et active pour publier.',
   'صورة المنتج مطلوبة للنشر': 'Ajoutez une image du produit avant de publier.',
+  'للنشر، أضف 3 صور مختلفة على الأقل. لا تكرر نفس الصورة.': 'Ajoutez au moins 3 photos différentes pour publier. Retirez les doublons.',
+  'الحد الأقصى 10 صور بما فيها الغلاف': '10 photos maximum, couverture comprise.',
+  'تعذر التحقق من إحدى الصور. أعد رفعها.': 'Une photo n’a pas pu être vérifiée. Importez-la de nouveau.',
   'مرجع ترخيص الصورة مطلوب': 'Renseignez la référence de la licence de l’image.',
   'الكمية أقل من الحد الأدنى للطلب': 'La quantité est inférieure au minimum de commande.',
   'الصورة تتجاوز الحد المسموح (10MB)': 'L’image dépasse la limite de 10 Mo.'
@@ -32,7 +35,7 @@ const fieldLabels = {
   city: ['المدينة', 'Ville'], phone: ['رقم الهاتف', 'Téléphone'], buyerPhone: ['هاتف التواصل', 'Téléphone de contact'],
   moq: ['الحد الأدنى للطلب', 'Commande minimum'], price: ['السعر', 'Prix'], currency: ['العملة', 'Devise'],
   country: ['البلد', 'Pays'], unit: ['وحدة البيع', 'Unité de vente'], storeId: ['المتجر', 'Boutique'],
-  imageUrl: ['الصورة', 'Image'], priceTiers: ['أسعار حسب الكمية', 'Tarifs par quantité'],
+  imageUrl: ['الصورة', 'Image'], images: ['الصور', 'Photos'], priceTiers: ['أسعار حسب الكمية', 'Tarifs par quantité'],
   availability: ['التوفر', 'Disponibilité'], hasImageRights: ['حقوق الصورة', 'Droits de l’image'],
   approvedAt: ['اعتماد النشر', 'Approbation de publication'], moderationStatus: ['حالة الإشراف', 'Modération']
 };

@@ -81,3 +81,12 @@ test('multipart requests preserve the token, signal, and caller headers', async 
   await apiRequest('/product-ai/upload', { method: 'POST', body, token: 'session', signal: controller.signal, headers: { 'X-Request-ID': 'local-test' } })
   expect(fetch).toHaveBeenCalledWith('/api/product-ai/upload', expect.objectContaining({ method: 'POST', body, signal: controller.signal, headers: { Authorization: 'Bearer session', 'X-Request-ID': 'local-test' } }))
 })
+
+test.each([
+  ['fr', 'Ajoutez au moins 3 photos différentes pour publier. Retirez les doublons.'],
+  ['en', 'Add at least 3 different photos to publish. Remove duplicates.']
+])('server gallery rejections explain how to correct normalized duplicates in %s',async(lang,message)=>{
+  localStorage.setItem('jomla_lang',lang)
+  fetch.mockResolvedValue({ok:false,status:400,json:async()=>({message:'للنشر، أضف 3 صور مختلفة على الأقل. لا تكرر نفس الصورة.'})})
+  await expect(apiRequest('/products')).rejects.toMatchObject({status:400,message})
+})
