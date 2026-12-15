@@ -11,6 +11,15 @@ export function age(instant, today) {
   return (Date.parse(today) - Date.parse(nowLocal(new Date(instant)).day)) / 86400000;
 }
 export const remaining = product => product?.stock?.available ?? product?.stock?.quantity ?? 0;
+// Only a reconciled, same-unit count can support an availability or sell-through estimate.
+export function availableUnits(product) {
+  const stock = product?.stock;
+  if (!stock || product.unitChanged || !product.unit || product.unit !== stock.unit) return null;
+  const {quantity, reserved, available} = stock;
+  return [quantity,reserved,available].every(n => Number.isSafeInteger(n) && n >= 0) &&
+    quantity - reserved === available ? available : null;
+}
+
 export const forOrder = (book,id) => book.shipments?.find(row => row.rfqId === id);
 export const taskFor = (book,target,targetId) => book.reminders?.find(row => row.target === target && row.targetId === targetId);
 export const dueAt = row => row.due + ' ' + (row.time || '00:00');
@@ -56,8 +65,19 @@ export function compare(book, days, today) {
   return periods;
 }
 
+// Highlight one recorded change. This is a comparison, not a prediction of future earnings.
+export function profitReview(current, previous) {
+  if (!(previous.sales > 0 && current.profit < previous.profit)) return null;
+  const movements = [
+    { key:'sales', delta:previous.sales - current.sales },
+    { key:'cost', delta:current.cost - previous.cost },
+    { key:'expenses', delta:current.expenses - previous.expenses }
+  ];
+  return movements.filter(m => Number.isSafeInteger(m.delta) && m.delta > 0).sort((a,b) => b.delta-a.delta)[0] || null;
+}
+
 export function productActivity(book, requests, today) {
-  const list = new Map(book.products.filter(p => !p.isDraft && p.moderationStatus !== 'hidden').map(p =>
+  const list = new Map(book.products.filter(p => p.isDraft === false && p.moderationStatus !== 'hidden').map(p =>
     [p._id,{ product:p, inquiries:0, accepted:0, units:0, week:0 }]));
   for (const r of requests) {
     const item = list.get(r.productId?._id || r.decision?.agreement?.product?.id || r.productId);
@@ -66,21 +86,28 @@ export function productActivity(book, requests, today) {
       if (r.status === 'accepted') item.accepted++;
     }
   }
-  const oldest = Math.max(0,...book.documents.filter(d => d.kind === 'sale').map(d => age(d.date,today) || 0));
+  const observed = new Set();
+  for (const event of book.journal) {
+    if (event.kind === 'count' && event.unit && list.get(event.productId)?.product.unit === event.unit &&
+        age(event.date,today) >= 6) observed.add(event.productId);
+  }
   for (const doc of book.documents) {
     if (doc.kind !== 'sale') continue;
     const distance = age(doc.date,today);
+    if (distance === null || distance < 0) continue;
     for (const line of doc.lines) {
       const item = list.get(line.productId);
       if (!item || item.product.unit !== line.unit) continue;
       const net = line.quantity - (line.returned || 0);
       item.units += net;
-      if (distance !== null && distance >= 0 && distance < 7) item.week += net;
+      if (distance >= 6) observed.add(line.productId);
+      if (distance < 7) item.week += net;
     }
   }
   for (const item of list.values()) {
-    if (oldest >= 6 && item.week && item.product.stock && !item.product.unitChanged) {
-      item.cover = Math.ceil(remaining(item.product) * 7 / item.week);
+    const free = availableUnits(item.product);
+    if (observed.has(item.product._id) && item.week > 0 && free !== null) {
+      item.cover = Math.ceil(free * 7 / item.week);
     }
   }
   return [...list.values()].sort((a,b) => b.inquiries-a.inquiries || (b.product.views || 0)-(a.product.views || 0));

@@ -4,6 +4,7 @@ import { age, compare, nowLocal, productActivity, remaining, prioritise } from '
 import { low } from './useOfficeBook';
 import { quoteStock } from './quoteCheck';
 import OfficeHome from './OfficeHome';
+import ActivityReport from './ActivityReport';
 import { ReminderForm, OrderForm, ReturnForm } from './FlowForms';
 import MerchantPanels from './MerchantPanels';
 import { Checkout } from './RegisterForms';
@@ -158,4 +159,50 @@ test('French shortcut keeps both figures compact while the task list preserves p
   expect(container.querySelector('.mo-focus')).toHaveTextContent('Proposer un prix');
   expect(container.querySelector('.mo-focus small')).toHaveTextContent('Manque 10 · Dispo 2/12');
   expect(container.querySelector('.mo-task-row')).toHaveTextContent('قميص · Manque 10 · Dispo : 2 sur 12 قطعة');
+});
+
+test('a forecast can precede the minimum threshold, and never duplicates a stock task', () => {
+  const today = new Date().toISOString();
+  const documents = [{...doc,date:today,lines:[{...line,quantity:7}]}];
+  const journal = [{kind:'count',unit:'قطعة',productId:'p',date:'2020-01-01T12:00:00Z'}];
+  const above = {...inventoryItem,stock:{...inventoryItem.stock,min:1}};
+  const {container,rerender} = show(<OfficeHome {...props} book={{...book,products:[above],documents,journal}}/>);
+  expect(container.querySelector('.mo-focus small').textContent).toBe('يكفي يومين تقريباً');
+  expect(container.querySelector('.mo-task-row')).toHaveTextContent('المتاح: 2 قطعة · مبيعات آخر 7 أيام · 7 قطعة');
+  fireEvent.click(container.querySelector('.mo-task-row button'));
+  expect(props.open).toHaveBeenCalledWith('count',above);
+  rerender(<LanguageProvider><OfficeHome {...props} book={{...book,products:[inventoryItem],documents,journal}}/></LanguageProvider>);
+  expect(container.querySelectorAll('.mo-task-row')).toHaveLength(1);
+});
+
+test('the advice identifies the amount of the sales decline and switches with the reporting period', () => {
+  const ago = days => new Date(Date.now() - 86400000 * days).toISOString();
+  const documents = [{...doc,id:'a',date:ago(0),total:70000,lines:[{...line,quantity:28}]},
+    {...doc,id:'b',date:ago(10),total:100000,lines:[{...line,quantity:40}]}];
+  show(<ActivityReport {...props} book={{...book,documents}}/>);
+  expect(screen.getByText(/نقصت المبيعات الصافية/)).toHaveTextContent('300');
+  fireEvent.click(screen.getByRole('button',{name:'30 يوم'}));
+  expect(screen.queryByText(/نقصت المبيعات الصافية/)).not.toBeInTheDocument();
+});
+
+test('an inactive customer opens an editable private reminder, without an automatic write', () => {
+  const inactive = {...client,credit:0};
+  const registers = {...book,products:[],clients:[inactive],documents:[{...doc,client:inactive,date:inactive.lastPurchase}]};
+  const {container} = show(<OfficeHome {...props} book={registers}/>);
+  expect(container.querySelector('.mo-focus')).toHaveTextContent('اقتراح متابعة');
+  expect(props.open).not.toHaveBeenCalled();
+  fireEvent.click(container.querySelector('.mo-task-row button'));
+  expect(props.open).toHaveBeenCalledWith('reminder',{target:'client',targetId:'c',name:'عميل',note:expect.stringContaining('قميص')});
+});
+
+test('direct requests keep priority and only three sourcing suggestions enter the home queue', () => {
+  const opportunities = new Map(Array.from({length:8},(_,i) => [i,{score:i,product,free:10,
+    request:{_id:'r'+i,quantity:1,unit:product.unit,productName:'طلب '+i}}]));
+  const onOpportunity = jest.fn();
+  const {container} = show(<OfficeHome {...props} requests={[inquiry]} opportunities={opportunities} onOpportunity={onOpportunity}/>);
+  expect(container.querySelector('.mo-focus')).toHaveTextContent('جاوب على طلب الثمن');
+  expect(container.querySelectorAll('.mo-task-row')).toHaveLength(5);
+  expect(screen.queryByText(/فرصة توريد · طلب 4/)).not.toBeInTheDocument();
+  fireEvent.click(screen.getByText(/فرصة توريد · طلب 7/));
+  expect(onOpportunity).toHaveBeenCalledWith(opportunities.get(7).request);
 });

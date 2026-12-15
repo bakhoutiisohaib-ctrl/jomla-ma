@@ -25,7 +25,7 @@ function mount(save, lang = 'ar', loadSourcing) {
   let data = initial;
   apiRequest.mockImplementation(async (path, options) => {
     if (path === '/suppliers/me/profile') return owner;
-    if (loadSourcing && path.startsWith('/sourcing?')) return loadSourcing(path);
+    if (loadSourcing && (path.startsWith('/sourcing?') || path.startsWith('/sourcing/'))) return loadSourcing(path);
     if (path === '/merchant-office') {
       if (options.method === 'POST') {
         const result = await save(options.body);
@@ -213,4 +213,32 @@ test('opening a negotiation refreshes the owner count; a failed focus refresh hi
   expect(await screen.findByText('المطلوب 12 قطعة · المتاح 15')).toBeInTheDocument();
   expect(screen.getByLabelText(/سعر الوحدة/)).toHaveValue(25);
   expect(apiRequest.mock.calls.some(([path])=>path.endsWith('/respond'))).toBe(false);
+});
+
+const opportunity = { _id:'buy-1',status:'open',quotes:[],productName:product.name,quantity:12,unit:product.unit,
+  buyerCity:'طنجة',createdAt:'2026-12-10T10:00:00Z',notes:'تسليم صباحا' };
+const buyingPage = {data:[opportunity],pagination:{total:1,pages:1}};
+
+test.each([['ar','فرصة توريد','تأكد من المخزون'],['fr','Demande d’achat','Vérifier le stock'],
+  ['en','Buying request','Check stock']])('an owner can review a matched request without posting an offer (%s)', async (lang,title,hint) => {
+  const {container} = mount(null,lang,async path => path === '/sourcing/buy-1' ? {...opportunity} : buyingPage);
+  await waitFor(() => expect(container.querySelector('.mo-focus')).toHaveTextContent(title));
+  expect(container.querySelector('.mo-task-row')).toHaveTextContent(hint);
+  expect(apiRequest.mock.calls.some(([path]) => path === '/sourcing?status=open&limit=100')).toBe(true);
+  fireEvent.click(container.querySelector('.mo-focus button'));
+  const dialog = await screen.findByRole('dialog');
+  await waitFor(() => expect(dialog).toHaveTextContent(hint));
+  expect(dialog).toHaveTextContent('12 قطعة');
+  expect(dialog).toHaveTextContent('تسليم صباحا');
+  expect(apiRequest.mock.calls.some(([path,opt]) => path === '/sourcing/buy-1' && opt.cache === 'no-store')).toBe(true);
+  expect(apiRequest.mock.calls.some(([,opt]) => opt?.method === 'POST')).toBe(false);
+});
+
+test('changed buyer terms are rechecked before opening the offer form', async () => {
+  const {container} = mount(null,'ar',async path => path === '/sourcing/buy-1' ? {...opportunity,quantity:35} : buyingPage);
+  await waitFor(() => expect(container.querySelector('.mo-focus')).toHaveTextContent('فرصة توريد'));
+  fireEvent.click(container.querySelector('.mo-focus button'));
+  expect(await screen.findByText(/تبدّل الطلب/)).toBeVisible();
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  expect(apiRequest.mock.calls.some(([,opt]) => opt?.method === 'POST')).toBe(false);
 });

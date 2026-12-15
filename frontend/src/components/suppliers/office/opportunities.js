@@ -1,0 +1,98 @@
+import { age, availableUnits } from './officeInsights';
+import { published } from './useOfficeBook';
+
+// Compare names and unit labels only. No price, buyer contacts or cost go into a match.
+function clean(value) {
+  if (typeof value !== 'string') return '';
+  return value.normalize('NFKD').toLowerCase().replace(/[\p{M}\u0640]/gu, '')
+    .replace(/[٠-٩۰-۹]/g, c => String(c.charCodeAt(0) & 15))
+    .replace(/(\d),(?=\d)/g, '$1.').trim().replace(/\s+/g,' ');
+}
+
+function unitKey(label) {
+  const unit = clean(label);
+  if (['قطعة','قطع','piece','pieces','pc','pcs','unit','units','unite','unites'].includes(unit)) return 'piece';
+  if (['كيلوغرام','كيلو','كغ','kg','kilogram','kilograms','kilogramme','kilogrammes'].includes(unit)) return 'kg';
+  return unit;
+}
+
+function nameParts(label) {
+  const words = clean(label).replace(/^(طلب شراء |اريد |recherche |looking for )/u, '')
+    .split(/[\s،,;:()]+/u).filter(word => word && !['بالجملة','للجملة','wholesale','en','gros'].includes(word));
+  if (!words.some(word => /\p{L}{2}/u.test(word))) return null;
+  const key = words.join(' ');
+  // Keep model numbers, dimensions and common letter sizes tied to the correct variant.
+  const variant = words.filter(word => /\d|^(?:xs|s|m|l|xl|xxl|xxxl)$/u.test(word)).join(' ');
+  return { key, words, variant };
+}
+
+function eligible(row) {
+  return row?.status === 'open' && (!row.createdAt || typeof row.createdAt === 'string') && typeof row._id === 'string' && /^[a-zA-Z0-9_-]+$/.test(row._id) &&
+    !row.operation && !row.offerRecovery && Array.isArray(row.quotes) && !row.quotes.length &&
+    Number.isSafeInteger(row.quantity) && row.quantity > 0 && Boolean(unitKey(row.unit));
+}
+
+export function stillOpen(previous, fresh) {
+  return eligible(fresh) && ['_id','productName','unit','quantity','buyerCity','category','notes','targetPrice','imageUrl']
+    .every(key => previous[key] === fresh[key]);
+}
+
+export function matchRequests(rows, products) {
+  const catalogue = [];
+  for (const product of products) {
+    if (!product || !published(product) || product.unitChanged || !product._id) continue;
+    const name = nameParts(product.name);
+    const unit = unitKey(product.unit);
+    if (name && unit) catalogue.push({ product, name, unit, free:availableUnits(product) });
+  }
+  const matches = new Map();
+  if (!catalogue.length) return matches;
+  for (const row of rows) {
+    if (!eligible(row) || matches.has(row._id)) continue;
+    const wanted = nameParts(row.productName);
+    if (!wanted) continue;
+    const unit = unitKey(row.unit);
+    const distinctive = new Set(wanted.words).size >= 2;
+    let best;
+    for (const entry of catalogue) {
+      if (entry.unit !== unit || entry.name.variant !== wanted.variant) continue;
+      const exact = entry.name.key === wanted.key;
+      // A single shared generic word should never trigger a suggestion.
+      if (!exact && (!distinctive ||
+          !wanted.words.every(word => entry.name.words.includes(word)))) continue;
+      const fits = entry.free !== null && entry.free >= row.quantity;
+      const score = (exact ? 4 : 0) + (fits ? 2 : entry.free === null ? 1 : 0);
+      if (!best || score > best.score) best = { request:row, product:entry.product, free:entry.free, score };
+    }
+    if (best) matches.set(row._id,best);
+  }
+  return matches;
+}
+
+export function matchText(l, { product, request, free }, compact = false) {
+  const count = free === null ? l('تأكد من المخزون','Vérifier le stock','Check stock') :
+    free < request.quantity ? l('ناقص ','Manque ','Short by ') + (request.quantity - free) :
+      l('المتاح ','Disponible ','Available ') + free;
+  if (compact) return request.quantity + ' ' + request.unit + ' · ' + count;
+  return [product.name, count + (free === null ? '' : ' ' + product.unit)].join(' · ');
+}
+
+// Select one person at a time. A completed reminder suppresses another prompt for 30 days.
+export function nextCustomer(book, today) {
+  const skip = new Set((book.reminders || []).filter(r => r.target === 'client').map(r => r.targetId));
+  for (const entry of book.journal) {
+    if (entry.kind === 'done' && entry.target === 'client' && age(entry.date,today) < 30) skip.add(entry.targetId);
+  }
+  let next;
+  for (const client of book.clients) {
+    if (!client.id || !client.name || client.credit !== 0 || skip.has(client.id)) continue;
+    const days = age(client.lastPurchase,today);
+    if (days === null || days < 30) continue;
+    if (!next || days > next.days) next = { client, days };
+  }
+  if (!next) return null;
+  const last = book.documents.find(d => d.kind === 'sale' && d.net > 0 && d.client?.id === next.client.id &&
+    d.date === next.client.lastPurchase);
+  const item = last?.lines?.find(line => line.quantity > (line.returned || 0));
+  return { ...next, item:item?.name };
+}

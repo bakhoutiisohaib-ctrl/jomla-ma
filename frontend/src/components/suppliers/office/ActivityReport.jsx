@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useLabels } from '../../../i18n/useLabels';
 import { useAmounts } from './useOfficeBook';
-import { nowLocal, compare, productActivity } from './officeInsights';
+import { nowLocal, compare, productActivity, profitReview } from './officeInsights';
 
 export default function ActivityReport({ book, requests, loaded, open }) {
   const l = useLabels();
@@ -10,6 +10,18 @@ export default function ActivityReport({ book, requests, loaded, open }) {
   const [showAll,setShowAll] = useState(false);
   const today = nowLocal().day;
   const [current,previous] = compare(book,days,today);
+  const review = profitReview(current,previous);
+  const advice = review && {
+    sales:[l('نقصت المبيعات الصافية بـ','Baisse des ventes nettes de','Net sales fell by'),
+      l('راجع المرتجعات وطلبات الثمن اللي كتسنى جوابك.','Vérifiez les retours et les demandes sans réponse.',
+        'Check returns and unanswered quote requests.')],
+    cost:[l('زادت تكلفة السلع المباعة بـ','Hausse du coût des ventes de','Cost of goods sold rose by'),
+      l('قارن تكلفة القطعة بثمن البيع.','Comparez le coût unitaire au prix de vente.',
+        'Compare unit cost to selling price.')],
+    expenses:[l('زادت المصاريف بـ','Hausse des dépenses de','Expenses rose by'),
+      l('راجع أكبر المصاريف المسجّلة فهاد الفترة.','Vérifiez les dépenses les plus élevées de la période.',
+        'Review the largest expenses recorded this period.')]
+  }[review.key];
   const products = productActivity(book,requests,today);
   const metrics = [
     ['sales',l('المبيعات بعد الإرجاع','Ventes nettes','Net sales')],
@@ -33,6 +45,7 @@ export default function ActivityReport({ book, requests, loaded, open }) {
         })}
       </div>
       <small>{l('المحل','Comptoir','Counter')}: {money(current.counter)} · {l('الموقع','Site','Website')}: {money(current.site)}</small>
+      {advice && <p><strong>{advice[0]} <bdi>{money(review.delta)}</bdi>.</strong> {advice[1]}</p>}
     </section>
     <section className="mo-card mo-list">
       <h2>{l('اهتمام الزبائن بالمنتجات','Intérêt par produit','Product interest')}</h2>

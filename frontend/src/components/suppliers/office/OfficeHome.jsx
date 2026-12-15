@@ -98,7 +98,7 @@ export default function OfficeHome({ book, stores, loaded, requests, notices, on
     <QuickActions onTab={onTab} open={open} ready={!!book} sourcingLabel={sourcingLabel} sourcingTotal={sourcingTotal}/>
     <OfficeMetrics book={book} onTab={onTab}/>
     <div className="mo-split">
-      <TaskList tasks={tasks} complete={book && loaded.rfq && loaded.notifications}/>
+      <TaskList tasks={tasks} complete={book && loaded.rfq && loaded.notifications && (!sourcingLabel || sourcingTotal != null)}/>
       <section className="mo-card">
         <div className="mo-flex"><h2>{l('أحدث منتجاتك على الموقع','Derniers produits en ligne','Latest products online')}</h2>
           <button type="button" onClick={() => onTab('stock')}>{l('عرض الكل','Voir tout','View all')}</button></div>

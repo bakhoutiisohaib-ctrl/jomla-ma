@@ -1,5 +1,5 @@
 import {ExternalLinkPanel} from '../auth/ExternalAuthPanel';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { apiRequest } from '../../api/config';
 import ProtectedImage from '../common/ProtectedImage';
 import CommercialAgreement, { agreedProduct } from '../common/CommercialAgreement';
@@ -22,6 +22,7 @@ import JobsPanel from './JobsPanel';
 import { SupplierHeader, SupplierSidebar, SupplierSectionNav, supplierSectionTitle } from './SupplierWorkspace';
 import OfficeFrame, { officeTabs, OfficeSubnav } from './office/OfficeFrame';
 import useOfficeBook from './office/useOfficeBook';
+import { matchRequests, matchText, stillOpen } from './office/opportunities';
 import { quoteStock } from './office/quoteCheck';
 import MerchantPanels from './office/MerchantPanels';
 import SupplierOfficeOverview from './SupplierOfficeOverview';
@@ -91,7 +92,7 @@ function SupplierContent({
   const [dark, setDark] = useState(false);
   const [search, setSearch] = useState('');
   const pricing = merchant && ['pending','responded'].includes(selected?.status);
-  const office = useOfficeBook(merchant ? owner + ':' + (profile.organizationId || '') : '', revision, tab, pricing ? selected._id : '');
+  const office = useOfficeBook(merchant ? owner + ':' + (profile.organizationId || '') : '', revision, tab, pricing ? selected._id : merchant && quoteTarget ? quoteTarget._id : '');
   const priceCheck = pricing ? quoteStock(selected,office.quoteBook?.products.find(p => p._id === selected.productId?._id)) : undefined;
   const officeLocked = office.busy || office.error === 'UNCERTAIN';
   const targetAllowed=Boolean(can('manage_rfq'));
@@ -193,7 +194,8 @@ function SupplierContent({
     if (can('manage_rfq')) {
       fetchInto('/rfq/supplier', d => {if(!Array.isArray(d.data)) throw new Error('Invalid RFQ list');setRfqs(d.data);},'rfq');
       const sourcePage = tab === 'sourcing' ? page : 1;
-      fetchInto('/sourcing?status=open' + (sourcePage > 1 ? '&page=' + sourcePage : ''), d => {
+      const sourceQuery = merchant && tab === 'overview' ? '&limit=100' : sourcePage > 1 ? '&page=' + sourcePage : '';
+      fetchInto('/sourcing?status=open' + sourceQuery, d => {
         if (!Array.isArray(d?.data)) throw new Error(labels.current('تعذر تحميل فرص التوريد.', 'Demandes indisponibles.', 'Unable to load sourcing requests.'));
         const { total, pages } = d.pagination || {};
         setSourcing({
@@ -218,7 +220,7 @@ function SupplierContent({
     return () => {
       active = false;
     };
-  }, [can, page, tab, revision, profile.role, owner]);
+  }, [can, page, tab, revision, profile.role, owner, merchant]);
   useEffect(() => {
     if (tab !== 'notifications') return;
     let active = true, controller;
@@ -286,14 +288,22 @@ function SupplierContent({
     setSelected(rfq);setThread(null);setThreadError('');
     await refreshConversation(rfq._id);
   }
-  async function openSourcing(id) {
+  async function openSourcing(id, expected) {
     if(!can('manage_rfq')||typeof id!=='string'||!id)return;
     cancelTarget();setNoticeReadError('');
     const context = sourcingContext.current, revision = ++context.generation, token = getSessionToken();
     context.controller?.abort(); context.controller = new AbortController();
     const valid = () => context.active && revision === context.generation && token === getSessionToken();
     try { const data = await apiRequest('/sourcing/'+id, { token, signal: context.controller.signal, cache: 'no-store' });
-      if (valid()) { if(data?._id!==id)throw new Error(l('بيانات الطلب غير مطابقة.','Demande non conforme.','Request mismatch.')); setSourcingSession(token); setQuoteTarget(data); setTab('sourcing'); setError(''); setMessage(''); }
+      if (!valid()) return;
+      if (data?._id !== id) throw new Error(l('بيانات الطلب غير مطابقة.','Demande non conforme.','Request mismatch.'));
+      if (expected && !stillOpen(expected,data)) {
+        setError(l('تبدّل الطلب أو ما بقاش متاح. حدّث الطلبات قبل تقديم العرض.',
+          'Demande modifiée ou indisponible. Actualisez les demandes avant de proposer un prix.',
+          'Request changed or unavailable. Refresh the requests before quoting.'));
+        return;
+      }
+      setSourcingSession(token); setQuoteTarget(data); setTab('sourcing'); setError(''); setMessage('');
     } catch(e) { if (valid() && e.name !== 'AbortError') setError(e.message); }
   }
   const supportedNotice=n=>n?.resourceType==='rfq'?['rfq_created','offer_decision','message_received'].includes(n.type):n?.resourceType==='sourcing'&&n.type==='sourcing_decision';
@@ -344,6 +354,17 @@ function SupplierContent({
   const wholesaleTab = ['wholesale', l('فرص الجملة', 'Opportunités de gros'), can('manage_products')];
   const tabs = [['overview', l('مكتبي', 'Mon bureau','My office'), true], ['organization', l('الشركة والفريق', 'Entreprise et équipe'), true], ['stores', l('متاجري', 'Mes boutiques'), can('manage_store')], ['products', l('منتجاتي', 'Mes produits'), can('manage_products')], ['drafts', l('المسودات', 'Brouillons'), can('manage_products')], ['add', l('إضافة منتج', 'Ajouter un produit'), can('manage_products')], ['jobs', l('مهام الصور', 'Tâches des images'), can('manage_products')], ['rfq', l('طلبات الأسعار', 'Demandes de devis'), can('manage_rfq')], ['direct', l('المحادثات المباشرة','Conversations directes','Direct conversations'), profile.role === 'supplier'], ['sourcing', merchant ? l('فرص التوريد', 'Demandes d’achat', 'Buying requests') : l('فرص التوريد', 'Opportunités de sourcing'), can('manage_rfq')], ['verification', l('توثيق المورد', 'Vérification'), profile.role === 'supplier'], ['trades', l('تأكيد التعاملات','Confirmation des transactions','Confirm transactions'), profile.role === 'supplier'], ['reviews', l('التقييمات', 'Avis'), profile.role === 'supplier'], ['notifications', l('الإشعارات', 'Notifications') + ' (' + unread + ')', true]];
   tabs.splice(tabs.findIndex(([key]) => key === 'drafts'), 0, wholesaleTab);
+  const catalogue = office.book?.products;
+  const matches = useMemo(() => merchant && targetAllowed && catalogue && sourcing && ['overview','sourcing'].includes(tab)
+    ? matchRequests(sourcing.rows,catalogue) : new Map(), [merchant,targetAllowed,catalogue,sourcing,tab]);
+  const quoteProducts = office.quoteBook?.products;
+  const quoteMatch = useMemo(() => merchant && targetAllowed && quoteTarget && quoteProducts
+    ? matchRequests([quoteTarget],quoteProducts).get(quoteTarget._id) : null, [merchant,targetAllowed,quoteTarget,quoteProducts]);
+  function showOpportunity(request) {
+    if (!merchant || officeLocked || !targetAllowed || !matches.has(request._id)) return;
+    moveTab('sourcing');
+    openSourcing(request._id,request);
+  }
   const extra = merchant ? officeTabs(l) : [];
   tabs.push(...extra);
   const registerPanel = merchant && (tab === 'overview' || extra.some(([id]) => id === tab));
@@ -383,6 +404,7 @@ function SupplierContent({
     {merchant ? <OfficeSubnav tabs={tabs} tab={tab} onTab={chooseTab}/> : <SupplierSectionNav tabs={tabs} tab={tab} onTab={chooseTab}/>}
     {registerPanel && <MerchantPanels key={tab} tab={tab} tabs={tabs} profile={profile} stores={loadedMetrics.stores ? stores : []}
       sourcingTotal={can('manage_rfq') ? sourcing?.total : undefined}
+      opportunities={matches} onOpportunity={showOpportunity}
       requests={loadedMetrics.rfq ? rfqs : []} notices={loadedMetrics.notifications ? notifications : []} loaded={loadedMetrics}
       onTab={chooseTab} onRequest={openThread} onNotice={openNotice} office={office} search={search} onSearch={setSearch}/>}
     {tab === 'wholesale' && can('manage_products') && <WholesaleWorkspace />}
@@ -419,7 +441,13 @@ function SupplierContent({
             : l('جارٍ تحميل الطلبات…', 'Chargement des demandes…', 'Loading requests…')}</p>
         <button type="button" disabled={!sourcing && !error} onClick={refresh}>{l('تحديث الطلبات','Actualiser les demandes','Refresh requests')}</button>
       </div>}
-      {sourcing?.rows.map(s => <article className="panel" key={s._id}><h3>{s.productName}</h3><p>{s.quantity} {s.unit} · {s.buyerCity}</p><p>{s.notes}</p><p>{l('عدد العروض', 'Nombre d’offres')}: {s.quotesCount}</p><button onClick={() => openSourcing(s._id)}>{s.offerRecovery ? l('استكمال العرض المحفوظ', 'Reprendre l’offre enregistrée') : l('تقديم عرض محفوظ', 'Soumettre une offre')}</button></article>)}
+      {sourcing?.rows.map(s => <article className="panel" key={s._id}>
+        <h3>{s.productName}</h3><p>{s.quantity} {s.unit} · {s.buyerCity}</p><p>{s.notes}</p>
+        {matches.has(s._id) && <p><strong>{l('من متجرك','Dans votre boutique','In your store')}</strong> · {matchText(l,matches.get(s._id))}</p>}
+        <p>{l('عدد العروض', 'Nombre d’offres')}: {s.quotesCount}</p>
+        <button onClick={() => openSourcing(s._id,matches.get(s._id)?.request)}>
+          {s.offerRecovery ? l('استكمال العرض المحفوظ', 'Reprendre l’offre enregistrée') : l('تقديم عرض محفوظ', 'Soumettre une offre')}</button>
+      </article>)}
       {merchant && sourcing && (page > 1 || sourcing.pages > 1) && <div className="pager">
         <button type="button" disabled={page <= 1} onClick={() => setPage(p => Math.max(1, p - 1))}>{l('السابق','Précédent','Previous')}</button>
         <span>{page}/{Math.max(page, sourcing.pages)}</span>
@@ -452,7 +480,11 @@ function SupplierContent({
       {selected && thread && <div className="trade-negotiation-grid"><aside className="trade-pane"><CommercialAgreement rfq={selected} /><OfferHistory rfq={selected} offers={thread.offers || []}/></aside><section className="trade-pane"><NegotiationMessages messages={thread.thread?.messages || []} offers={thread.offers || []} role="supplier"/>{conversation.current.id===selected._id&&<RfqMessageComposer key={liveSession+':'+selected._id+':'+(profile._id||profile.id)} actorId={profile._id||profile.id||''} rfqId={selected._id} role="supplier" token={liveSession} open={['pending','responded'].includes(selected.status)&&thread.thread?.status!=='closed'} blocked={threadLoading||Boolean(threadError)||rejection.blocked||offerCloseBlocked||Boolean(thread.offerSubmission)||!thread.thread} externalBusy={busy||rejection.loading||offerCloseBlocked} label={l('رسالتك','Votre message')} sendLabel={l('إرسال','Envoyer')} maxLength={4000} onBusy={setSendBusy} onUncertain={()=>{conversation.current.uncertain=true;setThreadError(l('حدّث المحادثة للتحقق من حالتها.','Actualisez la conversation.','Refresh the conversation.'));}} onConfirmed={()=>{refresh();refreshConversation(selected._id,true);}}/>}</section></div>}
       {selected && threadError && <section><Notice error>{threadError}</Notice><button type="button" disabled={threadLoading || sendBusy} onClick={()=>refreshConversation(selected._id,true)}>{l('تحديث المحادثة','Actualiser la conversation','Refresh conversation')}</button></section>}{selected && !thread && !threadError && <p role="status">{l('تحميل تفاصيل الطلب…','Chargement de la demande…')}</p>}
       {selected && thread && (['pending', 'responded', 'offering'].includes(selected.status) || thread.offerSubmission) && <SupplierOfferForm rfq={selected} priceCheck={priceCheck} progress={thread.offerSubmission} onBlockClose={setOfferCloseBlocked} disabled={busy || sendBusy || threadLoading || Boolean(threadError) || rejection.blocked} onReject={rejection.submit} onUpdated={() => { refresh(); refreshConversation(selected._id).catch(e => setError(e.message)); }}/>}
-      {quoteTarget && <section><p>{statusLabel(quoteTarget.status,lang)}</p>{quoteTarget.quotes?.map(q=><section key={q._id}><p>{statusLabel(q.status,lang)}</p><SourcingQuoteTerms quote={q} sourcing={quoteTarget}/></section>)}</section>}
+      {quoteTarget && <section><p>{statusLabel(quoteTarget.status,lang)}</p>
+        {merchant && <p>{quoteTarget.quantity} {quoteTarget.unit} · {quoteTarget.buyerCity}</p>}
+        {merchant && quoteTarget.notes && <p>{quoteTarget.notes}</p>}
+        {quoteMatch && <p><strong>{l('من متجرك','Dans votre boutique','In your store')}</strong> · {matchText(l,quoteMatch)}</p>}
+        {quoteTarget.quotes?.map(q=><section key={q._id}><p>{statusLabel(q.status,lang)}</p><SourcingQuoteTerms quote={q} sourcing={quoteTarget}/></section>)}</section>}
       {quoteTarget && <SourcingOfferForm sourcing={quoteTarget} supplier={profile} sessionToken={sourcingSession} onBlockClose={setSourcingCloseBlocked} onUpdated={result => {
         refresh();
         if (result.processing) setQuoteTarget(result.sourcing);

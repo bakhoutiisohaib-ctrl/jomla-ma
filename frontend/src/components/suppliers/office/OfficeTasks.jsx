@@ -1,13 +1,14 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLabels, notificationLabel } from '../../../i18n/useLabels';
 import { useTranslation } from '../../../i18n/LanguageContext';
 import { isDirectNotice } from '../../common/DirectConversation';
 import { low, useAmounts } from './useOfficeBook';
-import { nowLocal, ready, dueAt, remaining, finished, forOrder, prioritise, age } from './officeInsights';
+import { nowLocal, ready, dueAt, remaining, finished, forOrder, prioritise, age, productActivity } from './officeInsights';
+import { matchText, nextCustomer } from './opportunities';
 import { quoteStock, stockMessage } from './quoteCheck';
 import Icon from './OfficeIcon';
 
-export function useTasks({ book, requests, notices, onRequest, onNotice, open, scope }) {
+export function useTasks({ book, requests, notices, onRequest, onNotice, opportunities, onOpportunity, open, scope }) {
   const l = useLabels();
   const { lang } = useTranslation();
   const { money } = useAmounts();
@@ -32,8 +33,8 @@ export function useTasks({ book, requests, notices, onRequest, onNotice, open, s
   ];
   const rows = [];
   const catalogue = new Map((book?.products || []).map(p => [p._id,p]));
-  const add = (type,id,rank,when,icon,title,info,run,edit,cue) =>
-    rows.push({ type,id:type + ':' + id,rank,when:when || '',icon,title,info,run,edit,cue });
+  const add = (type,id,rank,when,icon,title,info,run,edit,summary,shortfall = false) =>
+    rows.push({ type,id:type + ':' + id,rank,when:when || '',icon,title,info,run,edit,summary,shortfall });
   const requestTasks = new Map();
   for (const r of book?.reminders || []) {
     const isCredit = r.target === 'credit';
@@ -67,7 +68,7 @@ export function useTasks({ book, requests, notices, onRequest, onNotice, open, s
         [r.productId?.name,r.quantity,r.productId?.unit].filter(Boolean).join(' ');
       add('orders',r._id,urgent ? 0 : elapsed > 0 ? 1 : 2,urgent ? dueAt(task) : r.createdAt,'clipboard-list',
         l('جاوب على طلب الثمن','Proposer un prix','Reply to request') + ' · ' + r.buyerName,
-        details + waited + schedule,() => onRequest(r),edit,gap);
+        details + waited + schedule,() => onRequest(r),edit,gap,Boolean(gap));
     }
     if (book && r.status === 'accepted' && !finished(book,r._id)) {
       const shipment = forOrder(book,r._id);
@@ -83,10 +84,42 @@ export function useTasks({ book, requests, notices, onRequest, onNotice, open, s
     add('messages',n._id,age(n.createdAt,now.day) > 0 ? 1 : 2,n.createdAt,'message-square-text',
       notificationLabel(n.type,lang), n['title' + (lang === 'ar' ? 'Ar' : lang === 'fr' ? 'Fr' : 'En')] || n.title,() => onNotice(n));
   }
-  for (const p of (book?.products || []).filter(low)) {
+  const activity = useMemo(() => book ? productActivity(book,[],now.day) : [],[book,now.day]);
+  const soon = new Map(activity.filter(i => i.cover > 0 && i.cover <= 3 && i.product.currency === 'MAD')
+    .map(i => [i.product._id,i]));
+  for (const p of book?.products || []) {
+    const forecast = soon.get(p._id);
+    if (!low(p) && !forecast) continue;
     const qty = remaining(p);
-    add('stock',p._id,qty ? 3 : 1,'','alert-triangle',p.name,
-      l('المتاح','Disponible','Available') + ': ' + qty + ' ' + p.unit, () => open('count',p));
+    const stock = l('المتاح','Disponible','Available') + ': ' + qty + ' ' + p.unit;
+    const days = forecast?.cover;
+    const summary = forecast && l(['','يكفي نهار تقريباً','يكفي يومين تقريباً','يكفي 3 أيام تقريباً'][days],
+      'Stock ≈ ' + days + ' j', 'About ' + days + (days === 1 ? ' day left' : ' days left'));
+    const hint = forecast ? [summary,stock,l('مبيعات آخر 7 أيام','Ventes sur 7 jours','Sold in 7 days') +
+      ' · ' + forecast.week + ' ' + p.unit].join(' · ') : stock;
+    add('stock',p._id,qty ? 3 : 1,'','alert-triangle',p.name,hint,() => open('count',p),null,summary);
+  }
+  if (opportunities && onOpportunity) {
+    const shortage = m => m.free !== null && m.free < m.request.quantity;
+    const best = [...opportunities.values()].sort((a,b) => Number(shortage(a))-Number(shortage(b)) || b.score-a.score).slice(0,3);
+    for (const match of best) {
+      const r = match.request;
+      add('orders','source-'+r._id,shortage(match) ? 5 : 3,r.createdAt,'shopping-bag',
+        l('فرصة توريد','Demande d’achat','Buying request') + ' · ' + r.productName,
+        [r.quantity + ' ' + r.unit,r.buyerCity,matchText(l,match)].filter(Boolean).join(' · '),
+        () => onOpportunity(r),null,matchText(l,match,true),shortage(match));
+    }
+  }
+  const follow = useMemo(() => book && nextCustomer(book,now.day),[book,now.day]);
+  if (follow) {
+    const { client, days, item } = follow;
+    const summary = l('آخر شراء قبل ' + days + ' يوم','Dernier achat il y a ' + days + ' j','Last order ' + days + ' days ago');
+    const note = [l('سول الزبون واش محتاج يعاود الطلب','Vérifier si le client souhaite recommander',
+      'Check whether the customer needs to reorder'),item].filter(Boolean).join(' · ').slice(0,200);
+    add('follow','inactive-'+client.id,5,client.lastPurchase,'users',
+      l('اقتراح متابعة','Suivi suggéré','Suggested follow-up') + ' · ' + client.name,
+      [summary,item].filter(Boolean).join(' · '),
+      () => open('reminder',{target:'client',targetId:client.id,name:client.name,note}),null,summary);
   }
   const ordered = prioritise(rows,preference);
   const showAll = () => {
@@ -109,7 +142,7 @@ export function FirstTask({ tasks }) {
   return <div className="mo-focus">
     <button type="button" onClick={first.run}>
       <i><Icon name={first.icon}/></i>
-      <span><strong>{first.title}</strong><small className={first.cue ? 'mo-shortfall' : undefined}>{first.cue || first.info}</small></span>
+      <span><strong>{first.title}</strong><small className={first.shortfall ? 'mo-shortfall' : undefined}>{first.summary || first.info}</small></span>
     </button>
     <button type="button" onClick={showAll}>{l('المهام','Tâches','Tasks')} ({ordered.length})</button>
   </div>;
