@@ -37,6 +37,52 @@ beforeEach(() => {
   global.fetch = jest.fn().mockResolvedValue({ ok: false, status: 401 });
 });
 afterEach(() => { global.fetch = originalFetch; });
+
+test('a single auto-selected store, step changes and undone inputs do not count as edits', () => {
+  const dirty = jest.fn();
+  const editor = list => <LanguageProvider><ProductEditor stores={list} city="الرباط" onDirtyChange={dirty}/></LanguageProvider>;
+  const view = render(editor([]));
+  view.rerender(editor(stores));
+  nameStep();
+  expect(screen.getByLabelText('المتجر')).toHaveValue('store-a');
+  expect(dirty).toHaveBeenLastCalledWith(false);
+  next();
+  const quantity = screen.getByLabelText('الحد الأدنى للطلب MOQ');
+  fireEvent.change(quantity,{target:{value:'4'}});
+  expect(dirty).toHaveBeenLastCalledWith(true);
+  fireEvent.change(quantity,{target:{value:'1'}});
+  expect(dirty).toHaveBeenLastCalledWith(false);
+  fireEvent.click(screen.getByText('إضافة شريحة'));
+  expect(dirty).toHaveBeenLastCalledWith(true);
+  fireEvent.click(screen.getByRole('button',{name:'إزالة 1'}));
+  expect(dirty).toHaveBeenLastCalledWith(false);
+});
+
+test('selecting a local photo protects it before upload and removing it releases the guard', () => {
+  const dirty = jest.fn();
+  render(<LanguageProvider><ProductEditor stores={stores} onDirtyChange={dirty}/></LanguageProvider>);
+  const file = new File(['sample'],'sample.png',{type:'image/png'});
+  fireEvent.change(screen.getByLabelText('ملف الصورة (حتى 10MB)'),{target:{files:[file]}});
+  expect(dirty).toHaveBeenLastCalledWith(true);
+  fireEvent.click(screen.getByRole('button',{name:'إزالة الرئيسية'}));
+  expect(dirty).toHaveBeenLastCalledWith(false);
+  expect(apiRequest).not.toHaveBeenCalled();
+});
+
+test('a saved product only needs a warning after a change, including removal of its cover', () => {
+  const dirty = jest.fn();
+  render(<LanguageProvider><ProductEditor stores={stores} product={completeProduct} onDirtyChange={dirty}/></LanguageProvider>);
+  expect(dirty).toHaveBeenLastCalledWith(false);
+  fireEvent.click(screen.getByRole('button',{name:'إزالة الرئيسية'}));
+  expect(dirty).toHaveBeenLastCalledWith(true);
+});
+
+test('a recovered photo draft has unsaved data before typing', () => {
+  const dirty = jest.fn();
+  render(<LanguageProvider><ProductEditor stores={stores} initialDraft={{name:'Recovered',jobId:'sample'}} onDirtyChange={dirty}/></LanguageProvider>);
+  expect(dirty).toHaveBeenLastCalledWith(true);
+});
+
 test('failed draft save preserves supplier input and does not signal success', async () => {
   apiRequest.mockRejectedValue(new Error('تعذر الحفظ'));
   const saved = jest.fn();

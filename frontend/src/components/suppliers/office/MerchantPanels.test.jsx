@@ -20,11 +20,12 @@ beforeEach(() => {
   apiRequest.mockReset();
 });
 afterEach(() => { window.crypto.randomUUID = uuid; });
-function mount(save, lang = 'ar') {
+function mount(save, lang = 'ar', loadSourcing) {
   localStorage.setItem('jomla_lang',lang);
   let data = initial;
   apiRequest.mockImplementation(async (path, options) => {
     if (path === '/suppliers/me/profile') return owner;
+    if (loadSourcing && path.startsWith('/sourcing?')) return loadSourcing(path);
     if (path === '/merchant-office') {
       if (options.method === 'POST') {
         const result = await save(options.body);
@@ -38,6 +39,97 @@ function mount(save, lang = 'ar') {
   return render(<LanguageProvider><SupplierDashboard supplier={owner} onBack={() => {}} onLogout={() => {}}/></LanguageProvider>);
 }
 const change = (label, value) => fireEvent.change(screen.getByLabelText(label),{target:{value}});
+
+
+test.each([
+  ['ar', 'فرص التوريد', 'طلبات توريد مفتوحة', 'الرسائل وطلبات الثمن'],
+  ['fr', 'Demandes d’achat', 'Demandes de sourcing ouvertes', 'Messages et demandes de prix'],
+  ['en', 'Buying requests', 'Open sourcing requests', 'Messages and quote requests']
+])('one click to buying requests, with a confirmed total and plain labels (%s)', async (lang, label, title, messages) => {
+  const { container } = mount(null, lang, async () => ({
+    data: [{ _id:'r1', productName:'Synthetic boxes', quantity:25, unit:'kg' }],
+    pagination: { total:21, pages:2 }
+  }));
+  const button = container.querySelector('.mo-quick [data-action=sourcing]');
+  await waitFor(() => expect(button).toHaveTextContent('21'));
+  expect(button).toHaveTextContent(label);
+  expect(container.querySelector('aside.mo-side')).toHaveTextContent(messages);
+  expect(container.querySelector('.mo-quick')).not.toHaveTextContent(/\b(POS|RFQs?)\b/i);
+  expect(container.querySelector('aside.mo-side')).not.toHaveTextContent(/\b(POS|RFQs?)\b/i);
+  fireEvent.click(button);
+  expect(await screen.findByRole('heading', {name:title})).toBeVisible();
+  expect(await screen.findByText('Synthetic boxes')).toBeVisible();
+  expect(container.querySelector('[data-office-tab=sourcing]')).toBeTruthy();
+  expect(apiRequest.mock.calls.some(([, options]) => options?.method === 'POST')).toBe(false);
+});
+
+test('sourcing shows the next page, then a confirmed empty state on refresh', async () => {
+  let empty = false;
+  const {container} = mount(null, 'ar', async path => ({
+    data: empty ? [] : [{ _id:'r', productName:path.endsWith('&page=2') ? 'Second request' : 'First request' }],
+    pagination:{total:empty ? 0 : 2, pages:empty ? 0 : 2}
+  }));
+  fireEvent.click(container.querySelector('.mo-quick [data-action=sourcing]'));
+  expect(await screen.findByText('First request')).toBeVisible();
+  fireEvent.click(screen.getByRole('button',{name:'التالي'}));
+  expect(await screen.findByText('Second request')).toBeVisible();
+  fireEvent.click(screen.getByRole('button',{name:'السابق'}));
+  expect(await screen.findByText('First request')).toBeVisible();
+  empty = true;
+  fireEvent.click(screen.getByRole('button',{name:'تحديث الطلبات'}));
+  expect(await screen.findByText(/ما كاين حتى طلب شراء/)).toBeVisible();
+  expect(screen.queryByText('First request')).not.toBeInTheDocument();
+});
+
+test('a failed sourcing read is never displayed as zero or an empty list', async () => {
+  let failed = true;
+  const {container} = mount(null,'ar',async () => {
+    if (failed) throw Error('Unable to read test opportunities');
+    return {data:[],pagination:{total:0,pages:0}};
+  });
+  await screen.findByText('Unable to read test opportunities');
+  const button = container.querySelector('.mo-quick [data-action=sourcing]');
+  expect(button).not.toHaveTextContent('0');
+  fireEvent.click(button);
+  await screen.findByText('تعذر تحميل الطلبات.');
+  expect(screen.queryByText(/ما كاين حتى طلب شراء/)).not.toBeInTheDocument();
+  failed = false;
+  fireEvent.click(screen.getByRole('button',{name:'تحديث الطلبات'}));
+  expect(await screen.findByText(/ما كاين حتى طلب شراء/)).toBeVisible();
+});
+
+test.each([['POS','pos'], ['rfq','rfq'], ['طلبات الشراء','sourcing']])(
+  'quick search still understands %s',async (query,tab) => {
+    const {container} = mount();
+    const input = screen.getByRole('searchbox',{name:'بحث عن منتج أو قسم'});
+    fireEvent.change(input,{target:{value:query}});
+    fireEvent.keyDown(input,{key:'Enter'});
+    expect(container.querySelector('[data-office-tab='+tab+']')).toBeTruthy();
+    await waitFor(() => expect(screen.queryByText('تحميل السجل…')).not.toBeInTheDocument());
+  });
+
+test('an untouched editor closes silently, but a real change stays protected until undone', async () => {
+  const {container} = mount();
+  const leave = () => fireEvent.click(container.querySelector('aside.mo-side nav button'));
+  const camera = () => fireEvent.click(container.querySelector('.mo-camera'));
+  camera();
+  fireEvent.click(await screen.findByRole('button',{name:'إغلاق'}));
+  leave();
+  expect(container.querySelector('.mo-camera')).toBeVisible();
+  expect(screen.queryByText('احفظ مسودتك قبل المغادرة')).not.toBeInTheDocument();
+  camera();
+  fireEvent.click(await screen.findByText('إضافة يدوية كمسودة'));
+  change('عنوان المنتج','عينة');
+  leave();
+  expect(screen.getByText('احفظ مسودتك قبل المغادرة')).toBeVisible();
+  fireEvent.click(screen.getByText('البقاء في المحرر'));
+  expect(screen.getByLabelText('عنوان المنتج')).toHaveValue('عينة');
+  change('عنوان المنتج','');
+  leave();
+  expect(await screen.findByText('منتج الاختبار')).toBeVisible();
+  expect(screen.queryByText('احفظ مسودتك قبل المغادرة')).not.toBeInTheDocument();
+  expect(apiRequest.mock.calls.some(([, options]) => ['POST','PUT'].includes(options?.method))).toBe(false);
+});
 
 test('centimes and low stock are exact, never inferred from an absent count', () => {
   expect(cents('13,09')).toBe(1309);
@@ -81,7 +173,7 @@ test('lost acknowledgement sends the original operation key, never an edited dup
   const save = jest.fn().mockRejectedValueOnce(new Error('lost')).mockResolvedValueOnce({...initial,revision:2});
   const {container} = mount(save);
   await waitFor(() => expect(container.querySelector('.mo-quick button')).not.toBeDisabled());
-  fireEvent.click(container.querySelector('.mo-quick button:last-child'));
+  fireEvent.click(screen.getByRole('button',{name:'تسجيل مصروف'}));
   change('نوع المصروف','النقل');
   change('المبلغ (درهم)','10.50');
   fireEvent.submit(container.ownerDocument.querySelector('.mo-form'));

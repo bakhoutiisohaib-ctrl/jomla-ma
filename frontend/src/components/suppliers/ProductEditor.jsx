@@ -13,7 +13,19 @@ function creationKey() {
   return Array.from(window.crypto.getRandomValues(new Uint8Array(16)), byte => byte.toString(16).padStart(2, '0')).join('');
 }
 
+// Compare only editable values. Number inputs return strings, including after undo.
+function editorValues({ form, tiers, source, license }, defaultStore) {
+  const fields = ['name', 'category', 'taxonomyPath', 'city', 'description', 'pricingMode',
+    'price', 'currency', 'unit', 'moq', 'availability'];
+  return JSON.stringify([
+    fields.map(key => String(form[key] ?? '')), form.storeId || defaultStore,
+    tiers.map(t => [t.minQty, t.maxQty, t.price].map(value => String(value ?? ''))),
+    form.imageUrl, form.images, source, license
+  ]);
+}
+
 function EditorSession({
+  onDirtyChange,
   officeChoice,
   product,
   actorId,
@@ -75,6 +87,12 @@ function EditorSession({
     saving:savingRef, recoveryPending, mounted, setError, setMessage, setApproved, setForm, source, license });
   const { busy, selectFile } = photos;
   const form = { ...details, ...photos.fields };
+  const [initial] = useState(() => ({ form, tiers, source, license }));
+  const defaultStore = stores.length === 1 ? stores[0]._id : '';
+  // A recovered job has not been saved as a product yet. Local photos have no URL.
+  const dirty = Boolean(initialDraft || photos.pending || busy || saving || recoveryPending ||
+    editorValues(initial, defaultStore) !== editorValues({ form, tiers, source, license }, defaultStore));
+  useEffect(() => { onDirtyChange?.(dirty); }, [onDirtyChange, dirty]);
   useEffect(() => {
     if (!form.storeId && stores.length === 1) setForm(f => ({
       ...f,

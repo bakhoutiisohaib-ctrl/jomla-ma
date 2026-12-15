@@ -92,33 +92,43 @@ nav.mo.mo-tabs {margin-bottom:18px}
   .atlas-supplier.merchant-office {padding-inline-start:248px}
   .mo .mo-menu {display:none}
 }
-/* Seller home: camera, store, three actions, balances, live work. */
+/* Keep the camera and the next urgent task ahead of the store totals. */
+.mo-home {gap:16px}
+.merchant-office[data-office-tab=overview] .supplier-content {padding-block:18px}
+.merchant-office .supplier-leave-warning {scroll-margin-block-start:120px;color:#422f12}
+.mo.mo-opportunities {margin-block:12px}
+.mo.mo-opportunities button {min-height:44px}
 .mo-greeting>small {border:1px solid var(--mo-line);border-radius:24px;padding:4px 12px;margin:0;font-size:11px}
-.mo .mo-camera {display:flex;width:100%;padding:20px;gap:16px;background:linear-gradient(115deg,#eaf4eb,#dcece1);
+.mo .mo-camera {display:flex;width:100%;padding:12px 18px;gap:14px;background:linear-gradient(115deg,#eaf4eb,#dcece1);
   border:1px solid #c7ddce;color:#244b36;box-shadow:0 4px 16px #2554380f;border-radius:16px}
 .mo .mo-camera:hover {border-color:#58936e;transform:translateY(-1px)}
 [data-theme=dark] .mo .mo-camera {background:linear-gradient(115deg,#132c25,#1d3e30);border-color:#315d47;color:#dbf3df}
-.mo-camera i {width:58px;height:58px;background:linear-gradient(145deg,#48795c,#28513b);color:#fff;border-radius:17px;box-shadow:0 5px 10px #28513b30,inset 0 1px 1px #ffffff45}
+.mo-camera i {width:50px;height:50px;background:linear-gradient(145deg,#48795c,#28513b);color:#fff;border-radius:17px;box-shadow:0 5px 10px #28513b30,inset 0 1px 1px #ffffff45}
 .mo-camera span {flex:1}
 .mo-camera strong {display:block;font-size:20px;line-height:28px}
 .mo-camera small {font-size:14px;color:inherit;font-weight:400;opacity:.82}
 .mo-summary {background:radial-gradient(620px circle at 12% 18%,#10b9813d,transparent 55%),
   radial-gradient(480px circle at 88% 85%,#34d39924,transparent 55%),linear-gradient(135deg,#071915 0%,#0e2f26 52%,#134235 100%);
-  color:white;border:1px solid #34d39933;border-radius:24px;padding:24px;box-shadow:0 22px 50px -16px #07191580,inset 0 1px 0 #ffffff1a}
+  color:white;border:1px solid #34d39933;border-radius:20px;padding:16px 20px;box-shadow:0 14px 32px -18px #07191566,inset 0 1px 0 #ffffff1a}
 .mo .mo-summary .mo-visit {background:#34d399;color:#062019;padding:10px 16px;border-radius:12px}
 .mo-summary small {color:#d1fae5cc}
-.mo-stats {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;border-top:1px solid #ffffff1a;margin-top:16px;padding-top:16px}
-.mo-stats button {padding:0;display:flex;flex-direction:column;gap:0;background:none;color:white;font-weight:400;text-align:center;border-radius:0}
+.mo-stats {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;border-top:1px solid #ffffff1a;margin-top:10px;padding-top:10px}
+.mo-stats button {padding:0;display:flex;flex-direction:column;gap:2px;min-height:48px;background:none;color:white;font-weight:400;text-align:center;border-radius:0}
 .mo-stats button+button {border-inline-start:1px solid #ffffff1a}
 .mo-stats button:hover {background:#ffffff09}
+.mo-stats span {display:inline-flex;align-items:center;justify-content:center;gap:6px;max-width:100%}
 .mo-stats svg {color:#6ee7b7}
-.mo-stats strong {font-size:30px;line-height:36px;margin-top:4px}
-.mo-stats small {font-size:11px;margin-top:6px;line-height:16px}
+.mo-stats strong {font-size:25px;line-height:30px}
+.mo-stats small {font-size:12px;margin:0;line-height:16px}
 .mo-quick,.mo-metrics,.mo-tiles,.mo-split {display:grid;gap:14px;grid-template-columns:repeat(3,minmax(0,1fr))}
-.mo-quick button.mo-card {justify-content:start;gap:12px;padding:16px;font-size:14px;font-weight:700}
-.mo-quick i {background:#f59e0b;color:white;width:44px;height:44px;border-radius:14px;box-shadow:inset 0 1px 1px #ffffff66,0 8px 18px -4px #10b98140}
-.mo-quick button:nth-child(2) i {background:#2563eb}
-.mo-quick button:nth-child(3) i {background:#7c3aed}
+.mo-quick {grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.mo-quick button.mo-card {justify-content:start;gap:10px;padding:12px;font-size:14px;font-weight:700;min-height:64px}
+.mo-quick button.mo-card[data-action=sourcing] {border-color:#10b98155}
+.mo-quick span,.mo-metrics span {text-wrap:balance}
+.mo-quick i {background:#f59e0b;color:white;width:40px;height:40px;border-radius:12px;box-shadow:inset 0 1px 1px #ffffff66,0 8px 18px -4px #10b98140}
+.mo-quick [data-action=quote] i {background:#2563eb}
+.mo-quick [data-action=sourcing] i {background:#047857}
+.mo-quick [data-action=expense] i {background:#7c3aed}
 .mo-quick small {margin:0;font-size:11px;font-weight:500}
 .mo-metrics {gap:16px;grid-template-columns:repeat(4,minmax(0,1fr))}
 .mo-metrics button.mo-card {display:flex;flex-direction:column;align-items:stretch;justify-content:start;gap:12px}
@@ -129,6 +139,10 @@ nav.mo.mo-tabs {margin-bottom:18px}
 .mo-metrics button:nth-child(4) i {background:#ede9fe;color:#6d28d9}
 .mo-metrics strong {font-size:22px;line-height:1.3}
 .mo-metrics small {font-weight:400;margin:0}
+.mo-home .mo-metrics {gap:12px}
+.mo-home .mo-metrics button.mo-card {gap:6px;padding:14px}
+.mo-home .mo-metrics strong {font-size:20px}
+.mo-home .mo-metrics i {width:28px;height:28px;border-radius:10px}
 .mo-split {grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:20px;align-items:start}
 .mo-split .mo-flex {margin-bottom:16px}
 .mo-tiles {grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
@@ -157,46 +171,79 @@ nav.mo.mo-tabs {margin-bottom:18px}
 [data-theme=dark] .mo-page .mo-form {--mo-paper:#111822;--mo-bg:#090d12;--mo-ink:#f1f5f9;--mo-line:#ffffff2b;--mo-muted:#acbacb}
 .merchant-office[data-theme=dark] .supplier-content>.panel {color:#18342d}
 @media(max-width:1279px) {.mo-metrics {grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:1140px) {
+  .mo-home .mo-metrics {grid-template-columns:repeat(4,minmax(0,1fr))}
+}
 @media(max-width:1023px) {
   aside.mo-side {display:none}
   .mo-split {grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:820px) {
+  .mo-quick {grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(max-width:760px) {
   .mo-account span {display:none}
   .mo-tools {gap:8px}
 }
 @media(max-width:639px) {
-  .mo-header {padding:12px 16px}
+  .mo-header {padding:8px 12px}
+  .mo-header .mo-short,.mo-account>button {min-height:40px;width:40px}
+  .mo-header .mo-account>button {justify-content:center}
+  .mo-drawer nav button {min-height:44px}
   .atlas-supplier.merchant-office .supplier-content {padding:16px}
   .mo h1 {font-size:20px;line-height:28px}
-  .mo .mo-camera {padding:16px}
-  .mo-camera strong {font-size:18px}
-  .mo-camera small {font-size:12px}
-  .mo-summary {padding:20px}
-  .mo-stats strong {font-size:24px;line-height:32px}
-  .mo-quick {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .atlas-supplier.merchant-office[data-office-tab=overview] .supplier-content {padding:12px}
+  .mo-home {gap:12px}
+  .mo .mo-camera {padding:10px 12px;gap:10px}
+  .mo-camera strong {font-size:17px;line-height:23px}
+  .mo-camera small {font-size:12px;margin:0}
+  .mo-camera i {width:44px;height:44px;border-radius:13px}
+  .mo-camera i svg {width:24px;height:24px}
+  .mo-summary {padding:12px;border-radius:17px}
+  .mo-summary .mo-flex {gap:6px;flex-wrap:nowrap}
+  .mo-summary h2 {font-size:14px;line-height:19px}
+  .mo-summary .mo-flex small {margin:0}
+  .mo .mo-summary .mo-visit {flex-shrink:0;max-width:48%;min-height:44px;gap:5px;padding:8px 10px}
+  .mo-stats {gap:0;margin-top:8px;padding-top:8px}
+  .mo-stats button {padding-inline:3px;justify-content:flex-start}
+  .mo-stats strong {font-size:21px;line-height:26px}
+  .mo-stats svg {width:16px;height:16px}
+  .mo-stats small {font-size:11px;text-wrap:balance}
+  .mo-home .mo-metrics,.mo-quick {gap:8px}
+  .mo-quick button.mo-card {padding:9px;gap:8px;font-size:13px;min-height:60px}
+  .mo-quick i {width:36px;height:36px}
+  .mo-quick i svg {width:19px;height:19px}
   .mo-metrics {grid-template-columns:minmax(0,1fr)}
+  .mo-home .mo-metrics {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .mo-home .mo-metrics button.mo-card {padding:10px;gap:4px}
+  .mo-home .mo-metrics strong {font-size:17px;line-height:1.4}
+  .mo-home .mo-metrics small {font-size:11px}
+  .mo-home .mo-metrics i {height:24px;width:24px;border-radius:8px}
+  .mo-home .mo-split {gap:12px}
   .mo-greeting {flex-wrap:nowrap}
   .mo-greeting>small {max-width:37%;text-align:center}
   .mo-line button {min-height:42px}
   .mo-form .mo-primary {width:100%}
 }
 @media(max-width:480px) {
-  .mo-header {flex-wrap:wrap;gap:8px}
+  .mo-header {flex-wrap:wrap;gap:5px}
+  .mo-header .mo-tools {width:100%;justify-content:space-between;gap:4px}
   .mo-search-area {max-width:none;flex-basis:100%}
-  .mo-camera i {width:50px;height:50px}
-  .mo-camera svg:first-child {width:28px;height:28px}
   .mo-account .mo-popup {inset-inline-end:0}
-  .mo-quick button.mo-card {padding:12px;gap:9px;font-size:13px}
 }
 @media(max-width:370px) {
   .mo .mo-card {padding:14px}
-  .mo .mo-summary .mo-visit {padding:9px 11px}
-  .mo-summary {padding:16px}
-  .mo-quick button.mo-card {padding:10px;font-size:12px}
-  .mo-quick i {width:38px;height:38px}
-  .mo .mo-camera {gap:12px}
+  .mo .mo-summary .mo-visit {padding:7px}
+  .mo-summary {padding:10px}
+  .mo-quick button.mo-card {padding:8px;gap:6px}
+  .mo-quick i {width:30px;height:32px;border-radius:10px}
+  .mo-home .mo-metrics button.mo-card {padding:8px}
+  .mo .mo-camera {gap:9px}
+  .mo-home .mo-greeting h1 {font-size:17px;line-height:24px}
   .mo-greeting>small {padding:4px 8px}
+  .mo-home .mo-greeting div small {display:none}
+  .mo-home {gap:10px}
+  .mo-quick button.mo-card {padding-inline:6px}
 }
 @media print {
   body:has(.mo-receipt)>:not(.atlas-trade-backdrop),.atlas-trade-backdrop:has(.mo-receipt) :is(.trade-dialog-header,.mo-tabs) {display:none!important}
@@ -279,7 +326,7 @@ nav.mo.mo-tabs {margin-bottom:18px}
 .mo-form label.mo-confirm {display:flex;gap:9px;align-items:center}
 .mo-form .mo-confirm input[type=checkbox] {width:20px;min-height:20px;height:20px;flex:none;accent-color:#047857}
 @media(max-width:640px) {
-  .mo-focus {padding:8px 10px;gap:6px;margin-block:-6px}
+  .mo-focus {padding:8px 10px;gap:6px;margin-block:0}
   .mo-focus>button:first-child {gap:8px}
   .mo-focus>button:last-child {padding:8px;font-size:12px}
   .mo-focus i {width:32px;height:34px}

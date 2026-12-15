@@ -50,16 +50,17 @@ export default function OfficeFrame({ profile, tab, tabs, onTab, onLogout, unrea
   const [query, setQuery] = useState('');
   const term = query.trim().toLocaleLowerCase();
   const go = id => {
-    drawer.current?.close();
+    if (drawer.current?.open) drawer.current.close();
     setQuery('');
     setAccount(false);
     onTab(id);
   };
   const labels = Object.fromEntries(tabs.filter(row => row[2]));
   const navLabels = { ...labels, overview: l('الرئيسية','Accueil','Home'), organization: l('الإعدادات','Paramètres','Settings'),
-    direct: l('الرسائل و RFQ','Messages et RFQ','Messages and RFQs') };
+    direct: l('الرسائل وطلبات الثمن','Messages et demandes de prix','Messages and quote requests') };
+  const aliases = { pos: 'POS', rfq: 'RFQ', sourcing: l('طلبات الشراء','Opportunités de sourcing','Sourcing opportunities') };
   const matches = term ? [
-    ...Object.keys(labels).filter(id => (labels[id] + ' ' + navLabels[id]).toLocaleLowerCase().includes(term))
+    ...Object.keys(labels).filter(id => [labels[id], navLabels[id], aliases[id]].join(' ').toLocaleLowerCase().includes(term))
       .map(id => [id, labels[id], () => go(id)]),
     ...(book?.products || []).filter(p => p.name?.toLocaleLowerCase().includes(term))
       .map(p => [p._id, p.name, () => { onSearch(p.name); go('stock'); }])
@@ -75,7 +76,7 @@ export default function OfficeFrame({ profile, tab, tabs, onTab, onLogout, unrea
       const selected = sectionKeys(row).includes(tab);
       return <button type="button" key={id} onClick={() => go(id)} aria-pressed={selected}>
         <Icon name={icon}/><span>{navLabels[id]}</span>
-        {id === 'pos' ? <em>POS</em> : id === 'stock' && alerts > 0 ? <em className="mo-warn">{alerts}</em> : selected ? <i/> : null}
+        {id === 'stock' && alerts > 0 ? <em className="mo-warn">{alerts}</em> : selected ? <i/> : null}
       </button>;
     })}</nav>
     <footer><StoreLink compact stores={stores} onTab={go}/></footer>

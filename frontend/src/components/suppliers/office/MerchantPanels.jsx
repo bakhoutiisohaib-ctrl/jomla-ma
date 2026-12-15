@@ -206,7 +206,7 @@ export default function MerchantPanels({ tab, tabs, office, profile, onTab, sear
     {failed && <p className="mo mo-error" role="alert">{l('تعذّر تحميل السجل.','Registre indisponible.','Register unavailable.')}
       <button type="button" onClick={retry}>{l('إعادة المحاولة','Réessayer','Retry')}</button></p>}
     {!book && !failed && <p role="status">{l('تحميل السجل…','Chargement…','Loading register…')}</p>}
-    {tab === 'overview' ? <OfficeHome {...shared}/> : book && <div className="mo mo-page">
+    {tab === 'overview' ? <OfficeHome {...shared} sourcingLabel={tabs.find(([id,,allowed]) => id === 'sourcing' && allowed)?.[1]}/> : book && <div className="mo mo-page">
       <div className="mo-flex"><h1>{tabs.find(row => row[0] === tab)?.[1]}</h1>
         {tab === 'pos' && <button type="button" onClick={() => onTab('stock')}>{l('المخزون','Stock','Stock')}</button>}</div>
       {tab === 'stock' && <Stock {...shared} search={search} onSearch={onSearch}/>}

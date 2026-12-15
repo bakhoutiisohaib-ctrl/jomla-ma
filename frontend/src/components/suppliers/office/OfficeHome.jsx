@@ -7,16 +7,22 @@ import { low, published, useAmounts, cents } from './useOfficeBook';
 import { StoreLink } from './OfficeFrame';
 import Icon from './OfficeIcon';
 
-export function QuickActions({ onTab, open, ready }) {
+export function QuickActions({ onTab, open, ready, sourcingLabel, sourcingTotal }) {
   const l = useLabels();
-  return <div className="mo-quick">{[
-    ['pos', 'scan-line', l('البيع السريع','Vente rapide','Quick sale'), 'POS'],
-    ['quote', 'file-text', l('عرض ثمن','Devis','Quotation'), 'Devis'],
-    ['expense', 'wallet', l('تسجيل مصروف','Ajouter une dépense','Record expense'), '']
-  ].map(([key,icon,label,sub]) => <button type="button" key={key} className="mo-card" disabled={!ready}
-    onClick={() => key === 'pos' ? onTab('pos') : open(key)}>
-    <i><Icon name={icon} size={21}/></i><span>{label}{sub && sub !== label && <small>{sub}</small>}</span>
-  </button>)}</div>;
+  const requests = l('طلبات شراء مفتوحة','Ouvertes','Open');
+  const actions = [
+    ['pos', 'scan-line', l('البيع السريع','Vente rapide','Quick sale'), () => onTab('pos')],
+    ['quote', 'file-text', l('عرض ثمن','Devis','Quotation'), () => open('quote')],
+    ['expense', 'wallet', l('تسجيل مصروف','Ajouter une dépense','Record expense'), () => open('expense')]
+  ];
+  if (sourcingLabel) actions.splice(2, 0, ['sourcing', 'shopping-bag', sourcingLabel, () => onTab('sourcing')]);
+  return <div className="mo-quick">{actions.map(([key,icon,label,run]) =>
+    <button type="button" key={key} data-action={key} className="mo-card" onClick={run}
+      disabled={key !== 'sourcing' && !ready}>
+      <i><Icon name={icon} size={21}/></i>
+      <span>{label}{key === 'sourcing' && <small>{requests}{sourcingTotal != null && <> · <bdi>{sourcingTotal}</bdi></>}</small>}</span>
+    </button>
+  )}</div>;
 }
 
 export function OfficeMetrics({ book, onTab }) {
@@ -65,7 +71,7 @@ export function ProductTile({ product: p, onClick }) {
   </button>;
 }
 
-export default function OfficeHome({ book, stores, loaded, requests, notices, onTab, open, ...actions }) {
+export default function OfficeHome({ book, stores, loaded, requests, notices, onTab, open, sourcingLabel, sourcingTotal, ...actions }) {
   const l = useLabels();
   const tasks = useTasks({ book, requests, notices, open, ...actions });
   const products = book?.products.filter(published);
@@ -75,7 +81,7 @@ export default function OfficeHome({ book, stores, loaded, requests, notices, on
     ['products','box',products?.length,l('منتجات منشورة','Produits publiés','Published products')],
     ['rfq','clipboard-list',loaded.rfq ? pending.length : null,l('في انتظار ردك','À traiter','Awaiting reply')]
   ];
-  return <div className="mo mo-page">
+  return <div className="mo mo-page mo-home">
     <div className="mo-flex mo-greeting"><div><h1>{l('مرحبا بيك في متجرك','Bienvenue dans votre boutique','Welcome to your store')}</h1>
       <small>{l('مكتبك التجاري اليومي','Votre bureau au quotidien','Your daily workspace')}</small></div>
       <small>{l('معاينة محلية مؤقتة','Aperçu local temporaire','Temporary local preview')}</small></div>
@@ -87,9 +93,9 @@ export default function OfficeHome({ book, stores, loaded, requests, notices, on
       <div className="mo-flex"><div><h2>{l('متجري على Jomla.ma','Ma boutique sur Jomla.ma','My store on Jomla.ma')}</h2>
         <small>{l('ملخص المتجر','Aperçu de la boutique','Store overview')}</small></div><StoreLink stores={stores} onTab={onTab}/></div>
       <div className="mo-stats">{stats.map(([id,icon,value,name]) => <button key={icon} type="button" onClick={() => onTab(id)}>
-        <Icon name={icon} size={20}/><strong>{value ?? '—'}</strong><small>{name}</small></button>)}</div>
+        <span><Icon name={icon} size={20}/><strong>{value ?? '—'}</strong></span><small>{name}</small></button>)}</div>
     </section>
-    <QuickActions onTab={onTab} open={open} ready={!!book}/>
+    <QuickActions onTab={onTab} open={open} ready={!!book} sourcingLabel={sourcingLabel} sourcingTotal={sourcingTotal}/>
     <OfficeMetrics book={book} onTab={onTab}/>
     <div className="mo-split">
       <TaskList tasks={tasks} complete={book && loaded.rfq && loaded.notifications}/>
