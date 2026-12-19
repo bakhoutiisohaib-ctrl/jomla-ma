@@ -213,3 +213,27 @@ test('private fulfilment reserves accepted units, releases or delivers exactly o
   expect(state.shipments).toEqual([])
   expect(state.totals.sales).toBe(25000)
 })
+
+test('the owner gets a private 503 on a damaged or missing small register and cannot overwrite it', async () => {
+  const first = randomUUID()
+  await post(0, { key: first, kind: 'expense', value: 250, name: 'تجربة' }).expect(200)
+  const heads = mongoose.connection.db.collection('merchant_registers')
+  const head = await heads.findOne({ 'events.id': first })
+  const stopped = async () => {
+    const reply = await read().expect(503)
+    expect(reply.headers['cache-control']).toMatch(/no-store/)
+    expect(reply.body.code).toBe('REGISTER_INTEGRITY')
+    expect(reply.body).not.toHaveProperty('journal')
+    await post(0, count()).expect(503)
+    await post(1, count()).expect(503)
+    await read('otherSupplier').expect(200)
+    await read('staff').expect(403)
+  }
+  await heads.updateOne({ _id: head._id }, { $inc: { 'events.0.value': 1 } })
+  await stopped()
+  await heads.deleteOne({ _id: head._id })
+  await stopped()
+  expect(await heads.findOne({ _id: head._id })).toBeNull()
+  await heads.insertOne(head)
+  expect((await read().expect(200)).body.totals.expenses).toBe(250)
+})

@@ -8,7 +8,8 @@ const { resolve } = require('./tradeConfirmation')
 const { agreementHash } = require('./commercialAgreement')
 const { stockBalance, transitionStock } = require('../utils/inventoryQuantities')
 
-// One atomic journal per owner and organisation for the isolated office.
+const { journal, checkJournals } = require('./merchantJournal')
+
 // A count is an explicit merchant entry. Never infer it from MOQ or public availability.
 function fail(code, status = 400) {
   throw Object.assign(new Error(code), { status, code })
@@ -355,8 +356,7 @@ function register(actor) {
   if (actor?.role !== 'supplier' || actor.ownerId !== actor.id) fail('FORBIDDEN', 403)
   const owner = actor.id
   const scope = owner + ':' + (actor.organizationId || 'personal')
-  const collection = mongoose.connection.collection('merchant_registers')
-  const load = async () => (await collection.findOne({ _id: scope }))?.events || []
+  const store = journal(mongoose.connection.db, scope)
 
   async function save(input) {
     if (!input || typeof input.key !== 'string' || !/^[a-f0-9-]{36}$/i.test(input.key) ||
@@ -364,30 +364,29 @@ function register(actor) {
     const raw = JSON.stringify(input)
     if (Buffer.byteLength(raw) > 32768) fail('INVALID_ACTION')
     const digest = createHash('sha256').update(raw).digest('hex')
-    const events = await load()
+    const snapshot = await store.load()
+    const { events } = snapshot
     const replay = events.find(row => row.id === input.key)
     if (replay) {
       if (replay.digest !== digest) fail('CONFLICT', 409)
+      if (snapshot.head.format === 2) await store.confirm(snapshot)
       return { id: replay.id, replay: true }
     }
     if (input.revision !== events.length) fail('CONFLICT', 409)
     const data = await entry(owner, input, readBook(events), input.key)
     const record = { ...data, kind: input.kind, id: input.key, number: events.length + 1, date: new Date().toISOString(), digest }
-    // Check the new balances and document budget before the single journal append.
-    const next = [...events, record]
-    readBook(next)
-    if (mongoose.mongo.BSON.calculateObjectSize({ events: next }) > 10 * 1024 * 1024) fail('BOOK_FULL', 409)
-    try {
-      const result = await collection.updateOne({ _id: scope, revision: events.length },
-        { $inc: { revision: 1 }, $push: { events: record } },
-        { upsert: !events.length, writeConcern: { w: 1, j: true } })
-      if (result.modifiedCount || result.upsertedCount) return { id: record.id, replay: false }
-    } catch (error) {
-      if (error.code !== 11000) throw error
+    readBook(events.concat(record))
+    if (await store.append(snapshot, record)) {
+      await store.confirm(snapshot, record)
+      return { id: record.id, replay: false }
     }
-    if ((await load()).some(row => row.id === input.key && row.digest === digest)) return { id: input.key, replay: true }
+    const current = await store.load()
+    if (current.events.some(row => row.id === input.key && row.digest === digest)) {
+      await store.confirm(current)
+      return { id: input.key, replay: true }
+    }
     fail('CONFLICT', 409)
   }
-  return { read: async () => view(owner, await load()), save }
+  return { read: async () => view(owner, (await store.load()).events), save }
 }
-module.exports = { register }
+module.exports = { register, verifyRegisters: db => checkJournals(db, readBook) }

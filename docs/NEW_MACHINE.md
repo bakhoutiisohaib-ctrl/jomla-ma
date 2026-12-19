@@ -141,3 +141,19 @@ npm run build
 ## Full backend regression prerequisites (2026-11-27)
 
 The full Windows regression uses a clean isolated development worktree, disposable MongoDB and media/log directories, and synthetic credentials. Before running the full suite, prepare a fresh private R41_OUTPUT/results directory, the ignored reports/phase-r2-evidence directory, and a reviewed local copy of the historical reports/phase3-cost-model.json input. Do not retrieve production data or invent a cost model to satisfy the offline blueprint check. See the [tested regression setup, results and limits](v49-full-backend-2026-11-27.md). These local inputs and raw test evidence are not part of public Git; the full initial run required four suite rechecks. Do not claim deployment readiness from structural checks.
+
+## حفظ سجل مكتب البائع محلياً على المنفذ 5059
+
+استعمل ملفات الواجهة نفسها التي بُنيت لمعاينة 5058. من مجلد `backend` شغّل
+`node scripts/preview-isolated.js --office sales` وافتح
+[صفحة البائع المحلية](http://127.0.0.1:5059/supplier) بحساب المالك التجريبي.
+يحتفظ هذا الوضع بالسجل والصور في مجلد `.jomla-synthetic-office` داخل مجلد
+المستخدم. استعمل بيانات وهمية فقط. أوقف المعاينة عبر Ctrl+C وانتظر انتهاء
+النسخ قبل إغلاق النافذة. أعد تشغيل الاسم نفسه وسجّل الدخول من جديد للمتابعة.
+
+لأخذ نسخة يدوية بعد الإيقاف شغّل `node scripts/office-local.js backup sales manual`.
+لاسترجاعها باسم جديد شغّل `node scripts/office-local.js restore manual restored`.
+افتح النسخة عبر `node scripts/preview-isolated.js --office restored` وقارن
+الأرصدة والصور بالأصل. اختر اسماً جديداً إذا كان اسم النسخة أو الوجهة مستعملاً.
+النسخ على القرص نفسه وغير مشفرة. جُرّبت الأوامر على حاسوب التطوير ببيانات
+معزولة. راجع [دليل الحفظ والاختبارات](SELLER_REGISTER_LOCAL.md) للتفاصيل.
