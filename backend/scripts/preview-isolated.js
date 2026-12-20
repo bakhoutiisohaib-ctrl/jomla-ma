@@ -22,6 +22,7 @@ const mongoose = require('mongoose')
 const bcrypt = require('bcryptjs')
 const sharp = require('sharp')
 const { MongoMemoryServer } = require('mongodb-memory-server')
+const { prepareSourcing, mountPages } = require('./previewSupport')
 const app = require('../server')
 const Supplier = require('../models/Supplier')
 const Organization = require('../models/Organization')
@@ -84,6 +85,8 @@ async function main() {
   } else {
     baseline = await storage.inspect(mongoose.connection.db)
   }
+  // Only after validating any reused synthetic profile, before the worker and listener.
+  await prepareSourcing(database, mongoose.connection.name)
   const session = persistent && await storage.beginSession(profile, database)
   if (session?.recovered?.archive) console.log('SYNTHETIC_OFFICE_RECOVERED_BACKUP', JSON.stringify(session.recovered))
   const { createWorker } = require('../services/jobQueue')
@@ -96,9 +99,7 @@ async function main() {
   const studioBuild = path.resolve(__dirname, '../../.local/seller-media-build')
   const build = studio && fs.existsSync(path.join(studioBuild, 'index.html')) ? studioBuild
     : path.resolve(__dirname, separateBuild ? '../../.local/seller-flow-build' : '../../frontend/build')
-  // A direct supplier link can send a signed-out visitor to /login.
-  web.get(['/', '/supplier', '/login'], (_req, res) => res.sendFile('index.html', { root: build }))
-  web.use(express.static(build))
+  mountPages(web, build)
   web.use(app)
   const server = web.listen(port, '127.0.0.1')
   await require('node:events').once(server, 'listening')

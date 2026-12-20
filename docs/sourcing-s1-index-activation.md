@@ -19,8 +19,9 @@ different name, key order/direction or partial filter. An operator must review
 a collection with a different default collation separately before provisioning.
 
 The definition lives in `backend/services/sourcingCreationIndex.js`, deliberately
-outside Mongoose's automatic schema index registration. Neither startup nor the
-create/lookup endpoint creates this index. There is no `syncIndexes`, migration,
+outside Mongoose's automatic schema index registration. Neither production startup nor the
+create/lookup endpoint creates this index. The isolated preview alone prepares
+its own synthetic MongoDB before listening. See the [preview checks](PREVIEW_ROUTE_AND_SOURCING_CHECKS.md). There is no `syncIndexes`, migration,
 backfill or automatic removal/replacement of existing indexes.
 
 ## Activation after separate operational approval
