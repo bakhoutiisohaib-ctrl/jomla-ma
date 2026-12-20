@@ -725,3 +725,22 @@ React في `frontend/`، وExpress/Mongoose في `backend/`. تتضمن النس
 2026-12-20 - Corrective checkpoint from 24d967d. Aligned seller time windows, full-day waiting, constrained Arabic request matches and the buyer quote dialog. The historical public pilot example now works in clean exports and the private model stays ignored. Frontend 819/819, optimized build, 68/68 Windows backend cases and 14/14 Linux broker cases passed. Verified six on-device API checks and restored encrypted synthetic data via a separate phone. The actual seller and buyer touch journeys, camera, final visual acceptance, provider acceptance and production recovery remain open. See [checks and limitations](V49_GROUPED_SUPPLIER_OFFICE_CHECKPOINT.md#2026-12-20-corrective-checkpoint). No deployment.
 
 2026-12-20 - Preview links and sourcing checkpoint. Direct page navigation and reloads now return the app for supported routes. Startup prepares the sourcing index only on its own synthetic MongoDB. Optimized build, 105 targeted tests, 16 browser navigation checks, persistent replay and 840 measured local reads passed. See [results and limits](PREVIEW_ROUTE_AND_SOURCING_CHECKS.md). Production, physical touch and camera acceptance remain open. No UI redesign or release.
+
+## 2026-12-20 | Mobile catalogue and initial quote checkpoint
+
+Starting point `cd9e7451972fc70a443d3455c56307cc48fb2e93`. Reopened V4.9 and verified archive / index SHA-256 prefixes `5125a431b05c` / `927901518b55`. The requested mobile layout intentionally moves products above the reference position (1140 px at 390 x 844). At up to 600 px the introduction omits secondary copy and the supplier explainer, retaining the supplier and app actions, artwork and disclosure. Short or narrow screens also get horizontal category tiles and a visually hidden catalogue heading when the count repeats in the filter row. No product card, desktop, data or authorization logic changed.
+
+First card top in CSS pixels at scroll zero, Arabic, isolated single-product fixture, headless Chromium 157. The baseline build was sampled at widths 320, 360, 390 and 1440. Rechecked the standard sizes by disabling only the two new home media blocks in memory.
+
+| Viewport | Before | After | Bottom nav starts |
+| --- | ---: | ---: | ---: |
+| 320 x 720 | 1129 | 534 | 661 |
+| 360 x 800 | 1108 | 524 | 741 |
+| 390 x 844 | 1026 | 593 | 785 |
+| 1440 x 1000 | 903 | 903 | n/a |
+
+Arabic, French and English passed for page width and first-card visibility on the three mobile sizes, also at 320 x 640 and 360 x 740. Only part of the card fits on short screens. Desktop screenshot bytes matched in all three languages. Checked the app notice, supplier registration entry, category scrolling and filters. A 17 px overflow in an intermediate build was corrected by reserving the arrow margins inside the rail width.
+
+Initial Arabic quote at 320 x 720 with a saved contact measured 288 x 513.5, previously 288 x 576, reference 288 x 514.67 with different content. Two primary and three expandable fields remain. All three languages passed opening and reaching submit with details expanded at 320 x 568. A 12-unit quote returned 201 and one matching supplier record. Separate sourcing request also returned 201 and appeared for the supplier. Eight preview links opened and reloaded successfully.
+
+Optimized build passed. Frontend 819/819 across 64 suites during the change, followed by 53/53 across six targeted suites after the rail fix. Private synthetic evidence retained locally. Actual phone, camera, broader visual acceptance and production remain open. No deployment.

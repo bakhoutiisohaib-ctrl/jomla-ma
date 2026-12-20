@@ -295,3 +295,54 @@ html[lang=ar] .atlas-app-coming-dialog{font-family:"Jomla V49 Plex","Jomla V49 I
 .atlas-app-coming-dialog *{font-family:inherit}
 
 .atlas-app-coming-dialog .trade-dialog-header button::before{content:'';position:absolute;inset:-1px}
+
+/* Keep the two home actions beside the illustration and the catalogue in reach. */
+@media (max-width:600px) {
+  .atlas-public[data-page=home] .atlas-home-intro { margin-top:8px; }
+  .atlas-public .atlas-home-story { grid-template-columns:minmax(0,1fr) 30%; min-height:0; }
+  .atlas-public .atlas-home-copy { padding:10px; }
+  .atlas-public .atlas-home-copy h1 { margin:0 0 8px; font-size:clamp(17px,5vw,21px); line-height:1.35; }
+  .atlas-public .atlas-home-scene { min-height:0; }
+  .atlas-public .atlas-home-scene figcaption { inset-inline:4px; bottom:4px; padding:2px; text-align:center; }
+  .atlas-public .atlas-home-copy p,
+  .atlas-public .atlas-home-note,
+  .atlas-public .atlas-home-supplier,
+  .atlas-public .atlas-home-actions .atlas-home-platforms { display:none; }
+  .atlas-public .atlas-home-actions { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:5px; }
+  .atlas-public .atlas-home-actions :is(.atlas-home-app,.atlas-home-supplier-cta) {
+    min-height:44px; font-size:11px; line-height:1.35; padding:5px; justify-content:center;
+  }
+
+  .atlas-public[data-page=home] #market-main { padding-top:8px; }
+  .atlas-public[data-page=home] #market-main>.atlas-reference-types { padding:6px 8px; margin-bottom:6px; }
+  .atlas-public[data-page=home] .atlas-reference-types .atlas-business-heading { margin-bottom:2px; }
+  .atlas-public[data-page=home] .atlas-reference-types .atlas-business-heading small { display:none; }
+  .atlas-public[data-page=home] .atlas-reference-types .atlas-business-heading h2 { font-size:14px; }
+  .atlas-public[data-page=home] .atlas-reference-types .atlas-types-grid { padding-bottom:2px; }
+  .atlas-public[data-page=home] .atlas-reference-types .atlas-types-grid button { padding-block:4px; }
+  .atlas-public[data-page=home] .atlas-reference-types .atlas-types-note { margin-top:2px; line-height:1.4; }
+  .atlas-public[data-page=home] #market-main>.atlas-reference-rail { margin-block:6px; }
+  .atlas-public[data-page=home] .atlas-reference-rail .atlas-taxonomy-head { margin-bottom:2px; }
+  .atlas-public[data-page=home] .atlas-reference-rail .atlas-taxonomy-rail { width:calc(100% - 56px); margin-inline:28px; padding-inline:2px; scroll-padding-inline:2px; }
+  .atlas-public[data-page=home] .atlas-reference-rail .atlas-taxonomy-rail>button { height:auto; min-height:74px; gap:4px; }
+  .atlas-public[data-page=home] .atlas-reference-rail .atlas-sector-art { width:30px; height:30px; flex-basis:30px; }
+  .atlas-public[data-page=home] .atlas-reference-rail .atlas-sector-art svg { width:22px; height:22px; }
+  .atlas-public[data-page=home] #market-main>.atlas-reference-catalog-head { margin-block:6px 4px; }
+  .atlas-public[data-page=home] #market-main>.atlas-reference-filters { margin-bottom:4px; padding-block:4px; }
+}
+@media (max-width:360px), (max-width:600px) and (max-height:720px) {
+  /* The filter row already shows the count. Keep the heading for assistive technology. */
+  .atlas-public[data-page=home] #market-main>.atlas-reference-catalog-head:has(small) {
+    position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); margin:0;
+  }
+  .atlas-public[data-page=home] .atlas-reference-rail .atlas-taxonomy-rail>button {
+    flex:0 0 132px; flex-direction:row; min-height:46px; padding:5px 7px; text-align:start;
+  }
+  .atlas-public[data-page=home] .atlas-reference-rail .atlas-taxonomy-rail>button[aria-pressed=true]::after {
+    top:1px; inset-inline-end:auto; inset-inline-start:1px; width:15px; height:15px;
+  }
+  .atlas-public[data-page=home] .atlas-reference-rail .atlas-taxonomy-head h2 { font-size:14px; }
+  .atlas-public[data-page=home] .atlas-reference-types .atlas-types-grid button { flex-basis:148px; }
+  .atlas-public .atlas-home-copy { padding:8px; }
+  .atlas-public .atlas-home-actions .atlas-home-download { display:none; }
+}

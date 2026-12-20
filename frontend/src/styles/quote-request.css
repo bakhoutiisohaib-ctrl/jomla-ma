@@ -67,3 +67,11 @@ html[lang=ar] .atlas-quote-request-dialog.atlas-trade-dialog {
 .atlas-quote-request-dialog .qr-note {margin:6px 0 14px;background:#fff3cd;color:#654d12;border:1px solid #ebdfba;border-radius:8px;font-size:12px;padding:10px 12px;}
 .atlas-quote-request-dialog button.primary {background:#2f5a43;border:1px solid #2f5a43;padding:11px 17px;border-radius:8px;font:inherit;font-weight:750;max-width:100%;white-space:normal;}
 .atlas-quote-request-dialog button.primary:disabled {opacity:.65;cursor:wait;}
+
+@media (max-width:480px) {
+  .atlas-trade-dialog.atlas-quote-request-dialog { padding-block:16px; }
+  .atlas-quote-request-dialog .trade-dialog-header h2 { font-size:20px; line-height:1.45; margin-bottom:8px; }
+  .atlas-quote-request-dialog .qr-product { margin-bottom:8px; }
+  .atlas-quote-request-dialog fieldset { gap:9px; }
+  .atlas-quote-request-dialog .qr-note { padding-block:7px; margin:4px 0 10px; }
+}
