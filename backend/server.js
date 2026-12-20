@@ -43,7 +43,7 @@ app.get('/health/live', (_req, res) => res.json({ status: 'ok' }))
 app.get('/health/ready', async (_req, res) => {
   if (mongoose.connection.readyState !== 1) return res.status(503).json({ status: 'unavailable' })
   try {
-    await mongoose.connection.db.command({ ping: 1 }, { timeoutMS: 2000 })
+    await mongoose.connection.db.command({ ping: 1 }, { signal: AbortSignal.timeout(2000) })
     res.json({ status: 'ready' })
   } catch {
     res.status(503).json({ status: 'unavailable' })

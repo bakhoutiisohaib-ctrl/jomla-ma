@@ -1,3 +1,4 @@
+import QuoteBreakdown from './QuoteBreakdown';
 import { categoryLabel } from '../../i18n/categoryLabel';
 import { useTranslation } from '../../i18n/LanguageContext';
 import { useLabels, formatMoney } from '../../i18n/useLabels';
@@ -23,6 +24,7 @@ export default function CommercialAgreement({ rfq, onRetry, busy = false }) {
       <p>{agreement.product.description}</p>
       <p>{l('المورد', 'Fournisseur')}: {agreement.supplier.name} · {l('المشتري', 'Acheteur')}: {agreement.buyer.name}</p>
       <p>{l('الكمية', 'Quantité')}: {agreement.quantity} {agreement.unit}</p>
+      <QuoteBreakdown offer={agreement}/>
       <p>{l('سعر الوحدة', 'Prix unitaire')}: {formatMoney(agreement.unitPrice, agreement.currency, lang)} · {l('الإجمالي', 'Total')}: {formatMoney(agreement.totalPrice, agreement.currency, lang)}</p>
       <p>{l('العملة', 'Devise')}: {agreement.currency} · {l('التسليم بالأيام', 'Délai en jours')}: {agreement.deliveryDays}</p>
       <p>{l('شروط الدفع', 'Conditions de paiement')}: {agreement.paymentTerms || l('لم يحدد المورد', 'Non précisé')}</p>

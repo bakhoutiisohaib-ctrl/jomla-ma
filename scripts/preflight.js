@@ -34,7 +34,7 @@ async function runPreflight({ env = process.env, checkDatabase = false, filesyst
       // The MongoDB driver performs URI validation; this only requires an explicit database.
       if (!/^mongodb(?:\+srv)?:\/\/[^/]+\/[^?#/]+(?:[?#]|$)/.test(env.MONGODB_URI)) throw new Error('invalid')
       // The driver's parser validates options and hosts without opening a connection.
-      client = new Client(env.MONGODB_URI, { serverSelectionTimeoutMS: pingTimeoutMs, connectTimeoutMS: pingTimeoutMs, socketTimeoutMS: pingTimeoutMs, timeoutMS: pingTimeoutMs })
+      client = new Client(env.MONGODB_URI, { serverSelectionTimeoutMS: pingTimeoutMs, connectTimeoutMS: pingTimeoutMs, socketTimeoutMS: pingTimeoutMs })
       validUri = true
       add('database.configuration', 'pass', 'MongoDB connection syntax is configured; availability has not been inferred.')
     } catch { add('database.configuration', 'fatal', 'MongoDB connection syntax is invalid or an explicit database is missing.') }
@@ -81,7 +81,7 @@ async function runPreflight({ env = process.env, checkDatabase = false, filesyst
   else {
     let timer
     try {
-      const operation = (async () => { await client.connect(); await client.db().command({ ping: 1 }, { timeoutMS: pingTimeoutMs }) })()
+      const operation = (async () => { await client.connect(); await client.db().command({ ping: 1 }, { signal: AbortSignal.timeout(pingTimeoutMs) }) })()
       await Promise.race([operation, new Promise((_, reject) => { timer = setTimeout(() => reject(new Error('timeout')), pingTimeoutMs) })])
       add('database.ping', 'pass', 'The database accepted a read-only ping; no models, index initialization, application collections, or data queries were used.')
     } catch { add('database.ping', 'warning', 'Database ping failed or exceeded its time budget; connection details and server errors are intentionally omitted.') }

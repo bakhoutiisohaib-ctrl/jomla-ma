@@ -91,7 +91,7 @@ test('owner gets centime totals and below-cost advice without sending count, adv
   fireEvent.click(screen.getByRole('button',{name:'إرسال العرض'}));
   await screen.findByText(/تأكد حفظ العرض/);
   expect(apiRequest).toHaveBeenCalledTimes(1);
-  expect(apiRequest.mock.calls[0][1].body).toEqual({unitPrice:25,quantity:20,currency:'MAD',deliveryDays:3,paymentTerms:'',notes:''});
+  expect(apiRequest.mock.calls[0][1].body).toEqual({unitPrice:25,shippingFee:0,quantity:20,currency:'MAD',deliveryDays:3,paymentTerms:'',notes:''});
   expect(screen.queryByText(/مجموع العرض/)).not.toBeInTheDocument();
 });
 test('legacy form, unavailable private count and pending retries never infer a balance', () => {
@@ -125,4 +125,15 @@ test('non-MAD requests can show physical coverage without a made-up MAD total or
   expect(screen.getByLabelText(/سعر الوحدة.*EUR/)).toBeInTheDocument();
   expect(screen.queryByText(/مجموع العرض|أقل من التكلفة/)).not.toBeInTheDocument();
   expect(apiRequest).not.toHaveBeenCalled();
+});
+
+test('shipping is quoted once for the order, outside the item price', async () => {
+  apiRequest.mockResolvedValueOnce(done);
+  show({priceCheck});
+  fireEvent.change(screen.getByLabelText(/سعر الوحدة/), {target:{value:'25'}});
+  fireEvent.change(screen.getByLabelText(/توصيل الطلب كاملاً/), {target:{value:'30.50'}});
+  expect(screen.getByRole('status').textContent).toMatch(/530[.,]5/);
+  fireEvent.click(screen.getByRole('button',{name:'إرسال العرض'}));
+  await screen.findByText(/تأكد حفظ العرض/);
+  expect(apiRequest.mock.calls[0][1].body).toMatchObject({unitPrice:25,quantity:20,shippingFee:30.5});
 });

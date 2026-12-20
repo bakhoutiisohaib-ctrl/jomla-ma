@@ -198,12 +198,14 @@ async function fromSite(owner, input, book) {
   const trade = await resolve('rfq', input.rfqId, String(rfq.currentOfferId), { role: 'supplier', id: owner })
   if (trade.identity.decisionHash !== agreementHash(agreement)) fail('INVALID_SOURCE', 409)
   const price = Math.round(agreement.unitPrice * 100)
-  if (Math.abs(price / 100 - agreement.unitPrice) > 1e-8 || price * agreement.quantity !== Math.round(agreement.totalPrice * 100)) {
+  const shipping = Math.round((agreement.shippingFee ?? 0) * 100)
+  if (Math.abs(price / 100 - agreement.unitPrice) > 1e-8 || price * agreement.quantity + shipping !== Math.round(agreement.totalPrice * 100)) {
     fail('INVALID_PRICE')
   }
   return {
     client: { id: 'buyer-' + agreement.buyer.id, name: agreement.buyer.name, phone: agreement.buyer.phone || '' },
     lines: [{ productId: agreement.product.id, name: agreement.product.name, quantity: agreement.quantity, price, unit: agreement.unit }],
+    ...(shipping ? { shipping } : {}),
     rfqId: input.rfqId
   }
 }
@@ -225,7 +227,7 @@ async function documentEntry(owner, input, book, id) {
   if (ids.size !== terms.lines.length || [...ids].some(key => typeof key !== 'string' || !/^[a-f0-9]{24}$/.test(key))) fail('INVALID_LINES')
   const products = await Product.find({ supplierId: owner, _id: { $in: [...ids] } }).select('name currency unit').lean()
   const fixed = Boolean(terms.quoteId || terms.rfqId)
-  let total = 0
+  let total = terms.shipping || 0
   const lines = terms.lines.map(item => {
     const product = products.find(p => String(p._id) === item.productId)
     if (!product?.name || !product.unit || product.currency !== 'MAD') fail('INVALID_PRODUCT')

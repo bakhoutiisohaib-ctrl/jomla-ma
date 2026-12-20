@@ -206,3 +206,15 @@ test('direct requests keep priority and only three sourcing suggestions enter th
   fireEvent.click(screen.getByText(/فرصة توريد · طلب 7/));
   expect(onOpportunity).toHaveBeenCalledWith(opportunities.get(7).request);
 });
+
+test('the greeting opens the oldest unanswered request without hiding an urgent collection', () => {
+  const earlier = {...inquiry, _id:'early', createdAt:'2026-03-01T08:00:00Z'};
+  const recent = {...inquiry, _id:'recent', createdAt:'2026-03-02T08:00:00Z'};
+  const due = {id:'rem', target:'credit',targetId:'s',name:'الزبون المدين',due:'2001-02-03'};
+  const {container} = show(<OfficeHome {...props} requests={[recent, {...earlier,_id:'done',status:'accepted'}, earlier]}
+    book={{...book,reminders:[due]}}/>);
+  const reply = within(container.querySelector('.mo-greeting')).getByRole('button',{name:/طلبات خاصها جواب.*2/});
+  fireEvent.click(reply);
+  expect(props.onRequest).toHaveBeenCalledWith(earlier);
+  expect(container.querySelector('.mo-camera + .mo-focus')).toHaveTextContent('الزبون المدين');
+});

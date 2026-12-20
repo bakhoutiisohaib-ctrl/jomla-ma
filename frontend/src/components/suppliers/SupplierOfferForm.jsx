@@ -7,7 +7,7 @@ import { agreedProduct } from '../common/CommercialAgreement';
 import { cents, useAmounts } from './office/useOfficeBook';
 import { stockMessage } from './office/quoteCheck';
 
-const empty = { unitPrice: '', deliveryDays: 3, paymentTerms: '', notes: '' };
+const empty = { unitPrice: '', shippingFee: 0, deliveryDays: 3, paymentTerms: '', notes: '' };
 function newKey() {
   if (window.crypto?.randomUUID) return window.crypto.randomUUID();
   if (!window.crypto?.getRandomValues) throw new Error('Secure random unavailable');
@@ -18,11 +18,11 @@ export default function SupplierOfferForm(props) {
   return <OfferSession key={token + ':' + props.rfq._id} {...props} token={token}/>;
 }
 // This is a local calculation. Neither the count nor the cost ever enters the offer payload.
-function QuoteTotal({ value, quantity, check }) {
+function QuoteTotal({ value, shippingFee, quantity, check }) {
   const l = useLabels();
   const { money } = useAmounts();
   const price = cents(value);
-  const total = price * quantity;
+  const total = price * quantity + cents(shippingFee);
   if (!Number.isSafeInteger(quantity) || quantity < 1 || !Number.isSafeInteger(total) || total <= 0) return null;
   const belowCost = check?.unitCost != null && price < check.unitCost;
   return <p className="mo-quote-total" role="status">
@@ -53,7 +53,7 @@ function OfferSession({ rfq, progress, token, onUpdated, onBlockClose, onReject,
     event?.preventDefault();
     if (busy.current || disabled || !token || (!recover && (attempt.current || frozen || rfq.status === 'offering'))) return;
     if (!recover) {
-      try { attempt.current = { key: newKey(), body: JSON.parse(JSON.stringify({ ...form, unitPrice: Number(form.unitPrice), deliveryDays: Number(form.deliveryDays), quantity: rfq.quantity, currency: rfq.currency })) }; }
+      try { attempt.current = { key: newKey(), body: JSON.parse(JSON.stringify({ ...form, unitPrice: Number(form.unitPrice), shippingFee: Number(form.shippingFee), deliveryDays: Number(form.deliveryDays), quantity: rfq.quantity, currency: rfq.currency })) }; }
       catch { setError(l('تعذر إنشاء معرف آمن؛ استخدم متصفحاً حديثاً واتصالاً آمناً.', 'Impossible de créer un identifiant sûr ; utilisez un navigateur récent et une connexion sécurisée.')); return; }
     }
     const pendingId = knownId || progress?.offerId;
@@ -100,10 +100,12 @@ function OfferSession({ rfq, progress, token, onUpdated, onBlockClose, onReject,
     <fieldset disabled={loading || frozen || disabled || rfq.status === 'offering'} style={{ border: 0, padding: 0, margin: 0, minWidth: 0 }}>
       <div className="form-grid"><Field label={l('سعر الوحدة', 'Prix unitaire') + (context ? ' (' + context + ')' : '')} type="number" step="0.01" min="0.01" required value={form.unitPrice} onChange={e => setForm({ ...form, unitPrice: e.target.value })}/>
         <Field label={l('أيام التسليم', 'Délai (jours)')} type="number" min="1" required value={form.deliveryDays} onChange={e => setForm({ ...form, deliveryDays: e.target.value })}/>
+        <Field label={l('توصيل الطلب كاملاً', 'Livraison de la commande', 'Shipping for the entire order') + ' (' + rfq.currency + ')'} type="number" step="0.01" min="0" required value={form.shippingFee ?? ''} onChange={e => setForm({ ...form, shippingFee: e.target.value })}/>
         <Field label={l('شروط الدفع', 'Conditions de paiement')} maxLength={2000} value={form.paymentTerms} onChange={e => setForm({ ...form, paymentTerms: e.target.value })}/>
         <Field label={l('ملاحظات العرض', 'Notes de l’offre')} maxLength={5000} value={form.notes} onChange={e => setForm({ ...form, notes: e.target.value })}/></div>
     </fieldset>
-    {reviewing && rfq.currency === 'MAD' && <QuoteTotal value={form.unitPrice} quantity={quantity} check={priceCheck}/>}
+    {!frozen && <small>{l('أدخل 0 إذا كان التوصيل مشمولاً أو الاستلام من المتجر.', 'Saisissez 0 pour une livraison incluse ou un retrait en magasin.', 'Enter 0 for included shipping or pickup.')}</small>}
+    {reviewing && rfq.currency === 'MAD' && <QuoteTotal value={form.unitPrice} shippingFee={form.shippingFee} quantity={quantity} check={priceCheck}/>}
     {frozen && <div role="status" className="trade-uncertain"><p>{(knownId || progress?.offerId)
       ? l('حُفظت محاولة العرض وجارٍ استكمالها. لم يتأكد الإرسال النهائي؛ استكمل المحاولة نفسها أو افتح الطلب لاحقاً.', 'Tentative enregistrée et en cours de finalisation. L’envoi définitif n’est pas confirmé ; reprenez cette tentative ou rouvrez la demande plus tard.')
       : l('نتيجة الإرسال غير محسومة؛ قد يكون العرض محفوظاً. استكمل بالبيانات الأصلية نفسها. ابقَ هنا حتى تتأكد النتيجة؛ لا تُحفظ هذه البيانات على الجهاز.', 'Résultat incertain ; l’offre est peut-être enregistrée. Reprenez avec les données d’origine. Restez ici jusqu’à confirmation ; ces données ne sont pas stockées sur l’appareil.')}</p></div>}

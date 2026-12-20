@@ -7,7 +7,7 @@ import { useTranslation } from '../../i18n/LanguageContext';
 import { mediaUrl } from '../../api/media';
 import { useLabels } from '../../i18n/useLabels';
 
-export default function ProductGallery({ product, user, sessionLoading, onCompare, onShare }) {
+export default function ProductGallery({ product, quantity, user, sessionLoading, onCompare, onShare }) {
   const l = useLabels(), { lang } = useTranslation();
   const touchOrigin = useRef(null), suppressClickUntil = useRef(0);
   const photos = [...new Set([product.imageUrl, ...(Array.isArray(product.images) ? product.images : [])].filter(value => mediaUrl(value)))];
@@ -100,7 +100,7 @@ export default function ProductGallery({ product, user, sessionLoading, onCompar
         {photos.length > 1 && <button type="button" aria-label={l('الصورة التالية', 'Image suivante')} onClick={() => move(1)}>{l('التالي', 'Suivante')}</button>}
       </div>
 
-      {!sessionLoading && (!user || user.role === "buyer") && <AddToQuoteCart product={product} user={user} />}
+      {!sessionLoading && (!user || user.role === "buyer") && <AddToQuoteCart product={product} quantity={quantity} user={user} />}
       </div>
     </AtlasDialog>}
   </section>;

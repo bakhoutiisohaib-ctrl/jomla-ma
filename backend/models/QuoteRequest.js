@@ -2,6 +2,8 @@ const mongoose = require('mongoose')
 
 const OfferSchema = new mongoose.Schema({
   unitPrice:    { type: Number, min: 0 },
+  goodsTotal: { type: Number, min: 0 },
+  shippingFee: { type: Number, min: 0 },
   totalPrice:   { type: Number, min: 0 },
   deliveryDays: { type: Number, min: 1 },
   notes:        { type: String, trim: true },

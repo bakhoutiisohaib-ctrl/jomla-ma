@@ -10,6 +10,7 @@ function canonical(value) {
   if (value && typeof value === 'object') return Object.fromEntries(Object.keys(value).sort().filter(key => value[key] !== undefined).map(key => [key, canonical(value[key])]))
   return value
 }
+const { quoteAmounts } = require('./quoteAmounts')
 const agreementHash = value => createHash('sha256').update(JSON.stringify(canonical(value))).digest('hex')
 
 async function captureOfferContext(rfq) {
@@ -48,7 +49,12 @@ async function buildAgreement(rfq, offer, decidedAt) {
   if (String(product.id) !== String(rfq.productId) || !product.name?.trim() || !product.unit?.trim() ||
       String(supplier?.id) !== String(rfq.supplierId) || !supplier.name?.trim()) throw conflict('بيانات تعريف العرض غير مكتملة')
   const { quantity, unitPrice, totalPrice, deliveryDays, currency } = offer
-  const computed = quantity * unitPrice
+  const amounts = quoteAmounts(offer)
+  if (!amounts || offer.goodsTotal !== amounts.goodsTotal ||
+      (offer.shippingFee !== undefined && amounts.totalPrice !== totalPrice)) {
+    throw conflict('مجموع السلع ومصاريف التوصيل غير متطابقين')
+  }
+  const computed = amounts.totalPrice
   if (!Number.isSafeInteger(quantity) || quantity < 1 || quantity !== rfq.quantity ||
       !Number.isFinite(unitPrice) || unitPrice <= 0 || !Number.isFinite(totalPrice) || totalPrice <= 0 ||
       Math.abs(computed - totalPrice) > Number.EPSILON * Math.max(1, computed) * 4 ||
@@ -61,6 +67,7 @@ async function buildAgreement(rfq, offer, decidedAt) {
     buyer: { id: String(rfq.buyerId), name: rfq.buyerName, phone: rfq.buyerPhone, city: rfq.buyerCity || '' },
     supplier: canonical(supplier), product: canonical(product), unit: product.unit,
     quantity, unitPrice, totalPrice, currency, deliveryDays,
+    ...(offer.shippingFee !== undefined ? amounts : {}),
     paymentTerms: offer.paymentTerms || '', notes: offer.notes || '', requestNotes: rfq.notes || '',
     validUntil: offer.validUntil || null, offerCreatedAt: offer.createdAt, acceptedAt: decidedAt,
     ...(rfq.wholesaleOpportunity ? { wholesaleOpportunity: canonical(rfq.wholesaleOpportunity) } : {}) }

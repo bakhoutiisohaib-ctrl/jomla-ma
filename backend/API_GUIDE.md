@@ -513,13 +513,24 @@ Unkeyed legacy clients still work, but cannot recover a lost response by their
 own retry. Supplier refusal (`status: rejected`) retains its previous behavior,
 is outside R3, and does not accept this offer key.
 
-Accepted offer fields: `unitPrice > 0`, integer `deliveryDays >= 1`,
-`paymentTerms` (trimmed, max 2000), `notes` (trimmed, max 5000), optional
-`validUntil` (ISO date). Optional `quantity` and `currency` must equal the RFQ;
-they cannot change the buyer's requested quantity/currency. Product unit and
-commercial snapshots come from the owned product, never caller-supplied data.
-The canonical accepted payload is hashed. Changed valid input under the same
-key returns409; invalid/mismatched quantity or currency returns400.
+Offers require `unitPrice > 0` and an integer `deliveryDays >= 1`. They accept
+`paymentTerms` (trimmed, max 2000), `notes` (trimmed, max 5000) and optional
+`validUntil` (ISO date). Optional `quantity` and `currency` must match the RFQ.
+The server takes the product unit and commercial snapshots from the owned product.
+
+Current clients include a numeric `shippingFee` in the RFQ currency for the
+**whole order**. Zero explicitly means delivery adds no charge. When the fee is
+present, it must be nonnegative and both it and the unit price must be expressible
+in whole hundredths. The server computes `goodsTotal` and `totalPrice` in integer
+minor units and returns them in major units. Client-supplied totals have no effect.
+For 12 pieces at MAD 25 plus MAD 30 delivery, goods cost MAD 300 and the buyer
+accepts MAD 330. The agreement keeps that breakdown, delivery days and payment
+terms. A legacy offer with no fee retains its original total and unspecified
+delivery cost. Never infer a fee from a note or add it to the stored total again.
+
+The server hashes the canonical accepted payload including any explicit fee.
+Changing valid input under the same key returns 409. Invalid input or a quantity
+or currency mismatch returns 400.
 
 - **200**: confirmed terminal submission. Existing `rfq` and `offer` fields are
   retained, with `processing:false` and `submission:{version:1, phase:

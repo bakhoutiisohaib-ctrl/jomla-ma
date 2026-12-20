@@ -476,3 +476,18 @@ test('a photo-free draft can have no price, without hiding a zero price or chang
  expect(await card(2)).toHaveTextContent('السعر عند الطلب')
  expect(screen.queryByText(/ليس رقمًا|NaN/)).toBeNull()
 })
+
+test('the live catalogue greeting opens an unanswered request and keeps the camera directly below',async()=>{
+ const base=apiRequest.getMockImplementation()
+ const pending={_id:'rfq-top',status:'pending',quantity:12,currency:'MAD',buyerName:'مشتري',productId:{name:'قميص',unit:'قطعة'}}
+ apiRequest.mockImplementation(async(path,options)=>{
+  if(path==='/rfq/supplier')return {data:[pending,{...pending,_id:'rfq-closed',status:'accepted'}]}
+  if(path==='/rfq/rfq-top/thread')return {thread:{messages:[]},offers:[],rfq:pending}
+  return base(path,options)
+ })
+ show()
+ const reply=await screen.findByRole('button',{name:/طلبات خاصها جواب.*1/})
+ expect(reply.closest('.office-greeting').nextElementSibling).toHaveClass('office-start')
+ fireEvent.click(reply)
+ expect(await screen.findByLabelText(/سعر الوحدة/)).toBeVisible()
+})

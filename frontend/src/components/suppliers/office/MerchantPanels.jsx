@@ -50,6 +50,7 @@ function Receipt({ doc, profile, open, book }) {
     <p>{doc.client?.name || l('زبون عابر','Client de passage','Walk-in')} <bdi>{doc.client?.phone}</bdi></p>
     {doc.lines.map(r => <div className="mo-line" key={r.productId}>
       <span>{r.name}<small>{r.quantity} {r.unit} × {money(r.price)}</small></span><strong>{money(r.price*r.quantity)}</strong></div>)}
+    {doc.shipping > 0 && <p>{l('التوصيل','Livraison','Shipping')} · {money(doc.shipping)}</p>}
     <h3>{l('المجموع','Total','Total')}: {money(doc.total)}</h3>
     {book.journal.filter(r => r.kind === 'return' && r.saleId === doc.id).map(r =>
       <div className="mo-flex" key={r.id}><span>{l('إرجاع','Retour','Return')} · {r.name} × {r.quantity} · {date(r.date)}</span>

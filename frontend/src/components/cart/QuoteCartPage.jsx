@@ -8,8 +8,21 @@ import { useQuoteCart, CART_LIMIT } from './QuoteCartContext';
 import ProtectedImage from '../common/ProtectedImage';
 import { MarketIcon } from '../common/MarketLayout';
 import { Notice } from '../common/WorkspaceUI';
+import { detailPricing } from '../products/detailPricing';
 import RFQModal from '../products/RFQModal';
 import '../../styles/atlas-cart.css';
+
+function CartPrice({ product, quantity, lang }) {
+  const l = useLabels();
+  const price = detailPricing(product, quantity ?? product.moq);
+  if (quantity != null && price.kind === 'invalid_quantity') {
+    return <p role="status">{l('الكمية المحفوظة أقل من الحد الحالي. راجعها قبل الإرسال.', 'Quantité inférieure au minimum actuel. Vérifiez-la.', 'Review the quantity. The minimum has changed.')}</p>;
+  }
+  return <>
+    <p>{product.pricingMode === 'on_request' ? l('السعر عند الطلب', 'Prix sur demande') : formatMoney(price.unitPrice ?? product.price, product.currency, lang)} / {product.unit}</p>
+    {quantity != null && <p>{l('الكمية المختارة', 'Quantité choisie', 'Selected quantity')} · {quantity} {product.unit}</p>}
+  </>;
+}
 
 export default function QuoteCartPage({ user, sessionLoading, onRequireLogin }) {
   const cart = useQuoteCart(), l = useLabels(), { lang } = useTranslation(), token = useSessionToken();
@@ -52,10 +65,10 @@ export default function QuoteCartPage({ user, sessionLoading, onRequireLogin }) 
       {user && user.role !== 'buyer' && <Notice>{l('إرسال طلبات العروض متاح لحساب المشتري.', 'L’envoi de demandes de devis est réservé au compte acheteur.')}</Notice>}
       {!rows && <p role="status">{l('جاري تحديث المنتجات…', 'Actualisation des produits…')}</p>}
       {[...groups].map(([key, group]) => <section className="panel atlas-cart-group" key={key}><h2><MarketIcon name="store" />{group.name}</h2>{group.rows.map(row => <article className="atlas-cart-row" key={row.id}>
-        {row.product ? <><Link className="atlas-cart-image" to={productPath(row.id)}><ProtectedImage value={row.product.imageUrl} alt={row.product.name} /></Link><div className="atlas-cart-info"><h3><Link to={productPath(row.id)}>{row.product.name}</Link></h3><p>{row.product.pricingMode === 'on_request' ? l('السعر عند الطلب', 'Prix sur demande') : formatMoney(row.product.price, row.product.currency, lang)} / {row.product.unit}</p><small>{l('أقل طلب: ', 'Minimum : ')}{row.product.moq} {row.product.unit}</small></div><div className="atlas-cart-row-actions"><button className="primary" disabled={sessionLoading || Boolean(user && user.role !== 'buyer') || row.product.availability !== 'in_stock'} onClick={() => user ? setActive({ product: row.product, token }) : onRequireLogin('/cart')}>{l('مراجعة وإرسال الطلب', 'Vérifier et envoyer')}</button>{row.product.availability !== 'in_stock' && <small>{l('غير متوفر حالياً', 'Indisponible actuellement')}</small>}<button onClick={() => remove(row.id)} aria-label={l('إزالة من السلة: ', 'Retirer de la sélection : ') + row.product.name}>{l('إزالة', 'Retirer')}</button></div></> : <><div className="atlas-cart-info"><h3>{l('تعذر عرض هذا المنتج', 'Produit non affichable')}</h3><p>{row.error?.status === 404 ? l('لم يعد متاحاً في الكتالوج.', 'Il n’est plus disponible dans le catalogue.') : l('تعذر الاتصال. اختياراتك محفوظة؛ حاول من جديد.', 'Connexion impossible. Votre sélection est conservée ; réessayez.')}</p></div><div className="atlas-cart-row-actions"><button onClick={() => setRetry(value => value + 1)}>{l('إعادة المحاولة', 'Réessayer')}</button><button onClick={() => remove(row.id)}>{l('إزالة', 'Retirer')}</button></div></>}
+        {row.product ? <><Link className="atlas-cart-image" to={productPath(row.id)}><ProtectedImage value={row.product.imageUrl} alt={row.product.name} /></Link><div className="atlas-cart-info"><h3><Link to={productPath(row.id)}>{row.product.name}</Link></h3><CartPrice product={row.product} quantity={cart.quantity(row.id)} lang={lang}/><small>{l('أقل طلب: ', 'Minimum : ')}{row.product.moq} {row.product.unit}</small></div><div className="atlas-cart-row-actions"><button className="primary" disabled={sessionLoading || Boolean(user && user.role !== 'buyer') || row.product.availability !== 'in_stock'} onClick={() => user ? setActive({ product: row.product, quantity: cart.quantity(row.id), token }) : onRequireLogin('/cart')}>{l('مراجعة وإرسال الطلب', 'Vérifier et envoyer')}</button>{row.product.availability !== 'in_stock' && <small>{l('غير متوفر حالياً', 'Indisponible actuellement')}</small>}<button onClick={() => remove(row.id)} aria-label={l('إزالة من السلة: ', 'Retirer de la sélection : ') + row.product.name}>{l('إزالة', 'Retirer')}</button></div></> : <><div className="atlas-cart-info"><h3>{l('تعذر عرض هذا المنتج', 'Produit non affichable')}</h3><p>{row.error?.status === 404 ? l('لم يعد متاحاً في الكتالوج.', 'Il n’est plus disponible dans le catalogue.') : l('تعذر الاتصال. اختياراتك محفوظة؛ حاول من جديد.', 'Connexion impossible. Votre sélection est conservée ; réessayez.')}</p></div><div className="atlas-cart-row-actions"><button onClick={() => setRetry(value => value + 1)}>{l('إعادة المحاولة', 'Réessayer')}</button><button onClick={() => remove(row.id)}>{l('إزالة', 'Retirer')}</button></div></>}
       </article>)}</section>)}
     </>}
     <p className="atlas-cart-footnote">{l('حتى ' + CART_LIMIT + ' منتجاً. تُحفظ اختيارات المنتجات في جلسة هذا المتصفح فقط؛ الطلبات المرسلة تبقى في حسابك.', 'Jusqu’à ' + CART_LIMIT + ' produits. La sélection reste dans cette session du navigateur ; les demandes envoyées restent dans votre compte.', 'Up to ' + CART_LIMIT + ' products. Your selection stays in this browser session; submitted requests stay in your account.')}</p>
-    {active?.token === token && user?.role === 'buyer' && <RFQModal product={active.product} user={user} onRequireLogin={() => onRequireLogin('/cart')} onClose={() => setActive(null)} onSuccess={rfq => { setSent({ id: rfq._id, token }); remove(active.product._id); setActive(null); }} />}
+    {active?.token === token && user?.role === 'buyer' && <RFQModal product={active.product} initialQuantity={active.quantity} user={user} onRequireLogin={() => onRequireLogin('/cart')} onClose={() => setActive(null)} onSuccess={rfq => { setSent({ id: rfq._id, token }); remove(active.product._id); setActive(null); }} />}
   </main>;
 }

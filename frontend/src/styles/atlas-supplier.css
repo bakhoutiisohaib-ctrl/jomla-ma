@@ -313,6 +313,13 @@ html[lang=ar] .atlas-supplier {--supplier-font:"Jomla V49 Plex","Jomla V49 Inter
 .supplier-header .supplier-office-shortcut>span{top:-4px;inset-inline-end:-4px;line-height:18px;text-align:center;padding:0 3px;background:#be123c}
 .atlas-supplier[data-office-mode=unified] .atlas-lang-selector{border-color:var(--supplier-line);border-radius:14px;color:#475569}
 .office-unified{display:grid;gap:16px;min-width:0}
+.atlas-supplier .supplier-content button.office-replies {
+  display:inline-flex;align-items:center;gap:6px;min-height:36px;max-width:100%;
+  padding:4px 0;border:0;background:transparent;color:var(--mo-accent,#176046);
+  font-size:14px;font-weight:700;line-height:1.35;text-align:start;cursor:pointer;
+}
+.office-replies span {font-size:20px}
+.office-replies:hover {text-decoration:underline}
 .office-unified .office-greeting{margin:0}
 .office-unified .office-greeting h2{font-size:24px;line-height:1.4}
 .office-unified .office-greeting p{margin-top:4px;color:var(--supplier-muted)}

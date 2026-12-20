@@ -4,6 +4,8 @@ const QuoteOfferSchema = new mongoose.Schema({
   rfqId:          { type: mongoose.Schema.Types.ObjectId, ref: 'QuoteRequest', required: true },
   supplierId:     { type: mongoose.Schema.Types.ObjectId, ref: 'Supplier', required: true },
   unitPrice:      { type: Number, required: true, min: 0 },
+  goodsTotal: { type: Number, min: 0 },
+  shippingFee: { type: Number, min: 0 },
   totalPrice:     { type: Number, required: true, min: 0 },
   quantity:       { type: Number, required: true, min: 1 },
   deliveryDays:   { type: Number, default: 3, min: 1 },

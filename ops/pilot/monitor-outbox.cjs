@@ -98,7 +98,7 @@ function config(args,env=process.env){
 async function collect(c){
  const at=new Date().toISOString()
  const {MongoClient}=require('../../backend/node_modules/mongoose').mongo
- const queue=(async()=>{let client;try{client=new MongoClient(c.uri,{serverSelectionTimeoutMS:2000,connectTimeoutMS:2000,timeoutMS:3000,maxPoolSize:2});await client.connect();return await queueSample(client.db(c.dbName))}
+ const queue=(async()=>{let client;try{client=new MongoClient(c.uri,{serverSelectionTimeoutMS:2000,connectTimeoutMS:2000,socketTimeoutMS:3000,maxPoolSize:2});await client.connect();return await queueSample(client.db(c.dbName))}
  catch{return names.map(name=>({name,state:'unknown',code:'QUEUE_SAMPLE_FAILED'}))}
  finally{if(client)await client.close().catch(()=>{})}})()
  const [a,b,h]=await Promise.all([sample(c),queue,sampleC(c)])

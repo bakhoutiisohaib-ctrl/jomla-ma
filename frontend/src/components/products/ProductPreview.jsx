@@ -51,7 +51,7 @@ export default function ProductPreview({ id, priceContext, onClose, user, onComp
         </div>
         <div className="atlas-preview-actions">
           <Link className="button-link" to={productPath(id)} onClick={onClose}>{l('تفاصيل المنتج', 'Détails du produit', 'Product details')}</Link>
-          <AddToQuoteCart product={product} user={user} />
+          <AddToQuoteCart product={product} quantity={selected?.quantity} user={user} />
         </div>
         <div id={moreId} className="atlas-preview-more" hidden={!more}>
         <SupplierRating supplierId={supplierId} />

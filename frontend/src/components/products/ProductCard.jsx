@@ -85,7 +85,7 @@ export default function ProductCard({
     {(product.city || supplier?.city) && <span className="atlas-card-city" title={product.city || supplier?.city}>{product.city || supplier?.city}</span>}</div>}{!available && <p className="atlas-card-unavailable">{l('غير متوفر', 'Indisponible', 'Unavailable')}</p>}
     </div><div className="product-footer"><div className="actions"><p className="atlas-card-moq">{l('أقل طلب', 'Min.', 'MOQ')}: <strong>{product.moq} <span className="atlas-card-unit" title={product.unit}>{unitLabel}</span></strong></p>
       {!minimal && <button className="primary" aria-label={l('طلب عرض سعر', 'Demander un devis')} disabled={!available || Boolean(user && user.role !== 'buyer')} title={user && user.role !== 'buyer' ? l('طلب العرض متاح لحساب المشتري', 'Demande réservée aux acheteurs') : undefined} onClick={() => requestQuote(product)}>{l('طلب عرض', 'Devis')}</button>}
-      <AddToQuoteCart product={product} user={user} compact />
+      <AddToQuoteCart product={product} quantity={price.kind === 'quantity' ? price.quantity : undefined} user={user} compact />
     </div></div>
     {showRFQ && <RFQModal product={product} user={user} onSuccess={onRfqCreated} onClose={() => setShowRFQ(false)} onRequireLogin={onRequireLogin} />}
     {showReport && <ReportModal targetType="product" targetId={product._id} targetName={product.name} onClose={() => setShowReport(false)} />}

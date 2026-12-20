@@ -112,7 +112,7 @@ async function main(args) {
     const {MongoClient}=require('../../backend/node_modules/mongoose').mongo
     let queue
     try {
-      client=new MongoClient(uri,{serverSelectionTimeoutMS:2000,connectTimeoutMS:2000,timeoutMS:3000,maxPoolSize:2})
+      client=new MongoClient(uri,{serverSelectionTimeoutMS:2000,connectTimeoutMS:2000,socketTimeoutMS:3000,maxPoolSize:2})
       await client.connect()
       queue=await queueSample(client.db(args[2]))
     } catch {queue=names.map(unknown)}

@@ -237,3 +237,21 @@ test('the owner gets a private 503 on a damaged or missing small register and ca
   await heads.insertOne(head)
   expect((await read().expect(200)).body.totals.expenses).toBe(250)
 })
+
+test('site sale includes agreed shipping once and reserves only product units', async () => {
+  const opened = await request(app).post('/api/rfq').set(auth('buyer')).send({
+    productId, quantity: 10, buyerPhone: '+212600000001'
+  }).expect(201)
+  const rfqId = opened.body.rfq._id
+  await post(0, count(12)).expect(200)
+  const offer = await request(app).put('/api/rfq/' + rfqId + '/respond').set(auth()).send({
+    unitPrice: 25, shippingFee: 30, deliveryDays: 4
+  }).expect(200)
+  await request(app).put('/api/rfq/' + rfqId + '/action').set(auth('buyer')).send({
+    action: 'accept', offerId: offer.body.offer._id
+  }).expect(200)
+  await post(1, { kind: 'sale', rfqId, paid: 28000 }).expect(200)
+  const state = (await read()).body
+  expect(state.documents[0]).toMatchObject({ total: 28000, shipping: 3000, credit: 0 })
+  expect(state.products[0].stock.quantity).toBe(2)
+})

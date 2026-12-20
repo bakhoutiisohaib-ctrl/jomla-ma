@@ -130,7 +130,8 @@ export function Checkout({ kind, target, book, save, busy, error, onCount }) {
   const add = p => setCart(rows => [...rows, { productId: p._id, name: p.name, unit: p.unit, quantity: 1,
     price: p.pricingMode !== 'on_request' && p.price > 0 ? String(p.price) : '' }]);
   const lines = cart.map(r => ({ productId: r.productId, quantity: Number(r.quantity), price: cents(r.price) }));
-  const total = lines.reduce((sum,r) => sum + r.quantity * r.price,0);
+  const shipping = target?.rfqId ? (target.shipping ?? 0) : 0;
+  const total = lines.reduce((sum,r) => sum + r.quantity * r.price,shipping);
   const paid = method === 'full' ? total : method === 'credit' ? 0 : cents(partial);
   const available = id => {
     const p = book.products.find(item => item._id === id);
@@ -205,6 +206,7 @@ export function Checkout({ kind, target, book, save, busy, error, onCount }) {
           <input type="date" name="due" min="2000-01-01" max="2099-12-31"/></label>}
         {method !== 'full' && !customer && <p className="mo-error">{l('اختار زبون باش يتسجّل الكريدي.','Choisissez un client pour le crédit.','Choose a customer for credit.')}</p>}
       </>}
+      {shipping > 0 && <p>{l('التوصيل','Livraison','Shipping')} · {money(shipping)}</p>}
       <div className="mo-flex"><strong>{l('المجموع','Total','Total')}: {money(total)}</strong>
         {!quote && <strong>{l('الباقي','Solde','Balance')}: {money(total - paid)}</strong>}</div>
       {kind === 'pos' && cart.length > 0 && !shortage && <div className="mo-flex">

@@ -105,3 +105,27 @@ test('session expiry closes the private cart form without storing its contact fi
   await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
   expect(cartCount(0)).toBeInTheDocument(); expect(sessionStorage.getItem(key(a))).toBe(JSON.stringify([p1]));
 });
+
+test('a guest quantity survives sign-in and remount and is sent only for that selection', async () => {
+  choose('guest', [{ id: p1, quantity: 12 }]);
+  choose(a, [p1, p2]); setSession(jwt(a));
+  const view = render(<App />); await ready();
+  await screen.findByText(/الكمية المختارة/);
+  expect(sessionStorage.getItem(key('guest'))).toBe('[]');
+  view.unmount(); render(<App />); await ready();
+  const buttons = await screen.findAllByRole('button', { name: 'مراجعة وإرسال الطلب' });
+  fireEvent.click(buttons[0]);
+  const dialog = await screen.findByRole('dialog');
+  expect(within(dialog).getByLabelText('الكمية المطلوبة')).toHaveValue(12);
+  fireEvent.click(within(dialog).getByRole('button', {name:'إرسال طلب عرض السعر'}));
+  await screen.findByText(/تم إرسال طلب العرض بنجاح/);
+  const sent = fetch.mock.calls.find(([url, o]) => String(url).endsWith('/rfq') && o.method === 'POST');
+  expect(JSON.parse(sent[1].body)).toMatchObject({ productId:p1, quantity:12 });
+  expect(JSON.parse(sessionStorage.getItem(key(a)))).toEqual([p2]);
+});
+
+test('a higher MOQ requires the buyer to choose again instead of silently changing quantity', async () => {
+  choose(a, [{id:p1,quantity:6}]); setSession(jwt(a)); render(<App />); await ready();
+  fireEvent.click(await screen.findByRole('button',{name:'مراجعة وإرسال الطلب'}));
+  expect(within(await screen.findByRole('dialog')).getByLabelText('الكمية المطلوبة')).toHaveValue(null);
+});

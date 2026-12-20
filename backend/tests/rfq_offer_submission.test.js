@@ -214,3 +214,29 @@ test('missing or incorrectly configured unique index fails closed, without reser
   try { expect((await send(key())).status).toBe(503); expect((await load()).status).toBe('pending'); expect(await O.countDocuments()).toBe(0) }
   finally { await O.createIndexes() }
 })
+
+test('one shipping fee per offer is frozen, replayed and included in the agreed price', async () => {
+  const k = key(), data = payload({ unitPrice: 12.34, shippingFee: 30.25, totalPrice: 1, goodsTotal: 1 })
+  const result = await send(k, data)
+  expect(result.status).toBe(200)
+  const amounts = { goodsTotal: 246.8, shippingFee: 30.25, totalPrice: 277.05 }
+  expect(result.body.offer).toMatchObject(amounts)
+  expect((await load()).offer).toMatchObject(amounts)
+  expect((await send(k, data)).body.offer._id).toBe(result.body.offer._id)
+  expect((await send(k, { ...data, shippingFee: 21 })).status).toBe(409)
+  const accepted = await decide(result.body.offer._id)
+  expect(accepted.status).toBe(200)
+  expect(accepted.body.rfq.decision.agreement).toMatchObject(amounts)
+})
+
+test.each([-1, 0.001, '30', null, true, 1e16])('invalid fee %j cannot create an offer', async shippingFee => {
+  expect((await send(key(), payload({ shippingFee }))).status).toBe(400)
+  expect(await O.countDocuments({ rfqId: id })).toBe(0)
+})
+
+test('zero shipping is explicit and a mismatched stored total cannot be accepted', async () => {
+  const result = await send(key(), payload({ shippingFee: 0 }))
+  expect(result.body.offer).toMatchObject({ goodsTotal: 1980, shippingFee: 0, totalPrice: 1980 })
+  await O.updateOne({ _id: result.body.offer._id }, { $set: { shippingFee: 1 } })
+  expect((await decide(result.body.offer._id)).status).toBe(409)
+})

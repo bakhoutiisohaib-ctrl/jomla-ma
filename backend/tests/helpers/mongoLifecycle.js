@@ -1,4 +1,4 @@
-// Test-only adapter for mongodb-memory-server 8.x. On Windows, its SIGINT close
+// Test-only adapter for mongodb-memory-server. On Windows, its SIGINT close
 // handler can re-enter MongoInstance.stop while the original stop is awaiting a
 // child. Joining that operation prevents orphan kill timers after Jest teardown.
 // No dependency file, warning, signal handler or exit code is replaced.

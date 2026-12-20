@@ -5,6 +5,7 @@ const Offer = require('../models/QuoteOffer')
 const Thread = require('../models/MessageThread')
 const Notification = require('../models/Notification')
 const { captureOfferContext, agreementHash } = require('./commercialAgreement')
+const { quoteAmounts } = require('./quoteAmounts')
 const WRITE = { writeConcern: { w: 1, j: true }, maxTimeMS: 10000 }
 const OPEN = ['pending', 'committing', 'aborting']
 const INDEX = 'rfq_offer_submission_key'
@@ -32,6 +33,10 @@ function identity(req, rfq) {
       !Number.isSafeInteger(quantity) || quantity < 1 || quantity !== rfq.quantity || !Number.isFinite(unitPrice * quantity) ||
       typeof currency !== 'string' || !/^[A-Z]{3}$/.test(currency) || currency !== rfq.currency || (until && !Number.isFinite(until.getTime()))) throw fail(400, 'السعر أو الكمية أو العملة أو المهلة غير صحيحة')
   const input = { unitPrice, quantity, currency, deliveryDays, paymentTerms: clean(b.paymentTerms, 2000), notes: clean(b.notes), validUntil: until?.toISOString() || null }
+  if (b.shippingFee !== undefined) {
+    input.shippingFee = b.shippingFee
+    if (!quoteAmounts(input)) throw fail(400, 'راجع سعر الوحدة ومصاريف التوصيل. استعمل مبلغاً موجباً أو صفراً للشحن ومنزلتين عشريتين كحد أقصى')
+  }
   return { key: supplied || 'legacy_' + crypto.randomUUID(), input, hash: agreementHash({ rfqId: String(rfq._id), supplierId: String(rfq.supplierId), input }) }
 }
 async function requireIndex() {
@@ -55,7 +60,7 @@ async function record(req) {
   if (!['pending', 'responded'].includes(rfq.status) || rfq.decision) throw fail(409, 'لا يمكن تقديم عرض بعد القرار أو أثناء استكمال عملية أخرى')
   if (input.validUntil && new Date(input.validUntil) <= new Date()) throw fail(400, 'انتهت صلاحية العرض الجديد')
   if (!await Thread.exists({ rfqId: rfq._id, buyerId: rfq.buyerId, supplierId: rfq.supplierId, status: 'open', decisionId: { $exists: false } })) throw conflict()
-  const data = { ...input, totalPrice: input.unitPrice * input.quantity, ...(await captureOfferContext(rfq)) }, now = new Date()
+  const data = { ...input, ...quoteAmounts(input), ...(await captureOfferContext(rfq)) }, now = new Date()
   const journal = { version: 1, key, hash, offerId: new mongoose.Types.ObjectId(), phase: 'pending',
     previousStatus: rfq.status, previousOfferId: rfq.currentOfferId, actor: { id: req.supplier.id, name: req.supplier.name },
     data, dataHash: agreementHash(data), startedAt: now, attempts: 0, nextAttemptAt: now }
@@ -102,6 +107,7 @@ async function finish(id, j) {
     const completedAt=new Date()
     await RFQ.updateOne({ ...fence(id, j, ['committing']), status: 'offering', decision: { $exists: false } }, {
       $set: { status: 'responded', currentOfferId: j.offerId, offer: { unitPrice: j.data.unitPrice, totalPrice: j.data.totalPrice,
+        ...(j.data.shippingFee !== undefined ? { shippingFee: j.data.shippingFee, goodsTotal: j.data.goodsTotal } : {}),
         deliveryDays: j.data.deliveryDays, notes: j.data.notes, productSnapshot: j.data.productSnapshot, respondedAt: j.startedAt },
         'offerSubmission.phase': 'completed', 'offerSubmission.completedAt': completedAt, ...firstResponse(rfq,j,'offer',j.offerId,completedAt) },
       $unset: { 'offerSubmission.nextAttemptAt': 1, 'offerSubmission.lastErrorCode': 1 }, $inc: { revision: 1 }
@@ -216,7 +222,7 @@ function submissionSummary(rfq) {
   if (j?.version !== 1 || !OPEN.includes(j.phase)) return undefined
   const d = j.data
   return { version: 1, phase: 'pending', offerId: j.offerId,
-    input: { unitPrice: d.unitPrice, quantity: d.quantity, currency: d.currency, deliveryDays: d.deliveryDays, paymentTerms: d.paymentTerms, notes: d.notes, validUntil: d.validUntil } }
+    input: { unitPrice: d.unitPrice, shippingFee: d.shippingFee, quantity: d.quantity, currency: d.currency, deliveryDays: d.deliveryDays, paymentTerms: d.paymentTerms, notes: d.notes, validUntil: d.validUntil } }
 }
 function offerResponse(result) {
   return { message: result.processing ? 'حُفظت محاولة العرض وجارٍ استكمالها؛ لم يتأكد إرسال العرض بعد.' : 'اكتملت معالجة محاولة العرض',

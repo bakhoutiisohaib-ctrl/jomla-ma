@@ -6,6 +6,7 @@ import { remaining } from './officeInsights';
 import { low, published, useAmounts, cents } from './useOfficeBook';
 import { StoreLink } from './OfficeFrame';
 import Icon from './OfficeIcon';
+import PendingReplies from '../PendingReplies';
 
 export function QuickActions({ onTab, open, ready, sourcingLabel, sourcingTotal }) {
   const l = useLabels();
@@ -83,7 +84,9 @@ export default function OfficeHome({ book, stores, loaded, requests, notices, on
   ];
   return <div className="mo mo-page mo-home">
     <div className="mo-flex mo-greeting"><div><h1>{l('مرحبا بيك في متجرك','Bienvenue dans votre boutique','Welcome to your store')}</h1>
-      <small>{l('مكتبك التجاري اليومي','Votre bureau au quotidien','Your daily workspace')}</small></div>
+      {loaded.rfq && pending.length > 0
+        ? <PendingReplies pending={pending} onRequest={actions.onRequest}/>
+        : <small>{l('مكتبك التجاري اليومي','Votre bureau au quotidien','Your daily workspace')}</small>}</div>
       <small>{l('معاينة محلية مؤقتة','Aperçu local temporaire','Temporary local preview')}</small></div>
     <button className="mo-camera" type="button" onClick={() => onTab('add')}><i><Icon name="camera" size={30}/></i>
       <span><strong>{l('صوّر وأضف سلعتك','Photographier et ajouter','Take a photo and add a product')}</strong>

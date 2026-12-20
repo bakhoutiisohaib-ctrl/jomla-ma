@@ -3,6 +3,7 @@ import {useLabels,statusLabel} from '../../i18n/useLabels';
 import {useTranslation} from '../../i18n/LanguageContext';
 import {MarketIcon} from '../common/MarketLayout';
 import SupplierSetupGuide from './SupplierSetupGuide';
+import PendingReplies from './PendingReplies';
 
 export default function SupplierOfficeOverview({profile,can,metric,total,storeTotal,rfqs,analytics,failedJobs,onTab,onRequest}){
   const l=useLabels(),{lang}=useTranslation();
@@ -17,7 +18,10 @@ export default function SupplierOfficeOverview({profile,can,metric,total,storeTo
     {productAccess&&tile('jobs','camera',l('مهام الصور الفاشلة','Images en échec','Failed image jobs'),l('تحتاج مراجعة','À vérifier','Need review'),metric('jobs',failedJobs))}
   </div>;
   return <div className="office-unified">
-    <div className="office-greeting"><h2>{l('مرحبا بيك في متجرك','Bienvenue dans votre boutique','Welcome to your store')}</h2><p>{profile.name} · {l('مكتبك التجاري اليومي','Votre bureau au quotidien','Your daily commercial office')}</p></div>
+    <div className="office-greeting"><h2>{l('مرحبا بيك في متجرك','Bienvenue dans votre boutique','Welcome to your store')}</h2>
+      {rfqAccess && metric('rfq',0)!=='—' && pending.length > 0
+        ? <PendingReplies pending={pending} onRequest={onRequest}/>
+        : <p>{profile.name} · {l('مكتبك التجاري اليومي','Votre bureau au quotidien','Your daily commercial office')}</p>}</div>
         {productAccess&&<button type="button" aria-label={l('إضافة منتج','Ajouter un produit','Add product')} className="office-start" onClick={()=>onTab('add')}><span className="office-icon"><MarketIcon name="camera"/></span><span><strong>{l('صوّر وأضف سلعتك','Photographier et ajouter','Snap & add a product')}</strong><small>{l('صوّرها وحدّد الثمن والكمية.','Ajoutez une photo, un prix et une quantité.','Add a photo, price and quantity.')}</small></span><b aria-hidden="true">‹</b></button>}
 
       {rfqAccess&&<section className="office-tasks"><h2>{l('شنو خاصك تدير اليوم؟','Que faire aujourd’hui ?','What needs your attention today?')}</h2>

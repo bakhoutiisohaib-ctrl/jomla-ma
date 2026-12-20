@@ -26,7 +26,7 @@ if (input.arguments) {
     options.Client = class {
       constructor(_uri, settings) { calls.settings = settings }
       async connect() { calls.connect++; if(input.scenario === 'fail') throw new Error(input.env.MONGODB_URI); if(input.scenario === 'timeout') await new Promise(() => {}) }
-      db(...args) { calls.db++; calls.dbArgumentCount = args.length; return { command: async (...args) => { calls.command++; calls.commandArguments = args; return { ok: 1 } } } }
+      db(...args) { calls.db++; calls.dbArgumentCount = args.length; return { command: async (...args) => { calls.command++; calls.commandArguments = args; calls.hasSignal = args[1]?.signal instanceof AbortSignal; return { ok: 1 } } } }
       async close() { calls.close++ }
     }
   }
@@ -69,10 +69,12 @@ test('default checks use synthetic configuration without opening a connection or
 
 test('optional ping invokes exactly ping without importing models or reading application data', () => {
   const { result, calls } = run({}, { checkDatabase: true, scenario: 'success' })
-  expect(calls.settings).toEqual(expect.objectContaining({ serverSelectionTimeoutMS: 5000, timeoutMS: 5000 }))
+  expect(calls.settings).toEqual(expect.objectContaining({ serverSelectionTimeoutMS: 5000, connectTimeoutMS: 5000, socketTimeoutMS: 5000 }))
   expect(calls.connect).toBe(1)
   expect(calls.command).toBe(1)
-  expect(calls.commandArguments).toEqual([{ ping: 1 }, { timeoutMS: 5000 }])
+  expect(calls.commandArguments).toEqual([{ ping: 1 }, { signal: expect.any(Object) }])
+  expect(calls.hasSignal).toBe(true)
+  expect(calls.settings).not.toHaveProperty('timeoutMS')
   expect(calls.dbArgumentCount).toBe(0)
   expect(calls.close).toBe(1)
   expect(finding(result, 'database.ping').status).toBe('pass')

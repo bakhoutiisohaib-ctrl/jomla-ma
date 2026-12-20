@@ -1,3 +1,4 @@
+import QuoteBreakdown from './QuoteBreakdown';
 import { localeFor } from '../../i18n/useLabels';
 import { useTranslation } from '../../i18n/LanguageContext';
 import { useLabels,formatMoney,statusLabel } from '../../i18n/useLabels';
@@ -36,6 +37,7 @@ export function OfferHistory({rfq,offers=[],busy=false,onChoose,disabled=false})
       const definition=values.product || o.productSnapshot || agreedProduct(rfq), quantity=values.quantity ?? rfq?.quantity;
       return <article key={o._id} className={'trade-offer '+(current?'current':'previous')}><div className="trade-offer-heading"><strong>{o.status==='preparing'?l('عرض قيد الاستكمال','Offre en cours de finalisation'):current?l('العرض الحالي','Offre actuelle'):l('عرض سابق','Offre antérieure')}</strong><span className="trade-status">{statusLabel(o.status,lang)}</span></div>
         <TradeTime value={o.createdAt}/>{definition?.name && <p>{definition.name}</p>}
+        <QuoteBreakdown offer={values}/>
         <dl><dt>{l('سعر الوحدة','Prix unitaire')}</dt><dd>{values.unitPrice==null?'—':values.currency || rfq?.currency?formatMoney(values.unitPrice,values.currency || rfq.currency,lang):values.unitPrice+' '+l('عملة غير محددة','Devise non précisée')}</dd><dt>{l('الكمية','Quantité')}</dt><dd>{quantity ?? '—'} {values.unit || definition?.unit}</dd><dt>{l('الإجمالي','Total')}</dt><dd>{values.totalPrice==null?'—':values.currency || rfq?.currency?formatMoney(values.totalPrice,values.currency || rfq.currency,lang):values.totalPrice+' '+l('عملة غير محددة','Devise non précisée')}</dd><dt>{l('التسليم بالأيام','Délai en jours')}</dt><dd>{values.deliveryDays ?? '—'}</dd><dt>{l('شروط الدفع','Conditions de paiement')}</dt><dd>{values.paymentTerms || l('لم يحدد المورد','Non précisé par le fournisseur')}</dd></dl>
         {o.validUntil && <p>{l('صالح حتى','Valable jusqu’au')}: <TradeTime value={o.validUntil}/>{expired && <strong> · {l('انتهت الصلاحية؛ يلزم عرض جديد','Expirée ; une nouvelle offre est nécessaire')}</strong>}</p>}
         {values.notes && <p>{values.notes}</p>}

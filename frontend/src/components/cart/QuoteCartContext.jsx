@@ -14,8 +14,24 @@ function owner(token) {
   } catch { return 'unavailable'; }
 }
 function read(key) { try { return sessionStorage.getItem(key) || '[]'; } catch { return '[]'; } }
-function parse(raw) { try { const value = JSON.parse(raw); return Array.isArray(value) ? [...new Set(value.filter(validId))].slice(0, CART_LIMIT) : []; } catch { return []; } }
-function write(key, items) {
+// Keep legacy ID-only rows readable. An explicit quantity travels with its ID
+// in one storage write, including during guest transfer and product removal.
+function parse(raw) {
+  const rows = new Map();
+  try {
+    const data = JSON.parse(raw);
+    if (Array.isArray(data)) for (const entry of data) {
+      const id = typeof entry === 'string' ? entry : entry?.id;
+      if (!validId(id) || rows.has(id)) continue;
+      const quantity = entry.quantity;
+      rows.set(id, Number.isSafeInteger(quantity) && quantity > 0 ? quantity : undefined);
+      if (rows.size === CART_LIMIT) break;
+    }
+  } catch { /* Ignore a malformed session record. */ }
+  return rows;
+}
+function write(key, rows) {
+  const items = Array.from(rows, ([id, quantity]) => quantity == null ? id : { id, quantity });
   try { sessionStorage.setItem(key, JSON.stringify(items)); window.dispatchEvent(new Event(EVENT)); return true; } catch { return false; }
 }
 function subscribe(listener) { window.addEventListener(EVENT, listener); window.addEventListener('storage', listener); return () => { window.removeEventListener(EVENT, listener); window.removeEventListener('storage', listener); }; }
@@ -23,25 +39,35 @@ function subscribe(listener) { window.addEventListener(EVENT, listener); window.
 export function QuoteCartProvider({ children }) {
   const token = useSessionToken(), account = owner(token), key = prefix + account;
   const raw = useSyncExternalStore(subscribe, () => read(key), () => '[]');
-  const items = useMemo(() => parse(raw), [raw]);
+  const rows = useMemo(() => parse(raw), [raw]);
   useEffect(() => {
     if (account === 'guest' || account === 'unavailable') return;
     const guestKey = prefix + 'guest', guestItems = parse(read(guestKey));
-    if (!guestItems.length) return;
+    if (!guestItems.size) return;
     const mine = parse(read(key));
-    const accepted = [...new Set([...mine, ...guestItems])].slice(0, CART_LIMIT);
-    if (write(key, accepted)) write(guestKey, guestItems.filter(id => !accepted.includes(id)));
+    for (const [id, quantity] of guestItems) {
+      if (!mine.has(id) && mine.size >= CART_LIMIT) continue;
+      if (!mine.has(id) || quantity != null) mine.set(id, quantity);
+      guestItems.delete(id);
+    }
+    if (write(key, mine)) write(guestKey, guestItems);
   }, [account, key]);
   const cart = {
-    items,
-    add(id) {
-      if (!validId(id)) return 'invalid';
+    items: Array.from(rows.keys()),
+    quantity: id => rows.get(id),
+    add(id, quantity) {
+      if (!validId(id) || (quantity !== undefined && (!Number.isSafeInteger(quantity) || quantity <= 0))) return 'invalid';
       const current = parse(read(key));
-      if (current.includes(id)) return 'exists';
-      if (current.length >= CART_LIMIT) return 'full';
-      return write(key, [...current, id]) ? 'added' : 'unavailable';
+      if (current.has(id) && (quantity == null || current.get(id) === quantity)) return 'exists';
+      if (!current.has(id) && current.size >= CART_LIMIT) return 'full';
+      current.set(id, quantity);
+      return write(key, current) ? 'added' : 'unavailable';
     },
-    remove(id) { return write(key, parse(read(key)).filter(item => item !== id)); }
+    remove(id) {
+      const current = parse(read(key));
+      current.delete(id);
+      return write(key, current);
+    }
   };
   return <CartContext.Provider value={cart}>{children}</CartContext.Provider>;
 }

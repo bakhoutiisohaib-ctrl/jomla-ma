@@ -68,7 +68,7 @@ export default function ProductPage({ id, search, user, sessionLoading, onBack, 
           <ProductSectionNav />
         </div>
         <div className="atlas-detail-layout" id="product-overview" tabIndex="-1">
-          <ProductGallery key={id} product={product} user={user} sessionLoading={sessionLoading} onCompare={()=>setComparison({id,quantity:parseQuantity(rawQuantity)})} onShare={()=>{window.location.hash="product-share";requestAnimationFrame(()=>document.querySelector("#product-share input")?.focus({preventScroll:true}));}}/>
+          <ProductGallery key={id} quantity={quantity} product={product} user={user} sessionLoading={sessionLoading} onCompare={()=>setComparison({id,quantity:parseQuantity(rawQuantity)})} onShare={()=>{window.location.hash="product-share";requestAnimationFrame(()=>document.querySelector("#product-share input")?.focus({preventScroll:true}));}}/>
           <section className="atlas-detail-summary"><span className="atlas-eyebrow">{categoryLabel(product.category,lang)}</span><h1>{product.name}</h1>
             <div className="atlas-detail-stock"><span className={'badge ' + (available ? 'green' : 'amber')}>{available ? l('متوفر بحسب المورد', 'Disponible selon le fournisseur') : l('غير متوفر', 'Indisponible')}</span><span>{product.city || supplier?.city}</span></div>
             <ProductQuantityPricing product={product} quantity={rawQuantity} onQuantityChange={setEnteredQuantity} />
@@ -79,7 +79,7 @@ export default function ProductPage({ id, search, user, sessionLoading, onBack, 
                 {store?._id && <Link className="atlas-detail-store-action button-link" to={storePath(store._id)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9 5 4h14l2 5v3a3 3 0 0 1-5 2 3 3 0 0 1-4 0 3 3 0 0 1-4 0 3 3 0 0 1-5-2zM5 15v6h14v-6M10 21v-6h4v6"/></svg><span>{l('المتجر', 'Boutique', 'Store')}</span></Link>}
               </div>
               <div className="atlas-detail-extra-actions">
-                {!sessionLoading && <AddToQuoteCart product={product} user={user} />}
+                {!sessionLoading && <AddToQuoteCart product={product} quantity={quantity} user={user} />}
                 <button type="button" onClick={()=>setComparison({id,quantity:parseQuantity(rawQuantity)})}>{l('مقارنة','Comparer','Compare')}</button>
               </div>
             </div>

@@ -70,7 +70,7 @@ export function OrderForm({ target:r, book, open, save, busy, error }) {
     released:stage === 'shipped' ? l('استرجعت السلعة للمحل','Colis revenu en stock','Goods received back') :
       l('إلغاء الحجز','Libérer le stock','Release hold')
   };
-  const checkout = () => open('sale',{rfqId:r._id, client:a.buyer, lines:[{
+  const checkout = () => open('sale',{rfqId:r._id, shipping:cents(a.shippingFee ?? 0), client:a.buyer, lines:[{
     productId:a.product.id, name:a.product.name, unit:a.unit, quantity:a.quantity, price:cents(a.unitPrice)
   }]});
   return <form className="mo mo-form" onSubmit={e => {
