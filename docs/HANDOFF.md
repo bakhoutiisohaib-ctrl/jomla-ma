@@ -744,3 +744,12 @@ Arabic, French and English passed for page width and first-card visibility on th
 Initial Arabic quote at 320 x 720 with a saved contact measured 288 x 513.5, previously 288 x 576, reference 288 x 514.67 with different content. Two primary and three expandable fields remain. All three languages passed opening and reaching submit with details expanded at 320 x 568. A 12-unit quote returned 201 and one matching supplier record. Separate sourcing request also returned 201 and appeared for the supplier. Eight preview links opened and reloaded successfully.
 
 Optimized build passed. Frontend 819/819 across 64 suites during the change, followed by 53/53 across six targeted suites after the rail fix. Private synthetic evidence retained locally. Actual phone, camera, broader visual acceptance and production remain open. No deployment.
+
+## 2026-12-20 | Android device check on fddf9c4
+
+Tested the optimized frontend at `fddf9c485c3a3692539be8d1efc006f97cbae137` on physical Android hardware using Chrome, a USB loopback connection and disposable preview accounts and data. Reopened the pinned V4.9 ZIP and checked the archive and HTML hashes. Mobile page actions used automated touch events in Chrome. The owner took and confirmed the camera photo manually.
+
+- At 384 x 710 CSS px, the first product started at y=525.4 in Arabic and y=541.5 in English. The bottom bar started at y=652.0. About 127 and 111 px respectively of the card were visible without scrolling. No horizontal overflow. Full card details still require scrolling.
+- The Arabic initial quote dialog with saved contact was 352 x 464.7 CSS px, with no internal scroll. All five fields were present, the extra section opened and closed, and submit was in view. A 12-unit request returned HTTP 201. The supplier API showed one matching record and the supplier office displayed the new request.
+- The supplier's add-product action opened the Android camera. After manual confirmation, the editor displayed one decoded local preview without horizontal overflow. The isolated server log showed no image upload, draft save or publication. No camera photo is included in the evidence.
+- Scope ends at local photo preview. Uploading three camera photos together, saving and reopening a draft from this device, full manual touch acceptance, other devices and deployment are still unverified in this check. Private evidence stays off GitHub.
