@@ -1,0 +1,43 @@
+{
+  "source": "reports/phase3-secure-pilot-blueprint.md",
+  "checkedDate": "2026-10-20",
+  "status": "historical_example_only",
+  "fx": {
+    "EUR_MAD": 11,
+    "USD_MAD": 9.814
+  },
+  "backupScenario": {
+    "priceUSDperTBper30days": 6.95,
+    "assumedAverageStoredTB": 0.05
+  },
+  "options": [
+    {
+      "id": "A",
+      "currency": "EUR",
+      "serverMonthly": 8.49,
+      "primaryIPv4Monthly": 0.5,
+      "optionalProviderBackupFraction": 0.2
+    },
+    {
+      "id": "B",
+      "currency": "USD",
+      "serverMonthly": 48,
+      "primaryIPv4Monthly": 0,
+      "optionalProviderBackupFraction": 0.3
+    }
+  ],
+  "calculated": {
+    "options": [
+      {
+        "id": "A",
+        "baseMAD": 102.3,
+        "withOptionalProviderBackupMAD": 120.98
+      },
+      {
+        "id": "B",
+        "baseMAD": 474.48,
+        "withOptionalProviderBackupMAD": 615.8
+      }
+    ]
+  }
+}

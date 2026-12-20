@@ -109,11 +109,11 @@ test('return form credits the debt first; confirms any actual refund explicitly'
 });
 
 test('Casablanca date boundaries, refunds on return day and collections never inflate sales', () => {
-  expect(nowLocal(new Date('2026-12-12T23:15:00Z')).day).toBe('2026-12-13');
-  expect(age('2026-12-06T23:15:00Z','2026-12-13')).toBe(6);
+  expect(nowLocal(new Date('2026-12-12T23:15:00Z')).day).toBe('2026-12-12');
+  expect(age('2026-12-06T23:15:00Z','2026-12-13')).toBe(7);
   const journal = [{kind:'return',date:'2026-12-12T17:00:00Z',saleId:'s',productId:'p',quantity:1,value:2500,restock:true},
     {kind:'payment',date:'2026-12-12T17:00:00Z',value:1000},{kind:'expense',date:'2026-12-11T12:00:00Z',value:500}];
-  const [current,previous] = compare({...book,journal},7,'2026-12-13');
+  const [current,previous] = compare({...book,journal},7,new Date('2026-12-13T23:00:00Z'));
   expect(current).toMatchObject({sales:-2500,profit:-1500,cost:-1500,expenses:500});
   expect(previous).toMatchObject({sales:5000,profit:2000});
 });

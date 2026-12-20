@@ -167,3 +167,38 @@ Chrome verification on desktop with responsive widths used two separate setups.
 Targeted runs used CI, 373/373 frontend tests across 22 suites (15 additional cases), 178/178 backend tests across 8 suites with an isolated results directory and a clean optimized build. The backend code was unchanged. React act warnings in the existing suite and a repeated image fixture key remain. The supplemental local component preview initially lacked an API build constant. Provided the local default only in the private harness. This read-only sample used mock data and the candidate stylesheet. It did not submit a quote or save a reminder.
 
 Owner visual acceptance, exhaustive parity with equivalent reference data, full regression, a physical phone test and production readiness remain open. The preview and its merchant register are temporary. The Google pilot stays disabled. No deployment.
+
+## 2026-12-20 corrective checkpoint
+
+The baseline was `24d967d1a195e920d00aba9753ebace30fde1110`. This is a partial correction. Visual acceptance and public release remain open. No production setting, external login or paid generation was enabled.
+
+### Reference and quote request
+
+Reopened V4.9 directly, read the HTML entry and compared the RFQ controls and sizing rules. Rechecked the separate V2 seller reference. Private evidence retains the full hashes. SHA-256 prefixes were `5125a431b05c` for the ZIP, `927901518b55` for the HTML and `2a8f8776bec3` for V2.
+
+In Windows Chrome at 80% zoom, the original and updated Arabic dialogs had the following widths in CSS pixels. Desktop scrollbars reduced the space available on narrow screens. These are measurements of the rendered desktop browser.
+
+| Viewport | V4.9 | Updated |
+| --- | ---: | ---: |
+| 320 × 720 | 270 | 270 |
+| 360 × 800 | 309 | 309 |
+| 390 × 844 | 339 | 339 |
+| 1441 × 1000 | 500 | 500 |
+
+The application previously filled the 320-pixel viewport and used 1150 pixels on desktop. The updated form initially showed quantity and notes for the seeded buyer. Expanded and collapsed the contact details at 320, confirmed phone, city and target price were retained, and sent a separate ten-piece request. The send button was visible in the compact view. All four widths had zero dialog overflow. Existing recovery and account boundaries remain in effect. Additional details, product context and explanatory text remain visible differences. The fixture content differs from the reference. No pixel-level approval or visual exception is inferred.
+
+### Seller behavior
+
+- Sales, costs, returns and expenses use the same Moroccan cutoff on the final day of each comparison window. Earlier days remain complete. The app refreshes for time passage and focus. Waiting counts full 24-hour intervals. Tests cover midnight and the [Moroccan time change](https://bdj.mmsp.gov.ma/Ar/Document/10664-D%C3%A9cret-n-2-26-530du-9-moharrem-1448-25-juin-2026.aspx). Older time data falls back to GMT from the transition when the rules are stale. Revisit this fallback if the statutory time changes.
+- For one, seven and thirty days the 09:00 sample excluded the previous period's 16:00 sale. The expected decline appeared at 16:00. The test includes a one-millisecond boundary. A second runtime with tzdata 2026e returned 23:15 on the same December day.
+- Reviewed whole-word Arabic equivalents include shirts, cotton and selected common Moroccan names. Unit and variant checks remain. A different size or unit cannot qualify via those synonyms. There is no automated outreach.
+- After recovery, the Arabic desktop browser showed two requests, six units sold, 150 MAD in sales, 60 MAD estimated profit and a 100 MAD balance. The report displayed the Moroccan cutoff without page overflow at 320 and 390. Inspected the live text and layout dimensions. Screenshot capture for the restored seller timed out.
+
+### Verification and boundaries
+
+- All 819 frontend tests in 64 suites passed. The optimized build succeeded. This includes the updated December expectations and new regression cases.
+- Verified an existing Linux lab export of the unchanged authentication code against the locked dependencies. An initial run without the project's VM modules option stopped at MongoDB client metadata. The normal Node command with `--experimental-vm-modules` passed all 14 tests in `googleIpcAuth` and `smsIpcAuth` with Unix sockets, isolated MongoDB and simulated providers. No live Google account or SMS. Restored the existing lab to its stopped state.
+- An initial Windows export encountered the missing RFQ output directory in teardown and a lingering disposable database. Stopped only that test instance. The suite now creates its output directory and attempts cleanup even after a write error. From a fresh Git tree export without a reports directory, 68/68 passed across `pilotOperations`, `rfq_creation`, `merchantOffice`, `merchantJournal`, `merchantDurability` and `backup`, with a normal exit. This was a targeted run.
+- The offline checker validates the two [historical published options](../reports/phase3-secure-pilot-blueprint.md) using a [reviewed input](../ops/pilot/phase3-cost-model.json.example). It checks the ignored local model too if present. All 38 structural checks passed in both configurations, with `deploymentReady=false`. Wrong totals in either input and malformed local JSON failed. The historical figures carry no current pricing guarantee.
+- Physical Android Chrome over USB with synthetic accounts passed six API checks at a 384-pixel client width. Verified product access, both logins, creation and replay of a ten-piece RFQ, a single matching request on each side and a shared thread note. This exercised requests from a local test page. Full touch interaction, camera capture and owner review are pending.
+- In an isolated local rehearsal a temporary AES-256-GCM archive traveled to the phone and back. Authenticated and compared the retrieved bytes before unpacking, removed the temporary phone ciphertext and restored a new profile on the computer. Verified one register, two entries, five media files, two matching RFQ identifiers, 12 units remaining and matching totals through the application. The key was ephemeral. No production backup, disaster recovery after loss of the host or independent key custody was established.

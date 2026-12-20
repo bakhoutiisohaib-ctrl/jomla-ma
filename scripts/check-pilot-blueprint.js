@@ -79,17 +79,33 @@ try {
   check('firewall_no_literal_public_application_allow', !/tcp dport (?:80|443|5000|27017|2019) accept/.test(rules.replace(/iifname "wg0"[^\n]*/g, '')))
   check('vpn_keys_are_placeholders', [vpn, client].every(value => /PrivateKey\s*=\s*REPLACE_/.test(value)))
   check('proxy_ordered_after_vpn', proxyOrdering.includes('wg-quick@wg0.service'))
-  const model = JSON.parse(fs.readFileSync(path.join(root, 'reports/phase3-cost-model.json'), 'utf8'))
-  const offsite = model.backupScenario.priceUSDperTBper30days * model.backupScenario.assumedAverageStoredTB * model.fx.USD_MAD
-  check('costs_reproducible_without_network', model.options.every(option => {
-    const calculated = model.calculated.options.find(value => value.id === option.id)
-    const base = (option.serverMonthly + option.primaryIPv4Monthly) * model.fx[option.currency + '_MAD'] + offsite
-    return calculated.baseMAD === Number(base.toFixed(2)) && calculated.withOptionalProviderBackupMAD === Number((base + option.serverMonthly * option.optionalProviderBackupFraction * model.fx[option.currency + '_MAD']).toFixed(2))
+  // Public figures from the tracked blueprint. If a local model exists, verify
+  // it as well. A malformed or unreadable input must never pass by fallback.
+  const models = [JSON.parse(read('phase3-cost-model.json.example'))]
+  try {
+    models.push(JSON.parse(fs.readFileSync(path.join(root, 'reports/phase3-cost-model.json'), 'utf8')))
+  } catch (error) {
+    if (error.code !== 'ENOENT') throw error
+  }
+  check('costs_reproducible_without_network', models.every(model => {
+    if (model.options.length !== 2 || model.calculated.options.length !== 2) return false
+    const offsite = model.backupScenario.priceUSDperTBper30days * model.backupScenario.assumedAverageStoredTB * model.fx.USD_MAD
+    return ['A', 'B'].every(id => {
+      const option = model.options.find(value => value.id === id)
+      const calculated = model.calculated.options.find(value => value.id === id)
+      if (!option || !calculated) return false
+      const rate = model.fx[option.currency + '_MAD']
+      const base = (option.serverMonthly + option.primaryIPv4Monthly) * rate + offsite
+      const withBackup = base + option.serverMonthly * option.optionalProviderBackupFraction * rate
+      return Number.isFinite(base) && Number.isFinite(withBackup) &&
+        calculated.baseMAD === Number(base.toFixed(2)) && calculated.withOptionalProviderBackupMAD === Number(withBackup.toFixed(2))
+    })
   }))
   const passed = checks.every(item => item.passed)
   process.stdout.write(JSON.stringify({
     status: passed ? 'pilot_ops_structural_checks_passed_not_deployable' : 'template_checks_failed',
     checkedAt: new Date().toISOString(), checks,
+    costInputs: models.length === 2 ? 'published_and_local' : 'published_only',
     noEnvironmentSecretsLoaded: true, noDatabaseConnection: true, noNetworkCalls: true,
     noServiceStartedOrSystemRuleApplied: true,
     nativeCaddySystemdNftWireGuardValidationPerformed: false,

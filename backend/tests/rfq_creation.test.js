@@ -34,8 +34,13 @@ beforeEach(async () => {
 })
 afterEach(() => jest.restoreAllMocks())
 afterAll(async () => {
-  fs.writeFileSync(path.resolve(__dirname, '../../reports/phase-r2-evidence/mongo-write-concern.json'), JSON.stringify({ standalone: true, writes, journaled: writes.some(w => w.writeConcern.w === 1 && w.writeConcern.j === true) }, null, 2))
-  await mongoose.disconnect(); if (mongo) await mongo.stop({ doCleanup: false })
+  try {
+    const output = path.resolve(__dirname, '../../reports/phase-r2-evidence')
+    fs.mkdirSync(output, { recursive: true })
+    fs.writeFileSync(path.join(output, 'mongo-write-concern.json'), JSON.stringify({ standalone: true, writes, journaled: writes.some(w => w.writeConcern.w === 1 && w.writeConcern.j === true) }, null, 2))
+  } finally {
+    try { await mongoose.disconnect() } finally { if (mongo) await mongo.stop({ doCleanup: false }) }
+  }
 })
 
 test('identical retries return one RFQ, conversation, first message and supplier notification', async () => {

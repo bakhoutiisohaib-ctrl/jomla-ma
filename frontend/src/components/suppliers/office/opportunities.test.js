@@ -83,3 +83,26 @@ test('one private follow-up at the 30 day threshold, skipping debts, missing pur
   expect(nextCustomer({...book,clients:[{...older,credit:1},{...client,lastPurchase:null},
     {...client,lastPurchase:'invalid'},{...client,lastPurchase:'2026-11-16T10:00:00Z'}]},today)).toBeNull();
 });
+
+test.each(['قميص قطني XL','قمصان قطنية XL','القميص القطني xl','قميجة قطن XL','طلب شراء قمايج قطنية XL بالجملة'])(
+  'conservative local equivalents preserve the requested variant and units for %s', productName => {
+    const item = {...product,name:'قميص قطني XL'};
+    const request = {...row,productName};
+    const match = matchRequests([request],[item]).get(row._id);
+    expect(match.request.productName).toBe(productName);
+    expect(match.product).toBe(item);
+    for (const name of ['قميص قطني M','قميص قطني XXL','قميص قطني','قميص كتان XL','قميص قطني XL 42']) {
+      expect(matchRequests([request],[{...item,name}]).size).toBe(0);
+    }
+    expect(matchRequests([{...request,unit:'kg'}],[item]).size).toBe(0);
+  }
+);
+
+test('Darija aliases do not weaken model matching and exact wording breaks a tie', () => {
+  const request = {...row,productName:'شارجور USB 20W'};
+  const alias = {...product,name:'شواحن USB 20W'};
+  const exact = {...product,name:request.productName,_id:'exact'};
+  expect(matchRequests([request],[alias]).size).toBe(1);
+  expect(matchRequests([request],[{...alias,name:'شواحن USB 30W'}]).size).toBe(0);
+  expect(matchRequests([request],[alias,exact]).get(row._id).product).toBe(exact);
+});

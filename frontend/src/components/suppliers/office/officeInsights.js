@@ -1,15 +1,6 @@
-// Use civil dates in Morocco even when the device is abroad; avoid 23/25-hour day arithmetic.
-const clock = new Intl.DateTimeFormat('en-GB', { timeZone:'Africa/Casablanca', hourCycle:'h23',
-  year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit' });
+import { age, nowLocal } from './moroccoTime';
+export { age, nowLocal } from './moroccoTime';
 
-export function nowLocal(instant = new Date()) {
-  const parts = Object.fromEntries(clock.formatToParts(instant).map(({type,value}) => [type,value]));
-  return { day:parts.year + '-' + parts.month + '-' + parts.day, time:parts.hour + ':' + parts.minute };
-}
-export function age(instant, today) {
-  if (!instant || !Number.isFinite(Date.parse(instant))) return null;
-  return (Date.parse(today) - Date.parse(nowLocal(new Date(instant)).day)) / 86400000;
-}
 export const remaining = product => product?.stock?.available ?? product?.stock?.quantity ?? 0;
 // Only a reconciled, same-unit count can support an availability or sell-through estimate.
 export function availableUnits(product) {
@@ -33,11 +24,21 @@ export function prioritise(rows, preference) {
 }
 
 // Recognize returns on their actual date. A collection settles credit, never a second sale.
-export function compare(book, days, today) {
+// Compare local civil dates through the same wall-clock time on each last day.
+// A complete earlier day in either interval must keep all its transactions.
+export function compare(book, days, asOf = new Date()) {
   const periods = Array.from({length:2}, () => ({ sales:0, cost:0, expenses:0, profit:0, site:0, counter:0 }));
+  const now = nowLocal(asOf);
+  const today = Date.parse(now.day);
   const periodOf = row => {
-    const distance = age(row.date,today);
-    return distance === null || distance < 0 ? undefined : periods[Math.floor(distance / days)];
+    const instant = new Date(row.date);
+    if (!row.date || !Number.isFinite(instant.getTime()) || instant > asOf) return undefined;
+    const local = nowLocal(instant);
+    const distance = (today - Date.parse(local.day)) / 86400000;
+    if (distance < 0 || distance >= days * 2) return undefined;
+    if (distance === days && (local.time > now.time ||
+        (local.time === now.time && instant.getTime() % 60000 > asOf.getTime() % 60000))) return undefined;
+    return periods[distance < days ? 0 : 1];
   };
   const sales = new Map();
   for (const doc of book.documents) {

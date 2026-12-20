@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import useOfficeClock from './useOfficeClock';
 import { useLabels } from '../../../i18n/useLabels';
 import { useAmounts } from './useOfficeBook';
 import { nowLocal, compare, productActivity, profitReview } from './officeInsights';
@@ -8,8 +9,9 @@ export default function ActivityReport({ book, requests, loaded, open }) {
   const { money } = useAmounts();
   const [days,setDays] = useState(7);
   const [showAll,setShowAll] = useState(false);
-  const today = nowLocal().day;
-  const [current,previous] = compare(book,days,today);
+  const instant = useOfficeClock();
+  const { day:today, time } = nowLocal(instant);
+  const [current,previous] = compare(book,days,instant);
   const review = profitReview(current,previous);
   const advice = review && {
     sales:[l('نقصت المبيعات الصافية بـ','Baisse des ventes nettes de','Net sales fell by'),
@@ -33,9 +35,9 @@ export default function ActivityReport({ book, requests, loaded, open }) {
       <div className="mo-flex"><h2>{l('مقارنة الفترات','Comparer les périodes','Compare periods')}</h2>
         <div className="mo-tabs">{[[1,l('اليوم','Aujourd’hui','Today')],[7,l('7 أيام','7 jours','7 days')],[30,l('30 يوم','30 jours','30 days')]]
           .map(([id,title]) => <button key={id} type="button" aria-pressed={days === id} onClick={() => setDays(id)}>{title}</button>)}</div></div>
-      <small>{l('حتى دابا، مقارنة مع نفس عدد الأيام السابقة. غير العمليات المسجلة.',
-        'Jusqu’à présent, par rapport aux jours précédents. Opérations enregistrées uniquement.',
-        'Through now vs the preceding period of equal length. Recorded entries only.')}</small>
+      <small>{l('نفس عدد الأيام حتى','Même durée en jours jusqu’à','Equal periods through')} <bdi>{time}</bdi> {l('بتوقيت المغرب فآخر نهار من كل فترة. غير العمليات المسجلة.',
+        'au Maroc le dernier jour de chaque période. Opérations enregistrées uniquement.',
+        'Morocco time on the last day of each period. Recorded entries only.')}</small>
       <div className="mo-comparison">
         <div><span/><span>{l('الحالية','Actuelle','Current')}</span><span>{l('السابقة','Précédente','Prior')}</span><span>{l('الفرق','Écart','Change')}</span></div>
         {metrics.map(([key,label]) => {

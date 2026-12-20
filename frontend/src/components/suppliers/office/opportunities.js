@@ -16,14 +16,37 @@ function unitKey(label) {
   return unit;
 }
 
+// Whole-word equivalents only. Never stem arbitrary brand names, model codes,
+// dimensions or sizes. The seller still reviews the original buyer text.
+const equivalents = new Map();
+for (const group of [
+  ['قميص','قمصان','قميجة','قميجات','قمايج','قميجا'],
+  ['قطن','قطني','قطنية'],
+  ['سروال','سراويل','سراول'],
+  ['حذاء','أحذية','صباط','صباطات'],
+  ['هاتف','هواتف','تليفون','تليفونات'],
+  ['شاحن','شواحن','شارجور','شارجورات'],
+  ['كابل','كابلات','كابلو','كابلوات'],
+  ['سماعة','سماعات']
+]) {
+  for (const term of group) equivalents.set(clean(term),clean(group[0]));
+}
+
+function equivalent(word) {
+  const bare = word.startsWith('ال') ? word.slice(2) : word;
+  return equivalents.get(bare) ?? word;
+}
+
 function nameParts(label) {
   const words = clean(label).replace(/^(طلب شراء |اريد |recherche |looking for )/u, '')
     .split(/[\s،,;:()]+/u).filter(word => word && !['بالجملة','للجملة','wholesale','en','gros'].includes(word));
   if (!words.some(word => /\p{L}{2}/u.test(word))) return null;
-  const key = words.join(' ');
+  const literal = words.join(' ');
+  const normalized = words.map(equivalent);
+  const key = normalized.join(' ');
   // Keep model numbers, dimensions and common letter sizes tied to the correct variant.
   const variant = words.filter(word => /\d|^(?:xs|s|m|l|xl|xxl|xxxl)$/u.test(word)).join(' ');
-  return { key, words, variant };
+  return { key, words:normalized, variant, literal };
 }
 
 function eligible(row) {
@@ -61,7 +84,8 @@ export function matchRequests(rows, products) {
       if (!exact && (!distinctive ||
           !wanted.words.every(word => entry.name.words.includes(word)))) continue;
       const fits = entry.free !== null && entry.free >= row.quantity;
-      const score = (exact ? 4 : 0) + (fits ? 2 : entry.free === null ? 1 : 0);
+      const sameText = entry.name.literal === wanted.literal;
+      const score = (exact ? 4 : 0) + (fits ? 2 : entry.free === null ? 1 : 0) + (sameText ? 0.5 : 0);
       if (!best || score > best.score) best = { request:row, product:entry.product, free:entry.free, score };
     }
     if (best) matches.set(row._id,best);

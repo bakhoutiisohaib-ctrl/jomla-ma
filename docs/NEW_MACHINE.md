@@ -140,7 +140,7 @@ npm run build
 
 ## Full backend regression prerequisites (2026-11-27)
 
-The full Windows regression uses a clean isolated development worktree, disposable MongoDB and media/log directories, and synthetic credentials. Before running the full suite, prepare a fresh private R41_OUTPUT/results directory, the ignored reports/phase-r2-evidence directory, and a reviewed local copy of the historical reports/phase3-cost-model.json input. Do not retrieve production data or invent a cost model to satisfy the offline blueprint check. See the [tested regression setup, results and limits](v49-full-backend-2026-11-27.md). These local inputs and raw test evidence are not part of public Git; the full initial run required four suite rechecks. Do not claim deployment readiness from structural checks.
+Use a clean, isolated worktree, disposable MongoDB, private media and logging directories, and synthetic credentials for the full Windows regression. Create a fresh `results` subdirectory under `R41_OUTPUT` before running the tests. The RFQ suite creates its ignored `reports/phase-r2-evidence` directory if needed. Keep raw results outside Git. The offline checker validates both historical options in [the published example](../ops/pilot/phase3-cost-model.json.example) against their recorded totals. It additionally validates the original private `reports/phase3-cost-model.json` when present. Leave that file ignored. A clean checkout requires no private model or production data. See the [earlier regression setup and limits](v49-full-backend-2026-11-27.md). These checks cannot authorize deployment.
 
 ## حفظ سجل مكتب البائع محلياً على المنفذ 5059
 

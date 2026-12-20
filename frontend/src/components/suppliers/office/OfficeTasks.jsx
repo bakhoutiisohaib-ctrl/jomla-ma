@@ -1,18 +1,21 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { useLabels, notificationLabel } from '../../../i18n/useLabels';
 import { useTranslation } from '../../../i18n/LanguageContext';
 import { isDirectNotice } from '../../common/DirectConversation';
 import { low, useAmounts } from './useOfficeBook';
-import { nowLocal, ready, dueAt, remaining, finished, forOrder, prioritise, age, productActivity } from './officeInsights';
+import { nowLocal, ready, dueAt, remaining, finished, forOrder, prioritise, productActivity } from './officeInsights';
 import { matchText, nextCustomer } from './opportunities';
 import { quoteStock, stockMessage } from './quoteCheck';
 import Icon from './OfficeIcon';
+import { waitedDays } from './moroccoTime';
+import useOfficeClock from './useOfficeClock';
 
 export function useTasks({ book, requests, notices, onRequest, onNotice, opportunities, onOpportunity, open, scope }) {
   const l = useLabels();
   const { lang } = useTranslation();
   const { money } = useAmounts();
-  const [now,setNow] = useState(() => nowLocal());
+  const instant = useOfficeClock();
+  const now = nowLocal(instant);
   const storageKey = 'jomla:task-order:' + scope;
   const [preference,setPreference] = useState(() => {
     try { return localStorage.getItem(storageKey) || 'all'; } catch { return 'all'; }
@@ -20,12 +23,6 @@ export function useTasks({ book, requests, notices, onRequest, onNotice, opportu
   const [filter,setFilter] = useState('all');
   const [expanded,setExpanded] = useState(false);
   const section = useRef();
-  useEffect(() => {
-    const tick = () => setNow(nowLocal());
-    const id = setInterval(tick, 30000);
-    window.addEventListener('focus',tick);
-    return () => { clearInterval(id); window.removeEventListener('focus',tick); };
-  }, []);
   const options = [
     ['all',l('الكل','Tout','All')], ['orders',l('طلبات','Demandes','Requests')],
     ['messages',l('رسائل','Messages','Messages')], ['stock',l('مخزون','Stock','Stock')],
@@ -59,9 +56,9 @@ export function useTasks({ book, requests, notices, onRequest, onNotice, opportu
     const urgent = task && ready(task,now);
     const schedule = task ? ' · ' + [task.due,task.time,task.note].filter(Boolean).join(' ') : '';
     const edit = () => open('reminder',task || { target:'request',targetId:r._id,name:r.buyerName });
-    const elapsed = age(r.createdAt,now.day);
+    const elapsed = waitedDays(r.createdAt,instant);
     if (r.status === 'pending') {
-      const waited = elapsed > 0 ? ' · ' + l('أيام الانتظار','Jours d’attente','Days waiting') + ': ' + elapsed : '';
+      const waited = elapsed > 0 ? ' · ' + l('أيام الانتظار الكاملة','Jours complets d’attente','Full days waiting') + ': ' + elapsed : '';
       const check = quoteStock(r,catalogue.get(r.productId?._id));
       const gap = check?.missing ? stockMessage(l,check,true) : '';
       const details = gap ? [r.productId.name,stockMessage(l,check)].filter(Boolean).join(' · ') :
@@ -81,7 +78,7 @@ export function useTasks({ book, requests, notices, onRequest, onNotice, opportu
   }
   for (const n of notices) {
     if (n.readAt || !(isDirectNotice(n) || (n.resourceType === 'rfq' && n.resourceId && n.type === 'message_received'))) continue;
-    add('messages',n._id,age(n.createdAt,now.day) > 0 ? 1 : 2,n.createdAt,'message-square-text',
+    add('messages',n._id,waitedDays(n.createdAt,instant) > 0 ? 1 : 2,n.createdAt,'message-square-text',
       notificationLabel(n.type,lang), n['title' + (lang === 'ar' ? 'Ar' : lang === 'fr' ? 'Fr' : 'En')] || n.title,() => onNotice(n));
   }
   const activity = useMemo(() => book ? productActivity(book,[],now.day) : [],[book,now.day]);

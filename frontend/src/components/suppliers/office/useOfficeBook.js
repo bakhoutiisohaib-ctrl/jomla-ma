@@ -3,6 +3,7 @@ import { apiRequest } from '../../../api/config';
 import { getSessionToken } from '../../../api/session';
 import { useTranslation } from '../../../i18n/LanguageContext';
 
+import { officeZone } from './moroccoTime';
 import { remaining } from './officeInsights';
 
 const path = '/merchant-office';
@@ -28,7 +29,7 @@ export function useAmounts() {
   const fmt = new Intl.NumberFormat(locale, { style: 'currency', currency: 'MAD', maximumFractionDigits: 2, minimumFractionDigits: 0 });
   return {
     money: n => Number.isSafeInteger(n) ? fmt.format(n / 100) : '—',
-    date: d => new Date(d).toLocaleDateString(locale, { day: 'numeric', month: 'short', year: 'numeric' })
+    date: d => new Date(d).toLocaleDateString(locale, { timeZone: officeZone(new Date(d)), day: 'numeric', month: 'short', year: 'numeric' })
   };
 }
 

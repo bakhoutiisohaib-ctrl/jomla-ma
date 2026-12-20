@@ -81,3 +81,34 @@ test('offline template validation succeeds but explicitly refuses to certify dep
   expect(result.deploymentReady).toBe(false); expect(result.nativeCaddySystemdNftWireGuardValidationPerformed).toBe(false);
   expect(result.checks.every(c => c.passed)).toBe(true);
 });
+
+test('the published model works alone and incorrect local or published totals fail closed', () => {
+  const source = path.join(dir, 'blueprint');
+  const folder = path.join(source, 'ops/pilot'), reports = path.join(source, 'reports');
+  fs.mkdirSync(folder, { recursive: true });
+  fs.mkdirSync(reports);
+  const script = path.join(source, 'scripts/check-pilot-blueprint.js');
+  fs.mkdirSync(path.dirname(script));
+  fs.copyFileSync(path.join(root, 'scripts/check-pilot-blueprint.js'), script);
+  const check = file => cp.spawnSync(process.execPath, [file], { encoding: 'utf8' });
+  const manifest = JSON.parse(check(path.join(root, 'scripts/check-pilot-blueprint.js')).stdout);
+  for (const { file } of manifest.templateHashes) {
+    fs.copyFileSync(path.join(root, 'ops/pilot', file), path.join(folder, file));
+  }
+  const clean = check(script);
+  expect(clean.status).toBe(0);
+  expect(JSON.parse(clean.stdout)).toMatchObject({ costInputs: 'published_only', deploymentReady: false });
+  const published = path.join(folder, 'phase3-cost-model.json.example');
+  const local = path.join(reports, 'phase3-cost-model.json');
+  const model = JSON.parse(fs.readFileSync(published, 'utf8'));
+  fs.copyFileSync(published, local);
+  expect(JSON.parse(check(script).stdout).costInputs).toBe('published_and_local');
+  model.calculated.options[0].baseMAD += 1;
+  fs.writeFileSync(local, JSON.stringify(model));
+  expect(check(script).status).toBe(1);
+  fs.writeFileSync(local, '{');
+  expect(check(script).status).toBe(1);
+  fs.copyFileSync(published, local);
+  fs.writeFileSync(published, JSON.stringify(model));
+  expect(check(script).status).toBe(1);
+});

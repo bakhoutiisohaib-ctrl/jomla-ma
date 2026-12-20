@@ -130,3 +130,32 @@ test('a now-invalid selected quantity requires explicit correction instead of si
   expect(screen.getByLabelText('الكمية المطلوبة')).toBeRequired()
   expect(apiRequest).not.toHaveBeenCalled()
 })
+
+test('a trusted prefilled contact keeps the two main fields visible and allows editing all five', () => {
+  const token = 'test.' + btoa(JSON.stringify({ id:'customer' })) + '.test'
+  localStorage.setItem('supplierToken', token)
+  render(<LanguageProvider><RFQModal product={product} user={{_id:'customer',phone:'+212600000001',city:'طنجة'}} onClose={jest.fn()} /></LanguageProvider>)
+  const dialog = screen.getByRole('dialog')
+  expect(dialog).toHaveClass('atlas-quote-request-dialog')
+  expect(screen.getByLabelText('الكمية المطلوبة')).toBeVisible()
+  expect(screen.getByLabelText('المواصفات والملاحظات')).toBeVisible()
+  const phone = screen.getByLabelText('هاتف التواصل')
+  expect(phone.closest('details')).not.toHaveAttribute('open')
+  fireEvent.click(screen.getByText('الهاتف والمدينة والسعر المستهدف'))
+  expect(phone).toBeVisible()
+  expect(phone).toHaveValue('+212600000001')
+  expect(screen.getByLabelText('مدينة التوصيل')).toHaveValue('طنجة')
+  expect(screen.getByLabelText(/سعر مستهدف/)).toBeVisible()
+})
+
+test('a missing phone is never hidden and invalid contact opens the details again', () => {
+  show()
+  const phone = screen.getByLabelText('هاتف التواصل')
+  const group = phone.closest('details')
+  expect(group).toHaveAttribute('open')
+  fireEvent.change(phone,{target:{value:''}})
+  fireEvent.click(screen.getByText('الهاتف والمدينة والسعر المستهدف'))
+  fireEvent.invalid(phone)
+  expect(group).toHaveAttribute('open')
+  expect(apiRequest).not.toHaveBeenCalled()
+})

@@ -1,0 +1,69 @@
+/* Only the buyer's initial quote request. Negotiation and messages keep their own layout. */
+.atlas-trade-backdrop.atlas-quote-request-backdrop {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:#07180fc9;
+  padding:16px;
+}
+.atlas-trade-dialog.atlas-quote-request-dialog {
+  box-sizing:border-box;
+  width:100%;
+  max-width:500px;
+  min-width:0;
+  height:auto;
+  max-height:91vh;
+  max-height:min(91dvh, calc(100dvh - 32px));
+  overflow:auto;
+  overscroll-behavior:contain;
+  padding:24px;
+  background:#fff;
+  color:#19372b;
+  border-radius:17px;
+  box-shadow:0 30px 80px #0007;
+  font:400 14px/1.75 "Jomla V49 Inter",system-ui,sans-serif;
+}
+html[lang=ar] .atlas-quote-request-dialog.atlas-trade-dialog {
+  font-family:"Jomla V49 Plex","Jomla V49 Inter",system-ui,sans-serif;
+}
+.atlas-quote-request-dialog .trade-dialog-header {
+  position:static;
+  padding:0;
+  border:0;
+  gap:12px;
+  align-items:flex-start;
+}
+.atlas-quote-request-dialog .trade-dialog-header h2 {font-size:21px;line-height:1.75;margin:0 0 14px;}
+.atlas-quote-request-dialog .trade-dialog-header button {
+  flex:0 0 44px;
+  height:44px;
+  padding:0;
+  font-weight:400;
+  font-size:21px;
+  border:0;
+  background:#eef2ea;
+  border-radius:50%;
+}
+.atlas-quote-request-dialog .trade-dialog-body {padding:0;overflow:visible;}
+.atlas-quote-request-dialog .qr-product {margin:0 0 13px;}
+.atlas-quote-request-dialog fieldset {border:0;padding:0;margin:0;min-width:0;display:grid;gap:13px;}
+.atlas-quote-request-dialog label {display:grid;gap:4px;min-width:0;font-weight:400;}
+.atlas-quote-request-dialog :is(input,textarea) {
+  box-sizing:border-box;
+  display:block;
+  width:100%;
+  min-width:0;
+  color:#12231b;
+  background:#fffefa;
+  border:1px solid #bdcbbb;
+  border-radius:8px;
+  padding:9px 12px;
+  font:inherit;
+}
+.atlas-quote-request-dialog textarea {resize:vertical;}
+.atlas-quote-request-dialog summary {cursor:pointer;color:#2f5a43;font-weight:650;padding:9px 0;min-height:44px;box-sizing:border-box;}
+.atlas-quote-request-dialog summary:focus-visible {outline:3px solid #9e422f;outline-offset:2px;}
+.atlas-quote-request-dialog details label {margin-top:10px;}
+.atlas-quote-request-dialog .qr-note {margin:6px 0 14px;background:#fff3cd;color:#654d12;border:1px solid #ebdfba;border-radius:8px;font-size:12px;padding:10px 12px;}
+.atlas-quote-request-dialog button.primary {background:#2f5a43;border:1px solid #2f5a43;padding:11px 17px;border-radius:8px;font:inherit;font-weight:750;max-width:100%;white-space:normal;}
+.atlas-quote-request-dialog button.primary:disabled {opacity:.65;cursor:wait;}
