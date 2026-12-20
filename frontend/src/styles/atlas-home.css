@@ -346,3 +346,19 @@ html[lang=ar] .atlas-app-coming-dialog{font-family:"Jomla V49 Plex","Jomla V49 I
   .atlas-public .atlas-home-copy { padding:8px; }
   .atlas-public .atlas-home-actions .atlas-home-download { display:none; }
 }
+
+/* In short portrait viewports, keep the catalogue above the fixed dock without
+   shrinking action targets or changing the regular mobile and desktop layouts. */
+@media (max-width:360px) and (max-height:600px) and (orientation:portrait) {
+  .atlas-public[data-page=home] .atlas-home-story { grid-template-columns:minmax(0,1fr); }
+  .atlas-public[data-page=home] .atlas-home-copy h1 { font-size:15px; margin-bottom:5px; }
+  .atlas-public[data-page=home] .atlas-home-copy h1 em { display:inline; }
+  .atlas-public[data-page=home] .atlas-home-intro { margin-top:4px; }
+  .atlas-public[data-page=home] #market-main { padding-top:4px; }
+  .atlas-public[data-page=home] #market-main>.atlas-reference-rail { margin-block:3px; }
+  .atlas-public[data-page=home] #market-main>.atlas-dense-product-grid { margin-top:2px; }
+  .atlas-public[data-page=home] .atlas-home-scene { display:none; }
+  .atlas-public[data-page=home] .atlas-reference-types .atlas-types-note {
+    position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); margin:0;
+  }
+}
