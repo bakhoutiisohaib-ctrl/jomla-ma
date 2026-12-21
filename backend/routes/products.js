@@ -75,6 +75,16 @@ async function prepareProduct(product, req) {
   return product
 }
 
+const { cataloguePage, savePrices } = require('../services/sellerPrices')
+router.get('/mine/summary', authenticate, requirePermission('manage_products'), asyncHandler(async (req, res) => {
+  res.set('Cache-Control','private, no-store')
+  res.json(await cataloguePage(req))
+}))
+router.post('/bulk-prices', authenticate, requirePermission('manage_products'), asyncHandler(async (req, res) => {
+  res.set('Cache-Control','private, no-store')
+  res.json(await savePrices(req))
+}))
+
 router.get('/mine', authenticate, requirePermission('manage_products'), asyncHandler(async (req, res) => {
   const { page, limit, skip } = parseOptions(req.query)
   const filter = { supplierId: req.supplier.ownerId || req.supplier.id }

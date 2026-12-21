@@ -474,3 +474,43 @@ test('backup and restore preserve registry identity, exact files and private aut
     await mongoose.connect(sourceUri)
   }
 })
+
+const reprice = (actor, items, key = 'price-review-12345678') => request(app).post('/api/products/bulk-prices')
+  .set(bearer(actor)).set('Idempotency-Key', key).send({ confirm: true, items })
+
+test('batch pricing shares the editor revision and changes only the seller’s prices, once', async () => {
+  const p = await create(await upload(), { published: true, extra: { priceTiers: [{ minQty: 20, price: 60 }] } })
+  const draft = await create(await upload(b), { actor: b })
+  const row = { id: p._id, revision: 0, price: 78.75, tiers: [63] }
+  const list = await request(app).get('/api/products/mine/summary').set(bearer(a))
+  expect(list.body.data.map(x=>x._id)).toEqual([p._id])
+  expect(list.body.data[0]).not.toHaveProperty('supplierPhone')
+  expect(list.body.data[0]).not.toHaveProperty('images')
+  expect((await reprice(buyer,[row])).status).toBe(403)
+  expect((await reprice(b,[row])).body.results[0].status).toBe('review')
+  for (const rows of [[row,row],[{...row,price:0}],[{...row,tiers:[5.003]}],[]]) {
+    expect((await reprice(a, rows)).status).toBe(400)
+  }
+  const result = await reprice(a,[row,{...row,id:draft._id}])
+  expect(result.body.results.map(r=>r.status)).toEqual(['saved','review'])
+  expect((await reprice(a,[row])).body.results[0]).toMatchObject({replayed:true,revision:1})
+  expect((await reprice(a,[{...row,price:80}])).body.results[0].status).toBe('changed')
+  expect((await reprice(a,[row],'another-batch-123456')).body.results[0].status).toBe('changed')
+  const saved = await Product.findById(p._id)
+  expect(saved.price).toBe(78.75)
+  expect(saved.editRevision).toBe(1)
+  expect(saved.approvedAt.toISOString()).toBe(p.approvedAt)
+  expect(saved.priceTiers[0]).toMatchObject({ minQty:20, price:63 })
+  expect((await Product.findById(draft._id)).editRevision).toBe(0)
+})
+
+test('batch prices cannot publish drafts, edit hidden products or change price brackets', async () => {
+  const p = await create(await upload(), { published: true })
+  const draft = await create(await upload())
+  const row = { id:p._id, revision:0, price:42, tiers:[] }
+  expect((await reprice(a,[{...row,tiers:[3]},{...row,id:draft._id}])).body.results.map(x=>x.status)).toEqual(['review','review'])
+  await Product.updateOne({_id:p._id},{$set:{moderationStatus:'hidden'}})
+  expect((await reprice(a,[row])).body.results[0].status).toBe('review')
+  expect((await Product.findById(p._id)).price).toBe(75)
+  expect((await Product.findById(draft._id)).isDraft).toBe(true)
+})

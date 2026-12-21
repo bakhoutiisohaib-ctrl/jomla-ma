@@ -595,3 +595,12 @@ older code without draining leaves `offering` unsupported and removes key
 protection for retries. Do not clear journals or delete offers to force recovery.
 The scoped pre-R3 source backup is documented in the R3 report; no data rollback
 or migration is automatic.
+
+## Seller catalogue and price changes (2026-12-21)
+
+Both endpoints require a signed-in operator with `manage_products`. The server derives the owner from the session. Responses use private, no-store caching.
+
+- `GET /api/products/mine/summary` returns `{data, next}`. Pages contain at most 500 non-draft, non-hidden owner listings ordered by ascending ID. Continue with `?after=<next>` until next is null. The projection omits images, contacts and descriptions. It does not establish that a listing will pass the write checks.
+- `POST /api/products/bulk-prices` requires an `Idempotency-Key` of 16–120 ASCII letters, digits, underscores or hyphens. Send `{"confirm":true,"items":[{"id":"<product ID>","revision":0,"price":26.25,"tiers":[21]}]}`. Submit one to ten distinct IDs per request. Price values are positive absolute amounts with at most two decimals. Supply one amount per existing quantity tier in its original order, or an empty array for no tiers.
+- The response contains one ordered result per item with id and status. A saved item also includes revision and replayed. A changed item requires reloading the original listing and reviewing the new values. A review item failed eligibility or validation. For uncertain or lost responses, retry only unresolved items using the same key, amounts and original revisions. Never reapply the percentage to a refreshed price automatically. The write fence is per listing. The batch is not atomic.
+- Only fixed prices and their tier amounts can change. Store eligibility, media ownership, moderation state, owner and edit revision are checked. No draft publication, image change, tier boundary change or approval is performed.

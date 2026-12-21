@@ -160,7 +160,7 @@ function readBook(events) {
 }
 
 async function catalogue(owner) {
-  return Product.find({ supplierId: owner }).select('name price unit imageUrl views currency pricingMode isDraft moderationStatus storeId')
+  return Product.find({ supplierId: owner }).select('name price unit imageUrl views currency pricingMode isDraft moderationStatus storeId category moq city availability createdAt')
     .sort({ createdAt: -1, _id: -1 }).lean()
 }
 

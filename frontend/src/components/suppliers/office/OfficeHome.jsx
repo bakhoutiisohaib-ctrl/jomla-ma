@@ -72,7 +72,7 @@ export function ProductTile({ product: p, onClick }) {
   </button>;
 }
 
-export default function OfficeHome({ book, stores, loaded, requests, notices, onTab, open, sourcingLabel, sourcingTotal, ...actions }) {
+export default function OfficeHome({ signals, book, stores, loaded, requests, notices, onTab, open, sourcingLabel, sourcingTotal, ...actions }) {
   const l = useLabels();
   const tasks = useTasks({ book, requests, notices, open, ...actions });
   const products = book?.products.filter(published);
@@ -95,8 +95,8 @@ export default function OfficeHome({ book, stores, loaded, requests, notices, on
     <section className="mo-summary">
       <div className="mo-flex"><div><h2>{l('متجري على Jomla.ma','Ma boutique sur Jomla.ma','My store on Jomla.ma')}</h2>
         <small>{l('ملخص المتجر','Aperçu de la boutique','Store overview')}</small></div><StoreLink stores={stores} onTab={onTab}/></div>
-      <div className="mo-stats">{stats.map(([id,icon,value,name]) => <button key={icon} type="button" onClick={() => onTab(id)}>
-        <span><Icon name={icon} size={20}/><strong>{value ?? '—'}</strong></span><small>{name}</small></button>)}</div>
+      <div className="mo-stats">{stats.slice(0,signals ? 2 : 3).map(([id,icon,value,name]) => <button key={icon} type="button" onClick={() => onTab(id)}>
+        <span><Icon name={icon} size={20}/><strong>{value ?? '—'}</strong></span><small>{name}</small></button>)}{signals}</div>
     </section>
     <QuickActions onTab={onTab} open={open} ready={!!book} sourcingLabel={sourcingLabel} sourcingTotal={sourcingTotal}/>
     <OfficeMetrics book={book} onTab={onTab}/>

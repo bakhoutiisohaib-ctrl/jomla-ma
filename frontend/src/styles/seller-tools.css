@@ -1,0 +1,40 @@
+.office-unified .office-unified-summary {gap:10px;padding:14px 16px;border-radius:18px}
+.office-unified .office-unified-summary-heading {flex-wrap:nowrap;gap:8px}
+.office-unified .office-unified-summary-heading>div {flex:1;overflow-wrap:anywhere}
+.office-unified .office-unified-summary-heading p,.office-unified-summary .office-tile small {display:none}
+.office-unified .office-unified-summary .office-metrics {padding-block-start:8px}
+.office-unified .office-unified-summary .office-metrics .office-tile {gap:3px;padding:3px;display:grid;grid-template-columns:auto auto;justify-content:center;align-items:center;align-content:start}
+.office-unified-summary .office-metrics .office-tile>span:nth-child(2){grid-column:1/-1}
+.office-unified .office-unified-summary .office-tile b {font-size:21px}
+.office-unified .seller-reply-detail{display:block;color:var(--supplier-muted);font-size:13px;overflow-wrap:anywhere}
+.seller-flex,.seller-signals,.seller-report,.price-batch,.seller-line,.seller-benchmark{min-width:0;max-width:100%;box-sizing:border-box;overflow-wrap:anywhere}
+.seller-flex{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.seller-signals,.seller-report,.price-batch,.seller-line,.seller-benchmark{display:grid;gap:10px}
+.seller-report,.price-batch{color:#193d33;padding:2px 1px 16px;line-height:1.6}
+.seller-report p,.price-batch p{margin:0}
+.seller-report small,.price-batch small,.seller-signals small{display:block;color:#50665e;font-size:13px}
+.seller-line{border-block-start:1px solid #dde8e2;padding-block:14px;gap:5px}
+.seller-line label{display:flex;gap:8px;align-items:center;font-weight:700;cursor:pointer}
+.seller-line input[type=checkbox]{height:20px;width:20px;flex:none;accent-color:#145744}
+.seller-line bdi,.seller-line b,.seller-fit{color:#0b674c;font-weight:700;font-variant-numeric:tabular-nums}
+.seller-flex label{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.seller-flex label input:not([type=checkbox]){width:94px}
+.seller-benchmark{background:#f5f9f7;padding:10px;border-radius:12px}
+.seller-flex>*,.seller-line>*,.seller-report input,.price-batch input,.price-batch select{min-width:0;max-width:100%;box-sizing:border-box}
+.seller-signals .seller-flex button {flex:1 1 100px}
+.seller-signals button,.supplier-content button.seller-action,.price-batch button,.seller-report button{border-radius:12px;background:#e4f5ed;color:#105641;border:1px solid #bfdfd0;padding:8px 12px;font-weight:700;min-height:42px;line-height:1.45}
+.seller-signals button.seller-lead{background:#f7faf8;text-align:start}
+.price-batch button.primary,.supplier-content button.seller-action{color:white;background:#145744;border-color:#145744}
+.seller-report button:disabled,.price-batch button:disabled,.seller-signals button:disabled{opacity:.58;cursor:default}
+.supplier-catalogue>.seller-action{margin-block-end:14px}
+.office-tasks .office-task-body:not(:empty)+.seller-signals{margin-block-start:10px}
+@media(max-width:640px){
+  .office-unified .office-unified-summary{padding:12px}
+  .office-unified .office-unified-summary-heading strong{font-size:14px}
+  .office-unified .office-unified-summary-heading>button{font-size:12px;padding:7px;white-space:normal;max-width:53%}
+  .office-unified .office-unified-summary .office-tile strong{font-size:11px}
+  .office-unified .office-unified-summary .office-tile .office-icon{width:18px}
+  .seller-signals .seller-flex button{font-size:13px;padding:7px}
+}
+.atlas-supplier .office-unified button.office-replies {flex-wrap:wrap;justify-content:flex-start;gap:1px 6px}
+.office-unified .office-replies .seller-reply-detail {flex-basis:100%;font-weight:400}

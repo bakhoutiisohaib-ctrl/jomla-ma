@@ -1,3 +1,10 @@
+## 2026-12-21 | Seller workspace and catalogue pricing
+
+- The standard seller home groups the oldest unanswered inquiry with its product and quantity. It keeps the camera shortcut, shows matching open requests and reduces the height of the store summary. Both workspaces expose request trends, conditional forecasts and comparisons with public offers. An offer still requires manual review.
+- The catalogue supports price changes by percentage for selected eligible listings, including quantity tiers, with review and explicit confirmation. Uncertain results can be retried while the dialog stays open. Each product saves separately. See [the API guide](../backend/API_GUIDE.md).
+- The existing local register ranks gross merchandise profit by product and customer. It also shows available stock at cost after 30 days without recorded sales under the documented count rules. The register remains behind its original local flag.
+- [Verification and limits](evidence/seller-tools-20261221/README.md) cover the four widths, three languages, 500-product trial, Linux tests and exclusions. No new packages, environment variables, production changes or external AI calls. Outstanding deployment and pilot checks below still apply.
+
 ## 2026-12-20 | Product quotes, supplier replies and server packages
 
 Local development checkpoint based on `15c8f48`. No deployment or public acceptance.

@@ -42,9 +42,9 @@ function exactValue(doc,field){
   const v=doc.get(field)
   return v===undefined?{$exists:false}:v
 }
-async function updateProductOnce(req,prepareProduct){
+async function updateProductOnce(req,prepareProduct,{pricesOnly=false}={}){
   const a=identity(req)
-  if(a)a.hash=crypto.createHash('sha256').update(JSON.stringify(canonical({actorId:a.actorId,organizationId:a.organizationId,baseRevision:a.baseRevision,input:productInput(req.body)}))).digest('hex')
+  if(a)a.hash=crypto.createHash('sha256').update(JSON.stringify(canonical({...(pricesOnly ? {kind:"prices"} : {}),actorId:a.actorId,organizationId:a.organizationId,baseRevision:a.baseRevision,input:productInput(req.body)}))).digest('hex')
   let product=await load(req)
   if(!product)throw notFound()
   if(a&&verifyReplay(product,a))return {product,receipt:product.updateReceipt,replayed:true}
@@ -57,7 +57,8 @@ async function updateProductOnce(req,prepareProduct){
   if(product.$isDefault('moderationStatus'))filter.moderationStatus={$in:['visible',null]}
   await prepareProduct(product,req)
   const raw=product.toObject({transform:false,depopulate:true}),$set={editRevision:base+1,updatedAt:new Date()},$unset={}
-  for(const field of fields){
+  if(pricesOnly) Object.assign(filter,{isDraft:false,pricingMode:'fixed',storeId:product.storeId})
+  for(const field of pricesOnly ? ['price','priceTiers'] : fields){
     if(raw[field]===undefined)$unset[field]=1
     else $set[field]=raw[field]
   }

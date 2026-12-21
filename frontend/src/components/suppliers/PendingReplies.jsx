@@ -1,6 +1,6 @@
 import { useLabels } from '../../i18n/useLabels';
 
-export default function PendingReplies({ pending, onRequest }) {
+export default function PendingReplies({ pending, onRequest, detail=false }) {
   const l = useLabels();
   if (!pending.length) return null;
   const time = r => Date.parse(r.createdAt) || Infinity;
@@ -9,5 +9,6 @@ export default function PendingReplies({ pending, onRequest }) {
   return <button className="office-replies" type="button" title={action} onClick={() => onRequest(first)}>
     {l('طلبات خاصها جواب', 'Demandes à traiter', 'Awaiting reply')} ({pending.length})
     <span aria-hidden="true">{l('‹', '›', '›')}</span>
+    {detail && <small className="seller-reply-detail">{[first.buyerName,first.productId?.name,[first.quantity,first.productId?.unit].filter(Boolean).join(' ')].filter(Boolean).join(' · ')}</small>}
   </button>;
 }

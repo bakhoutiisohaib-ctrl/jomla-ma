@@ -6,17 +6,19 @@ import { low, usable, useAmounts, cents } from './useOfficeBook';
 import OfficeHome, { CatalogueImage, OfficeMetrics } from './OfficeHome';
 import { formTitle, Checkout, RecordForm } from './RegisterForms';
 import Icon from './OfficeIcon';
+import BulkPrices from '../BulkPrices';
 import ActivityReport from './ActivityReport';
 import { age, forOrder, nowLocal, remaining } from './officeInsights';
 import { FollowButton, ReminderForm, OrderForm, ReturnForm, stageName } from './FlowForms';
 
-function Stock({ book, open, onTab, search, onSearch }) {
+function Stock({ refresh, book, open, onTab, search, onSearch }) {
   const l = useLabels();
   const { money } = useAmounts();
   const [filter,setFilter] = useState('all');
   const rows = book.products.filter(p => (p.name || '').toLocaleLowerCase().includes(search.trim().toLocaleLowerCase()) &&
     (filter === 'all' || (filter === 'low' ? low(p) : !p.stock || p.unitChanged)));
   return <section className="mo-card mo-list">
+    <BulkPrices refresh={refresh}/>
     <input type="search" value={search} onChange={e => onSearch(e.target.value)} aria-label={l('البحث في المخزون','Rechercher en stock','Search stock')}
       placeholder={l('بحث باسم المنتج…','Nom du produit…','Product name…')}/>
     <div className="mo-tabs">{[['all',l('الكل','Tout','All')],['low',l('مخزون ناقص','Stock faible','Low stock')],

@@ -5,11 +5,12 @@ import {MarketIcon} from '../common/MarketLayout';
 import SupplierSetupGuide from './SupplierSetupGuide';
 import PendingReplies from './PendingReplies';
 
-export default function SupplierOfficeOverview({profile,can,metric,total,storeTotal,rfqs,analytics,failedJobs,onTab,onRequest}){
+export default function SupplierOfficeOverview({signals,profile,can,metric,total,storeTotal,rfqs,analytics,failedJobs,onTab,onRequest}){
   const l=useLabels(),{lang}=useTranslation();
   const productAccess=can('manage_products'),rfqAccess=can('manage_rfq'),directAccess=profile.role==='supplier';
   const storeAccess=can('manage_store');
-  const pending=rfqs.filter(r=>r.status==='pending');
+  const pending=rfqs.filter(r=>r.status==='pending').sort((a,b)=>(Date.parse(a.createdAt)||Infinity)-(Date.parse(b.createdAt)||Infinity));
+  const awaiting=rfqAccess && metric('rfq',0)!=='—' && pending.length>0;
   const tile=(key,icon,label,hint,count,extra='')=><button type="button" className={'office-tile '+extra} onClick={()=>onTab(key)}><span className="office-icon"><MarketIcon name={icon}/></span><span><strong>{label}</strong><small>{hint}</small></span>{count!=null&&<b>{count}</b>}</button>;
   const verification=directAccess&&<section className="office-verify"><strong>{l('توثيق المتجر (اختياري)','Vérification facultative','Optional verification')}</strong><p>{l('تقديم طلب التوثيق لا يعني اعتماده. يمكن البيع دون شارة توثيق، بعد اعتماد المتجر للنشر.','Une demande ne vaut pas certification. La publication nécessite une boutique approuvée.','A request is not certification. Publication requires store approval.')}</p><p>{statusLabel(profile.verificationStatus,lang)}</p><button type="button" onClick={()=>onTab('verification')}>{l('طلب أو متابعة التحقق','Demander ou suivre la vérification','Request or track verification')}</button></section>;
   const metrics = (productAccess||storeAccess)&&<div className="office-metrics">
@@ -19,17 +20,18 @@ export default function SupplierOfficeOverview({profile,can,metric,total,storeTo
   </div>;
   return <div className="office-unified">
     <div className="office-greeting"><h2>{l('مرحبا بيك في متجرك','Bienvenue dans votre boutique','Welcome to your store')}</h2>
-      {rfqAccess && metric('rfq',0)!=='—' && pending.length > 0
-        ? <PendingReplies pending={pending} onRequest={onRequest}/>
+      {awaiting
+        ? <PendingReplies detail pending={pending} onRequest={onRequest}/>
         : <p>{profile.name} · {l('مكتبك التجاري اليومي','Votre bureau au quotidien','Your daily commercial office')}</p>}</div>
         {productAccess&&<button type="button" aria-label={l('إضافة منتج','Ajouter un produit','Add product')} className="office-start" onClick={()=>onTab('add')}><span className="office-icon"><MarketIcon name="camera"/></span><span><strong>{l('صوّر وأضف سلعتك','Photographier et ajouter','Snap & add a product')}</strong><small>{l('صوّرها وحدّد الثمن والكمية.','Ajoutez une photo, un prix et une quantité.','Add a photo, price and quantity.')}</small></span><b aria-hidden="true">‹</b></button>}
 
-      {rfqAccess&&<section className="office-tasks"><h2>{l('شنو خاصك تدير اليوم؟','Que faire aujourd’hui ?','What needs your attention today?')}</h2>
+      {rfqAccess && (signals || !awaiting || pending.length>1) && <section className="office-tasks">{(!awaiting || pending.length>1) && <><h2>{l('شنو خاصك تدير اليوم؟','Que faire aujourd’hui ?','What needs your attention today?')}</h2>
         <div className="office-task-body">
-          {rfqAccess&&metric('rfq',0)!=='—'&&pending.slice(0,3).map(r=><button key={r._id} type="button" className="office-task" onClick={()=>onRequest(r)}><span className="office-icon"><MarketIcon name="message"/></span><span><strong>{r.buyerName||l('طلب ثمن جديد','Nouvelle demande','New quote request')}</strong><small>{r.quantity} · {r.productId?.name||l('طلب عرض سعر','Demande de devis','Quote request')}</small></span><span className="office-task-cta">{l('أرسل الثمن','Envoyer le prix','Send quote')} ‹</span></button>)}
+          {rfqAccess&&metric('rfq',0)!=='—'&&pending.slice(1,3).map(r=><button key={r._id} type="button" className="office-task" onClick={()=>onRequest(r)}><span className="office-icon"><MarketIcon name="message"/></span><span><strong>{r.buyerName||l('طلب ثمن جديد','Nouvelle demande','New quote request')}</strong><small>{r.quantity} · {r.productId?.name||l('طلب عرض سعر','Demande de devis','Quote request')}</small></span><span className="office-task-cta">{l('أرسل الثمن','Envoyer le prix','Send quote')} ‹</span></button>)}
           {rfqAccess&&metric('rfq',0)!=='—'&&!pending.length&&<p className="office-empty">{l('لا توجد طلبات جديدة بانتظار الرد','Aucune nouvelle demande à traiter','No new requests waiting for reply')}</p>}
           {rfqAccess&&metric('rfq',0)==='—'&&<p role="status">{l('الطلبات غير مؤكدة. حدّث المكتب.','Demandes non confirmées. Actualisez.','Requests unconfirmed. Refresh the office.')}</p>}
-        </div>
+        </div></>}
+        {signals}
       </section>}
 
     {storeAccess&&<section className="office-unified-summary">

@@ -1,3 +1,4 @@
+import MarginReport from './MarginReport';
 import { useState } from 'react';
 import useOfficeClock from './useOfficeClock';
 import { useLabels } from '../../../i18n/useLabels';
@@ -49,6 +50,7 @@ export default function ActivityReport({ book, requests, loaded, open }) {
       <small>{l('المحل','Comptoir','Counter')}: {money(current.counter)} · {l('الموقع','Site','Website')}: {money(current.site)}</small>
       {advice && <p><strong>{advice[0]} <bdi>{money(review.delta)}</bdi>.</strong> {advice[1]}</p>}
     </section>
+    <MarginReport book={book} days={days} instant={instant} open={open}/>
     <section className="mo-card mo-list">
       <h2>{l('اهتمام الزبائن بالمنتجات','Intérêt par produit','Product interest')}</h2>
       <small>{l('الترتيب حسب طلبات الثمن ثم المشاهدات، لكل الفترات.',

@@ -25,6 +25,10 @@ import useOfficeBook from './office/useOfficeBook';
 import { matchRequests, matchText, stillOpen } from './office/opportunities';
 import { quoteStock } from './office/quoteCheck';
 import MerchantPanels from './office/MerchantPanels';
+import '../../styles/seller-tools.css';
+import SellerSignals from './SellerSignals';
+import BulkPrices from './BulkPrices';
+import { readCatalogue } from './sellerData';
 import SupplierOfficeOverview from './SupplierOfficeOverview';
 import SupplierOfferForm from './SupplierOfferForm';
 import SourcingOfferForm from './SourcingOfferForm';
@@ -194,7 +198,7 @@ function SupplierContent({
     if (can('manage_rfq')) {
       fetchInto('/rfq/supplier', d => {if(!Array.isArray(d.data)) throw new Error('Invalid RFQ list');setRfqs(d.data);},'rfq');
       const sourcePage = tab === 'sourcing' ? page : 1;
-      const sourceQuery = merchant && tab === 'overview' ? '&limit=100' : sourcePage > 1 ? '&page=' + sourcePage : '';
+      const sourceQuery = tab === 'overview' ? '&limit=100' : sourcePage > 1 ? '&page=' + sourcePage : '';
       fetchInto('/sourcing?status=open' + sourceQuery, d => {
         if (!Array.isArray(d?.data)) throw new Error(labels.current('تعذر تحميل فرص التوريد.', 'Demandes indisponibles.', 'Unable to load sourcing requests.'));
         const { total, pages } = d.pagination || {};
@@ -354,17 +358,32 @@ function SupplierContent({
   const wholesaleTab = ['wholesale', l('فرص الجملة', 'Opportunités de gros'), can('manage_products')];
   const tabs = [['overview', l('مكتبي', 'Mon bureau','My office'), true], ['organization', l('الشركة والفريق', 'Entreprise et équipe'), true], ['stores', l('متاجري', 'Mes boutiques'), can('manage_store')], ['products', l('منتجاتي', 'Mes produits'), can('manage_products')], ['drafts', l('المسودات', 'Brouillons'), can('manage_products')], ['add', l('إضافة منتج', 'Ajouter un produit'), can('manage_products')], ['jobs', l('مهام الصور', 'Tâches des images'), can('manage_products')], ['rfq', l('طلبات الأسعار', 'Demandes de devis'), can('manage_rfq')], ['direct', l('المحادثات المباشرة','Conversations directes','Direct conversations'), profile.role === 'supplier'], ['sourcing', merchant ? l('فرص التوريد', 'Demandes d’achat', 'Buying requests') : l('فرص التوريد', 'Opportunités de sourcing'), can('manage_rfq')], ['verification', l('توثيق المورد', 'Vérification'), profile.role === 'supplier'], ['trades', l('تأكيد التعاملات','Confirmation des transactions','Confirm transactions'), profile.role === 'supplier'], ['reviews', l('التقييمات', 'Avis'), profile.role === 'supplier'], ['notifications', l('الإشعارات', 'Notifications') + ' (' + unread + ')', true]];
   tabs.splice(tabs.findIndex(([key]) => key === 'drafts'), 0, wholesaleTab);
-  const catalogue = office.book?.products;
-  const matches = useMemo(() => merchant && targetAllowed && catalogue && sourcing && ['overview','sourcing'].includes(tab)
-    ? matchRequests(sourcing.rows,catalogue) : new Map(), [merchant,targetAllowed,catalogue,sourcing,tab]);
+  const [cataloguePage,setCataloguePage]=useState(null);
+  const insightsAllowed=targetAllowed && can('manage_products');
+  useEffect(()=>{
+    if(merchant || !insightsAllowed || !['overview','sourcing'].includes(tab))return;
+    const ctrl=new AbortController();
+    setCataloguePage(null);
+    readCatalogue(ctrl.signal).then(list=>{
+      if(!ctrl.signal.aborted)setCataloguePage({owner,revision,list});
+    }).catch(()=>{if(!ctrl.signal.aborted)setCataloguePage({owner,revision,list:false});});
+    return ()=>ctrl.abort();
+  },[merchant,owner,insightsAllowed,revision,tab]);
+  const catalogue = merchant ? office.book?.products :
+    cataloguePage?.owner===owner && cataloguePage.revision===revision ? cataloguePage.list : null;
+  const matches = useMemo(() => insightsAllowed && catalogue && sourcing && ['overview','sourcing'].includes(tab)
+    ? matchRequests(sourcing.rows,catalogue) : new Map(), [insightsAllowed,catalogue,sourcing,tab]);
   const quoteProducts = office.quoteBook?.products;
   const quoteMatch = useMemo(() => merchant && targetAllowed && quoteTarget && quoteProducts
     ? matchRequests([quoteTarget],quoteProducts).get(quoteTarget._id) : null, [merchant,targetAllowed,quoteTarget,quoteProducts]);
   function showOpportunity(request) {
-    if (!merchant || officeLocked || !targetAllowed || !matches.has(request._id)) return;
+    if (officeLocked || !insightsAllowed || !matches.has(request._id)) return;
     moveTab('sourcing');
     openSourcing(request._id,request);
   }
+  const signals = insightsAllowed && tab==='overview' && <SellerSignals catalogue={catalogue} owner={owner}
+    requests={loadedMetrics.rfq ? rfqs : error ? false : null} matches={matches} compact={merchant}
+    onOpportunity={showOpportunity} onTab={chooseTab} refresh={refresh}/>;
   const extra = merchant ? officeTabs(l) : [];
   tabs.push(...extra);
   const registerPanel = merchant && (tab === 'overview' || extra.some(([id]) => id === tab));
@@ -404,11 +423,11 @@ function SupplierContent({
     {merchant ? <OfficeSubnav tabs={tabs} tab={tab} onTab={chooseTab}/> : <SupplierSectionNav tabs={tabs} tab={tab} onTab={chooseTab}/>}
     {registerPanel && <MerchantPanels key={tab} tab={tab} tabs={tabs} profile={profile} stores={loadedMetrics.stores ? stores : []}
       sourcingTotal={can('manage_rfq') ? sourcing?.total : undefined}
-      opportunities={matches} onOpportunity={showOpportunity}
+      opportunities={matches} onOpportunity={showOpportunity} signals={signals} refresh={refresh}
       requests={loadedMetrics.rfq ? rfqs : []} notices={loadedMetrics.notifications ? notifications : []} loaded={loadedMetrics}
       onTab={chooseTab} onRequest={openThread} onNotice={openNotice} office={office} search={search} onSearch={setSearch}/>}
     {tab === 'wholesale' && can('manage_products') && <WholesaleWorkspace />}
-    {!merchant&&tab==='overview'&&<SupplierOfficeOverview profile={profile} can={can} metric={metric} total={total} storeTotal={storeTotal} rfqs={rfqs} analytics={analytics} failedJobs={failedJobs} onTab={chooseTab} onRequest={openThread}/>}
+    {!merchant&&tab==='overview'&&<SupplierOfficeOverview signals={signals} profile={profile} can={can} metric={metric} total={total} storeTotal={storeTotal} rfqs={rfqs} analytics={analytics} failedJobs={failedJobs} onTab={chooseTab} onRequest={openThread}/>}
     {tab === 'organization' && profile.role === 'supplier' && <ExternalLinkPanel account={profile}/>}
     {tab === 'organization'  && <OrganizationPanel profile={profile} onChanged={refresh} />}
     {tab === 'stores' && can('manage_store') && <StoresPanel stores={stores} ready={Boolean(loadedMetrics.stores)} city={profile.city} onChanged={refresh} />}
@@ -419,7 +438,7 @@ function SupplierContent({
         setTab('products');
         refresh();
       }} />}
-    {['products','drafts'].includes(tab) && can('manage_products') && <section className="panel supplier-catalogue"><h2>{tab==='drafts'?l('مسوداتك الخاصة','Vos brouillons privés'):l('منتجاتي المنشورة والمسودات', 'Mes produits publiés et brouillons')}</h2>{draftLoading && tab==='drafts' && <p role="status">{l('جارٍ جمع مسوداتك الخاصة…','Chargement de vos brouillons privés…')}</p>}<div className="supplier-catalogue-list">{listProducts.map(p => <article key={p._id} className="supplier-catalogue-row"><ProtectedImage value={p.imageUrl} alt={p.name} /><div className="supplier-catalogue-body"><h3>{p.name || l('مسودة بلا عنوان', 'Brouillon sans titre')}</h3><p><span className="badge">{p.isDraft ? l('مسودة خاصة', 'Brouillon privé') : l('منشور', 'Publié')}</span> {p.moderationStatus === 'hidden' && <span className="badge amber">{l('محجوب إشرافياً', 'Masqué par la modération')}</span>}</p><p>{p.pricingMode === 'on_request' ? l('السعر عند الطلب', 'Prix sur demande') : Number.isFinite(p.price)
+    {['products','drafts'].includes(tab) && can('manage_products') && <section className="panel supplier-catalogue"><h2>{tab==='drafts'?l('مسوداتك الخاصة','Vos brouillons privés'):l('منتجاتي المنشورة والمسودات', 'Mes produits publiés et brouillons')}</h2>{tab==='products' && <BulkPrices refresh={refresh}/>}{draftLoading && tab==='drafts' && <p role="status">{l('جارٍ جمع مسوداتك الخاصة…','Chargement de vos brouillons privés…')}</p>}<div className="supplier-catalogue-list">{listProducts.map(p => <article key={p._id} className="supplier-catalogue-row"><ProtectedImage value={p.imageUrl} alt={p.name} /><div className="supplier-catalogue-body"><h3>{p.name || l('مسودة بلا عنوان', 'Brouillon sans titre')}</h3><p><span className="badge">{p.isDraft ? l('مسودة خاصة', 'Brouillon privé') : l('منشور', 'Publié')}</span> {p.moderationStatus === 'hidden' && <span className="badge amber">{l('محجوب إشرافياً', 'Masqué par la modération')}</span>}</p><p>{p.pricingMode === 'on_request' ? l('السعر عند الطلب', 'Prix sur demande') : Number.isFinite(p.price)
                   ? formatMoney(p.price, p.currency, lang)
                   : l('لم تحدد الثمن بعد', 'Prix à renseigner', 'Price not set')}</p><p>MOQ: {p.moq} {p.unit} · <span>{p.availability==="in_stock"?l('متوفر','Disponible','Available'):p.availability==="out_of_stock"?l('غير متوفر','Indisponible','Unavailable'):l('التوفر غير محدد','Disponibilité non définie','Availability unspecified')}</span></p><div className="actions"><button onClick={() => {
                   setRecoveredDraft(null);
@@ -441,14 +460,15 @@ function SupplierContent({
             : l('جارٍ تحميل الطلبات…', 'Chargement des demandes…', 'Loading requests…')}</p>
         <button type="button" disabled={!sourcing && !error} onClick={refresh}>{l('تحديث الطلبات','Actualiser les demandes','Refresh requests')}</button>
       </div>}
-      {sourcing?.rows.map(s => <article className="panel" key={s._id}>
+      {matches.size>0 && <p className="seller-fit">{l('الأقرب لمنتجاتك أولاً فهاد الصفحة','Correspondances en premier sur cette page','Best matches first on this page')} · {matches.size}</p>}
+      {sourcing && [...Array.from(matches.values(),m=>m.request),...sourcing.rows.filter(r=>!matches.has(r._id))].map(s => <article className="panel" key={s._id}>
         <h3>{s.productName}</h3><p>{s.quantity} {s.unit} · {s.buyerCity}</p><p>{s.notes}</p>
         {matches.has(s._id) && <p><strong>{l('من متجرك','Dans votre boutique','In your store')}</strong> · {matchText(l,matches.get(s._id))}</p>}
         <p>{l('عدد العروض', 'Nombre d’offres')}: {s.quotesCount}</p>
         <button onClick={() => openSourcing(s._id,matches.get(s._id)?.request)}>
           {s.offerRecovery ? l('استكمال العرض المحفوظ', 'Reprendre l’offre enregistrée') : l('تقديم عرض محفوظ', 'Soumettre une offre')}</button>
       </article>)}
-      {merchant && sourcing && (page > 1 || sourcing.pages > 1) && <div className="pager">
+      {sourcing && (page > 1 || sourcing.pages > 1) && <div className="pager">
         <button type="button" disabled={page <= 1} onClick={() => setPage(p => Math.max(1, p - 1))}>{l('السابق','Précédent','Previous')}</button>
         <span>{page}/{Math.max(page, sourcing.pages)}</span>
         <button type="button" disabled={page >= sourcing.pages} onClick={() => setPage(p => p + 1)}>{l('التالي','Suivant','Next')}</button>

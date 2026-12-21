@@ -20,14 +20,18 @@ function unitKey(label) {
 // dimensions or sizes. The seller still reviews the original buyer text.
 const equivalents = new Map();
 for (const group of [
-  ['قميص','قمصان','قميجة','قميجات','قمايج','قميجا'],
-  ['قطن','قطني','قطنية'],
-  ['سروال','سراويل','سراول'],
+  ['قميص','chemise','chemises','shirt','shirts','قمصان','قميجة','قميجات','قمايج','قميجا'],
+  ['قطن','قطني','قطنية','coton','cotton'],
+  ['سروال','pantalon','pantalons','trousers','سراويل','سراول'],
   ['حذاء','أحذية','صباط','صباطات'],
   ['هاتف','هواتف','تليفون','تليفونات'],
-  ['شاحن','شواحن','شارجور','شارجورات'],
-  ['كابل','كابلات','كابلو','كابلوات'],
-  ['سماعة','سماعات']
+  ['شاحن','chargeur','chargeurs','charger','chargers','شواحن','شارجور','شارجورات'],
+  ['كابل','cable','cables','كابلات','كابلو','كابلوات'],
+  ['سماعة','سماعات'],
+  ['أسود','سوداء','كحل','noir','noire','black'],
+  ['أبيض','بيضاء','بيض','blanc','blanche','white'],
+  ['أزرق','زرقاء','زرق','bleu','bleue','blue'],
+  ['أحمر','حمراء','حمر','rouge','red']
 ]) {
   for (const term of group) equivalents.set(clean(term),clean(group[0]));
 }
@@ -45,8 +49,14 @@ function nameParts(label) {
   const normalized = words.map(equivalent);
   const key = normalized.join(' ');
   // Keep model numbers, dimensions and common letter sizes tied to the correct variant.
-  const variant = words.filter(word => /\d|^(?:xs|s|m|l|xl|xxl|xxxl)$/u.test(word)).join(' ');
+  const variant = words.filter(word => /\d|^(?:xxs|xs|s|m|l|xl|xxl|xxxl|xxxxl)$/u.test(word)).join(' ');
   return { key, words:normalized, variant, literal };
+}
+
+export function sameVariant(a,b) {
+  const left = nameParts(a), right = nameParts(b);
+  return Boolean(left && right && left.variant === right.variant &&
+    [...left.words].sort().join(' ') === [...right.words].sort().join(' '));
 }
 
 function eligible(row) {
@@ -63,7 +73,7 @@ export function stillOpen(previous, fresh) {
 export function matchRequests(rows, products) {
   const catalogue = [];
   for (const product of products) {
-    if (!product || !published(product) || product.unitChanged || !product._id) continue;
+    if (!product || product.availability === 'out_of_stock' || !published(product) || product.unitChanged || !product._id) continue;
     const name = nameParts(product.name);
     const unit = unitKey(product.unit);
     if (name && unit) catalogue.push({ product, name, unit, free:availableUnits(product) });
@@ -78,19 +88,21 @@ export function matchRequests(rows, products) {
     const distinctive = new Set(wanted.words).size >= 2;
     let best;
     for (const entry of catalogue) {
-      if (entry.unit !== unit || entry.name.variant !== wanted.variant) continue;
+      if (row.quantity < (entry.product.moq || 1) || entry.unit !== unit || entry.name.variant !== wanted.variant) continue;
       const exact = entry.name.key === wanted.key;
       // A single shared generic word should never trigger a suggestion.
       if (!exact && (!distinctive ||
           !wanted.words.every(word => entry.name.words.includes(word)))) continue;
       const fits = entry.free !== null && entry.free >= row.quantity;
       const sameText = entry.name.literal === wanted.literal;
-      const score = (exact ? 4 : 0) + (fits ? 2 : entry.free === null ? 1 : 0) + (sameText ? 0.5 : 0);
-      if (!best || score > best.score) best = { request:row, product:entry.product, free:entry.free, score };
+      const nearby = Boolean(clean(row.buyerCity) && clean(row.buyerCity) === clean(entry.product.city));
+      const score = (fits ? 8 : entry.free === null ? 4 : 0) + (exact ? 2 : 0) + (sameText ? 0.5 : 0) + (nearby ? 0.25 : 0);
+      if (!best || score > best.score) best = { request:row, product:entry.product, free:entry.free, score, nearby, exact };
     }
     if (best) matches.set(row._id,best);
   }
-  return matches;
+  return new Map([...matches].sort(([,a],[,b]) => b.score - a.score ||
+    (Date.parse(b.request.createdAt) || 0) - (Date.parse(a.request.createdAt) || 0)));
 }
 
 export function matchText(l, { product, request, free }, compact = false) {
